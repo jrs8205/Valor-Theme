@@ -279,33 +279,57 @@ test("footer bar: the Legal guarantee link block depends on the notice image onl
 // Country and language selectors
 // ---------------------------------------------------------------------------
 
-const countrySnippet = () => read("snippets", "country-localization.liquid");
-const languageSnippet = () => read("snippets", "language-localization.liquid");
+const pickerSnippet = () => read("snippets", "locale-picker.liquid");
+const countrySnippet = pickerSnippet;
 
-test("selector snippets: the new options are off unless asked for, so today's callers print what they did", () => {
-  const country = countrySnippet();
+test("selector snippet: the new options are off unless asked for, so the header and the footer print what they did", () => {
+  const picker = pickerSnippet();
   // false has to stay false: a plain `default: true` would turn it back on.
-  assert.match(country, /assign selector_show_currency = show_currency \| default: true, allow_false: true/);
-  assert.match(country, /assign selector_show_arrow = show_arrow \| default: true, allow_false: true/);
-  assert.match(languageSnippet(), /assign selector_show_arrow = show_arrow \| default: true, allow_false: true/);
-  // The button's text as it was on main, now inside the currency condition.
+  assert.match(picker, /assign picker_show_currency = show_currency \| default: true, allow_false: true/);
+  assert.match(picker, /assign picker_show_arrow = show_arrow \| default: true, allow_false: true/);
+  // The country's text in Shopify's selector format: "Finland (EUR €)".
   assert.match(
-    country,
-    /{{- localization\.country\.name }} \|\s+{{ localization\.country\.currency\.iso_code }}\s+{{ localization\.country\.currency\.symbol -}}/,
+    picker,
+    /{{- localization\.country\.name -}}\s*{%- if picker_show_currency %}\s*\({{ localization\.country\.currency\.iso_code }}\s+{{ localization\.country\.currency\.symbol -}}\s*\)\s*{%- endif -%}/,
   );
   assert.match(
-    country,
+    picker,
     /{%- if label != blank -%}\s*<span class="valor-localization__label">{{ label \| escape }}<\/span>/,
   );
-  assert.match(country, /{%- if show_flag -%}/);
+  assert.match(picker, /{%- if show_flag -%}/);
   for (const [file, source] of [
     ["sections/footer.liquid", read("sections", "footer.liquid")],
     ["sections/header.liquid", read("sections", "header.liquid")],
   ]) {
-    const calls = source.match(/render '(country|language)-localization'[^%]*%}/g) || [];
-    assert.ok(calls.length > 0, `${file} renders the selectors`);
+    const calls = source.match(/render 'locale-picker'[^%]*%}/g) || [];
+    assert.ok(calls.length >= 2, `${file} renders the selectors`);
     for (const call of calls) assert.doesNotMatch(call, /label|show_/, `${file}: ${call}`);
   }
+});
+
+test("selector snippet: every option is a submit button of the localization form, so it works without a script", () => {
+  const picker = pickerSnippet();
+  assert.match(picker, /{%- form 'localization', id: form_id, class: 'valor-localization__form' -%}/);
+  assert.match(
+    picker,
+    /<details class="valor-localization__disclosure">\s*<summary class="valor-localization__select"/,
+  );
+  const buttons = picker.match(/<button\s+type="submit"[\s\S]*?>/g) || [];
+  assert.equal(buttons.length, 3, "popular countries, all countries, languages");
+  assert.equal(
+    buttons.filter((button) => /name="country_code"\s+value="{{ country\.iso_code }}"/.test(button)).length,
+    2,
+  );
+  assert.equal(
+    buttons.filter((button) => /name="locale_code"\s+value="{{ language\.iso_code }}"/.test(button)).length,
+    1,
+  );
+  assert.doesNotMatch(picker, /type="hidden"/, "no hidden input for a script to fill");
+  assert.doesNotMatch(picker, /href="#"/, "no link that does nothing without a script");
+  // The filter cannot work without the script, so it starts hidden and carries no name to submit.
+  const filter = picker.match(/<div class="valor-localization__filter"[^>]*>[\s\S]*?<\/div>/)[0];
+  assert.match(filter, /data-locale-filter hidden/);
+  assert.doesNotMatch(filter, /\bname=/);
 });
 
 test("selector snippets: the flag is the country's own image, and decorative", () => {
@@ -329,22 +353,23 @@ test("footer bar: the Country and Language selector blocks", () => {
   const country = blockBranch(bar(), "country");
   assert.match(country, /if localization\.available_countries\.size > 1/);
   assert.match(country, /assign selector_position = 'FooterBarCountry-' \| append: block\.id/);
-  assert.match(country, /form 'localization', id: selector_form, class: 'valor-localization__form'/);
-  assert.match(country, /id="{{ selector_position }}Label"/);
   assert.match(
     country,
-    /render 'country-localization',\s*localPosition: selector_position,\s*label: block\.settings\.label,\s*show_flag: block\.settings\.show_flag,\s*show_currency: block\.settings\.show_currency,\s*show_arrow: block\.settings\.show_arrow/,
+    /render 'locale-picker',\s*kind: 'country',\s*position: selector_position,\s*modifiers: selector_modifiers,\s*label: block\.settings\.label,\s*show_flag: block\.settings\.show_flag,\s*show_currency: block\.settings\.show_currency,\s*show_arrow: block\.settings\.show_arrow/,
   );
   const language = blockBranch(bar(), "language");
   assert.match(language, /if localization\.available_languages\.size > 1/);
   assert.match(language, /assign selector_position = 'FooterBarLanguage-' \| append: block\.id/);
   assert.match(
     language,
-    /render 'language-localization',\s*localPosition: selector_position,\s*show_arrow: block\.settings\.show_arrow/,
+    /render 'locale-picker',\s*kind: 'language',\s*position: selector_position,\s*modifiers: selector_modifiers,\s*show_arrow: block\.settings\.show_arrow/,
   );
   for (const branch of [country, language]) {
-    assert.match(branch, /valor-localization valor-localization--align-up valor-localization--sheet/);
-    assert.match(branch, /{% if zone == 'left' %} valor-localization--align-left{% endif %}/);
+    assert.match(branch, /assign selector_modifiers = 'valor-localization--align-up valor-localization--sheet'/);
+    assert.match(
+      branch,
+      /if zone == 'left'\s+assign selector_modifiers = selector_modifiers \| append: ' valor-localization--align-left'/,
+    );
   }
 });
 

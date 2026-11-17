@@ -340,21 +340,19 @@
       <div class="valor-footer__bottom-row">
         <div class="valor-footer__localization">
           {%- if section.settings.enable_country_selector and localization.available_countries.size > 1 -%}
-            <valor-localization-form class="valor-localization valor-localization--align-left valor-localization--align-up">
-              {%- form 'localization', id: 'FooterCountryForm', class: 'valor-localization__form' -%}
-                <h2 class="visually-hidden" id="FooterCountryLabel">{{ 'localization.country_label' | t }}</h2>
-                {%- render 'country-localization', localPosition: 'FooterCountry' -%}
-              {%- endform -%}
-            </valor-localization-form>
+            {%- render 'locale-picker',
+              kind: 'country',
+              position: 'FooterCountry',
+              modifiers: 'valor-localization--align-left valor-localization--align-up'
+            -%}
           {%- endif -%}
 
           {%- if section.settings.enable_language_selector and localization.available_languages.size > 1 -%}
-            <valor-localization-form class="valor-localization valor-localization--align-left valor-localization--align-up">
-              {%- form 'localization', id: 'FooterLanguageForm', class: 'valor-localization__form' -%}
-                <h2 class="visually-hidden" id="FooterLanguageLabel">{{ 'localization.language_label' | t }}</h2>
-                {%- render 'language-localization', localPosition: 'FooterLanguage' -%}
-              {%- endform -%}
-            </valor-localization-form>
+            {%- render 'locale-picker',
+              kind: 'language',
+              position: 'FooterLanguage',
+              modifiers: 'valor-localization--align-left valor-localization--align-up'
+            -%}
           {%- endif -%}
         </div>
 

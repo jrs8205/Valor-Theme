@@ -305,7 +305,7 @@
   color: color-mix(in srgb, var(--color-foreground) 80%, transparent);
 }
 .valor-footer-bar .valor-localization__select:hover,
-.valor-footer-bar .valor-localization__select[aria-expanded="true"] {
+.valor-footer-bar .valor-localization__disclosure[open] > .valor-localization__select {
   color: var(--color-foreground);
 }
 .valor-footer-bar .valor-localization__panel {

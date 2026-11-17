@@ -148,41 +148,37 @@
                   {%- if localization.available_countries.size > 1 -%}
                     {%- liquid
                       assign selector_position = 'FooterBarCountry-' | append: block.id
-                      assign selector_form = selector_position | append: 'Form'
+                      assign selector_modifiers = 'valor-localization--align-up valor-localization--sheet'
+                      if zone == 'left'
+                        assign selector_modifiers = selector_modifiers | append: ' valor-localization--align-left'
+                      endif
                     -%}
-                    <valor-localization-form class="valor-localization valor-localization--align-up valor-localization--sheet{% if zone == 'left' %} valor-localization--align-left{% endif %}">
-                      {%- form 'localization', id: selector_form, class: 'valor-localization__form' -%}
-                        <h2 class="visually-hidden" id="{{ selector_position }}Label">
-                          {{- 'localization.country_label' | t -}}
-                        </h2>
-                        {%- render 'country-localization',
-                          localPosition: selector_position,
-                          label: block.settings.label,
-                          show_flag: block.settings.show_flag,
-                          show_currency: block.settings.show_currency,
-                          show_arrow: block.settings.show_arrow
-                        -%}
-                      {%- endform -%}
-                    </valor-localization-form>
+                    {%- render 'locale-picker',
+                      kind: 'country',
+                      position: selector_position,
+                      modifiers: selector_modifiers,
+                      label: block.settings.label,
+                      show_flag: block.settings.show_flag,
+                      show_currency: block.settings.show_currency,
+                      show_arrow: block.settings.show_arrow
+                    -%}
                   {%- endif -%}
 
                 {%- when 'language' -%}
                   {%- if localization.available_languages.size > 1 -%}
                     {%- liquid
                       assign selector_position = 'FooterBarLanguage-' | append: block.id
-                      assign selector_form = selector_position | append: 'Form'
+                      assign selector_modifiers = 'valor-localization--align-up valor-localization--sheet'
+                      if zone == 'left'
+                        assign selector_modifiers = selector_modifiers | append: ' valor-localization--align-left'
+                      endif
                     -%}
-                    <valor-localization-form class="valor-localization valor-localization--align-up valor-localization--sheet{% if zone == 'left' %} valor-localization--align-left{% endif %}">
-                      {%- form 'localization', id: selector_form, class: 'valor-localization__form' -%}
-                        <h2 class="visually-hidden" id="{{ selector_position }}Label">
-                          {{- 'localization.language_label' | t -}}
-                        </h2>
-                        {%- render 'language-localization',
-                          localPosition: selector_position,
-                          show_arrow: block.settings.show_arrow
-                        -%}
-                      {%- endform -%}
-                    </valor-localization-form>
+                    {%- render 'locale-picker',
+                      kind: 'language',
+                      position: selector_position,
+                      modifiers: selector_modifiers,
+                      show_arrow: block.settings.show_arrow
+                    -%}
                   {%- endif -%}
               {%- endcase -%}
             {%- endcapture -%}

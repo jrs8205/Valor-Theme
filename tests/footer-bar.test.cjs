@@ -427,8 +427,8 @@ test("the legal guarantee link reads like the bar's other links", async (t) => {
 });
 
 // ---------------------------------------------------------------------------
-// Country selector: the theme's own selector (snippets/country-localization.liquid
-// and assets/localization-form.js) inside a bar
+// Country selector: the theme's own selector (snippets/locale-picker.liquid
+// and assets/locale-picker.js) inside a bar
 // ---------------------------------------------------------------------------
 
 const { read: readFile } = require("./footer-fixture.cjs");
@@ -459,36 +459,39 @@ const countryItem = (
   type: "country",
   position,
   ...options,
-  html: `<valor-localization-form class="valor-localization valor-localization--align-up valor-localization--sheet${position === "left" ? " valor-localization--align-left" : ""}">
+  html: `<valor-locale-picker class="valor-localization valor-localization--align-up valor-localization--sheet${position === "left" ? " valor-localization--align-left" : ""}">
     <form method="post" action="/localization" id="FooterBarCountry-${id}Form" class="valor-localization__form">
       <h2 class="visually-hidden" id="FooterBarCountry-${id}Label">Country/region</h2>
-      <div class="valor-localization__disclosure">
-        <button type="button" class="valor-localization__select" aria-expanded="false" aria-controls="FooterBarCountry-${id}-country-results" aria-describedby="FooterBarCountry-${id}Label">
+      <details class="valor-localization__disclosure">
+        <summary class="valor-localization__select" aria-describedby="FooterBarCountry-${id}Label">
           ${label ? `<span class="valor-localization__label">${label}</span>` : ""}
           ${flag ? `<img class="valor-localization__flag" src="${FLAG}" alt="" width="20" height="15" loading="lazy">` : ""}
-          <span class="name">${name}${currency ? ` | ${money}` : ""}</span>
+          <span class="name">${name}${currency ? ` (${money})` : ""}</span>
           ${arrow ? '<span class="valor-localization__chevron" aria-hidden="true"><svg viewBox="0 0 10 6" width="10" height="6"></svg></span>' : ""}
-        </button>
-        <div class="valor-localization__panel valor-localization__panel--country" hidden>
-          <div class="valor-localization__list-wrapper" id="FooterBarCountry-${id}-country-results">
+        </summary>
+        <div class="valor-localization__panel valor-localization__panel--country">
+          <div class="valor-localization__list-wrapper">
             <ul class="valor-localization__list valor-localization__list--countries">
               ${COUNTRIES.map(
                 ([code, name]) =>
-                  `<li class="valor-localization__item"><a class="valor-localization__link" href="#" data-value="${code}" id="FooterBarCountry-${id}-${code}"><span class="valor-localization__country-name">${name}</span></a></li>`,
+                  `<li class="valor-localization__item"><button type="submit" name="country_code" value="${code}" class="valor-localization__link" id="FooterBarCountry-${id}-${code}"><span class="valor-localization__country-name">${name}</span></button></li>`,
               ).join("")}
             </ul>
           </div>
         </div>
-      </div>
-      <input type="hidden" name="country_code" value="FI">
+      </details>
     </form>
-  </valor-localization-form>`,
+  </valor-locale-picker>`,
 });
-// The theme's selector script; a form that would be sent is noted instead.
+// The theme's selector script; a form that would be sent is noted instead,
+// with the value of the option that sent it.
 const selectorScripts = () => `<script>
     window.sent = [];
-    HTMLFormElement.prototype.submit = function () { window.sent.push(this.id + ":" + this.querySelector("input[type=hidden]").value); };
-  </script><script>${readFile("assets", "localization-form.js")}</script>`;
+    document.addEventListener("submit", function (event) {
+      event.preventDefault();
+      window.sent.push(event.target.id + ":" + event.submitter.value);
+    });
+  </script><script>${readFile("assets", "locale-picker.js")}</script>`;
 const selectorState = (page, id) =>
   page.evaluate((id) => {
     const item = document.getElementById(id);
@@ -496,8 +499,9 @@ const selectorState = (page, id) =>
     const panel = item.querySelector(".valor-localization__panel");
     const r = panel.getBoundingClientRect();
     return {
-      expanded: button.getAttribute("aria-expanded"),
-      open: !panel.hidden && getComputedStyle(panel).display !== "none",
+      expanded: String(item.querySelector("details").open),
+      // The content of a closed <details> keeps a box; what counts is whether it is rendered.
+      open: item.querySelector("details").open && panel.checkVisibility(),
       focusOnButton: document.activeElement === button,
       panel: { left: r.left, right: r.right, top: r.top, bottom: r.bottom, position: getComputedStyle(panel).position },
       buttonTop: button.getBoundingClientRect().top,

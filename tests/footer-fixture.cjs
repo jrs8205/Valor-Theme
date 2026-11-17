@@ -230,7 +230,7 @@ const socialList = (extra = "") =>
     )
     .join("")}</ul>`;
 const footerSelector = (text) =>
-  `<valor-localization-form class="valor-localization valor-localization--align-left valor-localization--align-up"><form class="valor-localization__form"><div class="valor-localization__disclosure"><button type="button" class="valor-localization__select" aria-expanded="false"><span>${text}</span><span class="valor-localization__chevron" aria-hidden="true"><svg viewBox="0 0 10 6" width="10" height="6"></svg></span></button><div class="valor-localization__panel" hidden></div></div></form></valor-localization-form>`;
+  `<valor-locale-picker class="valor-localization valor-localization--align-left valor-localization--align-up"><form class="valor-localization__form"><details class="valor-localization__disclosure"><summary class="valor-localization__select"><span>${text}</span><span class="valor-localization__chevron" aria-hidden="true"><svg viewBox="0 0 10 6" width="10" height="6"></svg></span></summary><div class="valor-localization__panel"></div></details></form></valor-locale-picker>`;
 
 const DEFAULT_COLUMNS = [
   { type: "link_list", heading: "Quick links", links: ["Search", "Contact", "Shipping"] },

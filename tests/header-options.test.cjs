@@ -80,7 +80,7 @@ function markup({
           ${
             localization
               ? `<div class="valor-header__localization">
-            <div class="valor-localization"><button type="button" style="white-space: nowrap">United States | USD $</button></div>
+            <div class="valor-localization"><button type="button" style="white-space: nowrap">United States (USD $)</button></div>
             <div class="valor-localization"><button type="button" style="white-space: nowrap">English</button></div>
           </div>`
               : ""

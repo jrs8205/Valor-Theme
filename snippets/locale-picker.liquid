@@ -1,0 +1,221 @@
+{%- comment -%}
+  A country/region or a language picker: Shopify's localization form around
+  a <details> disclosure. Every option is a submit button of that form that
+  carries its own value, so choosing one works without any script.
+  assets/locale-picker.js (<valor-locale-picker>) adds the rest: closing on
+  Escape, on a press outside and when focus leaves; arrow keys; the country
+  filter.
+
+  Styles: the valor-localization classes in sections/header.liquid, and
+  assets/footer-bar.css for a picker in a footer bar.
+
+  Accepts:
+    kind           {String}   required 'country' | 'language'
+    position       {String}   required — unique id prefix, e.g. 'HeaderCountry'
+    modifiers      {String}   optional — extra classes on the picker: valor-localization--drawer,
+                              --align-left, --align-up, --sheet
+    label          {String}   optional — text before the country, e.g. "Ship to:" (country)
+    show_flag      {Boolean}  optional — the country's flag before its name (country, default false)
+    show_currency  {Boolean}  optional — the currency after the name (country, default true)
+    show_arrow     {Boolean}  optional — the arrow at the end (default true)
+{%- endcomment -%}
+
+{%- liquid
+  assign picker_show_arrow = show_arrow | default: true, allow_false: true
+  assign picker_show_currency = show_currency | default: true, allow_false: true
+  assign form_id = position | append: 'Form'
+  assign label_id = position | append: 'Label'
+
+  if kind == 'country'
+    assign picker_heading = 'localization.country_label' | t
+    assign countries = localization.available_countries
+    assign currency_codes = countries | map: 'currency' | map: 'iso_code' | uniq
+    assign popular_countries = countries | where: 'popular?' | sort: 'name'
+
+    assign list_currencies = false
+    if currency_codes.size > 1
+      assign list_currencies = true
+    endif
+
+    # A long list gets a filter field and, when the store marks some, the
+    # popular countries first.
+    assign long_list = false
+    if countries.size > 9
+      assign long_list = true
+    endif
+    assign list_popular = false
+    if long_list and popular_countries.size > 1
+      assign list_popular = true
+    endif
+  else
+    assign picker_heading = 'localization.language_label' | t
+  endif
+-%}
+
+<valor-locale-picker class="valor-localization{% if modifiers != blank %} {{ modifiers }}{% endif %}">
+  {%- form 'localization', id: form_id, class: 'valor-localization__form' -%}
+    <h2 class="visually-hidden" id="{{ label_id }}">{{ picker_heading }}</h2>
+    <details class="valor-localization__disclosure">
+      <summary class="valor-localization__select" aria-describedby="{{ label_id }}">
+        {%- if kind == 'country' -%}
+          {%- if label != blank -%}
+            <span class="valor-localization__label">{{ label | escape }}</span>
+          {%- endif -%}
+          {%- if show_flag -%}
+            {{
+              localization.country
+              | image_url: width: 32
+              | image_tag: class: 'valor-localization__flag', alt: '', width: 20, height: 15, loading: 'lazy'
+            }}
+          {%- endif -%}
+          <span>
+            {{- localization.country.name -}}
+            {%- if picker_show_currency %}
+              ({{ localization.country.currency.iso_code }}
+              {{ localization.country.currency.symbol -}}
+              )
+            {%- endif -%}
+          </span>
+        {%- else -%}
+          <span>{{ localization.language.endonym_name | capitalize }}</span>
+        {%- endif -%}
+        {%- if picker_show_arrow -%}
+          <span class="valor-localization__chevron" aria-hidden="true">
+            {{ 'icon-chevron-down.svg' | inline_asset_content }}
+          </span>
+        {%- endif -%}
+      </summary>
+
+      <div class="valor-localization__panel valor-localization__panel--{{ kind }}">
+        {%- if kind == 'country' -%}
+          {%- if long_list -%}
+            {%- comment -%} Filtering needs the script, which unhides the field. {%- endcomment -%}
+            <div class="valor-localization__filter" data-locale-filter hidden>
+              <label class="visually-hidden" for="{{ position }}-filter">{{ 'localization.search' | t }}</label>
+              <input
+                class="valor-localization__filter-input"
+                id="{{ position }}-filter"
+                type="search"
+                placeholder="{{ 'localization.search' | t }}"
+                autocorrect="off"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+              >
+              <button
+                type="button"
+                class="valor-localization__filter-reset hidden"
+                data-locale-filter-reset
+                aria-label="{{ 'general.search.reset' | t }}"
+              >
+                {{- 'icon-close.svg' | inline_asset_content -}}
+              </button>
+            </div>
+            <div
+              class="visually-hidden"
+              role="status"
+              data-locale-filter-status
+              data-one="{{ 'general.search.results_with_count' | t: count: 1 | replace: '1', '[count]' | escape }}"
+              data-other="{{ 'general.search.results_with_count' | t: count: 2 | replace: '2', '[count]' | escape }}"
+            ></div>
+          {%- endif -%}
+
+          <div class="valor-localization__list-wrapper{% if list_currencies %} valor-localization__list-wrapper--with-currencies{% endif %}">
+            {%- if list_popular -%}
+              <ul
+                class="valor-localization__list valor-localization__list--popular"
+                aria-label="{{ 'localization.popular_countries_regions' | t }}"
+              >
+                {%- for country in popular_countries -%}
+                  <li class="valor-localization__item">
+                    <button
+                      type="submit"
+                      name="country_code"
+                      value="{{ country.iso_code }}"
+                      class="valor-localization__link"
+                      id="{{ position }}-popular-{{ country.iso_code }}"
+                      {% if country.iso_code == localization.country.iso_code %}
+                        aria-current="true"
+                      {% endif %}
+                    >
+                      <span
+                        class="valor-localization__check{% if country.iso_code != localization.country.iso_code %} valor-localization__check--hidden{% endif %}"
+                        aria-hidden="true"
+                      >
+                        {{- 'icon-check.svg' | inline_asset_content -}}
+                      </span>
+                      <span class="valor-localization__country-name">{{- country.name -}}</span>
+                      {%- if list_currencies -%}
+                        <span class="valor-localization__currency">
+                          {{- country.currency.iso_code }}
+                          {{ country.currency.symbol -}}
+                        </span>
+                      {%- endif -%}
+                    </button>
+                  </li>
+                {%- endfor -%}
+              </ul>
+            {%- endif -%}
+
+            <ul class="valor-localization__list valor-localization__list--countries">
+              {%- for country in countries -%}
+                <li class="valor-localization__item">
+                  <button
+                    type="submit"
+                    name="country_code"
+                    value="{{ country.iso_code }}"
+                    class="valor-localization__link"
+                    id="{{ position }}-{{ country.iso_code }}"
+                    {% if country.iso_code == localization.country.iso_code %}
+                      aria-current="true"
+                    {% endif %}
+                  >
+                    <span
+                      class="valor-localization__check{% if country.iso_code != localization.country.iso_code %} valor-localization__check--hidden{% endif %}"
+                      aria-hidden="true"
+                    >
+                      {{- 'icon-check.svg' | inline_asset_content -}}
+                    </span>
+                    <span class="valor-localization__country-name">{{- country.name -}}</span>
+                    {%- if list_currencies -%}
+                      <span class="valor-localization__currency">
+                        {{- country.currency.iso_code }}
+                        {{ country.currency.symbol -}}
+                      </span>
+                    {%- endif -%}
+                  </button>
+                </li>
+              {%- endfor -%}
+            </ul>
+          </div>
+        {%- else -%}
+          <ul class="valor-localization__list">
+            {%- for language in localization.available_languages -%}
+              <li class="valor-localization__item">
+                <button
+                  type="submit"
+                  name="locale_code"
+                  value="{{ language.iso_code }}"
+                  class="valor-localization__link"
+                  id="{{ position }}-{{ language.iso_code }}"
+                  lang="{{ language.iso_code }}"
+                  {% if language.iso_code == localization.language.iso_code %}
+                    aria-current="true"
+                  {% endif %}
+                >
+                  <span
+                    class="valor-localization__check{% if language.iso_code != localization.language.iso_code %} valor-localization__check--hidden{% endif %}"
+                    aria-hidden="true"
+                  >
+                    {{- 'icon-check.svg' | inline_asset_content -}}
+                  </span>
+                  <span>{{- language.endonym_name | capitalize -}}</span>
+                </button>
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+      </div>
+    </details>
+  {%- endform -%}
+</valor-locale-picker>
