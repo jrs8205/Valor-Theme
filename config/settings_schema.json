@@ -8,7 +8,7 @@
     "theme_support_url": "https://valortheme.com/feedback"
   },
   {
-    "name": "Help & feedback",
+    "name": "Help and feedback",
     "settings": [
       {
         "type": "header",
@@ -20,7 +20,7 @@
       },
       {
         "type": "header",
-        "content": "Found a bug or have an idea?"
+        "content": "Bug reports and ideas"
       },
       {
         "type": "paragraph",
@@ -36,7 +36,7 @@
       },
       {
         "type": "header",
-        "content": "Private question?"
+        "content": "Private questions"
       },
       {
         "type": "paragraph",
@@ -185,7 +185,7 @@
         "type": "image_picker",
         "id": "favicon",
         "label": "Favicon image",
-        "info": "Will be scaled down to 32 x 32 pixels. Use a square PNG; 512 x 512 is a good upload size."
+        "info": "Scaled down to 32 x 32px. Use a square .png; 512 x 512px recommended."
       },
       {
         "type": "header",
@@ -452,7 +452,7 @@
         "step": 2,
         "unit": "px",
         "default": 18,
-        "info": "Size of the small colour swatches shown on product cards (collection, search, and the Featured collection section). The Swatch shape above applies here too."
+        "info": "Size of the small color swatches shown on product cards (collection, search, and the Featured collection section). The Swatch shape above applies here too."
       },
       {
         "type": "textarea",
@@ -467,9 +467,9 @@
         "label": "Quantity selector style",
         "options": [
           { "value": "default", "label": "Default" },
-          { "value": "underline", "label": "A — Minimal underline" },
-          { "value": "pill", "label": "B — Soft pill" },
-          { "value": "fullwidth", "label": "C — Full width" }
+          { "value": "underline", "label": "Minimal underline" },
+          { "value": "pill", "label": "Soft pill" },
+          { "value": "fullwidth", "label": "Full width" }
         ],
         "default": "default"
       }
@@ -550,7 +550,7 @@
       {
         "type": "checkbox",
         "id": "enable_back_to_top",
-        "label": "Enable back to top button",
+        "label": "Show back to top button",
         "default": true,
         "info": "Appears after the visitor has scrolled down."
       },
@@ -643,13 +643,13 @@
     "settings": [
       {
         "type": "paragraph",
-        "content": "From 27 September 2026, stores selling goods to consumers in the EU must show the EU harmonised notice on the legal guarantee of conformity prominently, in colour, before purchase. Download the official notice in your store's language from the European Commission and upload it here without changes. Valor shows it whole in a pop-up opened from the footer and from the product page \"EU legal guarantee\" block, together with a link to the page its QR code points to and a text version of the notice. The text version is in English; translate it under Online Store > Themes > Edit default theme content to match your notice."
+        "content": "From 27 September 2026, stores selling goods to consumers in the EU must show the EU harmonized notice on the legal guarantee of conformity prominently, in color, before purchase. Download the official notice in your store's language from the European Commission and upload it here without changes. Valor shows it whole in a pop-up opened from the footer and from the product page \"EU legal guarantee\" block, together with a link to the page its QR code points to and a text version of the notice. The text version is in English; translate it under Online Store > Themes > Edit default theme content to match your notice."
       },
       {
         "type": "image_picker",
         "id": "legal_guarantee_notice",
         "label": "Legal guarantee notice",
-        "info": "Use the official colour version (RGB) of the notice, unmodified. [Get the official files](https://commission.europa.eu/publications/practical-guidelines-and-high-resolution-vector-files-eu-notice-and-label-product-guarantees_en)"
+        "info": "Use the official color version (RGB) of the notice, unmodified. [Get the official files](https://commission.europa.eu/publications/practical-guidelines-and-high-resolution-vector-files-eu-notice-and-label-product-guarantees_en)"
       },
       {
         "type": "text",

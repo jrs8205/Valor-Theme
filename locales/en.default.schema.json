@@ -65,12 +65,12 @@
     "text_style": "Text style",
     "text": "Text",
     "localization_header": "Localization",
-    "enable_country_selector": "Enable country/region selector",
+    "enable_country_selector": "Show country/region selector",
     "enable_country_selector_info": "To add a country/region, go to your [market settings](/admin/settings/markets).",
-    "enable_language_selector": "Enable language selector",
+    "enable_language_selector": "Show language selector",
     "enable_language_selector_info": "To add a language, go to your [language settings](/admin/settings/languages).",
     "search_header": "Search",
-    "enable_search": "Enable search",
+    "enable_search": "Show search",
     "enable_customer_avatar": "Show customer avatar",
     "enable_customer_avatar_info": "Logged-in customers see their avatar instead of the account icon.",
     "sticky_header": "Sticky header",
@@ -119,7 +119,7 @@
       "small": "Small"
     },
     "text_style": {
-      "title": "Title",
+      "title": "Heading",
       "subtitle": "Subtitle",
       "normal": "Normal text"
     }
@@ -239,11 +239,11 @@
         },
         "enable_transparent_header": {
           "label": "Use transparent header over this slideshow",
-          "info": "The header floats over the slideshow with white text. Only takes effect when this slideshow is the first section on the homepage. Falls back gracefully on older browsers."
+          "info": "The header floats over the slideshow with white text. Only takes effect when this slideshow is the first section on the home page. Falls back gracefully on older browsers."
         },
         "transparent_header_behavior": {
           "label": "Transparent header behavior",
-          "info": "Overrides the normal sticky header setting for this homepage slideshow.",
+          "info": "Overrides the normal sticky header setting for this home page slideshow.",
           "options": {
             "none": "None",
             "always": "Always pinned"

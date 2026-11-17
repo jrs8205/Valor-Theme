@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 
-// The "Help & feedback" group is the first group in Theme settings. It shows
+// The "Help and feedback" group is the first group in Theme settings. It shows
 // the installed version and links to the feedback board with that version
 // filled in, so a merchant's report says which release they run. The version
 // is written into the text by hand, so this test makes sure a version bump
@@ -31,8 +31,8 @@ test("theme info points to the documentation and the feedback board", () => {
   assert.equal(info.theme_support_url, "https://valortheme.com/feedback");
 });
 
-test("Help & feedback is the first settings group and names the installed version", () => {
-  assert.equal(group.name, "Help & feedback");
+test("Help and feedback is the first settings group and names the installed version", () => {
+  assert.equal(group.name, "Help and feedback");
   const contents = group.settings.map((s) => s.content);
   assert.ok(
     contents.includes(`Valor ${version}`),
