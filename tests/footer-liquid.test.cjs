@@ -631,3 +631,34 @@ test("the test page's size tokens are the theme's own", () => {
     assert.equal(mirrored[1].replace(/\s+/g, " ").trim(), value.replace(/\s+/g, " ").trim(), name);
   }
 });
+
+// ---------------------------------------------------------------------------
+// The Footer's own top line
+// ---------------------------------------------------------------------------
+
+test("footer: the line above it is a setting, on by default, and a class when it is off", () => {
+  const source = read("sections", "footer.liquid");
+  const schema = JSON.parse(source.match(/{%\s*schema\s*%}([\s\S]*?){%\s*endschema\s*%}/)[1]);
+  const setting = schema.settings.find((entry) => entry.id === "show_top_line");
+  assert.ok(setting, "the Footer has a show_top_line setting");
+  assert.deepEqual([setting.type, setting.default, setting.label], ["checkbox", true, "Divider line above"]);
+  assert.ok(setting.info, "the setting says what happens under a footer bar");
+  assert.match(
+    source,
+    /{% unless section\.settings\.show_top_line %} valor-footer--no-top-line{% endunless %}/,
+    "off puts the class on the footer's root",
+  );
+  assert.match(source, /\.valor-footer--no-top-line \{\s*background-image: none;/);
+});
+
+test("footer bar: a line below merges with the line above of the section that follows", () => {
+  const css = read("assets", "footer-bar.css");
+  assert.match(
+    css,
+    /\.shopify-section:has\(\.valor-footer-bar--line-below\) \+ \.shopify-section \.valor-footer \{\s*background-image: none;/,
+  );
+  assert.match(
+    css,
+    /\.shopify-section:has\(\.valor-footer-bar--line-below\)\s*\+ \.shopify-section\s*\.valor-footer-bar--line-above\s*\.valor-footer-bar__inner \{\s*border-block-start-color: transparent;/,
+  );
+});

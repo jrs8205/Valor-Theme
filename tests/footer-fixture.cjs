@@ -292,6 +292,7 @@ function footerMarkup({
   showPolicy = true,
   legal = true,
   scheme = "scheme-1",
+  topLine = true,
 } = {}) {
   const top =
     columns.length || newsletter || social
@@ -349,7 +350,7 @@ function footerMarkup({
       : "";
   return `<div class="shopify-section shopify-section-group-footer-group"><div class="color-${scheme} valor-footer${
     headingStyle === "uppercase" ? " valor-footer--headings-uppercase" : ""
-  }${mobileColumns === "all" ? " valor-footer--fold-all" : ""}" id="footer" style="--valor-footer-padding-top: 36px; --valor-footer-padding-bottom: 36px; --valor-footer-margin-top: 0px; --valor-footer-social-size: 1;">${top}${bottom}</div></div>`;
+  }${mobileColumns === "all" ? " valor-footer--fold-all" : ""}${topLine ? "" : " valor-footer--no-top-line"}" id="footer" style="--valor-footer-padding-top: 36px; --valor-footer-padding-bottom: 36px; --valor-footer-margin-top: 0px; --valor-footer-social-size: 1;">${top}${bottom}</div></div>`;
 }
 
 // The Footer bar section's inline script (the focus of an item that one device hides).

@@ -43,6 +43,20 @@
 .valor-footer-bar--line-below .valor-footer-bar__inner {
   border-block-end: 1px solid var(--valor-border-default);
 }
+/* A bar's line below and the line above of the section that follows it
+   would lie on top of each other: two lines, in two colours when the
+   sections use different color schemes. The bar's line stays; the Footer's
+   own top line and a following bar's line above are not drawn. Their 1px of
+   room stays, so nothing moves. */
+.shopify-section:has(.valor-footer-bar--line-below) + .shopify-section .valor-footer {
+  background-image: none;
+}
+.shopify-section:has(.valor-footer-bar--line-below)
+  + .shopify-section
+  .valor-footer-bar--line-above
+  .valor-footer-bar__inner {
+  border-block-start-color: transparent;
+}
 
 /* Equal side columns keep the centre zone in the middle; a zone that is too
    narrow for its items wraps them. The centre takes at most half the row,

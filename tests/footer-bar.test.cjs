@@ -916,3 +916,110 @@ test("a change of width moves no focus that a bar's hidden item did not have", a
   await toWidth(page, 390);
   assert.equal(await barFocus(page), "before");
 });
+
+// ---------------------------------------------------------------------------
+// Lines where a bar meets what follows it
+// ---------------------------------------------------------------------------
+// The Footer draws a line above itself, and a bar can draw one below itself.
+// A bar directly above the Footer (or above another bar) would put two lines
+// on top of each other: the upper section's line below is the one that
+// stays. The Footer's own line can also be turned off in its settings.
+
+const { footerMarkup } = require("./footer-fixture.cjs");
+const CLEAR_LINE = "rgba(0, 0, 0, 0)";
+const meetingLines = (page) =>
+  page.evaluate(() => {
+    const footer = document.getElementById("footer");
+    const inner = (id) => {
+      const el = document.querySelector(`#${id} .valor-footer-bar__inner`);
+      if (!el) return null;
+      const cs = getComputedStyle(el);
+      return { above: [cs.borderTopWidth, cs.borderTopColor], below: [cs.borderBottomWidth, cs.borderBottomColor] };
+    };
+    return {
+      footerLine: footer ? getComputedStyle(footer).backgroundImage !== "none" : null,
+      footerTop: footer ? Math.round(footer.getBoundingClientRect().top * 100) / 100 : null,
+      bar: inner("bar"),
+      second: inner("bar-2"),
+      secondTop: document.getElementById("bar-2")
+        ? Math.round(document.getElementById("bar-2").getBoundingClientRect().top * 100) / 100
+        : null,
+    };
+  });
+const item = () => [textItem("a", "A")];
+
+test("a bar with a line below, directly above the footer: one line, the bar's; nothing moves", async (t) => {
+  const withLine = await meetingLines(
+    await open(browser, t, { body: barMarkup({ items: item(), lineBelow: true }) + footerMarkup() }),
+  );
+  assert.equal(withLine.footerLine, false, "the footer's own top line steps aside");
+  assert.equal(withLine.bar.below[0], "1px");
+  assert.notEqual(withLine.bar.below[1], CLEAR_LINE, "the bar's line below is drawn");
+  const without = await meetingLines(
+    await open(browser, t, { body: barMarkup({ items: item(), lineBelow: false }) + footerMarkup() }),
+  );
+  assert.equal(without.footerLine, true, "without the bar's line the footer keeps its own");
+  assert.equal(
+    withLine.footerTop,
+    without.footerTop,
+    "the footer stands where it stood: a line takes no room of its own",
+  );
+});
+
+test("the footer first and a bar below it: each keeps its own line, they do not meet", async (t) => {
+  const s = await meetingLines(
+    await open(browser, t, { body: footerMarkup() + barMarkup({ items: item(), lineAbove: true, lineBelow: true }) }),
+  );
+  assert.equal(s.footerLine, true);
+  assert.notEqual(s.bar.above[1], CLEAR_LINE);
+  assert.notEqual(s.bar.below[1], CLEAR_LINE);
+});
+
+test("two bars: the second's line above steps aside when the first has a line below, and keeps its place", async (t) => {
+  const two = (lineBelow) =>
+    barMarkup({ items: item(), lineBelow }) + barMarkup({ id: "bar-2", items: [textItem("b", "B")], lineAbove: true });
+  const meeting = await meetingLines(await open(browser, t, { body: two(true) }));
+  assert.deepEqual(meeting.second.above, ["1px", CLEAR_LINE], "still 1px tall, so nothing shifts, but not drawn");
+  assert.notEqual(meeting.bar.below[1], CLEAR_LINE);
+  const apart = await meetingLines(await open(browser, t, { body: two(false) }));
+  assert.equal(apart.second.above[0], "1px");
+  assert.notEqual(apart.second.above[1], CLEAR_LINE, "with no line below on the first bar the second draws its own");
+  assert.equal(meeting.secondTop, apart.secondTop, "the second bar stands where it stood");
+});
+
+test("a bar, the footer and a bar: only the lines that would meet are merged", async (t) => {
+  const s = await meetingLines(
+    await open(browser, t, {
+      body:
+        barMarkup({ items: item(), lineBelow: true }) +
+        footerMarkup() +
+        barMarkup({ id: "bar-2", items: [textItem("b", "B")], lineAbove: true }),
+    }),
+  );
+  assert.equal(s.footerLine, false);
+  assert.notEqual(s.second.above[1], CLEAR_LINE, "the footer has no line below, so the last bar draws its line above");
+});
+
+test("the footer's own top line can be turned off, with or without a bar above it", async (t) => {
+  for (const body of [
+    footerMarkup({ topLine: false }),
+    barMarkup({ items: item(), lineBelow: false }) + footerMarkup({ topLine: false }),
+  ]) {
+    const off = await meetingLines(await open(browser, t, { body }));
+    assert.equal(off.footerLine, false);
+  }
+  const on = await meetingLines(await open(browser, t, { body: footerMarkup() }));
+  assert.equal(on.footerLine, true, "on by default, as it always was");
+  const off = await meetingLines(await open(browser, t, { body: footerMarkup({ topLine: false }) }));
+  assert.equal(off.footerTop, on.footerTop, "turning the line off moves nothing");
+});
+
+test("a bar on another colour scheme above the footer: still one line", async (t) => {
+  const s = await meetingLines(
+    await open(browser, t, {
+      body: barMarkup({ items: item(), lineBelow: true, scheme: "scheme-3" }) + footerMarkup(),
+      css: ".color-scheme-3 { --color-background: #141414; --color-foreground: #f5f4f2; --valor-border-default: rgba(245, 244, 242, 0.24); }",
+    }),
+  );
+  assert.equal(s.footerLine, false);
+});

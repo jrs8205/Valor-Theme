@@ -50,7 +50,12 @@
 <valor-cart-drawer
   id="ValorCartDrawer"
   class="color-{{ section.settings.color_scheme }} valor-cart-drawer{% if cart == empty %} valor-cart-drawer--empty{% endif %}"
-  {% render 'button-colors', background: section.settings.button_background_color, text: section.settings.button_text_color, border: section.settings.button_border_color, attribute: true %}
+  {% render 'button-colors',
+    background: section.settings.button_background_color,
+    text: section.settings.button_text_color,
+    border: section.settings.button_border_color,
+    attribute: true
+  %}
   role="dialog"
   aria-modal="true"
   aria-labelledby="ValorCartDrawerTitle"
@@ -275,11 +280,11 @@
   .valor-cart-drawer[data-open] .valor-cart-drawer__inner {
     transform: translateX(0);
   }
-  [dir="rtl"] .valor-cart-drawer__inner {
+  [dir='rtl'] .valor-cart-drawer__inner {
     transform: translateX(-100%);
     box-shadow: 4px 0 24px rgba(0, 0, 0, 0.1);
   }
-  [dir="rtl"] .valor-cart-drawer[data-open] .valor-cart-drawer__inner {
+  [dir='rtl'] .valor-cart-drawer[data-open] .valor-cart-drawer__inner {
     transform: translateX(0);
   }
   @media (prefers-reduced-motion: reduce) {
@@ -666,6 +671,10 @@
   "name": "t:labels.cart_drawer",
   "settings": [
     {
+      "type": "paragraph",
+      "content": "The cart drawer slides in from the side when a shopper adds a product or opens the cart. It is part of every page, which is why it is listed here and not in a template. The color scheme and button colors below apply to the drawer only."
+    },
+    {
       "type": "color_scheme",
       "id": "color_scheme",
       "label": "t:labels.color_scheme",
@@ -689,7 +698,7 @@
     },
     {
       "type": "paragraph",
-      "content": "Cart drawer options are configured in Theme settings → Cart."
+      "content": "To turn the drawer on or off, or to show the discount code and order note in it, go to Theme settings > Cart."
     }
   ],
   "enabled_on": {
