@@ -1,8 +1,8 @@
-/* Valor Predictive Search styles
+/* Search suggestions
  *
- * Mirrors Dawn's pattern: panel lives INSIDE the form as a sibling of the
- * input field. Visibility toggled via [data-open] / [data-loading] attributes
- * on the <valor-predictive-search> custom element host.
+ * The panel lives inside the search form, under the input. What shows is
+ * decided by the data-state attribute that predictive-search.js keeps on
+ * <valor-predictive-search>: idle | loading | results | empty.
  */
 
 /* Custom element behaves transparently in layout */
@@ -12,7 +12,7 @@ valor-predictive-search {
   width: 100%;
 }
 
-/* Panel — INSIDE the form, hidden by default, shown on open/loading */
+/* Panel — hidden while idle (and before the script runs) */
 .valor-psearch__panel {
   display: none;
   position: relative;
@@ -24,8 +24,9 @@ valor-predictive-search {
   border-top: 1px solid var(--valor-border-strong);
 }
 
-valor-predictive-search[open] .valor-psearch__panel,
-valor-predictive-search[loading] .valor-psearch__panel {
+valor-predictive-search[data-state="loading"] .valor-psearch__panel,
+valor-predictive-search[data-state="results"] .valor-psearch__panel,
+valor-predictive-search[data-state="empty"] .valor-psearch__panel {
   display: block;
 }
 
@@ -35,10 +36,12 @@ valor-predictive-search[loading] .valor-psearch__panel {
   justify-content: center;
   padding: 1.5rem;
 }
-valor-predictive-search[loading] .valor-psearch__loading {
+/* The spinner shows for a first search. Once there are results they stay in
+   place, dimmed, while the next ones load, so the panel does not jump. */
+valor-predictive-search[data-state="loading"]:not([data-has-results]) .valor-psearch__loading {
   display: flex;
 }
-valor-predictive-search[loading] .valor-psearch__results {
+valor-predictive-search[data-state="loading"] .valor-psearch__results {
   opacity: 0.5;
 }
 .valor-psearch__spinner {

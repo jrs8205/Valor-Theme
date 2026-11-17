@@ -1,4 +1,17 @@
 {% comment %}theme-check-disable ImgLazyLoading{% endcomment %}
+{%- comment -%}
+  What the header's and the search page's search forms show under the input
+  while the shopper types. assets/predictive-search.js requests this section
+  from Shopify's Predictive Search API and renders it into the form's panel.
+
+  A page can hold more than one search form, so the listbox carries no id of
+  its own and the option ids are only unique within this response: the
+  script prefixes them with the form's input id when it renders them.
+
+  For the script:
+    data-suggestion-count    how many suggestions the listbox holds
+    data-suggestion-summary  the sentence announced to screen readers
+{%- endcomment -%}
 {%- if predictive_search.performed -%}
   {%- liquid
     assign products = predictive_search.resources.products
@@ -10,10 +23,9 @@
   -%}
 
   <div
-    id="predictive-search-results"
     class="valor-psearch__results"
     role="listbox"
-    data-total-results="{{ total_results }}"
+    data-suggestion-count="{{ total_results }}"
   >
     {%- if total_results == 0 -%}
       <p class="valor-psearch__empty">
@@ -26,7 +38,7 @@
           <ul class="valor-psearch__list" role="group" aria-label="{{ 'general.search.suggestions' | t }}">
             {%- for query in queries -%}
               <li
-                id="predictive-search-option-query-{{ forloop.index }}"
+                id="ValorSuggestion-query-{{ forloop.index }}"
                 class="valor-psearch__item-wrap"
                 role="option"
                 aria-selected="false"
@@ -46,7 +58,7 @@
           <ul class="valor-psearch__list" role="group" aria-label="{{ 'general.search.products' | t }}">
             {%- for product in products -%}
               <li
-                id="predictive-search-option-product-{{ forloop.index }}"
+                id="ValorSuggestion-product-{{ forloop.index }}"
                 class="valor-psearch__item-wrap"
                 role="option"
                 aria-selected="false"
@@ -75,7 +87,10 @@
                         {%- assign from_price = product.price_min | money -%}
                         {{ 'general.search.from_price_html' | t: price: from_price }}
                       {%- elsif product.compare_at_price > product.price -%}
-                        <span class="valor-psearch__price-current"><span class="visually-hidden">{{ 'product.sale_price' | t }}</span>{{ product.price | money }}</span>
+                        <span class="valor-psearch__price-current"
+                          ><span class="visually-hidden">{{ 'product.sale_price' | t }}</span>
+                          {{- product.price | money -}}
+                        </span>
                         {%- render 'price-compare-label', visually_hidden: true -%}
                         <s class="valor-psearch__price-compare">{{ product.compare_at_price | money }}</s>
                       {%- else -%}
@@ -96,7 +111,7 @@
           <ul class="valor-psearch__list" role="group" aria-label="{{ 'general.search.collections' | t }}">
             {%- for collection in collections -%}
               <li
-                id="predictive-search-option-collection-{{ forloop.index }}"
+                id="ValorSuggestion-collection-{{ forloop.index }}"
                 class="valor-psearch__item-wrap"
                 role="option"
                 aria-selected="false"
@@ -116,7 +131,7 @@
           <ul class="valor-psearch__list" role="group" aria-label="{{ 'general.search.pages_and_articles' | t }}">
             {%- for page in pages -%}
               <li
-                id="predictive-search-option-page-{{ forloop.index }}"
+                id="ValorSuggestion-page-{{ forloop.index }}"
                 class="valor-psearch__item-wrap"
                 role="option"
                 aria-selected="false"
@@ -128,7 +143,7 @@
             {%- endfor -%}
             {%- for article in articles -%}
               <li
-                id="predictive-search-option-article-{{ forloop.index }}"
+                id="ValorSuggestion-article-{{ forloop.index }}"
                 class="valor-psearch__item-wrap"
                 role="option"
                 aria-selected="false"
@@ -146,13 +161,13 @@
     <div class="valor-psearch__view-all-wrap">
       <button
         type="submit"
-        id="predictive-search-option-search-keywords"
+        id="ValorSuggestion-all"
         class="valor-psearch__view-all"
         tabindex="-1"
         role="option"
         aria-selected="false"
       >
-        <span data-predictive-search-search-for-text>
+        <span>
           {{- 'general.search.view_all_for_html' | t: terms: predictive_search.terms -}}
         </span>
         <span class="valor-psearch__view-all-arrow" aria-hidden="true">→</span>
@@ -160,7 +175,7 @@
     </div>
   </div>
 
-  <span class="visually-hidden" data-predictive-search-live-region-count-value>
+  <span class="visually-hidden" data-suggestion-summary>
     {%- liquid
       if total_results == 0
         echo 'general.search.no_results_html' | t: terms: predictive_search.terms

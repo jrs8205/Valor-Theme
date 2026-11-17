@@ -44,7 +44,7 @@ function results(titles) {
       (
         title,
         i,
-      ) => `<li id="predictive-search-option-product-${i + 1}" class="valor-psearch__item-wrap" role="option" aria-selected="false">
+      ) => `<li id="ValorSuggestion-product-${i + 1}" class="valor-psearch__item-wrap" role="option" aria-selected="false">
         <a href="#" class="valor-psearch__item valor-psearch__item--product" tabindex="-1">
           <img class="valor-psearch__image" src="${PIXEL}" alt="" width="60" height="60">
           <span class="valor-psearch__product-info">
@@ -55,7 +55,7 @@ function results(titles) {
       </li>`,
     )
     .join("");
-  return `<div id="predictive-search-results" class="valor-psearch__results" role="listbox">
+  return `<div class="valor-psearch__results" role="listbox" data-suggestion-count="5">
     <div class="valor-psearch__group">
       <h3 class="valor-psearch__heading">Products</h3>
       <ul class="valor-psearch__list" role="group">${items}</ul>
@@ -69,7 +69,7 @@ function results(titles) {
       </ul>
     </div>
     <div class="valor-psearch__view-all-wrap">
-      <button type="submit" id="predictive-search-option-search-keywords" class="valor-psearch__view-all" tabindex="-1" role="option" aria-selected="false">
+      <button type="submit" id="ValorSuggestion-all" class="valor-psearch__view-all" tabindex="-1" role="option" aria-selected="false">
         <span>View all results for <strong>top</strong></span>
         <span class="valor-psearch__view-all-arrow" aria-hidden="true">→</span>
       </button>
@@ -89,10 +89,10 @@ function markup({ predictive = true, open = true, titles = TITLES, dir = "ltr", 
       <button type="reset" class="valor-search-modal__reset" aria-label="Clear search term">${ICON}</button>
     </div>`;
   const form = predictive
-    ? `<valor-predictive-search class="valor-psearch"${open ? " open" : ""}>
+    ? `<valor-predictive-search class="valor-psearch" data-state="${open ? "results" : "idle"}"${open ? " data-has-results" : ""}>
         <form action="/search" method="get" role="search" class="valor-search-modal__form">
           ${field}
-          <div class="valor-psearch__panel" data-predictive-search aria-live="polite">${open ? results(titles) : ""}</div>
+          <div class="valor-psearch__panel" data-suggestion-panel><div data-suggestion-results>${open ? results(titles) : ""}</div></div>
         </form>
       </valor-predictive-search>`
     : `<form action="/search" method="get" role="search" class="valor-search-modal__form">${field}</form>`;

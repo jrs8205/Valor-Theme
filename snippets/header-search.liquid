@@ -29,7 +29,12 @@
 >
   <div class="valor-search-modal__inner">
     {%- if predictive_enabled -%}
-      <valor-predictive-search class="valor-psearch" data-loading-text="{{ 'accessibility.loading' | t }}">
+      <valor-predictive-search
+        class="valor-psearch"
+        data-suggest-url="{{ routes.predictive_search_url }}"
+        data-section-id="predictive-search"
+        data-loading-text="{{ 'accessibility.loading' | t }}"
+      >
         <form action="{{ routes.search_url }}" method="get" role="search" class="valor-search-modal__form">
           <div class="valor-search-modal__field">
             <label for="{{ input_id }}" class="visually-hidden">{{ 'general.search.search' | t }}</label>
@@ -45,10 +50,9 @@
               placeholder="{{ 'general.search.placeholder' | t }}"
               role="combobox"
               aria-expanded="false"
-              aria-controls="predictive-search-results"
+              aria-controls="{{ input_id }}-suggestions"
               aria-haspopup="listbox"
               aria-autocomplete="list"
-              aria-owns="predictive-search-results"
               autocomplete="off"
               autocorrect="off"
               autocapitalize="off"
@@ -65,13 +69,19 @@
             </button>
           </div>
 
-          {%- comment -%} Panel inside form, after .field — Dawn pattern {%- endcomment -%}
-          <div class="valor-psearch__panel" data-predictive-search aria-live="polite">
+          {%- comment -%}
+            The suggestions panel sits inside the form, so its "search for"
+            option is the form's own submit button. predictive-search.js
+            renders the predictive-search section into the results element
+            and announces it through the status element.
+          {%- endcomment -%}
+          <div class="valor-psearch__panel" data-suggestion-panel>
             <div class="valor-psearch__loading" aria-hidden="true">
               <span class="valor-psearch__spinner"></span>
             </div>
+            <div data-suggestion-results></div>
           </div>
-          <span class="visually-hidden" data-predictive-search-status role="status" aria-live="polite"></span>
+          <span class="visually-hidden" data-suggestion-status role="status" aria-live="polite"></span>
         </form>
       </valor-predictive-search>
     {%- else -%}

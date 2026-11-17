@@ -120,10 +120,6 @@
     {%- endif -%}
 
     {%- if settings.enable_predictive_search -%}
-      <script>
-        window.routes = window.routes || {};
-        window.routes.predictive_search_url = {{ routes.predictive_search_url | json }};
-      </script>
       <script src="{{ 'predictive-search.js' | asset_url }}" defer></script>
     {%- endif -%}
 

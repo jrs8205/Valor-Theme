@@ -139,7 +139,7 @@
       When predictive search is enabled in theme settings, we wrap
       the form in a <valor-predictive-search> custom element that
       listens for input on the search field and renders live
-      suggestions into [data-predictive-search]. Same component as
+      suggestions into [data-suggestion-results]. Same component as
       the header search modal — see snippets/header-search.liquid.
 
       The reset link (× icon) navigates back to the clean search
@@ -156,6 +156,8 @@
     {%- if predictive_enabled -%}
       <valor-predictive-search
         class="valor-psearch valor-search__predictive"
+        data-suggest-url="{{ routes.predictive_search_url }}"
+        data-section-id="predictive-search"
         data-loading-text="{{ 'accessibility.loading' | t }}"
       >
     {%- endif -%}
@@ -181,8 +183,7 @@
           {% if predictive_enabled %}
             role="combobox"
             aria-expanded="false"
-            aria-owns="predictive-search-results"
-            aria-controls="predictive-search-results"
+            aria-controls="SearchInput-suggestions"
             aria-haspopup="listbox"
             aria-autocomplete="list"
           {% endif %}
@@ -192,9 +193,6 @@
           spellcheck="false"
           aria-label="{{ 'search.placeholder' | t }}"
         >
-        {%- if predictive_enabled -%}
-          <span class="valor-predictive-search-status visually-hidden" role="status" aria-hidden="true"></span>
-        {%- endif -%}
         <a
           href="{{ routes.search_url }}"
           class="valor-search__reset"
@@ -241,17 +239,18 @@
 
       {%- if predictive_enabled -%}
         {%- comment -%}
-          Predictive results panel. The <valor-predictive-search>
-          element fetches /search/suggest.json on input and replaces
-          this panel's contents with the response. data-live-region
-          updates announce result counts to screen readers.
+          Suggestions panel. The <valor-predictive-search> element
+          requests the predictive-search section for the typed term and
+          renders it into the results element; the status element
+          announces the result count to screen readers.
         {%- endcomment -%}
-        <div class="valor-psearch__panel" data-predictive-search aria-live="polite">
+        <div class="valor-psearch__panel" data-suggestion-panel>
           <div class="valor-psearch__loading" aria-hidden="true">
             <span class="valor-psearch__spinner"></span>
           </div>
+          <div data-suggestion-results></div>
         </div>
-        <span class="visually-hidden" data-predictive-search-status role="status" aria-live="polite"></span>
+        <span class="visually-hidden" data-suggestion-status role="status" aria-live="polite"></span>
       {%- endif -%}
     </form>
 
