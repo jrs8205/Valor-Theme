@@ -546,7 +546,9 @@ class ValorProductMedia extends HTMLElement {
     } else if (player.tagName === "MODEL-VIEWER") {
       if (item._modelControls) {
         if (typeof item._modelControls.play === "function") item._modelControls.play();
-      } else if (!kept) {
+      } else if (!item._modelControlsLoading) {
+        // No controls yet and none on their way: the first visit, or a visit
+        // after a load that failed. A kept viewer can still get its controls.
         this.loadModelControls(item, player);
       }
     }
@@ -589,19 +591,29 @@ class ValorProductMedia extends HTMLElement {
   // Shopify's viewer controls (zoom, fullscreen) for a 3D model.
   loadModelControls(item, viewer) {
     if (!window.Shopify || typeof window.Shopify.loadFeatures !== "function") return;
+    // One request at a time per model. The mark comes off when the request
+    // ends, whichever way, so a failed one can be tried again on a later visit.
+    item._modelControlsLoading = true;
     window.Shopify.loadFeatures([
       {
         name: "model-viewer-ui",
         version: "1.0",
         onLoad: function (errors) {
-          if (errors) return;
+          if (errors) {
+            item._modelControlsLoading = false;
+            return;
+          }
           // The constructor can arrive a moment after the feature reports
           // loaded, so look for it a few times before giving up. The model
           // itself works without the controls.
           let tries = 0;
           const attach = function () {
-            if (!viewer.isConnected) return;
+            if (!viewer.isConnected) {
+              item._modelControlsLoading = false;
+              return;
+            }
             if (window.Shopify.ModelViewerUI) {
+              item._modelControlsLoading = false;
               // New controls start paused, behind a control of their own,
               // and building them moves the viewer into a container, which
               // drops keyboard focus to the page. The shopper has already
@@ -615,9 +627,15 @@ class ValorProductMedia extends HTMLElement {
               const controls = new window.Shopify.ModelViewerUI(viewer);
               item._modelControls = controls;
               if (item.hasAttribute("data-media-live")) {
+                // play() focuses the viewer the plain way, which scrolls it
+                // into view: the shopper may have scrolled on while the
+                // controls loaded, so the page goes back to where they are.
+                const left = window.scrollX;
+                const top = window.scrollY;
                 if (typeof controls.play === "function") controls.play();
                 else viewer.focus({ preventScroll: true });
                 if (elsewhere && elsewhere.isConnected) elsewhere.focus({ preventScroll: true });
+                if (window.scrollX !== left || window.scrollY !== top) window.scrollTo(left, top);
               } else if (typeof controls.pause === "function") {
                 // The shopper left while the controls loaded.
                 controls.pause();
@@ -625,6 +643,8 @@ class ValorProductMedia extends HTMLElement {
             } else if (tries < 20) {
               tries += 1;
               window.setTimeout(attach, 100);
+            } else {
+              item._modelControlsLoading = false;
             }
           };
           attach();

@@ -251,10 +251,15 @@
       if (window.valorFooterBarFocus) return;
       window.valorFooterBarFocus = true;
 
-      var CONTROLS = 'a[href], button, input, select, textarea, [tabindex]';
+      var CONTROLS = 'a[href], button, input, select, textarea, summary, [tabindex]';
       var focused = null; // the bar's control a new layout took the focus from
 
       function shows(element) {
+        // What a closed <details> holds (the list of a country or language
+        // selector) keeps its boxes but is not there to be used; the
+        // <summary> that opens it is.
+        var closed = element.closest('details:not([open])');
+        if (closed && !(element.tagName === 'SUMMARY' && element.parentNode === closed)) return false;
         return element.getClientRects().length > 0 && getComputedStyle(element).visibility !== 'hidden';
       }
 

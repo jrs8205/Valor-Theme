@@ -47,15 +47,36 @@
    would lie on top of each other: two lines, in two colours when the
    sections use different color schemes. The bar's line stays; the Footer's
    own top line and a following bar's line above are not drawn. Their 1px of
-   room stays, so nothing moves. */
-.shopify-section:has(.valor-footer-bar--line-below) + .shopify-section .valor-footer {
-  background-image: none;
+   room stays, so nothing moves.
+
+   Only a bar that is drawn can stand in for the line under it: a bar with
+   nothing for this device (no items at all, or only items for the other
+   device) is hidden further down, and the section under it keeps its line. */
+@media (min-width: 750px) {
+  .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-desktop))
+    + .shopify-section
+    .valor-footer {
+    background-image: none;
+  }
+  .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-desktop))
+    + .shopify-section
+    .valor-footer-bar--line-above
+    .valor-footer-bar__inner {
+    border-block-start-color: transparent;
+  }
 }
-.shopify-section:has(.valor-footer-bar--line-below)
-  + .shopify-section
-  .valor-footer-bar--line-above
-  .valor-footer-bar__inner {
-  border-block-start-color: transparent;
+@media not all and (min-width: 750px) {
+  .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-phone))
+    + .shopify-section
+    .valor-footer {
+    background-image: none;
+  }
+  .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-phone))
+    + .shopify-section
+    .valor-footer-bar--line-above
+    .valor-footer-bar__inner {
+    border-block-start-color: transparent;
+  }
 }
 
 /* Equal side columns keep the centre zone in the middle; a zone that is too

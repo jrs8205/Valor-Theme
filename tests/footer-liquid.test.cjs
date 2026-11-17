@@ -653,12 +653,22 @@ test("footer: the line above it is a setting, on by default, and a class when it
 
 test("footer bar: a line below merges with the line above of the section that follows", () => {
   const css = read("assets", "footer-bar.css");
-  assert.match(
-    css,
-    /\.shopify-section:has\(\.valor-footer-bar--line-below\) \+ \.shopify-section \.valor-footer \{\s*background-image: none;/,
-  );
-  assert.match(
-    css,
-    /\.shopify-section:has\(\.valor-footer-bar--line-below\)\s*\+ \.shopify-section\s*\.valor-footer-bar--line-above\s*\.valor-footer-bar__inner \{\s*border-block-start-color: transparent;/,
-  );
+  // Only a bar that is drawn at that width stands in for the line under it:
+  // a bar with nothing for the device is hidden there (--no-desktop, --no-phone).
+  for (const hidden of ["no-desktop", "no-phone"]) {
+    const bar = `\\.shopify-section:has\\(\\.valor-footer-bar--line-below:not\\(\\.valor-footer-bar--${hidden}\\)\\)`;
+    assert.match(
+      css,
+      new RegExp(`${bar}\\s*\\+ \\.shopify-section\\s*\\.valor-footer \\{\\s*background-image: none;`),
+      hidden,
+    );
+    assert.match(
+      css,
+      new RegExp(
+        `${bar}\\s*\\+ \\.shopify-section\\s*\\.valor-footer-bar--line-above\\s*\\.valor-footer-bar__inner \\{\\s*border-block-start-color: transparent;`,
+      ),
+      hidden,
+    );
+  }
+  assert.doesNotMatch(css, /:has\(\.valor-footer-bar--line-below\)/, "no merge that ignores whether the bar is drawn");
 });

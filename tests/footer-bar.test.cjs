@@ -1023,3 +1023,100 @@ test("a bar on another colour scheme above the footer: still one line", async (t
   );
   assert.equal(s.footerLine, false);
 });
+
+// ---------------------------------------------------------------------------
+// Round 4
+// ---------------------------------------------------------------------------
+
+test("a hidden item with the focus hands it to a closed country selector's own control, not to what the selector hides", async (t) => {
+  // The selector after the hidden item: the next control that shows is its summary.
+  let page = await open(browser, t, {
+    scripts: barScript() + selectorScripts(),
+    body: barMarkup({
+      items: [
+        menuItem("first", ["One"], { position: "left" }),
+        menuItem("wide", ["Wide a"], { visibility: "desktop" }),
+        countryItem("c", { position: "right" }),
+      ],
+    }),
+  });
+  await page.focus("#wide a");
+  await toWidth(page, 390);
+  assert.equal(await page.evaluate(() => document.activeElement.tagName), "SUMMARY");
+  assert.equal(await barFocus(page), "c Finland (EUR \u20ac)");
+  assert.deepEqual(page.errors, []);
+
+  // The selector before the hidden item, which is the footer's last control:
+  // the one before it is the summary, not the last option in the closed list.
+  page = await open(browser, t, {
+    scripts: barScript() + selectorScripts(),
+    body: barMarkup({
+      items: [
+        countryItem("c", { position: "left" }),
+        menuItem("wide", ["Wide a"], { visibility: "desktop", position: "right" }),
+      ],
+    }),
+  });
+  await page.focus("#wide a");
+  await toWidth(page, 390);
+  assert.equal(await page.evaluate(() => document.activeElement.tagName), "SUMMARY");
+});
+
+test("with the selector's list open, the options in it are controls that show", async (t) => {
+  const page = await open(browser, t, {
+    scripts: barScript() + selectorScripts(),
+    body: barMarkup({
+      items: [
+        countryItem("c", { position: "left" }),
+        menuItem("wide", ["Wide a"], { visibility: "desktop", position: "right" }),
+      ],
+    }),
+  });
+  await page.click("#c .valor-localization__select");
+  await page.evaluate(() => document.querySelector("#wide a").focus());
+  // Focus left the picker for another control, which closes the list; open it again without moving the focus.
+  await page.evaluate(() => {
+    document.querySelector("#c details").open = true;
+  });
+  await toWidth(page, 390);
+  assert.equal(
+    await page.evaluate(() => document.activeElement.id),
+    "FooterBarCountry-c-DE",
+    "the control just before the hidden link",
+  );
+});
+
+for (const [name, visibility, hiddenAt, shownAt] of [
+  ["only desktop items", "desktop", 390, 1440],
+  ["only phone items", "phone", 1440, 390],
+]) {
+  test(`a bar with ${name} and a line below merges lines only where the bar is drawn`, async (t) => {
+    const body =
+      barMarkup({ items: [textItem("a", "A", { visibility })], lineBelow: true }) +
+      footerMarkup() +
+      barMarkup({ id: "bar-2", items: [textItem("b", "B")], lineAbove: true });
+    const hidden = await meetingLines(await open(browser, t, { width: hiddenAt, body }));
+    assert.equal(hidden.footerLine, true, `${hiddenAt}px: the bar is not drawn, so the footer keeps its own line`);
+    const shown = await meetingLines(await open(browser, t, { width: shownAt, body }));
+    assert.equal(shown.footerLine, false, `${shownAt}px: the bar's line below stands in for it`);
+  });
+
+  test(`two bars, the first with ${name}: the second keeps its line above where the first is not drawn`, async (t) => {
+    const body =
+      barMarkup({ items: [textItem("a", "A", { visibility })], lineBelow: true }) +
+      barMarkup({ id: "bar-2", items: [textItem("b", "B")], lineAbove: true });
+    const hidden = await meetingLines(await open(browser, t, { width: hiddenAt, body }));
+    assert.notEqual(hidden.second.above[1], CLEAR_LINE, `${hiddenAt}px`);
+    const shown = await meetingLines(await open(browser, t, { width: shownAt, body }));
+    assert.equal(shown.second.above[1], CLEAR_LINE, `${shownAt}px`);
+  });
+}
+
+test("an empty bar with a line below takes no line away from the footer under it", async (t) => {
+  for (const width of [1440, 390]) {
+    const s = await meetingLines(
+      await open(browser, t, { width, body: barMarkup({ items: [], lineBelow: true }) + footerMarkup() }),
+    );
+    assert.equal(s.footerLine, true, `${width}px`);
+  }
+});

@@ -58,6 +58,7 @@ function markup({
   arrows = true,
   thumbnails = true,
   aspect = "portrait",
+  below = "",
 }) {
   const main = items
     .map((item, i) => {
@@ -165,6 +166,7 @@ function markup({
         ${thumbnails ? `<div class="valor-product-media__thumbs-wrap"><div class="valor-product-media__thumbs" data-thumbs-track>${thumbs}</div></div>` : ""}
       </valor-product-media>
     </div>
+    ${below}
     <script>${script}</script>
   </body></html>`;
 }
@@ -696,4 +698,77 @@ test("controls that arrive while the shopper is on the model but has moved the f
     "101",
     "and the focus is back where the shopper had put it",
   );
+});
+
+// --- Round 4 ---------------------------------------------------------------
+
+// Makes the viewer controls' loading wait for the test, and lets it fail.
+const controlLoading = (page) =>
+  page.evaluate(() => {
+    const load = window.Shopify.loadFeatures;
+    window.__loads = [];
+    window.Shopify.loadFeatures = (list) => {
+      if (list[0].name !== "model-viewer-ui") return load(list);
+      window.__features.push("model-viewer-ui");
+      window.__loads.push(list[0].onLoad);
+    };
+    window.__finishLoading = (errors) => window.__loads.shift()(errors);
+  });
+
+test("a 3D model whose controls failed to load asks for them again on the next visit", async (t) => {
+  const page = await open(t, { items: [{ type: "model" }, { type: "image" }] }, { width: 390 });
+  await controlLoading(page);
+  await page.click(poster(0));
+  await page.evaluate(() => window.__finishLoading([{ name: "model-viewer-ui", message: "network" }]));
+  assert.equal(await page.evaluate(() => window.__modelUi), 0, "the first load failed");
+  assert.deepEqual((await state(page)).live, ["main:0"], "the model itself is still shown");
+  await page.click(thumb(1));
+  await page.click(thumb(0));
+  await page.click(poster(0));
+  assert.equal(
+    await page.evaluate(() => window.__features.filter((name) => name === "model-viewer-ui").length),
+    2,
+    "the controls are asked for again",
+  );
+  await page.evaluate(() => window.__finishLoading());
+  assert.equal(await page.evaluate(() => window.__modelUi), 1);
+  assert.equal((await state(page)).modelViewers, 1, "for the viewer that was kept");
+  assert.deepEqual(await page.evaluate(() => window.__modelCalls), ["play"]);
+});
+
+test("controls that are still on their way are not asked for a second time", async (t) => {
+  const page = await open(t, { items: [{ type: "model" }, { type: "image" }] }, { width: 390 });
+  await controlLoading(page);
+  await page.click(poster(0));
+  await page.click(thumb(1));
+  await page.click(thumb(0));
+  await page.click(poster(0));
+  assert.equal(
+    await page.evaluate(() => window.__features.filter((name) => name === "model-viewer-ui").length),
+    1,
+    "one request is out, and enough",
+  );
+  await page.evaluate(() => window.__finishLoading());
+  assert.equal(await page.evaluate(() => window.__modelUi), 1);
+  assert.deepEqual(await page.evaluate(() => window.__modelCalls), ["play"], "the shopper is on the model again");
+});
+
+test("controls that arrive after the shopper has scrolled on and is typing elsewhere leave the page where it is", async (t) => {
+  const page = await open(
+    t,
+    {
+      items: [{ type: "model" }, { type: "image" }],
+      below: '<div style="height: 3000px"></div><input id="far" aria-label="Email"><div style="height: 400px"></div>',
+    },
+    { width: 390 },
+  );
+  await controlLoading(page);
+  await page.click(poster(0));
+  await page.locator("#far").focus();
+  const before = await page.evaluate(() => window.scrollY);
+  assert.ok(before > 1000, `the page is scrolled down to the field (${before})`);
+  await page.evaluate(() => window.__finishLoading());
+  assert.equal(await page.evaluate(() => window.__modelUi), 1);
+  assert.equal(await page.evaluate(() => document.activeElement.id), "far", "the focus is still in the field");
+  assert.equal(await page.evaluate(() => window.scrollY), before, "and the page has not jumped back to the model");
 });
