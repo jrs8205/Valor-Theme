@@ -38,7 +38,12 @@
       <h2 class="visually-hidden">{{ 'templates.contact.form.title' | t }}</h2>
     {%- endif -%}
 
-    {%- form 'contact', id: 'ContactForm', class: 'valor-contact-form__form' -%}
+    {%- comment -%}
+      Every id starts with the form's id, which carries the section's id: the
+      section can be on a page more than once.
+    {%- endcomment -%}
+    {%- assign form_id = 'ContactForm-' | append: section.id -%}
+    {%- form 'contact', id: form_id, class: 'valor-contact-form__form' -%}
       {%- if form.posted_successfully? -%}
         <div
           class="valor-contact-form__message valor-contact-form__message--success"
@@ -46,18 +51,7 @@
           tabindex="-1"
           autofocus
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M20 6 9 17l-5-5"/>
-          </svg>
+          {%- render 'contact-form-icon', icon: 'success' -%}
           <span>{{ 'templates.contact.form.post_success' | t }}</span>
         </div>
       {%- elsif form.errors -%}
@@ -67,26 +61,13 @@
           tabindex="-1"
           autofocus
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <circle cx="12" cy="12" r="10"/>
-            <line x1="12" y1="8" x2="12" y2="12"/>
-            <line x1="12" y1="16" x2="12.01" y2="16"/>
-          </svg>
+          {%- render 'contact-form-icon', icon: 'error' -%}
           <div>
             <strong>{{ 'templates.contact.form.error_heading' | t }}</strong>
             <ul class="valor-contact-form__error-list">
               {%- for field in form.errors -%}
                 <li>
-                  <a href="#ContactForm-{{ field }}">
+                  <a href="#{{ form_id }}-{{ field }}">
                     {{ form.errors.translated_fields[field] | capitalize }}
                     {{ form.errors.messages[field] }}
                   </a>
@@ -97,93 +78,64 @@
         </div>
       {%- endif -%}
 
+      {%- liquid
+        # A signed-in customer's details fill the fields they have not typed in yet.
+        assign name_label = 'templates.contact.form.name' | t
+        assign phone_label = 'templates.contact.form.phone' | t
+        assign comment_label = 'templates.contact.form.comment' | t
+        assign email_label = 'templates.contact.form.email' | t
+        assign name_field = 'contact[' | append: name_label | append: ']'
+        assign phone_field = 'contact[' | append: phone_label | append: ']'
+        assign comment_field = 'contact[' | append: comment_label | append: ']'
+        assign name_value = form.name | default: customer.name
+        assign email_value = form.email | default: customer.email
+        assign phone_value = form.phone | default: customer.phone
+      -%}
+
       <div class="valor-contact-form__row">
-        <div class="valor-contact-form__field">
-          <label class="valor-contact-form__label" for="ContactForm-name">
-            {{- 'templates.contact.form.name' | t -}}
-          </label>
-          <input
-            type="text"
-            id="ContactForm-name"
-            class="valor-contact-form__input"
-            name="contact[{{ 'templates.contact.form.name' | t }}]"
-            autocomplete="name"
-            value="{% if form.name %}{{ form.name | escape }}{% elsif customer %}{{ customer.name | escape }}{% endif %}"
-          >
-        </div>
-
-        <div class="valor-contact-form__field{% if form.errors contains 'email' %} valor-contact-form__field--error{% endif %}">
-          <label class="valor-contact-form__label" for="ContactForm-email">
-            {{- 'templates.contact.form.email' | t }}
-            <span aria-hidden="true">*</span>
-          </label>
-          <input
-            type="email"
-            id="ContactForm-email"
-            class="valor-contact-form__input"
-            name="contact[email]"
-            autocomplete="email"
-            spellcheck="false"
-            autocapitalize="off"
-            value="{% if form.email %}{{ form.email | escape }}{% elsif customer %}{{ customer.email | escape }}{% endif %}"
-            aria-required="true"
-            {% if form.errors contains 'email' %}
-              aria-invalid="true" aria-describedby="ContactForm-email-error"
-            {% endif %}
-            required
-          >
-          {%- if form.errors contains 'email' -%}
-            <small class="valor-contact-form__field-error" id="ContactForm-email-error">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <circle cx="12" cy="12" r="10"/>
-                <line x1="12" y1="8" x2="12" y2="12"/>
-                <line x1="12" y1="16" x2="12.01" y2="16"/>
-              </svg>
-              <span class="visually-hidden">{{ 'accessibility.error' | t }}</span>
-              <span>
-                {{- form.errors.translated_fields.email | capitalize }}
-                {{ form.errors.messages.email -}}
-              </span>
-            </small>
-          {%- endif -%}
-        </div>
+        {%- render 'contact-field',
+          form: form,
+          form_id: form_id,
+          field: 'name',
+          label: name_label,
+          name: name_field,
+          value: name_value,
+          autocomplete: 'name'
+        -%}
+        {%- render 'contact-field',
+          form: form,
+          form_id: form_id,
+          field: 'email',
+          type: 'email',
+          label: email_label,
+          name: 'contact[email]',
+          value: email_value,
+          autocomplete: 'email',
+          required: true
+        -%}
       </div>
 
-      <div class="valor-contact-form__field">
-        <label class="valor-contact-form__label" for="ContactForm-phone">
-          {{- 'templates.contact.form.phone' | t -}}
-        </label>
-        <input
-          type="tel"
-          id="ContactForm-phone"
-          class="valor-contact-form__input"
-          name="contact[{{ 'templates.contact.form.phone' | t }}]"
-          autocomplete="tel"
-          pattern="[0-9\-\+\s\(\)]*"
-          value="{% if form.phone %}{{ form.phone | escape }}{% elsif customer %}{{ customer.phone | escape }}{% endif %}"
-        >
-      </div>
+      {%- render 'contact-field',
+        form: form,
+        form_id: form_id,
+        field: 'phone',
+        type: 'tel',
+        label: phone_label,
+        name: phone_field,
+        value: phone_value,
+        autocomplete: 'tel',
+        pattern: '[0-9\-\+\s\(\)]*'
+      -%}
 
-      <div class="valor-contact-form__field">
-        <label class="valor-contact-form__label" for="ContactForm-body">
-          {{- 'templates.contact.form.comment' | t -}}
-        </label>
-        <textarea
-          rows="8"
-          id="ContactForm-body"
-          class="valor-contact-form__textarea"
-          name="contact[{{ 'templates.contact.form.comment' | t }}]"
-        >{{ form.body | escape }}</textarea>
-      </div>
+      {%- render 'contact-field',
+        form: form,
+        form_id: form_id,
+        field: 'body',
+        type: 'textarea',
+        label: comment_label,
+        name: comment_field,
+        value: form.body
+      -%}
 
       <div class="valor-contact-form__submit-wrap">
         <button type="submit" class="valor-button valor-button--primary">

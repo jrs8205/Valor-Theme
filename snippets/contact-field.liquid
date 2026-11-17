@@ -1,0 +1,82 @@
+{%- comment -%}
+  One field of the contact form: its label, its control and, when Shopify
+  reports an error for it, the error under the control (announced through
+  aria-describedby).
+
+  Accepts:
+    form          {Form}     required — the contact form
+    form_id       {String}   required — the form's id; the control's id is "<form_id>-<field>"
+    field         {String}   required — 'name' | 'email' | 'phone' | 'body'; also the key of the field's errors
+    label         {String}   required
+    name          {String}   required — the control's name, e.g. 'contact[email]'
+    value         {String}   optional — what the shopper already entered
+    type          {String}   optional — input type (default 'text'); 'textarea' renders a textarea
+    autocomplete  {String}   optional
+    pattern       {String}   optional
+    required      {Boolean}  optional
+{%- endcomment -%}
+
+{%- liquid
+  assign control_id = form_id | append: '-' | append: field
+  assign error_id = control_id | append: '-error'
+  assign has_error = false
+  if form.errors contains field
+    assign has_error = true
+  endif
+-%}
+
+<div class="valor-contact-form__field{% if has_error %} valor-contact-form__field--error{% endif %}">
+  <label class="valor-contact-form__label" for="{{ control_id }}">
+    {{- label -}}
+    {%- if required %}
+      <span aria-hidden="true">*</span>
+    {%- endif -%}
+  </label>
+  {%- if type == 'textarea' -%}
+    <textarea
+      rows="8"
+      id="{{ control_id }}"
+      class="valor-contact-form__textarea"
+      name="{{ name }}"
+      {%- if required %}
+        required aria-required="true"
+      {% endif -%}
+      {%- if has_error %}
+        aria-invalid="true" aria-describedby="{{ error_id }}"
+      {% endif -%}
+    >{{ value | escape }}</textarea>
+  {%- else -%}
+    <input
+      type="{{ type | default: 'text' }}"
+      id="{{ control_id }}"
+      class="valor-contact-form__input"
+      name="{{ name }}"
+      value="{{ value | escape }}"
+      {%- if autocomplete != blank %}
+        autocomplete="{{ autocomplete }}"
+      {% endif -%}
+      {%- if pattern != blank %}
+        pattern="{{ pattern }}"
+      {% endif -%}
+      {%- if type == 'email' %}
+        spellcheck="false" autocapitalize="off"
+      {% endif -%}
+      {%- if required %}
+        required aria-required="true"
+      {% endif -%}
+      {%- if has_error %}
+        aria-invalid="true" aria-describedby="{{ error_id }}"
+      {% endif -%}
+    >
+  {%- endif -%}
+  {%- if has_error -%}
+    <small class="valor-contact-form__field-error" id="{{ error_id }}">
+      {%- render 'contact-form-icon', icon: 'error' -%}
+      <span class="visually-hidden">{{ 'accessibility.error' | t }}</span>
+      <span>
+        {{- form.errors.translated_fields[field] | capitalize }}
+        {{ form.errors.messages[field] -}}
+      </span>
+    </small>
+  {%- endif -%}
+</div>
