@@ -764,7 +764,14 @@ test("controls that arrive after the shopper has scrolled on and is typing elsew
   );
   await controlLoading(page);
   await page.click(poster(0));
-  await page.locator("#far").focus();
+  // The shopper scrolls down to the field and clicks into it. Scrolled here by
+  // hand: not every engine scrolls to an element on a scripted focus.
+  await page.evaluate(() => {
+    const far = document.getElementById("far");
+    far.scrollIntoView({ block: "center" });
+    far.focus({ preventScroll: true });
+  });
+  await page.waitForFunction(() => window.scrollY > 1000);
   const before = await page.evaluate(() => window.scrollY);
   assert.ok(before > 1000, `the page is scrolled down to the field (${before})`);
   await page.evaluate(() => window.__finishLoading());
