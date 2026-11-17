@@ -5,8 +5,18 @@
  *   - Thumbnail switching (when shown)
  *   - Swipe navigation on touch devices (always when >1 image)
  *   - Click navigation arrows on the main image (always when >1 image)
- *   - Lightbox opening on tap/click (when enabled)
+ *   - Lightbox opening on tap/click (when enabled, images only)
  *   - Variant image switching via 'valor:gallery:set-media' event
+ *   - Video, external video and 3D model media (snippets/product-media.liquid)
+ *
+ * Video and 3D media: an item marked [data-media-rich] shows its preview
+ * image and a control ([data-media-activate]). Activating it clones the
+ * player from the item's <template data-media-template> onto its stage
+ * ([data-media-stage]) and marks the item [data-media-live]. One item is live
+ * at a time; leaving it stops the player and brings the preview back. On a
+ * computer, in the one-at-a-time layout, moving to such an item with the
+ * gallery's own controls makes it live; on phones and tablets, and on page
+ * load, the shopper starts it.
  *
  * Variant change protocol:
  *   gallery.dispatchEvent(new CustomEvent('valor:gallery:set-media', {
@@ -29,6 +39,7 @@ class ValorProductMedia extends HTMLElement {
     this._handleThumbsPrev = this.onThumbsPrevClick.bind(this);
     this._handleThumbsNext = this.onThumbsNextClick.bind(this);
     this._handleResize = this.updateThumbsNavState.bind(this);
+    this._handleActivate = this.onActivateClick.bind(this);
   }
 
   connectedCallback() {
@@ -45,6 +56,9 @@ class ValorProductMedia extends HTMLElement {
     this.thumbsPrev = this.querySelector("[data-thumbs-prev]");
     this.thumbsNext = this.querySelector("[data-thumbs-next]");
     this.lightboxEnabled = this.dataset.lightboxEnabled !== "false";
+    this.richItems = Array.from(this.querySelectorAll("[data-media-rich]"));
+    this.xrButton = this.querySelector("[data-shopify-xr]");
+    this.addEventListener("click", this._handleActivate);
 
     this.thumbs.forEach((t) => t.addEventListener("click", this._handleThumbClick));
     this.progressButtons.forEach((button) => button.addEventListener("click", this._handleProgressClick));
@@ -73,6 +87,7 @@ class ValorProductMedia extends HTMLElement {
     }
 
     this.updateNavState();
+    this.setupXr();
 
     // Per-color image grouping (opt-in, product page only). Active only when
     // the root carries data-color-grouping; filters media to the selected color.
@@ -87,20 +102,30 @@ class ValorProductMedia extends HTMLElement {
   onThumbClick(e) {
     const btn = e.currentTarget;
     const mediaId = btn.dataset.thumbFor;
-    if (mediaId) this.setActiveMedia(mediaId);
+    if (!mediaId) return;
+    this.setActiveMedia(mediaId);
+    this.activateOnArrival();
   }
 
   onProgressClick(e) {
     const btn = e.currentTarget;
     const mediaId = btn.dataset.mediaId;
-    if (mediaId) this.setActiveMedia(mediaId);
+    if (!mediaId) return;
+    this.setActiveMedia(mediaId);
+    this.activateOnArrival();
   }
 
   onGridClick(e) {
-    if (!this.lightboxEnabled) return;
-    e.preventDefault();
     const btn = e.currentTarget;
+    if (!this.lightboxEnabled || !this.isImageItem(btn)) return;
+    e.preventDefault();
     this.openLightbox(btn.dataset.mediaId);
+  }
+
+  // An item with no media type is an image: galleries rendered before video
+  // and 3D support only had images.
+  isImageItem(item) {
+    return !item.dataset.mediaType || item.dataset.mediaType === "image";
   }
 
   onSetMedia(e) {
@@ -135,6 +160,11 @@ class ValorProductMedia extends HTMLElement {
     this.gridItems.forEach((button) => {
       button.classList.toggle("is-active", String(button.dataset.mediaId) === String(mediaId));
     });
+    // Only the media in view may be live.
+    this.richItems.forEach((item) => {
+      if (String(item.dataset.mediaId) !== String(mediaId)) this.deactivateMedia(item);
+    });
+    this.updateXrTarget(mediaId);
     const activeThumb = this.thumbs.find((t) => t.classList.contains("is-active"));
     if (activeThumb) {
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -184,12 +214,14 @@ class ValorProductMedia extends HTMLElement {
     e.preventDefault();
     e.stopPropagation();
     this.prev();
+    this.activateOnArrival();
   }
 
   onNextClick(e) {
     e.preventDefault();
     e.stopPropagation();
     this.next();
+    this.activateOnArrival();
   }
 
   updateNavState() {
@@ -217,6 +249,7 @@ class ValorProductMedia extends HTMLElement {
   }
 
   onMainClick(e) {
+    if (!this.isImageItem(e.currentTarget)) return;
     if (!this.lightboxEnabled) return;
     if (this._suppressClick) {
       this._suppressClick = false;
@@ -227,17 +260,19 @@ class ValorProductMedia extends HTMLElement {
   }
 
   openLightbox(mediaId) {
-    // Show the currently visible set — the selected color when grouping is on,
-    // otherwise every image. Index is resolved from the clicked media id.
-    const source = this.colorGrouping ? this.getVisibleMainItems() : this.mainItems;
+    // Show the currently visible images — the selected color's when grouping
+    // is on, otherwise every image. Video and 3D media play in the gallery,
+    // not in the image viewer. Index is resolved from the clicked media id.
+    const visible = this.colorGrouping ? this.getVisibleMainItems() : this.mainItems;
+    const source = visible.filter((item) => this.isImageItem(item));
+    if (!source.some((item) => String(item.dataset.mediaId) === String(mediaId))) return;
     const images = source.map((item) => ({
       src: item.dataset.mediaSrc,
       srcset: item.dataset.mediaSrcset,
       sizes: "100vw",
       alt: item.dataset.mediaAlt || "",
     }));
-    let index = source.findIndex((item) => String(item.dataset.mediaId) === String(mediaId));
-    if (index < 0) index = 0;
+    const index = source.findIndex((item) => String(item.dataset.mediaId) === String(mediaId));
 
     document.dispatchEvent(
       new CustomEvent("valor:lightbox:open", {
@@ -247,6 +282,12 @@ class ValorProductMedia extends HTMLElement {
   }
 
   onTouchStart(e) {
+    // A gesture inside a live player belongs to the player: scrubbing a
+    // video, rotating a model.
+    if (e.target && e.target.closest && e.target.closest("[data-media-live]")) {
+      this._touchStartX = null;
+      return;
+    }
     if (!e.touches || !e.touches.length) return;
     this._touchStartX = e.touches[0].clientX;
     this._touchStartY = e.touches[0].clientY;
@@ -269,7 +310,10 @@ class ValorProductMedia extends HTMLElement {
     const longSwipe = Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.4;
 
     if (fastFlick || longSwipe) {
-      this._suppressClick = true;
+      // The click that follows a swipe on an image must not open the image
+      // viewer. A swipe on a video or 3D preview is followed by no such click
+      // on an image, so nothing is left to swallow.
+      this._suppressClick = !(e.target && e.target.closest && e.target.closest("[data-media-rich]"));
       // In right-to-left stores a swipe to the right moves forward.
       const towardPrevious = this._isRtl() ? dx < 0 : dx > 0;
       if (towardPrevious) this.prev();
@@ -442,8 +486,7 @@ class ValorProductMedia extends HTMLElement {
     if (needsRepoint) {
       const firstOwn = this.mainItems.find(
         (it) =>
-          !it.classList.contains("is-color-hidden") &&
-          this._colorByMediaId[String(it.dataset.mediaId)] === selected,
+          !it.classList.contains("is-color-hidden") && this._colorByMediaId[String(it.dataset.mediaId)] === selected,
       );
       const target = firstOwn || this.getVisibleMainItems()[0];
       if (target) {
@@ -455,7 +498,152 @@ class ValorProductMedia extends HTMLElement {
     this.updateThumbsNavState();
   }
 
+  /* --- Video, external video and 3D model media --------------------------- */
+
+  onActivateClick(e) {
+    const control = e.target.closest && e.target.closest("[data-media-activate]");
+    if (!control || !this.contains(control)) return;
+    e.preventDefault();
+    this.activateMedia(control.closest("[data-media-rich]"));
+  }
+
+  activateMedia(item) {
+    if (!item || item.hasAttribute("data-media-live")) return;
+    const template = item.querySelector("template[data-media-template]");
+    const stage = item.querySelector("[data-media-stage]");
+    const control = item.querySelector("[data-media-activate]");
+    if (!template || !stage) return;
+
+    this.richItems.forEach((other) => {
+      if (other !== item) this.deactivateMedia(other);
+    });
+
+    stage.replaceChildren(template.content.cloneNode(true));
+    stage.hidden = false;
+    if (control) control.hidden = true;
+    item.setAttribute("data-media-live", "");
+
+    const player = stage.querySelector("video, iframe, model-viewer");
+    if (!player) return;
+    // The control that had focus is hidden now; hand focus to the player.
+    if (player.tagName !== "IFRAME" && !player.hasAttribute("tabindex")) player.setAttribute("tabindex", "0");
+    player.focus({ preventScroll: true });
+
+    if (player.tagName === "VIDEO") {
+      const playing = player.play();
+      if (playing && playing.catch) playing.catch(function () {});
+    } else if (player.tagName === "MODEL-VIEWER") {
+      this.loadModelControls(item, player);
+    }
+  }
+
+  deactivateMedia(item) {
+    if (!item || !item.hasAttribute("data-media-live")) return;
+    const stage = item.querySelector("[data-media-stage]");
+    const control = item.querySelector("[data-media-activate]");
+    const hadFocus = stage && stage.contains(document.activeElement);
+
+    if (stage) {
+      const video = stage.querySelector("video");
+      if (video) video.pause();
+      // Removing the player is the one way that stops every kind: a hosted
+      // video, a YouTube or Vimeo iframe, a 3D viewer.
+      stage.replaceChildren();
+      stage.hidden = true;
+    }
+    if (item._modelControls) {
+      if (typeof item._modelControls.destroy === "function") item._modelControls.destroy();
+      item._modelControls = null;
+    }
+    if (control) {
+      control.hidden = false;
+      if (hadFocus && !item.hidden) control.focus({ preventScroll: true });
+    }
+    item.removeAttribute("data-media-live");
+  }
+
+  // Shopify's viewer controls (zoom, fullscreen) for a 3D model.
+  loadModelControls(item, viewer) {
+    if (!window.Shopify || typeof window.Shopify.loadFeatures !== "function") return;
+    window.Shopify.loadFeatures([
+      {
+        name: "model-viewer-ui",
+        version: "1.0",
+        onLoad: function (errors) {
+          if (errors) return;
+          // The constructor can arrive a moment after the feature reports
+          // loaded, so look for it a few times before giving up. The model
+          // itself works without the controls.
+          let tries = 0;
+          const attach = function () {
+            if (!viewer.isConnected) return;
+            if (window.Shopify.ModelViewerUI) {
+              item._modelControls = new window.Shopify.ModelViewerUI(viewer);
+            } else if (tries < 20) {
+              tries += 1;
+              window.setTimeout(attach, 100);
+            }
+          };
+          attach();
+        },
+      },
+    ]);
+  }
+
+  // On a computer, in the layout that shows one media at a time, the media
+  // the shopper moves to with the gallery's controls goes live. Phones and
+  // tablets, and the layouts that show several media at once, wait for the
+  // control.
+  activateOnArrival() {
+    if (this.dataset.desktopLayout && this.dataset.desktopLayout !== "single") return;
+    if (!window.matchMedia("(min-width: 990px) and (hover: hover) and (pointer: fine)").matches) return;
+    const active = this.mainItems[this.getActiveIndex()];
+    if (active && active.hasAttribute("data-media-rich")) this.activateMedia(active);
+  }
+
+  /* --- Augmented reality ("View in your space") ---------------------------- */
+
+  setupXr() {
+    const data = this.querySelector("script[data-media-models]");
+    if (!data || !window.Shopify || typeof window.Shopify.loadFeatures !== "function") return;
+    let models;
+    try {
+      models = JSON.parse(data.textContent);
+    } catch (error) {
+      return;
+    }
+    if (!models || !models.length) return;
+    const register = function () {
+      window.ShopifyXR.addModels(models);
+      window.ShopifyXR.setupXRElements();
+    };
+    window.Shopify.loadFeatures([
+      {
+        name: "shopify-xr",
+        version: "1.0",
+        onLoad: function (errors) {
+          if (errors) return;
+          if (window.ShopifyXR) register();
+          else document.addEventListener("shopify_xr_initialized", register, { once: true });
+        },
+      },
+    ]);
+  }
+
+  // The button opens the model in view, or the product's first model.
+  updateXrTarget(mediaId) {
+    if (!this.xrButton) return;
+    const active = this.mainItems.find((item) => String(item.dataset.mediaId) === String(mediaId));
+    const isModel = active && active.dataset.mediaType === "model";
+    this.xrButton.setAttribute(
+      "data-shopify-model3d-id",
+      isModel ? active.dataset.mediaId : this.xrButton.dataset.defaultModelId,
+    );
+  }
+
   disconnectedCallback() {
+    this.removeEventListener("click", this._handleActivate);
+    if (this.richItems) this.richItems.forEach((item) => this.deactivateMedia(item));
     if (this.thumbsTrack) {
       this.thumbsTrack.removeEventListener("scroll", this._handleThumbsScroll);
       window.removeEventListener("resize", this._handleResize);

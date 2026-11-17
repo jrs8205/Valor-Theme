@@ -1,0 +1,66 @@
+{%- comment -%}
+  The inside of a gallery item that is a video, an external video (YouTube,
+  Vimeo) or a 3D model: its preview image with a control on it, an empty
+  stage, and the player in a <template>. Nothing of the player loads until
+  the shopper activates the item; assets/product-media-gallery.js then moves
+  the template's content onto the stage, and removes it again when the
+  shopper leaves the item.
+
+  The element around it carries data-media-rich, data-media-id and
+  data-media-type (snippets/product-media-gallery.liquid).
+
+  Accepts:
+    media          {Media}    required — media_type video | external_video | model
+    product        {Product}  required
+    sizes          {String}   required — the preview image's sizes attribute
+    loading        {String}   optional 'lazy' (default) | 'eager'
+    fetchpriority  {String}   optional 'high' for the image the page opens on
+{%- endcomment -%}
+
+{%- liquid
+  assign preview = media.preview_image
+  assign media_name = media.alt | default: product.title
+  if media.media_type == 'model'
+    assign control_label = 'accessibility.load_model' | t
+    assign control_icon = 'model'
+  else
+    assign control_label = 'accessibility.play_video' | t
+    assign control_icon = 'play'
+  endif
+-%}
+
+<button
+  type="button"
+  class="valor-product-media__poster"
+  data-media-activate
+  aria-label="{{ control_label }}: {{ media_name | escape }}"
+>
+  <img
+    class="valor-focal"
+    style="{% render 'focal-point', image: preview %}"
+    src="{{ preview | image_url: width: 800 }}"
+    srcset="{{ preview | image_url: width: 400 }} 400w, {{ preview | image_url: width: 600 }} 600w, {{ preview | image_url: width: 800 }} 800w, {{ preview | image_url: width: 1100 }} 1100w, {{ preview | image_url: width: 1500 }} 1500w"
+    sizes="{{ sizes }}"
+    alt=""
+    width="{{ preview.width }}"
+    height="{{ preview.height }}"
+    loading="{{ loading | default: 'lazy' }}"
+    {%- if fetchpriority == 'high' %}
+      fetchpriority="high"
+    {% endif -%}
+  >
+  <span class="valor-product-media__control" aria-hidden="true">
+    {%- render 'product-media-icon', icon: control_icon -%}
+  </span>
+</button>
+<div class="valor-product-media__stage" data-media-stage hidden></div>
+<template data-media-template>
+  {%- case media.media_type -%}
+    {%- when 'video' -%}
+      {{ media | video_tag: controls: true, playsinline: true, preload: 'metadata', image_size: '1100x' }}
+    {%- when 'external_video' -%}
+      {{ media | external_video_url: autoplay: '1', playsinline: '1' | external_video_tag }}
+    {%- when 'model' -%}
+      {{ media | model_viewer_tag: image_size: '1100x', reveal: 'auto' }}
+  {%- endcase -%}
+</template>

@@ -1,0 +1,460 @@
+const { test, before, after } = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const playwright = require("playwright");
+
+// VALOR_BROWSER=webkit|firefox runs the same tests on another engine.
+const engine = playwright[process.env.VALOR_BROWSER || "chromium"];
+
+// Video, external video and 3D models in the product gallery
+// (snippets/product-media.liquid, assets/product-media-gallery.js) with the
+// real script and stylesheet. The markup mirrors what the snippets render.
+// A video or a model shows its preview image and a control; activating it
+// puts the player from its <template> on the stage. Only one is live at a
+// time, and leaving it stops it.
+const root = path.resolve(__dirname, "..");
+const css = ["critical.css", "product-media-gallery.css"]
+  .map((f) => fs.readFileSync(path.join(root, "assets", f), "utf8"))
+  .join("\n");
+const script = fs.readFileSync(path.join(root, "assets", "product-media-gallery.js"), "utf8");
+
+let browser;
+before(async () => {
+  browser = await engine.launch({ headless: true });
+});
+after(async () => {
+  await Promise.race([browser?.close(), new Promise((resolve) => setTimeout(resolve, 5000).unref())]);
+});
+
+const image = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000"><rect width="800" height="1000" fill="#ccc"/></svg>')}`;
+
+const PLAYER = {
+  video: '<video controls playsinline preload="metadata" aria-label="Clip"></video>',
+  external_video: '<iframe src="about:blank" title="Clip" allow="autoplay"></iframe>',
+  model: '<model-viewer src="chair.glb" alt="Chair"></model-viewer>',
+};
+const ACTIVATE_LABEL = { video: "Play video", external_video: "Play video", model: "Load 3D model" };
+
+function rich(type) {
+  return `<button type="button" class="valor-product-media__poster" data-media-activate aria-label="${ACTIVATE_LABEL[type]}">
+      <img src="${image}" width="800" height="1000" alt="">
+      <span class="valor-product-media__control" aria-hidden="true"><svg viewBox="0 0 61 61"></svg></span>
+    </button>
+    <div class="valor-product-media__stage" data-media-stage hidden></div>
+    <template data-media-template>${PLAYER[type]}</template>`;
+}
+
+// items: [{ type, alt }] — type is image | video | external_video | model.
+function markup({ items, layout = "single", lightbox = true, colorGrouping = false, colors = [] }) {
+  const main = items
+    .map((item, i) => {
+      const state = `${i === 0 ? " is-active" : ""}`;
+      const common = `data-media-id="${100 + i}" data-media-index="${i}" data-media-type="${item.type}" data-media-alt="${item.alt || ""}"${i === 0 ? "" : " hidden"}`;
+      if (item.type === "image") {
+        return `<button type="button" class="valor-product-media__main-item${state}" ${common} data-media-src="${image}" data-media-srcset="${image} 800w" aria-label="Open image ${i + 1}"><img src="${image}" width="800" height="1000" alt="${item.alt || ""}"></button>`;
+      }
+      return `<div class="valor-product-media__main-item valor-product-media__main-item--rich${state}" data-media-rich ${common}>${rich(item.type)}</div>`;
+    })
+    .join("");
+  const grid =
+    layout === "stacked"
+      ? `<div class="valor-product-media__desktop-grid">${items
+          .map((item, i) => {
+            const common = `data-gallery-grid-item data-media-id="${100 + i}" data-media-index="${i}" data-media-type="${item.type}"`;
+            if (item.type === "image") {
+              return `<button type="button" class="valor-product-media__desktop-grid-item" ${common} aria-label="Open image ${i + 1}"><img src="${image}" width="800" height="1000" alt=""></button>`;
+            }
+            return `<div class="valor-product-media__desktop-grid-item valor-product-media__desktop-grid-item--rich" data-media-rich ${common}>${rich(item.type)}</div>`;
+          })
+          .join("")}</div>`
+      : "";
+  const thumbs = items
+    .map((item, i) => {
+      const badge =
+        item.type === "image"
+          ? ""
+          : '<span class="valor-product-media__thumb-badge" aria-hidden="true"><svg viewBox="0 0 26 26"></svg></span>';
+      return `<button type="button" class="valor-product-media__thumb${i === 0 ? " is-active" : ""}" data-thumb-for="${100 + i}" data-media-type="${item.type}" aria-label="Show media ${i + 1}"><img src="${image}" width="80" height="100" alt="">${badge}</button>`;
+    })
+    .join("");
+  const models = items.map((item, i) => ({ item, i })).filter(({ item }) => item.type === "model");
+  const xr = models.length
+    ? `<button type="button" class="valor-product-media__xr" data-shopify-xr data-shopify-model3d-id="${100 + models[0].i}" data-default-model-id="${100 + models[0].i}" data-shopify-title="Chair" data-shopify-xr-hidden>View in your space</button>
+       <script type="application/json" data-media-models>${JSON.stringify(models.map(({ i }) => ({ id: 100 + i, media_type: "model" })))}</script>`
+    : "";
+  const picker = colors.length
+    ? `<fieldset>${colors.map((c, i) => `<label><input type="radio" name="color" value="${c}" data-option-color${i === 0 ? " checked" : ""}>${c}</label>`).join("")}</fieldset>`
+    : "";
+  return `<!doctype html><html><head><meta charset="utf-8"><style>${css} body { margin: 0; }</style></head><body>
+    <script>
+      window.__calls = []; window.__lightbox = []; window.__features = []; window.__modelUi = 0; window.__modelUiDestroyed = 0;
+      HTMLMediaElement.prototype.play = function () { window.__calls.push("play"); this.__playing = true; return Promise.resolve(); };
+      HTMLMediaElement.prototype.pause = function () { window.__calls.push("pause"); this.__playing = false; };
+      window.Shopify = {
+        loadFeatures(list) { list.forEach((f) => { window.__features.push(f.name); if (f.onLoad) f.onLoad(); }); },
+        ModelViewerUI: class { constructor() { window.__modelUi += 1; } destroy() { window.__modelUiDestroyed += 1; } },
+      };
+      window.ShopifyXR = { addModels(m) { window.__xrModels = m; }, setupXRElements() { window.__xrSetup = true; } };
+      document.addEventListener("valor:lightbox:open", (e) => window.__lightbox.push(e.detail));
+    </script>
+    <div class="valor-mp" style="width: 640px">
+      ${picker}
+      <valor-product-media class="valor-product-media valor-product-media--portrait valor-product-media--fit-cover valor-product-media--desktop-layout-${layout}" data-lightbox-enabled="${lightbox}" data-desktop-layout="${layout}"${colorGrouping ? ' data-color-grouping="true"' : ""}>
+        <div class="valor-product-media__main">${main}
+          <button type="button" class="valor-product-media__nav valor-product-media__nav--prev" data-gallery-prev aria-label="Previous"></button>
+          <button type="button" class="valor-product-media__nav valor-product-media__nav--next" data-gallery-next aria-label="Next"></button>
+          <div class="valor-product-media__counter" data-gallery-counter></div>
+        </div>
+        ${xr}
+        ${grid}
+        <div class="valor-product-media__thumbs-wrap"><div class="valor-product-media__thumbs" data-thumbs-track>${thumbs}</div></div>
+      </valor-product-media>
+    </div>
+    <script>${script}</script>
+  </body></html>`;
+}
+
+async function open(t, options, { width = 1200 } = {}) {
+  const page = await browser.newPage({ viewport: { width, height: 900 } });
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  t.after(async () => {
+    await page.close();
+    assert.deepEqual(errors, [], "no script errors");
+  });
+  await page.setContent(markup(options));
+  return page;
+}
+
+const state = (page) =>
+  page.evaluate(() => {
+    const items = [...document.querySelectorAll(".valor-product-media__main-item")];
+    return {
+      active: items.findIndex((el) => el.classList.contains("is-active")),
+      live: [...document.querySelectorAll("[data-media-live]")].map(
+        (el) => `${el.closest(".valor-product-media__desktop-grid") ? "grid" : "main"}:${el.dataset.mediaIndex}`,
+      ),
+      calls: window.__calls.slice(),
+      lightbox: window.__lightbox.length,
+      playing: [...document.querySelectorAll("video")].filter((v) => v.__playing).length,
+      iframes: document.querySelectorAll("valor-product-media iframe").length,
+      modelViewers: document.querySelectorAll("valor-product-media model-viewer").length,
+    };
+  });
+const mainItem = (index) => `.valor-product-media__main .valor-product-media__main-item[data-media-index="${index}"]`;
+const poster = (index) => `${mainItem(index)} [data-media-activate]`;
+const thumb = (index) => `.valor-product-media__thumb[data-thumb-for="${100 + index}"]`;
+
+// A touch gesture the way the gallery reads it: touchstart and touchend with
+// the finger's position, dispatched on the element under the finger.
+async function swipe(page, selector, dx) {
+  await page.evaluate(
+    ({ selector, dx }) => {
+      const target = document.querySelector(selector);
+      const fire = (type, x, list) => {
+        const event = new Event(type, { bubbles: true });
+        Object.defineProperty(event, list, { value: [{ clientX: x, clientY: 300 }] });
+        Object.defineProperty(event, list === "touches" ? "changedTouches" : "touches", { value: [] });
+        target.dispatchEvent(event);
+      };
+      fire("touchstart", 300, "touches");
+      fire("touchend", 300 + dx, "changedTouches");
+    },
+    { selector, dx },
+  );
+}
+
+const MIXED = [{ type: "image" }, { type: "video" }, { type: "image" }, { type: "external_video" }, { type: "model" }];
+
+test("nothing is live on load, on a phone or on a computer", async (t) => {
+  for (const width of [390, 1200]) {
+    const page = await open(t, { items: [{ type: "video" }, { type: "image" }] }, { width });
+    const s = await state(page);
+    assert.deepEqual(s.live, [], `width ${width}`);
+    assert.deepEqual(s.calls, [], `width ${width}`);
+    assert.equal(s.active, 0);
+  }
+});
+
+test("activating a hosted video puts the player on the stage, plays it and hides the preview", async (t) => {
+  const page = await open(t, { items: MIXED }, { width: 390 });
+  await page.click(thumb(1));
+  assert.deepEqual((await state(page)).live, [], "on a phone moving to the video does not start it");
+  await page.click(poster(1));
+  const s = await state(page);
+  assert.deepEqual(s.live, ["main:1"]);
+  assert.deepEqual(s.calls, ["play"]);
+  assert.equal(await page.locator(poster(1)).isHidden(), true);
+  assert.equal(await page.locator(`${mainItem(1)} [data-media-stage] video[controls]`).count(), 1);
+  assert.equal(
+    await page.evaluate(() => document.activeElement && document.activeElement.tagName),
+    "VIDEO",
+    "focus moves from the hidden control to the player",
+  );
+  assert.equal(s.lightbox, 0, "a video never opens the image viewer");
+});
+
+for (const [name, leave] of [
+  ["the next arrow", (page) => page.click("[data-gallery-next]")],
+  ["a thumbnail", (page) => page.click(thumb(0))],
+  ["a swipe on another gesture surface", (page) => swipe(page, ".valor-product-media__nav--prev", -120)],
+  [
+    "a variant change",
+    (page) =>
+      page.evaluate(() =>
+        document
+          .querySelector("valor-product-media")
+          .dispatchEvent(new CustomEvent("valor:gallery:set-media", { detail: { mediaId: "100" } })),
+      ),
+  ],
+]) {
+  test(`leaving a playing hosted video by ${name} pauses it`, async (t) => {
+    const page = await open(t, { items: MIXED }, { width: 390 });
+    await page.click(thumb(1));
+    await page.click(poster(1));
+    await leave(page);
+    const s = await state(page);
+    assert.notEqual(s.active, 1, "another item is active");
+    assert.equal(s.calls.at(-1), "pause");
+    assert.equal(s.playing, 0, "no video keeps playing");
+  });
+
+  test(`leaving an external video by ${name} removes its player and brings the preview back`, async (t) => {
+    const page = await open(t, { items: MIXED }, { width: 390 });
+    await page.click(thumb(3));
+    await page.click(poster(3));
+    assert.equal((await state(page)).iframes, 1);
+    await leave(page);
+    const s = await state(page);
+    assert.notEqual(s.active, 3);
+    assert.equal(s.iframes, 0, "the iframe is gone, so no sound continues");
+    assert.deepEqual(s.live, []);
+    assert.equal(
+      await page.locator(poster(3)).evaluate((el) => el.hidden),
+      false,
+      "the preview is back for the next visit",
+    );
+  });
+}
+
+for (const [type, index] of [
+  ["hosted video", 1],
+  ["external video", 3],
+  ["3D model", 4],
+]) {
+  test(`a ${type} shows its preview again after leaving it and can be started again`, async (t) => {
+    const page = await open(t, { items: MIXED }, { width: 390 });
+    await page.click(thumb(index));
+    await page.click(poster(index));
+    assert.deepEqual((await state(page)).live, [`main:${index}`]);
+    await page.click(thumb(0));
+    await page.click(thumb(index));
+    assert.deepEqual((await state(page)).live, [], "back on it, nothing is live");
+    assert.equal(await page.locator(`${mainItem(index)} [data-media-stage]`).evaluate((el) => el.childElementCount), 0);
+    assert.equal(await page.locator(poster(index)).isVisible(), true);
+    await page.click(poster(index));
+    assert.deepEqual((await state(page)).live, [`main:${index}`]);
+    assert.equal(await page.locator(`${mainItem(index)} [data-media-stage]`).evaluate((el) => el.childElementCount), 1);
+  });
+}
+
+test("a gallery that starts with a video renders it active and never opens the image viewer from it", async (t) => {
+  const page = await open(t, { items: [{ type: "video" }, { type: "image" }] }, { width: 390 });
+  assert.equal((await state(page)).active, 0);
+  await page.click(poster(0));
+  assert.equal((await state(page)).lightbox, 0);
+});
+
+test("a gallery with no image at all never opens the image viewer", async (t) => {
+  const page = await open(t, { items: [{ type: "model" }, { type: "external_video" }] }, { width: 390 });
+  await page.click(poster(0));
+  await page.click(thumb(1));
+  await page.click(poster(1));
+  await page.evaluate(() => document.querySelector("valor-product-media").openLightbox("100"));
+  assert.equal((await state(page)).lightbox, 0);
+});
+
+test("the image viewer lists the images only, in order", async (t) => {
+  const page = await open(t, { items: MIXED }, { width: 390 });
+  await page.click(thumb(2));
+  await page.click(mainItem(2));
+  const detail = await page.evaluate(() => window.__lightbox[0]);
+  assert.equal(detail.images.length, 2, "two of the five media are images");
+  assert.equal(detail.index, 1, "the third media is the second image");
+});
+
+test("with colour grouping the image viewer lists the selected colour's images only", async (t) => {
+  const page = await open(
+    t,
+    {
+      items: [
+        { type: "image", alt: "Black front" },
+        { type: "video", alt: "Black clip" },
+        { type: "image", alt: "Black back" },
+        { type: "image", alt: "Red front" },
+        { type: "model", alt: "Red model" },
+      ],
+      colorGrouping: true,
+      colors: ["Black", "Red"],
+    },
+    { width: 390 },
+  );
+  await page.waitForFunction(
+    () => document.querySelectorAll(".valor-product-media__main-item.is-color-hidden").length === 2,
+  );
+  await page.click(mainItem(0));
+  assert.equal((await page.evaluate(() => window.__lightbox[0])).images.length, 2, "Black has two images and a video");
+  await page.check('input[value="Red"]');
+  await page.waitForFunction(
+    () => document.querySelector(".valor-product-media__main-item.is-active").dataset.mediaIndex === "3",
+  );
+  await page.click(mainItem(3));
+  const detail = await page.evaluate(() => window.__lightbox[1]);
+  assert.equal(detail.images.length, 1);
+  assert.equal(detail.index, 0);
+});
+
+test("a swipe that starts inside a live player does not change the media; one on an image does", async (t) => {
+  const page = await open(t, { items: MIXED }, { width: 390 });
+  await page.click(thumb(4));
+  await page.click(poster(4));
+  await swipe(page, `${mainItem(4)} [data-media-stage]`, -120);
+  assert.equal((await state(page)).active, 4, "rotating the model is not a swipe");
+  await page.click(thumb(0));
+  await swipe(page, mainItem(0), -120);
+  assert.equal((await state(page)).active, 1);
+});
+
+test("a swipe on a preview that is not live yet still changes the media", async (t) => {
+  const page = await open(t, { items: MIXED }, { width: 390 });
+  await page.click(thumb(1));
+  await swipe(page, poster(1), -120);
+  assert.equal((await state(page)).active, 2);
+});
+
+test("the control is a named button that the keyboard reaches and activates", async (t) => {
+  const page = await open(t, { items: [{ type: "model" }, { type: "image" }] }, { width: 390 });
+  const control = page.locator(poster(0));
+  assert.equal(await control.getAttribute("aria-label"), "Load 3D model");
+  await control.focus();
+  await page.keyboard.press("Enter");
+  const s = await state(page);
+  assert.deepEqual(s.live, ["main:0"]);
+  assert.equal(s.modelViewers, 1);
+});
+
+test("a 3D model loads Shopify's viewer controls when it goes live and drops them when left", async (t) => {
+  const page = await open(t, { items: MIXED }, { width: 390 });
+  await page.click(thumb(4));
+  await page.click(poster(4));
+  assert.ok((await page.evaluate(() => window.__features)).includes("model-viewer-ui"));
+  assert.equal(await page.evaluate(() => window.__modelUi), 1);
+  await page.click(thumb(0));
+  const s = await state(page);
+  assert.equal(s.modelViewers, 0);
+  assert.equal(await page.evaluate(() => window.__modelUiDestroyed), 1);
+});
+
+test("the AR button registers the product's models and points at the visible model, else the first", async (t) => {
+  const page = await open(t, { items: [{ type: "image" }, { type: "model" }, { type: "model" }] }, { width: 390 });
+  assert.ok((await page.evaluate(() => window.__features)).includes("shopify-xr"));
+  assert.deepEqual(await page.evaluate(() => window.__xrModels.map((m) => m.id)), [101, 102]);
+  assert.equal(await page.evaluate(() => window.__xrSetup), true);
+  const target = () => page.locator("[data-shopify-xr]").getAttribute("data-shopify-model3d-id");
+  assert.equal(await target(), "101", "an image is showing: the first model");
+  await page.click(thumb(2));
+  assert.equal(await target(), "102", "the visible model");
+  await page.click(thumb(0));
+  assert.equal(await target(), "101", "back on an image: the first model again");
+});
+
+test("a product with no model loads no AR feature", async (t) => {
+  const page = await open(t, { items: [{ type: "image" }, { type: "video" }] }, { width: 390 });
+  assert.deepEqual(await page.evaluate(() => window.__features), []);
+});
+
+test("thumbnails of video and 3D media carry a badge; image thumbnails do not", async (t) => {
+  const page = await open(t, { items: MIXED }, { width: 390 });
+  const badges = await page.evaluate(() =>
+    [...document.querySelectorAll(".valor-product-media__thumb")].map(
+      (el) => `${el.dataset.mediaType}:${el.querySelectorAll(".valor-product-media__thumb-badge").length}`,
+    ),
+  );
+  assert.deepEqual(badges, ["image:0", "video:1", "image:0", "external_video:1", "model:1"]);
+  const size = await page.locator(`${thumb(1)} .valor-product-media__thumb-badge`).boundingBox();
+  assert.ok(size.width >= 20 && size.height >= 20, "the badge is at least 20 by 20 pixels");
+  const box = await page.locator(thumb(1)).boundingBox();
+  assert.ok(
+    size.width * size.height <= (box.width * box.height) / 9 + 1,
+    "and covers at most a ninth of the thumbnail",
+  );
+});
+
+test("the control on the featured media is between 60 and 90 pixels", async (t) => {
+  const page = await open(t, { items: [{ type: "video" }] }, { width: 390 });
+  const box = await page.locator(`${mainItem(0)} .valor-product-media__control`).boundingBox();
+  assert.ok(box.width >= 60 && box.width <= 90 && box.height >= 60 && box.height <= 90, JSON.stringify(box));
+});
+
+test("on a computer moving to a video with the gallery's own controls starts it", async (t) => {
+  const page = await open(t, { items: MIXED }, { width: 1200 });
+  await page.click(thumb(1));
+  let s = await state(page);
+  assert.deepEqual(s.live, ["main:1"]);
+  assert.deepEqual(s.calls, ["play"]);
+  await page.click("[data-gallery-next]");
+  await page.click("[data-gallery-next]");
+  s = await state(page);
+  assert.equal(s.active, 3);
+  assert.deepEqual(s.live, ["main:3"], "only the external video is live");
+  assert.equal(s.calls.at(-1), "pause", "the hosted video was paused on the way");
+  assert.equal(s.playing, 0);
+  assert.equal(s.iframes, 1);
+});
+
+test("on a computer a variant change to a video does not start it", async (t) => {
+  const page = await open(t, { items: MIXED }, { width: 1200 });
+  await page.evaluate(() =>
+    document
+      .querySelector("valor-product-media")
+      .dispatchEvent(new CustomEvent("valor:gallery:set-media", { detail: { mediaId: "101" } })),
+  );
+  const s = await state(page);
+  assert.equal(s.active, 1);
+  assert.deepEqual(s.live, []);
+});
+
+test("in the stacked desktop layout video and 3D media are players in the grid, one live at a time", async (t) => {
+  const page = await open(t, { items: MIXED, layout: "stacked" }, { width: 1200 });
+  const gridItem = (index) => `.valor-product-media__desktop-grid [data-media-index="${index}"]`;
+  await page.click(`${gridItem(1)} [data-media-activate]`);
+  let s = await state(page);
+  assert.deepEqual(s.live, ["grid:1"]);
+  assert.equal(s.lightbox, 0, "a video in the grid does not open the image viewer");
+  await page.click(`${gridItem(4)} [data-media-activate]`);
+  s = await state(page);
+  assert.deepEqual(s.live, ["grid:4"], "starting the model stops the video");
+  assert.equal(s.calls.at(-1), "pause");
+  await page.click(gridItem(2));
+  s = await state(page);
+  assert.equal(s.lightbox, 1, "an image in the grid still opens the image viewer");
+  assert.equal((await page.evaluate(() => window.__lightbox[0])).index, 1);
+});
+
+test("with the image viewer turned off an image does nothing and a video still plays", async (t) => {
+  const page = await open(t, { items: MIXED, lightbox: false }, { width: 390 });
+  await page.click(mainItem(0));
+  assert.equal((await state(page)).lightbox, 0);
+  await page.click(thumb(1));
+  await page.click(poster(1));
+  assert.deepEqual((await state(page)).live, ["main:1"]);
+});
+
+test("removing the gallery from the page stops what was playing", async (t) => {
+  const page = await open(t, { items: MIXED }, { width: 390 });
+  await page.click(thumb(1));
+  await page.click(poster(1));
+  await page.evaluate(() => document.querySelector("valor-product-media").remove());
+  assert.equal((await page.evaluate(() => window.__calls)).at(-1), "pause");
+});

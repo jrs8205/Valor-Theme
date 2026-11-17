@@ -533,3 +533,158 @@
 .valor-product-media__progress-button.is-color-hidden {
   display: none !important;
 }
+
+/* ===== Video, external video and 3D model media =====
+   snippets/product-media.liquid renders such an item as a preview image with
+   a control on it, an empty stage and the player in a <template>.
+   product-media-gallery.js moves the player onto the stage when the shopper
+   activates the item and takes it off again when they leave. Colours come
+   from the section's colour scheme and corners from the theme's button
+   radius, as Shopify's product media guidelines ask. */
+.valor-product-media__main-item--rich,
+.valor-product-media__desktop-grid-item--rich {
+  cursor: default;
+}
+.valor-product-media__poster {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.valor-product-media__poster[hidden] {
+  display: none;
+}
+.valor-product-media__poster:focus-visible {
+  outline: 2px solid var(--color-foreground);
+  outline-offset: -4px;
+}
+
+/* The play / 3D control on the featured media: 60 to 90px, a background of
+   at least 75% opacity, the icon at full opacity. */
+.valor-product-media__control {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 4rem;
+  height: 4rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: color-mix(in srgb, var(--color-background) 90%, transparent);
+  color: var(--color-foreground);
+  border: 1px solid color-mix(in srgb, var(--color-foreground) 8%, transparent);
+  border-radius: min(var(--style-border-radius-buttons, 0px), 2rem);
+  pointer-events: none;
+  transition: transform 0.15s ease;
+}
+.valor-product-media__control svg {
+  width: 100%;
+  height: 100%;
+}
+@media (hover: hover) {
+  .valor-product-media__poster:hover .valor-product-media__control {
+    transform: scale(1.05);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .valor-product-media__control {
+    transition: none;
+  }
+}
+
+/* The stage fills the item; the player fills the stage and is never cropped. */
+.valor-product-media__stage {
+  position: absolute;
+  inset: 0;
+  background-color: color-mix(in srgb, var(--color-foreground) 4%, var(--color-background));
+}
+.valor-product-media__stage[hidden] {
+  display: none;
+}
+.valor-product-media__stage > video,
+.valor-product-media__stage > iframe,
+.valor-product-media__stage > model-viewer,
+.valor-product-media__stage > .shopify-model-viewer-ui,
+.valor-product-media__stage > .shopify-model-viewer-ui model-viewer {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.valor-product-media__stage > video {
+  object-fit: contain;
+}
+.valor-product-media__stage > video:focus-visible,
+.valor-product-media__stage model-viewer:focus-visible {
+  outline: 2px solid var(--color-foreground);
+  outline-offset: -2px;
+}
+/* The arrows and the counter sit over the main area; a live player's own
+   controls need that room. */
+.valor-product-media__main:has([data-media-live]:not([hidden])) .valor-product-media__counter {
+  display: none;
+}
+
+/* Thumbnail badge: at least 20px, at most a ninth of the thumbnail, an
+   opaque background and the icon at 60%. */
+.valor-product-media__thumb {
+  position: relative;
+}
+.valor-product-media__thumb-badge {
+  position: absolute;
+  top: 0.25rem;
+  inset-inline-start: 0.25rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-background);
+  color: color-mix(in srgb, var(--color-foreground) 60%, var(--color-background));
+  border: 1px solid color-mix(in srgb, var(--color-foreground) 8%, transparent);
+  border-radius: min(var(--style-border-radius-buttons, 0px), 0.625rem);
+  pointer-events: none;
+}
+.valor-product-media__thumb-badge svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* "View in your space": below the featured media, neutral so it does not
+   compete with the buy buttons. Shopify's AR script removes
+   data-shopify-xr-hidden on devices that support AR. */
+.valor-product-media__xr {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--color-foreground) 16%, transparent);
+  border-radius: var(--style-border-radius-buttons, 0px);
+  background-color: color-mix(in srgb, var(--color-foreground) 4%, var(--color-background));
+  color: var(--color-foreground);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.valor-product-media__xr[data-shopify-xr-hidden] {
+  display: none;
+}
+.valor-product-media__xr svg {
+  flex: 0 0 auto;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.valor-product-media__xr:focus-visible {
+  outline: 2px solid var(--color-foreground);
+  outline-offset: 2px;
+}

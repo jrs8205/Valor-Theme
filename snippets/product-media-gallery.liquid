@@ -1,7 +1,13 @@
 {%- comment -%}
-  Renders a product media gallery: featured image + thumbnails. Click any
+  Renders a product media gallery: featured media + thumbnails. Click any
   image to open the lightbox. Variant changes update the displayed image
   if the variant has its own featured_media.
+
+  Videos, external videos and 3D models are gallery items too
+  (snippets/product-media.liquid): a preview image with a play or 3D control,
+  and the player itself only once the shopper activates it. A product with a
+  3D model also gets the "View in your space" button below the featured
+  media, which Shopify shows on devices that support augmented reality.
 
   Accepts:
     product           {Product}  required
@@ -52,7 +58,9 @@
   data-lightbox-enabled="{{ enable_lightbox }}"
   data-desktop-layout="{{ desktop_layout }}"
   data-mobile-indicator="{{ mobile_indicator }}"
-  {%- if color_grouping %} data-color-grouping="true"{% endif %}
+  {%- if color_grouping %}
+    data-color-grouping="true"
+  {% endif %}
   style="--gallery-nav-size: {{ arrow_size }}px;"
 >
   {%- if product.media.size > 0 -%}
@@ -67,11 +75,36 @@
           {%- assign is_active = true -%}
           {%- assign active_media_index = forloop.index0 -%}
         {%- endif -%}
+        {%- unless media.media_type == 'image' -%}
+          <div
+            class="valor-product-media__main-item valor-product-media__main-item--rich{% if is_active %} is-active{% endif %}"
+            data-media-rich
+            data-media-id="{{ media.id }}"
+            data-media-index="{{ forloop.index0 }}"
+            data-media-type="{{ media.media_type }}"
+            data-media-alt="{{ img.alt | escape }}"
+            {%- unless is_active %}
+              hidden
+            {% endunless -%}
+          >
+            {%- liquid
+              assign rich_loading = 'lazy'
+              assign rich_fetchpriority = 'auto'
+              if priority and is_active
+                assign rich_loading = 'eager'
+                assign rich_fetchpriority = 'high'
+              endif
+              render 'product-media', media: media, product: product, sizes: '(min-width: 750px) 50vw, 100vw', loading: rich_loading, fetchpriority: rich_fetchpriority
+            -%}
+          </div>
+          {%- continue -%}
+        {%- endunless -%}
         <button
           type="button"
           class="valor-product-media__main-item{% if is_active %} is-active{% endif %}"
           data-media-id="{{ media.id }}"
           data-media-index="{{ forloop.index0 }}"
+          data-media-type="image"
           data-media-src="{{ img | image_url: width: 1500 }}"
           data-media-srcset="{{ img | image_url: width: 600 }} 600w, {{ img | image_url: width: 1000 }} 1000w, {{ img | image_url: width: 1500 }} 1500w, {{ img | image_url: width: 2000 }} 2000w"
           data-media-alt="{{ img.alt | escape }}"
@@ -81,6 +114,8 @@
           {% endunless -%}
         >
           <img
+            class="valor-focal"
+            style="{% render 'focal-point', image: img %}"
             src="{{ img | image_url: width: 800 }}"
             srcset="{{ img | image_url: width: 400 }} 400w, {{ img | image_url: width: 600 }} 600w, {{ img | image_url: width: 800 }} 800w, {{ img | image_url: width: 1100 }} 1100w, {{ img | image_url: width: 1500 }} 1500w"
             sizes="(min-width: 750px) 50vw, 100vw"
@@ -156,6 +191,38 @@
       {%- endif -%}
     </div>
 
+    {%- liquid
+      assign product_models = product.media | where: 'media_type', 'model'
+      assign xr_model = product_models.first
+      if featured_media.media_type == 'model'
+        assign xr_model = featured_media
+      endif
+    -%}
+    {%- if product_models.size > 0 -%}
+      {%- comment -%} Styles of Shopify's 3D viewer controls, which load with the viewer. {%- endcomment -%}
+      <link
+        rel="stylesheet"
+        href="https://cdn.shopify.com/shopifycloud/model-viewer-ui/assets/v1.0/model-viewer-ui.css"
+        media="print"
+        onload="this.media='all'"
+      >
+      <button
+        type="button"
+        class="valor-product-media__xr"
+        data-shopify-xr
+        data-shopify-model3d-id="{{ xr_model.id }}"
+        data-default-model-id="{{ product_models.first.id }}"
+        data-shopify-title="{{ product.title | escape }}"
+        data-shopify-xr-hidden
+      >
+        {%- render 'product-media-icon', icon: 'model', size: 'badge' -%}
+        <span>{{ 'accessibility.view_in_space' | t }}</span>
+      </button>
+      <script type="application/json" data-media-models>
+        {{ product_models | json }}
+      </script>
+    {%- endif -%}
+
     {%- if desktop_layout == 'stacked' -%}
       <div
         class="valor-product-media__desktop-grid"
@@ -170,15 +237,35 @@
               assign is_wide = true
             endif
           -%}
+          {%- unless media.media_type == 'image' -%}
+            <div
+              class="valor-product-media__desktop-grid-item valor-product-media__desktop-grid-item--rich{% if is_wide %} valor-product-media__desktop-grid-item--wide{% endif %}"
+              data-gallery-grid-item
+              data-media-rich
+              data-media-id="{{ media.id }}"
+              data-media-index="{{ forloop.index0 }}"
+              data-media-type="{{ media.media_type }}"
+            >
+              {%- render 'product-media',
+                media: media,
+                product: product,
+                sizes: '(min-width: 1200px) 42vw, (min-width: 990px) 50vw, 100vw'
+              -%}
+            </div>
+            {%- continue -%}
+          {%- endunless -%}
           <button
             type="button"
             class="valor-product-media__desktop-grid-item{% if is_wide %} valor-product-media__desktop-grid-item--wide{% endif %}"
             data-gallery-grid-item
             data-media-id="{{ media.id }}"
             data-media-index="{{ forloop.index0 }}"
+            data-media-type="image"
             aria-label="{{ 'accessibility.open_image' | t | default: 'Open image' }} {{ forloop.index }}"
           >
             <img
+              class="valor-focal"
+              style="{% render 'focal-point', image: img %}"
               src="{{ img | image_url: width: 900 }}"
               srcset="{{ img | image_url: width: 500 }} 500w, {{ img | image_url: width: 900 }} 900w, {{ img | image_url: width: 1300 }} 1300w, {{ img | image_url: width: 1800 }} 1800w"
               sizes="(min-width: 1200px) 42vw, (min-width: 990px) 50vw, 100vw"
@@ -275,13 +362,29 @@
             {%- elsif featured_media == null and forloop.first -%}
               {%- assign is_active = true -%}
             {%- endif -%}
+            {%- liquid
+              case media.media_type
+                when 'model'
+                  assign thumb_label = 'accessibility.show_model' | t
+                  assign thumb_icon = 'model'
+                when 'video', 'external_video'
+                  assign thumb_label = 'accessibility.show_video' | t
+                  assign thumb_icon = 'play'
+                else
+                  assign thumb_label = 'accessibility.show_image' | t
+                  assign thumb_icon = null
+              endcase
+            -%}
             <button
               type="button"
               class="valor-product-media__thumb{% if is_active %} is-active{% endif %}"
               data-thumb-for="{{ media.id }}"
-              aria-label="{{ 'accessibility.show_image' | t | default: 'Show image' }} {{ forloop.index }}"
+              data-media-type="{{ media.media_type }}"
+              aria-label="{{ thumb_label }} {{ forloop.index }}"
             >
               <img
+                class="valor-focal"
+                style="{% render 'focal-point', image: img %}"
                 src="{{ img | image_url: width: 200 }}"
                 srcset="{{ img | image_url: width: 100 }} 100w, {{ img | image_url: width: 200 }} 200w, {{ img | image_url: width: 300 }} 300w"
                 sizes="80px"
@@ -290,6 +393,11 @@
                 height="{{ img.height }}"
                 loading="lazy"
               >
+              {%- if thumb_icon -%}
+                <span class="valor-product-media__thumb-badge" aria-hidden="true">
+                  {%- render 'product-media-icon', icon: thumb_icon, size: 'badge' -%}
+                </span>
+              {%- endif -%}
             </button>
           {%- endfor -%}
         </div>
