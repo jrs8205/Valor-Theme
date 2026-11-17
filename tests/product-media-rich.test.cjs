@@ -100,13 +100,51 @@ function markup({
     : "";
   return `<!doctype html><html><head><meta charset="utf-8"><style>${css} body { margin: 0; }</style></head><body>
     <script>
-      window.__calls = []; window.__lightbox = []; window.__features = []; window.__modelUi = 0; window.__modelUiDestroyed = 0;
+      window.__calls = []; window.__lightbox = []; window.__features = []; window.__modelUi = 0; window.__modelCalls = [];
       HTMLMediaElement.prototype.play = function () { window.__calls.push("play"); this.__playing = true; return Promise.resolve(); };
       HTMLMediaElement.prototype.pause = function () { window.__calls.push("pause"); this.__playing = false; };
       window.Shopify = {
         loadFeatures(list) { list.forEach((f) => { window.__features.push(f.name); if (f.onLoad) f.onLoad(); }); },
-        ModelViewerUI: class { constructor() { window.__modelUi += 1; } destroy() { window.__modelUiDestroyed += 1; } },
+        // Like Shopify's ModelViewerUI 1.0 (read from the library itself):
+        // - the constructor moves the viewer into a container of its own, and
+        //   a moved element loses keyboard focus;
+        // - a new instance is paused: only play() makes the model live, and
+        //   play() puts the focus on the viewer;
+        // - pause() takes the viewer out of the tab order and blurs it;
+        // - an instance is kept for its viewer for good, with listeners on
+        //   the document; nothing takes one down again.
+        ModelViewerUI: class {
+          constructor(viewer) {
+            if (viewer.__controls) return viewer.__controls;
+            viewer.__controls = this;
+            this.viewer = viewer;
+            window.__modelUi += 1;
+            const box = document.createElement("div");
+            box.className = "shopify-model-viewer-ui";
+            viewer.parentNode.insertBefore(box, viewer);
+            box.appendChild(viewer);
+          }
+          play() {
+            window.__modelCalls.push("play");
+            this.viewer.focus();
+            this.viewer.removeAttribute("tabindex");
+          }
+          pause() {
+            window.__modelCalls.push("pause");
+            this.viewer.setAttribute("tabindex", "-1");
+            this.viewer.blur();
+          }
+        },
       };
+      // Google's <model-viewer> takes the keyboard through an element inside
+      // it, whatever tabindex its host has; an unknown tag would not.
+      customElements.define("model-viewer", class extends HTMLElement {
+        constructor() {
+          super();
+          this.attachShadow({ mode: "open", delegatesFocus: true }).innerHTML =
+            '<div tabindex="0" style="width: 100%; height: 100%"></div>';
+        }
+      });
       window.ShopifyXR = { addModels(m) { window.__xrModels = m; }, setupXRElements() { window.__xrSetup = true; } };
       document.addEventListener("valor:lightbox:open", (e) => window.__lightbox.push(e.detail));
     </script>
@@ -257,23 +295,102 @@ for (const [name, leave] of [
 for (const [type, index] of [
   ["hosted video", 1],
   ["external video", 3],
-  ["3D model", 4],
 ]) {
   test(`a ${type} shows its preview again after leaving it and can be started again`, async (t) => {
     const page = await open(t, { items: MIXED }, { width: 390 });
+    const stage = page.locator(`${mainItem(index)} [data-media-stage]`);
     await page.click(thumb(index));
     await page.click(poster(index));
     assert.deepEqual((await state(page)).live, [`main:${index}`]);
     await page.click(thumb(0));
     await page.click(thumb(index));
     assert.deepEqual((await state(page)).live, [], "back on it, nothing is live");
-    assert.equal(await page.locator(`${mainItem(index)} [data-media-stage]`).evaluate((el) => el.childElementCount), 0);
+    assert.equal(await stage.evaluate((el) => el.childElementCount), 0, "its player was taken away");
     assert.equal(await page.locator(poster(index)).isVisible(), true);
     await page.click(poster(index));
     assert.deepEqual((await state(page)).live, [`main:${index}`]);
-    assert.equal(await page.locator(`${mainItem(index)} [data-media-stage]`).evaluate((el) => el.childElementCount), 1);
+    assert.equal(await stage.evaluate((el) => el.childElementCount), 1);
   });
 }
+
+test("a 3D model keeps its one viewer and its one set of controls however often the shopper leaves and returns", async (t) => {
+  const page = await open(t, { items: MIXED }, { width: 390 });
+  const stage = page.locator(`${mainItem(4)} [data-media-stage]`);
+  await page.click(thumb(4));
+  await page.click(poster(4));
+  assert.ok((await page.evaluate(() => window.__features)).includes("model-viewer-ui"));
+  assert.equal(await page.evaluate(() => window.__modelUi), 1);
+  assert.deepEqual(
+    await page.evaluate(() => window.__modelCalls),
+    ["play"],
+    "new controls start paused: the shopper already pressed the control, so the model is set going",
+  );
+
+  for (let trip = 1; trip <= 5; trip += 1) {
+    await page.click(thumb(0));
+    let s = await state(page);
+    assert.deepEqual(s.live, [], `trip ${trip}: away, nothing is live`);
+    assert.equal(await stage.isVisible(), false, `trip ${trip}: the viewer is out of sight`);
+    assert.equal(await page.locator(poster(4)).evaluate((el) => el.hidden), false);
+    assert.equal(s.modelViewers, 1, `trip ${trip}: and kept, not thrown away`);
+    await page.click(thumb(4));
+    assert.equal(await page.locator(poster(4)).isVisible(), true, `trip ${trip}: back on it, the preview shows`);
+    await page.click(poster(4));
+    s = await state(page);
+    assert.deepEqual(s.live, ["main:4"]);
+    assert.equal(await stage.isVisible(), true);
+    assert.equal(s.modelViewers, 1, `trip ${trip}: the same viewer again`);
+  }
+  assert.equal(await page.evaluate(() => window.__modelUi), 1, "one set of controls was ever built");
+  assert.deepEqual(
+    await page.evaluate(() => window.__modelCalls),
+    ["play", ...Array.from({ length: 5 }, () => ["pause", "play"]).flat()],
+    "leaving pauses it, returning plays it",
+  );
+});
+
+test("a 3D model opened with the keyboard has the focus once its controls are in place", async (t) => {
+  const page = await open(t, { items: [{ type: "model" }, { type: "image" }] }, { width: 390 });
+  await page.locator(poster(0)).focus();
+  await page.keyboard.press("Enter");
+  assert.equal(await page.evaluate(() => window.__modelUi), 1, "the controls were built, which moves the viewer");
+  assert.equal(
+    await page.evaluate(() => document.activeElement.tagName),
+    "MODEL-VIEWER",
+    "the keyboard is still on the viewer the shopper opened",
+  );
+  // Round trip by keyboard: away, back, open again.
+  await page.click(thumb(1));
+  await page.click(thumb(0));
+  await page.locator(poster(0)).focus();
+  await page.keyboard.press("Enter");
+  assert.equal(await page.evaluate(() => document.activeElement.tagName), "MODEL-VIEWER");
+});
+
+test("controls that arrive after the shopper has moved on do not take the focus and start paused", async (t) => {
+  const page = await open(t, { items: [{ type: "model" }, { type: "image" }] }, { width: 390 });
+  // The viewer controls load a moment after the model is opened.
+  await page.evaluate(() => {
+    const load = window.Shopify.loadFeatures;
+    window.Shopify.loadFeatures = (list) => {
+      if (list[0].name !== "model-viewer-ui") return load(list);
+      window.__features.push("model-viewer-ui");
+      window.__finishLoading = () => list[0].onLoad();
+    };
+  });
+  await page.click(poster(0));
+  await page.click(thumb(1));
+  assert.equal((await state(page)).active, 1);
+  const before = await page.evaluate(() => document.activeElement.tagName);
+  await page.evaluate(() => window.__finishLoading());
+  assert.equal(await page.evaluate(() => window.__modelUi), 1);
+  assert.equal(await page.evaluate(() => document.activeElement.tagName), before, "focus stays where the shopper is");
+  assert.deepEqual(
+    await page.evaluate(() => window.__modelCalls),
+    ["pause"],
+    "the viewer nobody is looking at is paused",
+  );
+});
 
 test("a gallery that starts with a video renders it active and never opens the image viewer from it", async (t) => {
   const page = await open(t, { items: [{ type: "video" }, { type: "image" }] }, { width: 390 });
@@ -358,18 +475,6 @@ test("the control is a named button that the keyboard reaches and activates", as
   const s = await state(page);
   assert.deepEqual(s.live, ["main:0"]);
   assert.equal(s.modelViewers, 1);
-});
-
-test("a 3D model loads Shopify's viewer controls when it goes live and drops them when left", async (t) => {
-  const page = await open(t, { items: MIXED }, { width: 390 });
-  await page.click(thumb(4));
-  await page.click(poster(4));
-  assert.ok((await page.evaluate(() => window.__features)).includes("model-viewer-ui"));
-  assert.equal(await page.evaluate(() => window.__modelUi), 1);
-  await page.click(thumb(0));
-  const s = await state(page);
-  assert.equal(s.modelViewers, 0);
-  assert.equal(await page.evaluate(() => window.__modelUiDestroyed), 1);
 });
 
 test("the AR button registers the product's models and points at the visible model, else the first", async (t) => {
@@ -569,3 +674,26 @@ for (const layout of ["column", "two_columns", "stacked"]) {
     assert.equal(await target(), "101");
   });
 }
+
+test("controls that arrive while the shopper is on the model but has moved the focus leave the focus alone", async (t) => {
+  const page = await open(t, { items: [{ type: "model" }, { type: "image" }] }, { width: 390 });
+  await page.evaluate(() => {
+    const load = window.Shopify.loadFeatures;
+    window.Shopify.loadFeatures = (list) => {
+      if (list[0].name !== "model-viewer-ui") return load(list);
+      window.__features.push("model-viewer-ui");
+      window.__finishLoading = () => list[0].onLoad();
+    };
+  });
+  await page.click(poster(0));
+  // Still on the model, but the keyboard has gone on to the thumbnails.
+  await page.locator(thumb(1)).focus();
+  await page.evaluate(() => window.__finishLoading());
+  assert.deepEqual((await state(page)).live, ["main:0"]);
+  assert.deepEqual(await page.evaluate(() => window.__modelCalls), ["play"], "the model is set going all the same");
+  assert.equal(
+    await page.evaluate(() => document.activeElement.dataset.thumbFor),
+    "101",
+    "and the focus is back where the shopper had put it",
+  );
+});

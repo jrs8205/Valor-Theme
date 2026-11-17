@@ -13,7 +13,11 @@
  * image and a control ([data-media-activate]). Activating it clones the
  * player from the item's <template data-media-template> onto its stage
  * ([data-media-stage]) and marks the item [data-media-live]. One item is live
- * at a time; leaving it stops the player and brings the preview back. On a
+ * at a time; leaving it stops the player and brings the preview back. A video
+ * player is taken off the stage again. A 3D viewer is built once and kept,
+ * paused and out of sight: Shopify's viewer controls keep every viewer they
+ * were given and cannot be taken down, so a new viewer per visit would pile
+ * them up. On a
  * computer, in the one-at-a-time layout, moving to such an item with the
  * gallery's own controls makes it live; on phones and tablets, and on page
  * load, the shopper starts it.
@@ -520,7 +524,9 @@ class ValorProductMedia extends HTMLElement {
       if (other !== item) this.deactivateMedia(other);
     });
 
-    stage.replaceChildren(template.content.cloneNode(true));
+    // A 3D viewer from an earlier visit is still on the stage: use it again.
+    const kept = stage.querySelector("model-viewer");
+    if (!kept) stage.replaceChildren(template.content.cloneNode(true));
     stage.hidden = false;
     if (control) control.hidden = true;
     item.setAttribute("data-media-live", "");
@@ -538,7 +544,11 @@ class ValorProductMedia extends HTMLElement {
       const playing = player.play();
       if (playing && playing.catch) playing.catch(function () {});
     } else if (player.tagName === "MODEL-VIEWER") {
-      this.loadModelControls(item, player);
+      if (item._modelControls) {
+        if (typeof item._modelControls.play === "function") item._modelControls.play();
+      } else if (!kept) {
+        this.loadModelControls(item, player);
+      }
     }
   }
 
@@ -548,17 +558,17 @@ class ValorProductMedia extends HTMLElement {
     const control = item.querySelector("[data-media-activate]");
     const hadFocus = stage && stage.contains(document.activeElement);
 
-    if (stage) {
+    if (stage && stage.querySelector("model-viewer")) {
+      // Kept for the next visit: paused, and hidden with its stage.
+      if (item._modelControls && typeof item._modelControls.pause === "function") item._modelControls.pause();
+      stage.hidden = true;
+    } else if (stage) {
       const video = stage.querySelector("video");
       if (video) video.pause();
-      // Removing the player is the one way that stops every kind: a hosted
-      // video, a YouTube or Vimeo iframe, a 3D viewer.
+      // Removing the player is the one way that stops both kinds of video:
+      // a hosted one and a YouTube or Vimeo iframe.
       stage.replaceChildren();
       stage.hidden = true;
-    }
-    if (item._modelControls) {
-      if (typeof item._modelControls.destroy === "function") item._modelControls.destroy();
-      item._modelControls = null;
     }
     if (control) {
       control.hidden = false;
@@ -592,7 +602,26 @@ class ValorProductMedia extends HTMLElement {
           const attach = function () {
             if (!viewer.isConnected) return;
             if (window.Shopify.ModelViewerUI) {
-              item._modelControls = new window.Shopify.ModelViewerUI(viewer);
+              // New controls start paused, behind a control of their own,
+              // and building them moves the viewer into a container, which
+              // drops keyboard focus to the page. The shopper has already
+              // pressed Valor's control, so the model is set going at once:
+              // play() also puts the focus on the viewer. If the shopper had
+              // moved the focus elsewhere in the meantime, it goes back there.
+              const elsewhere =
+                document.activeElement !== viewer && document.activeElement !== document.body
+                  ? document.activeElement
+                  : null;
+              const controls = new window.Shopify.ModelViewerUI(viewer);
+              item._modelControls = controls;
+              if (item.hasAttribute("data-media-live")) {
+                if (typeof controls.play === "function") controls.play();
+                else viewer.focus({ preventScroll: true });
+                if (elsewhere && elsewhere.isConnected) elsewhere.focus({ preventScroll: true });
+              } else if (typeof controls.pause === "function") {
+                // The shopper left while the controls loaded.
+                controls.pause();
+              }
             } else if (tries < 20) {
               tries += 1;
               window.setTimeout(attach, 100);

@@ -246,7 +246,12 @@ test("on a computer the filter takes focus when the list opens; on a phone it do
     const { page } = await open(t, { width });
     await page.click(summary("C"));
     await page.waitForFunction(() => !document.querySelector("#CForm [data-locale-filter]").hidden);
-    await page.waitForTimeout(100);
+    if (expected === "C-filter") {
+      await page.waitForFunction(() => document.activeElement.id === "C-filter");
+    } else {
+      // Nothing is to happen here: give the opening its time, then look.
+      await page.waitForTimeout(300);
+    }
     assert.equal(await focused(page), expected, `width ${width}`);
   }
 });

@@ -66,8 +66,12 @@ function form(id) {
   </valor-predictive-search>`;
 }
 
-// replies: term → { titles, delay, status }. Unlisted terms answer with one product named after the term.
+// replies: term → { titles, status, body, hold }. Unlisted terms answer at
+// once with one product named after the term. hold: the answer waits until
+// the test calls release(term), so a test decides when a request ends instead
+// of racing a timer; a busy machine cannot make it end early or late.
 async function open(t, { replies = {}, forms = 1, events = false } = {}) {
+  const held = {};
   const page = await browser.newPage({ viewport: { width: 900, height: 700 } });
   const errors = [];
   const requests = [];
@@ -81,8 +85,11 @@ async function open(t, { replies = {}, forms = 1, events = false } = {}) {
       const term = url.searchParams.get("q");
       requests.push(Object.fromEntries(url.searchParams));
       const reply = replies[term] || { titles: [`${term} tee`] };
-      if (reply.delay) await new Promise((resolve) => setTimeout(resolve, reply.delay));
+      if (reply.hold) await new Promise((resolve) => (held[term] = held[term] || []).push(resolve));
       if (reply.status) return route.fulfill({ status: reply.status, body: "error" }).catch(() => {});
+      if (reply.body !== undefined) {
+        return route.fulfill({ contentType: "text/html; charset=utf-8", body: reply.body }).catch(() => {});
+      }
       return route
         .fulfill({ contentType: "text/html; charset=utf-8", body: section(term, reply.titles) })
         .catch(() => {});
@@ -114,7 +121,17 @@ async function open(t, { replies = {}, forms = 1, events = false } = {}) {
     assert.deepEqual(errors, [], "no script errors");
   });
   await page.goto("http://valor.test/");
-  return { page, requests };
+  // Lets the held answer to a term go. Waits for its request first: typing is
+  // debounced, so the request may not have left yet.
+  const release = async (term) => {
+    const deadline = Date.now() + 5000;
+    while (!(held[term] && held[term].length)) {
+      if (Date.now() > deadline) throw new Error(`no request for "${term}" is waiting`);
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    }
+    held[term].shift()();
+  };
+  return { page, requests, release };
 }
 
 const state = (page, id = "s1") => page.locator(`#${id}`).getAttribute("data-state");
@@ -147,24 +164,27 @@ test("typing sends one request, after a pause, to the store's suggest address wi
 });
 
 test("the status region announces loading and then the result count", async (t) => {
-  const { page } = await open(t, { replies: { shoe: { titles: ["Shoe A", "Shoe B"], delay: 300 } } });
+  const { page, release } = await open(t, { replies: { shoe: { titles: ["Shoe A", "Shoe B"], hold: true } } });
   await type(page, "shoe");
   await settled(page, "loading");
   assert.equal(await page.locator("[data-suggestion-status]").textContent(), "Loading...");
+  await release("shoe");
   await settled(page, "results");
   assert.equal(await page.locator("[data-suggestion-status]").textContent(), "2 results");
 });
 
 test("a slow answer to an earlier term never replaces the answer to the latest term", async (t) => {
-  const { page } = await open(t, {
-    replies: { sh: { titles: ["OLD"], delay: 900 }, shoe: { titles: ["NEW"], delay: 50 } },
+  const { page, release } = await open(t, {
+    replies: { sh: { titles: ["OLD"], hold: true }, shoe: { titles: ["NEW"] } },
   });
   await type(page, "sh");
   await settled(page, "loading");
   await type(page, "oe");
   await settled(page, "results");
   assert.deepEqual(await titles(page), ["NEW"]);
-  await page.waitForTimeout(1100);
+  // Only now does the answer to "sh" come back.
+  await release("sh");
+  await page.waitForTimeout(200);
   assert.deepEqual(await titles(page), ["NEW"], "the late answer for 'sh' is dropped");
   assert.equal(await state(page), "results");
   assert.deepEqual(await page.evaluate(() => window.__errors), [], "a cancelled request is not an error");
@@ -208,10 +228,11 @@ test("a failed request closes the panel and leaves no old results behind", async
 });
 
 test("a failed term is asked again the next time, not remembered as empty", async (t) => {
-  const replies = { shoes: { status: 500, delay: 250 } };
-  const { page, requests } = await open(t, { replies });
+  const replies = { shoes: { status: 500, hold: true } };
+  const { page, requests, release } = await open(t, { replies });
   await type(page, "shoes");
   await settled(page, "loading");
+  await release("shoes");
   await settled(page, "idle");
   delete replies.shoes;
   await page.locator("#s1-input").fill("shoe");
@@ -290,7 +311,7 @@ test("Enter with no option selected, and on the search-for option, both run the 
 });
 
 test("typing more keeps the old results on screen, dimmed, until the new ones arrive", async (t) => {
-  const { page } = await open(t, { replies: { shoes: { titles: ["Shoes X"], delay: 400 } } });
+  const { page, release } = await open(t, { replies: { shoes: { titles: ["Shoes X"], hold: true } } });
   await type(page, "shoe");
   await settled(page, "results");
   await type(page, "s");
@@ -302,15 +323,17 @@ test("typing more keeps the old results on screen, dimmed, until the new ones ar
     null,
     "no option stays selected in results that are about to change",
   );
+  await release("shoes");
   await settled(page, "results");
   assert.deepEqual(await titles(page), ["Shoes X"]);
 });
 
 test("the first search shows the spinner while it loads", async (t) => {
-  const { page } = await open(t, { replies: { shoe: { titles: ["Shoe A"], delay: 400 } } });
+  const { page, release } = await open(t, { replies: { shoe: { titles: ["Shoe A"], hold: true } } });
   await type(page, "shoe");
   await settled(page, "loading");
   assert.equal(await page.locator(".valor-psearch__loading").isVisible(), true);
+  await release("shoe");
   await settled(page, "results");
   assert.equal(await page.locator(".valor-psearch__loading").isVisible(), false);
 });
@@ -335,12 +358,13 @@ test("emptying the input closes the panel and hides the reset button; the reset 
 });
 
 test("a reset while a request is on its way leaves the panel closed", async (t) => {
-  const { page } = await open(t, { replies: { shoe: { titles: ["Shoe A"], delay: 500 } } });
+  const { page, release } = await open(t, { replies: { shoe: { titles: ["Shoe A"], hold: true } } });
   await type(page, "shoe");
   await settled(page, "loading");
   await page.locator('#s1 button[type="reset"]').click();
   await settled(page, "idle");
-  await page.waitForTimeout(700);
+  await release("shoe");
+  await page.waitForTimeout(200);
   assert.equal(await state(page), "idle", "the answer that arrives later does not reopen it");
   assert.deepEqual(await titles(page), []);
 });
@@ -359,14 +383,15 @@ test("moving focus away closes the panel; coming back shows the same results wit
 });
 
 test("the storefront search event resolves with the result count and fails when the request fails", async (t) => {
-  const { page } = await open(t, {
+  const { page, release } = await open(t, {
     events: true,
-    replies: { shoe: { titles: ["A", "B", "C"] }, boom: { status: 500, delay: 250 } },
+    replies: { shoe: { titles: ["A", "B", "C"] }, boom: { status: 500, hold: true } },
   });
   await type(page, "shoe");
   await settled(page, "results");
   await page.locator("#s1-input").fill("boom");
   await settled(page, "loading");
+  await release("boom");
   await settled(page, "idle");
   const log = await page.evaluate(() => window.__log);
   assert.deepEqual(log[0], { query: "shoe", resolved: 3 });
@@ -376,13 +401,10 @@ test("the storefront search event resolves with the result count and fails when 
 });
 
 test("a response without the section's markup is treated as a failure", async (t) => {
-  const { page } = await open(t);
-  await page.route("http://valor.test/search/suggest**", async (route) => {
-    await new Promise((resolve) => setTimeout(resolve, 250));
-    await route.fulfill({ contentType: "text/html", body: "<p>maintenance</p>" });
-  });
+  const { page, release } = await open(t, { replies: { shoe: { body: "<p>maintenance</p>", hold: true } } });
   await type(page, "shoe");
   await settled(page, "loading");
+  await release("shoe");
   await settled(page, "idle");
   assert.deepEqual(await titles(page), []);
 });
@@ -414,14 +436,15 @@ test("two forms showing suggestions at once have no duplicate ids, and each inpu
 });
 
 test("removing the search form while a request is on its way rejects the storefront search event", async (t) => {
-  const { page } = await open(t, { events: true, replies: { shoe: { titles: ["A"], delay: 600 } } });
+  const { page, release } = await open(t, { events: true, replies: { shoe: { titles: ["A"], hold: true } } });
   await type(page, "shoe");
   await settled(page, "loading");
   // The search page re-renders its form while the shopper is still typing in
   // it. Removing a focused element sends it no focus event in every engine,
   // so nothing but the element's own removal can settle the event.
   await page.evaluate(() => document.getElementById("s1").remove());
-  await page.waitForTimeout(800);
+  await release("shoe");
+  await page.waitForTimeout(200);
   const log = await page.evaluate(() => window.__log);
   assert.equal(log.length, 1);
   assert.equal(log[0].resolved, undefined);
