@@ -41,28 +41,16 @@
           {{ block.shopify_attributes }}
         >
           <div class="valor-collection-card__media">
-            {%- if collection.image != blank -%}
+            {%- assign card_image = collection.featured_image -%}
+            {%- if card_image != blank -%}
               <img
                 class="valor-collection-card__image"
-                srcset="{{ collection.image | image_url: width: 400 }} 400w, {{ collection.image | image_url: width: 600 }} 600w, {{ collection.image | image_url: width: 800 }} 800w, {{ collection.image | image_url: width: 1100 }} 1100w"
-                src="{{ collection.image | image_url: width: 600 }}"
+                srcset="{{ card_image | image_url: width: 400 }} 400w, {{ card_image | image_url: width: 600 }} 600w, {{ card_image | image_url: width: 800 }} 800w, {{ card_image | image_url: width: 1100 }} 1100w"
+                src="{{ card_image | image_url: width: 600 }}"
                 sizes="(min-width: 990px) 33vw, 50vw"
-                alt="{{ collection.image.alt | escape }}"
-                width="{{ collection.image.width }}"
-                height="{{ collection.image.height }}"
-                loading="{{ card_loading }}"
-                fetchpriority="{{ card_fetchpriority }}"
-              >
-            {%- elsif collection.products.first.featured_media != blank -%}
-              {%- assign first_image = collection.products.first.featured_media -%}
-              <img
-                class="valor-collection-card__image"
-                srcset="{{ first_image | image_url: width: 400 }} 400w, {{ first_image | image_url: width: 600 }} 600w, {{ first_image | image_url: width: 800 }} 800w"
-                src="{{ first_image | image_url: width: 600 }}"
-                sizes="(min-width: 990px) 33vw, 50vw"
-                alt="{{ first_image.alt | escape }}"
-                width="{{ first_image.width }}"
-                height="{{ first_image.height }}"
+                alt="{{ card_image.alt | escape }}"
+                width="{{ card_image.width }}"
+                height="{{ card_image.height }}"
                 loading="{{ card_loading }}"
                 fetchpriority="{{ card_fetchpriority }}"
               >

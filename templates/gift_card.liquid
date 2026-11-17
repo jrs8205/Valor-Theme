@@ -362,8 +362,8 @@
         if (qrContainer && typeof QRCode === 'function') {
           new QRCode(qrContainer, {
             text: qrContainer.dataset.identifier,
-            width: 96,
-            height: 96,
+            width: 160,
+            height: 160,
             imageAltText: {{ 'gift_cards.issued.qr_image_alt' | t | json }}
           });
         }

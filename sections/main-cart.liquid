@@ -420,6 +420,13 @@
                             </div>
                           {%- endif -%}
                         </div>
+
+                      {%- when 'custom_liquid' -%}
+                        {%- if block.settings.custom_liquid != blank -%}
+                          <div class="valor-cart__block valor-cart__block--custom-liquid" {{ block.shopify_attributes }}>
+                            {{ block.settings.custom_liquid }}
+                          </div>
+                        {%- endif -%}
                     {%- endcase -%}
                   {%- endfor -%}
                 </div>
@@ -945,6 +952,18 @@
           "id": "content",
           "label": "Content",
           "default": "<p>Visa · Mastercard · PayPal · Apple Pay</p>"
+        }
+      ]
+    },
+    {
+      "type": "custom_liquid",
+      "name": "Custom Liquid",
+      "settings": [
+        {
+          "type": "liquid",
+          "id": "custom_liquid",
+          "label": "Custom Liquid",
+          "info": "Add app snippets or other Liquid code to create advanced customizations."
         }
       ]
     }

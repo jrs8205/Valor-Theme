@@ -119,6 +119,15 @@
             </div>
           </div>
         </div>
+
+      {%- when 'custom_liquid' -%}
+        {%- if block.settings.custom_liquid != blank -%}
+          <div class="valor-article__custom-liquid valor-page valor-page--narrow" {{ block.shopify_attributes }}>
+            <div class="valor-page__inner">
+              {{ block.settings.custom_liquid }}
+            </div>
+          </div>
+        {%- endif -%}
     {%- endcase -%}
   {%- endfor -%}
 
@@ -500,6 +509,18 @@
           "id": "share_label",
           "label": "Share label",
           "default": "Share"
+        }
+      ]
+    },
+    {
+      "type": "custom_liquid",
+      "name": "Custom Liquid",
+      "settings": [
+        {
+          "type": "liquid",
+          "id": "custom_liquid",
+          "label": "Custom Liquid",
+          "info": "Add app snippets or other Liquid code to create advanced customizations."
         }
       ]
     }
