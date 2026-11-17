@@ -63,7 +63,8 @@
           <div class="valor-promo-card__media">
             {%- if promo_image != blank -%}
               <img
-                class="valor-promo-card__image"
+                class="valor-promo-card__image valor-focal"
+                style="{% render 'focal-point', image: promo_image %}"
                 srcset="{{ promo_image | image_url: width: 400 }} 400w, {{ promo_image | image_url: width: 650 }} 650w, {{ promo_image | image_url: width: 900 }} 900w, {{ promo_image | image_url: width: 1300 }} 1300w"
                 src="{{ promo_image | image_url: width: 900 }}"
                 sizes="(min-width: 990px) 33vw, (min-width: 750px) 50vw, 100vw"

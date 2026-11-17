@@ -73,7 +73,8 @@
                   {%- assign card_image = collection.featured_image -%}
                   {%- if card_image != blank -%}
                     <img
-                      class="valor-collection-card__image"
+                      class="valor-collection-card__image valor-focal"
+                      style="{% render 'focal-point', image: card_image %}"
                       srcset="{{ card_image | image_url: width: 400 }} 400w, {{ card_image | image_url: width: 600 }} 600w, {{ card_image | image_url: width: 800 }} 800w, {{ card_image | image_url: width: 1100 }} 1100w"
                       src="{{ card_image | image_url: width: 600 }}"
                       sizes="(min-width: 990px) 33vw, 50vw"

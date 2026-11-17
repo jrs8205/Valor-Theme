@@ -1,0 +1,23 @@
+{%- comment -%}
+  The focal point a merchant set on an image, as inline custom properties
+  for the <img> that crops it. The image takes the class `valor-focal`
+  (assets/critical.css), which turns the properties into object-position.
+  An image with no focal point outputs nothing and stays centered.
+
+  Images output with the image_tag filter do not need this: the filter
+  writes the focal point into the tag itself.
+
+  Accepts:
+    image         {Image}  required
+    mobile_image  {Image}  optional — the image the same <picture> shows
+                           below 750px
+
+  Usage:
+    <img class="valor-hero__image valor-focal" style="{% render 'focal-point', image: img %}" ...>
+{%- endcomment -%}
+{%- if image.presentation.focal_point != blank -%}
+  --valor-focal: {{ image.presentation.focal_point }};
+{%- endif -%}
+{%- if mobile_image.presentation.focal_point != blank -%}
+  --valor-focal-mobile: {{ mobile_image.presentation.focal_point }};
+{%- endif -%}

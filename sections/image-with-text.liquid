@@ -21,7 +21,8 @@
       {%- if section.settings.image != blank -%}
         {%- assign img = section.settings.image -%}
         <img
-          class="valor-iwt__image"
+          class="valor-iwt__image valor-focal"
+          style="{% render 'focal-point', image: img %}"
           srcset="{{ img | image_url: width: 400 }} 400w, {{ img | image_url: width: 600 }} 600w, {{ img | image_url: width: 800 }} 800w, {{ img | image_url: width: 1100 }} 1100w, {{ img | image_url: width: 1500 }} 1500w"
           src="{{ img | image_url: width: 800 }}"
           sizes="(min-width: 750px) 50vw, 100vw"

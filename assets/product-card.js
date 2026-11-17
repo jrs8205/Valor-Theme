@@ -33,6 +33,7 @@
           alt: this.primaryImage.getAttribute('alt') || '',
           width: this.primaryImage.getAttribute('width') || '',
           height: this.primaryImage.getAttribute('height') || '',
+          focal: this.primaryImage.style.getPropertyValue('--valor-focal'),
         };
       }
       this.hoverSwap = !!(
@@ -91,6 +92,7 @@
             swatch.getAttribute('data-media-width'),
             swatch.getAttribute('data-media-height')
           );
+          this._setFocal(swatch.getAttribute('data-media-focal'));
           if (this.card) this.card.classList.remove('valor-card--swap-image');
         } else if (this.originalMedia) {
           // This colour has no distinct image → restore the card's original
@@ -102,6 +104,7 @@
             this.originalMedia.width,
             this.originalMedia.height
           );
+          this._setFocal(this.originalMedia.focal);
           if (this.card && this.hoverSwap) {
             this.card.classList.add('valor-card--swap-image');
           }
@@ -142,6 +145,14 @@
       if (alt !== null && alt !== undefined) this.primaryImage.alt = alt;
       if (width) this.primaryImage.setAttribute('width', width);
       if (height) this.primaryImage.setAttribute('height', height);
+    }
+
+    // The focal point belongs to the image, so it changes with it: an image
+    // with none must not keep the previous image's point.
+    _setFocal(focal) {
+      if (!this.primaryImage) return;
+      if (focal) this.primaryImage.style.setProperty('--valor-focal', focal);
+      else this.primaryImage.style.removeProperty('--valor-focal');
     }
   }
 

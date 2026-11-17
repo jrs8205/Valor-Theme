@@ -36,7 +36,8 @@
         <div class="valor-collapsible__media">
           {%- assign img = section.settings.image -%}
           <img
-            class="valor-collapsible__image valor-collapsible__image--{{ section.settings.image_ratio }}"
+            class="valor-collapsible__image valor-collapsible__image--{{ section.settings.image_ratio }} valor-focal"
+            style="{% render 'focal-point', image: img %}"
             srcset="{{ img | image_url: width: 400 }} 400w, {{ img | image_url: width: 600 }} 600w, {{ img | image_url: width: 800 }} 800w, {{ img | image_url: width: 1100 }} 1100w"
             src="{{ img | image_url: width: 800 }}"
             sizes="(min-width: 750px) 50vw, 100vw"

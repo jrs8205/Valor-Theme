@@ -107,7 +107,8 @@
                     >
                   {%- endif -%}
                   <img
-                    class="valor-slideshow__image"
+                    class="valor-slideshow__image valor-focal"
+                    style="{% render 'focal-point', image: desktop_image, mobile_image: mobile_image %}"
                     srcset="{{ desktop_image | image_url: width: 750 }} 750w, {{ desktop_image | image_url: width: 1100 }} 1100w, {{ desktop_image | image_url: width: 1500 }} 1500w, {{ desktop_image | image_url: width: 2000 }} 2000w, {{ desktop_image | image_url: width: 3000 }} 3000w"
                     src="{{ desktop_image | image_url: width: 1500 }}"
                     sizes="100vw"
@@ -123,7 +124,8 @@
               {%- elsif mobile_image != blank -%}
                 <picture class="valor-slideshow__picture">
                   <img
-                    class="valor-slideshow__image"
+                    class="valor-slideshow__image valor-focal"
+                    style="{% render 'focal-point', image: mobile_image %}"
                     srcset="{{ mobile_image | image_url: width: 450 }} 450w, {{ mobile_image | image_url: width: 750 }} 750w, {{ mobile_image | image_url: width: 1100 }} 1100w"
                     src="{{ mobile_image | image_url: width: 750 }}"
                     sizes="100vw"
@@ -333,7 +335,6 @@
   .valor-slideshow__image,
   .valor-slideshow__placeholder {
     object-fit: cover;
-    object-position: center;
   }
   .valor-slideshow__placeholder-svg {
     display: block;

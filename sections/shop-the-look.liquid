@@ -59,7 +59,8 @@
               >
             {%- endif -%}
             <img
-              class="valor-stl__image"
+              class="valor-stl__image valor-focal"
+              style="{% render 'focal-point', image: section_image, mobile_image: section_mobile_image %}"
               srcset="{{ section_image | image_url: width: 500 }} 500w, {{ section_image | image_url: width: 750 }} 750w, {{ section_image | image_url: width: 1100 }} 1100w, {{ section_image | image_url: width: 1500 }} 1500w, {{ section_image | image_url: width: 2000 }} 2000w"
               src="{{ section_image | image_url: width: 1100 }}"
               sizes="(min-width: 990px) 60vw, 100vw"

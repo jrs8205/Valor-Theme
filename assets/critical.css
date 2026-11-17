@@ -176,6 +176,20 @@ html {
   scroll-padding-top: var(--valor-sticky-header-height, 0px);
 }
 
+/* A cropped image (object-fit: cover) keeps the focal point the merchant set
+   on it in view. snippets/focal-point.liquid writes the point on the image
+   as --valor-focal and, when the same <picture> shows another image on
+   phones, that image's point as --valor-focal-mobile. With neither the image
+   stays centered. */
+.valor-focal {
+  object-position: var(--valor-focal, 50% 50%);
+}
+@media (max-width: 749px) {
+  .valor-focal {
+    object-position: var(--valor-focal-mobile, var(--valor-focal, 50% 50%));
+  }
+}
+
 /* Skip to content link - accessible for keyboard users */
 .valor-skip-to-content-link {
   position: absolute;

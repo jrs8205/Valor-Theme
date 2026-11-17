@@ -137,8 +137,10 @@
   <a href="{{ product.url }}" class="valor-card__media-link" tabindex="-1" aria-hidden="true">
     <div class="valor-card__media">
       {%- if product.featured_media != blank -%}
+        {%- assign card_image = product.featured_media.preview_image -%}
         <img
-          class="valor-card__image valor-card__image--primary"
+          class="valor-card__image valor-card__image--primary valor-focal"
+          style="{% render 'focal-point', image: card_image %}"
           srcset="{{ product.featured_media | image_url: width: 250 }} 250w, {{ product.featured_media | image_url: width: 400 }} 400w, {{ product.featured_media | image_url: width: 600 }} 600w, {{ product.featured_media | image_url: width: 800 }} 800w, {{ product.featured_media | image_url: width: 1100 }} 1100w"
           src="{{ product.featured_media | image_url: width: 600 }}"
           sizes="(min-width: 990px) 25vw, (min-width: 750px) 33vw, 50vw"
@@ -149,8 +151,10 @@
         >
         {%- if show_secondary_image and product.media.size > 1 -%}
           {%- assign secondary = product.media[1] -%}
+          {%- assign hover_image = secondary.preview_image -%}
           <img
-            class="valor-card__image valor-card__image--secondary"
+            class="valor-card__image valor-card__image--secondary valor-focal"
+            style="{% render 'focal-point', image: hover_image %}"
             srcset="{{ secondary | image_url: width: 400 }} 400w, {{ secondary | image_url: width: 600 }} 600w, {{ secondary | image_url: width: 800 }} 800w"
             src="{{ secondary | image_url: width: 600 }}"
             sizes="(min-width: 990px) 25vw, (min-width: 750px) 33vw, 50vw"
@@ -331,7 +335,7 @@
               aria-label="{{ color_option.name | escape }}: {{ value | escape }}"
               data-swatch-swap
               {%- if swatch_variant and swatch_sibling == false %} data-price="{{ swatch_price_html | escape }}" data-unit-price="{{ swatch_unit_price | escape }}" data-available="{{ swatch_available }}"{%- endif -%}
-              {%- if swatch_media_image %} data-media-src="{{ swatch_media_image | image_url: width: 600 }}" data-media-srcset="{{ swatch_media_image | image_url: width: 250 }} 250w, {{ swatch_media_image | image_url: width: 400 }} 400w, {{ swatch_media_image | image_url: width: 600 }} 600w, {{ swatch_media_image | image_url: width: 800 }} 800w, {{ swatch_media_image | image_url: width: 1100 }} 1100w" data-media-alt="{{ swatch_media_alt | escape }}" data-media-width="{{ swatch_media_image.width }}" data-media-height="{{ swatch_media_image.height }}"{%- endif -%}
+              {%- if swatch_media_image %} data-media-focal="{{ swatch_media_image.presentation.focal_point }}" data-media-src="{{ swatch_media_image | image_url: width: 600 }}" data-media-srcset="{{ swatch_media_image | image_url: width: 250 }} 250w, {{ swatch_media_image | image_url: width: 400 }} 400w, {{ swatch_media_image | image_url: width: 600 }} 600w, {{ swatch_media_image | image_url: width: 800 }} 800w, {{ swatch_media_image | image_url: width: 1100 }} 1100w" data-media-alt="{{ swatch_media_alt | escape }}" data-media-width="{{ swatch_media_image.width }}" data-media-height="{{ swatch_media_image.height }}"{%- endif -%}
               {% if selected_color == value %}
                 aria-current="true"
               {% endif %}

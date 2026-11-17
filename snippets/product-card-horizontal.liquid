@@ -21,7 +21,10 @@
 <a href="{{ product.url }}" class="valor-card-horizontal">
   <div class="valor-card-horizontal__media">
     {%- if product.featured_media -%}
+      {%- assign card_image = product.featured_media.preview_image -%}
       <img
+        class="valor-focal"
+        style="{% render 'focal-point', image: card_image %}"
         src="{{ product.featured_media | image_url: width: 160 }}"
         srcset="
           {{ product.featured_media | image_url: width: 80 }}  80w,
