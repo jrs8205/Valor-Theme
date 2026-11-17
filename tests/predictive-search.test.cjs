@@ -412,3 +412,18 @@ test("two forms showing suggestions at once have no duplicate ids, and each inpu
     "s1-input-ValorSuggestion-product-1",
   );
 });
+
+test("removing the search form while a request is on its way rejects the storefront search event", async (t) => {
+  const { page } = await open(t, { events: true, replies: { shoe: { titles: ["A"], delay: 600 } } });
+  await type(page, "shoe");
+  await settled(page, "loading");
+  // The search page re-renders its form while the shopper is still typing in
+  // it. Removing a focused element sends it no focus event in every engine,
+  // so nothing but the element's own removal can settle the event.
+  await page.evaluate(() => document.getElementById("s1").remove());
+  await page.waitForTimeout(800);
+  const log = await page.evaluate(() => window.__log);
+  assert.equal(log.length, 1);
+  assert.equal(log[0].resolved, undefined);
+  assert.equal(log[0].failed, "AbortError", "the event is settled, not left waiting");
+});

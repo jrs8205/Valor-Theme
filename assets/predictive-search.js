@@ -178,6 +178,10 @@
     disconnectedCallback() {
       window.clearTimeout(this.typingTimer);
       if (this.source) this.source.forget();
+      // The request above is dropped without a word, so the event it would
+      // have settled is settled here: removing a focused element sends it no
+      // focus event that would have closed the panel first.
+      if (this.searchEvent) this.settleEvent("fail", new DOMException("The search form was removed", "AbortError"));
       if (this.listeners) this.listeners.abort();
     }
 

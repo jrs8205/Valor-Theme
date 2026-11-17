@@ -112,3 +112,23 @@ test("every new text comes from the locale file", () => {
   }
   assert.equal(locale.accessibility.view_in_space, "View in your space");
 });
+
+test("a product with video or 3D media always has the arrows in its markup; with the arrows setting off they show only while a player is live", () => {
+  assert.match(
+    gallery,
+    /assign has_rich_media = false\s+for media in product\.media\s+unless media\.media_type == 'image'\s+assign has_rich_media = true/,
+  );
+  assert.match(gallery, /unless show_arrows\s+assign nav_modifier = ' valor-product-media__nav--live-only'/);
+  assert.match(gallery, /{%-\s*if show_arrows or has_rich_media\s*-%}/);
+  assert.equal(
+    (gallery.match(/class="valor-product-media__nav valor-product-media__nav--(prev|next){{ nav_modifier }}"/g) || [])
+      .length,
+    2,
+  );
+  const css = read("assets", "product-media-gallery.css");
+  assert.match(css, /\.valor-product-media__nav--live-only \{\s*display: none;/);
+  assert.match(
+    css,
+    /:has\(\[data-media-live\]:not\(\[hidden\]\)\)\s+\.valor-product-media__nav--live-only \{\s*display: inline-flex;/,
+  );
+});

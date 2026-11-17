@@ -351,3 +351,64 @@ test("the summary shows no disclosure triangle", async (t) => {
   const { page } = await open(t);
   assert.equal(await page.locator(summary("C")).evaluate((el) => getComputedStyle(el).listStyleType), "none");
 });
+
+test("Escape on an open picker is used up entirely: nothing around it sees the key go down or come up", async (t) => {
+  const { page } = await open(t);
+  // The header's menu drawer closes on Escape's keyup at the document.
+  await page.evaluate(() => {
+    window.keys = [];
+    for (const type of ["keydown", "keyup"]) {
+      document.addEventListener(type, (event) => {
+        if (event.key === "Escape") window.keys.push(type);
+      });
+    }
+  });
+  await page.locator(summary("L")).focus();
+  await page.keyboard.press("Enter");
+  assert.equal(await isOpen(page, "L"), true);
+  await page.keyboard.press("Escape");
+  assert.equal(await isOpen(page, "L"), false);
+  assert.deepEqual(await page.evaluate(() => window.keys), [], "the picker closed; the drawer around it stays");
+  assert.equal(await page.evaluate(() => document.activeElement.tagName), "SUMMARY");
+  // The picker is closed now: the next Escape belongs to whatever is around it.
+  await page.keyboard.press("Escape");
+  assert.deepEqual(await page.evaluate(() => window.keys), ["keydown", "keyup"]);
+});
+
+test("Escape pressed in the picker and released after focus has left it is still not passed on", async (t) => {
+  const { page } = await open(t);
+  await page.evaluate(() => {
+    window.keys = [];
+    document.addEventListener("keyup", (event) => {
+      if (event.key === "Escape") window.keys.push("keyup");
+    });
+  });
+  await page.click(summary("C"));
+  await page.locator("#C-SE").focus();
+  await page.keyboard.down("Escape");
+  assert.equal(await isOpen(page, "C"), false);
+  await page.keyboard.up("Escape");
+  assert.deepEqual(await page.evaluate(() => window.keys), []);
+});
+
+test("an Escape whose key up never arrives does not cost the next Escape its key up", async (t) => {
+  const { page } = await open(t);
+  await page.evaluate(() => {
+    window.keys = [];
+    document.addEventListener("keyup", (event) => {
+      if (event.key === "Escape") window.keys.push("keyup");
+    });
+  });
+  await page.click(summary("C"));
+  await page.locator("#C-SE").focus();
+  // Key down closes the picker; then the window loses focus before key up.
+  await page.evaluate(() => {
+    document.activeElement.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }),
+    );
+    window.dispatchEvent(new Event("blur"));
+  });
+  assert.equal(await isOpen(page, "C"), false);
+  await page.keyboard.press("Escape");
+  assert.deepEqual(await page.evaluate(() => window.keys), ["keyup"], "the later Escape reaches the page");
+});

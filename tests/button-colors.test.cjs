@@ -213,27 +213,22 @@ function schemeBlock(theme, scheme) {
   const lines = tokenLines();
   const declarations = [`--color-background: ${scheme.background};`, `--color-foreground: ${scheme.text};`];
   for (const [name, line] of Object.entries(lines)) {
-    if (/^--color-button-(bg|hover-bg|outline-hover-bg)$/.test(name)) continue;
     declarations.push(`${name}: ${resolveLine(line, theme, scheme)};`);
   }
-  // A color scheme's own button colours: the same snippet a section uses,
-  // printed after the lines above so that it wins over them.
-  return declarations.join(" ") + runSnippet({ background: scheme.button, text: scheme.button_label });
-}
-// The tokens that do not depend on the scheme (:root).
-function rootBlock(theme) {
-  const lines = tokenLines();
-  const any = [
+  const anyHover = [
     "button_hover_background_color",
     "button_hover_text_color",
     "button_hover_border_color",
     "button_outline_hover_text_color",
   ].some((id) => isSet(theme[id]));
-  return (
-    ["--color-button-bg", "--color-button-hover-bg", "--color-button-outline-hover-bg"]
-      .map((name) => `${name}: ${resolveLine(lines[name], theme, {})};`)
-      .join(" ") + ` --button-hover-opacity: ${any ? 1 : 0.85}; --style-button-border-width: 1.5px;`
-  );
+  declarations.push(`--button-hover-opacity: ${anyHover ? 1 : 0.85};`, "--button-outline-hover-opacity: 1;");
+  // A color scheme's own button colours: the same snippet a section uses,
+  // printed after the lines above so that it wins over them.
+  return declarations.join(" ") + runSnippet({ background: scheme.button, text: scheme.button_label });
+}
+// What the page's root declares beside the first scheme's block.
+function rootBlock() {
+  return "--style-button-border-width: 1.5px;";
 }
 
 const LIGHT = { background: "#ffffff", text: "#333333" };
@@ -481,13 +476,22 @@ const BUTTONS = `<a href="#" class="valor-button valor-button--primary" data-b="
 // colors: the section's own three settings (on a promo card: the card's).
 // box / below: the banner's "text box" and "text below the image on phones".
 // card: a promo card's "Text color", light or dark.
-function page({ theme = {}, scheme = LIGHT, colors = {}, box = false, below = false, card = "light" } = {}) {
+// first: the store's first color scheme, which is also the page's own (:root).
+function page({
+  theme = {},
+  scheme = LIGHT,
+  first = LIGHT,
+  colors = {},
+  box = false,
+  below = false,
+  card = "light",
+} = {}) {
   const own = runSnippet(colors);
   const cardButtons = BUTTONS.replace(/<a href="#"/g, "<span")
     .replace(/<\/a>/g, "</span>")
     .replace(/class="valor-button /g, 'class="valor-promo-card__button valor-button ');
   return `<!doctype html><html><head><meta charset="utf-8"><style>
-    :root { ${rootBlock(theme)} ${schemeBlock(theme, LIGHT)} }
+    :root { ${rootBlock(theme)} ${schemeBlock(theme, first)} }
     .color-scheme-x { ${schemeBlock(theme, scheme)} }
     ${criticalCss}${stylesheetOf("image-banner")}${stylesheetOf("promo-grid")} body { margin: 0; }
   </style></head><body>
@@ -980,4 +984,30 @@ test("a promo card's button over its picture takes the scheme's button colours t
   const r = await colours(t, { scheme: { ...DARK, button: "#c8a24a", button_label: "#141414" } });
   assert.equal(r.promo.solid.fill, rgb("#c8a24a"));
   assert.equal(r.promo.solid.text, rgb("#141414"));
+});
+
+for (const [schemeName, scheme] of SCHEMES) {
+  for (const [themeName, theme] of THEMES) {
+    test(`the first scheme's button colours stay in the first scheme: ${schemeName} beside it, ${themeName}`, async (t) => {
+      const golden = { ...LIGHT, button: "#c8a24a", button_label: "#141414" };
+      for (const hover of [null, '#plain [data-b="solid"]', '#plain [data-b="outline"]']) {
+        const before = await colours(t, { theme, scheme }, { hover });
+        const beside = await colours(t, { theme, scheme, first: golden }, { hover });
+        assert.deepEqual(beside, before, hover || "at rest");
+      }
+    });
+  }
+}
+
+test("every button token a scheme's own colours can set is declared in every scheme's block", () => {
+  const capture = variables.match(/{%-\s*capture scheme_declarations\s*-%}([\s\S]*?){%-\s*endcapture\s*%}/)[1];
+  const call = "{%- render 'button-colors',";
+  const before = capture.slice(0, capture.indexOf(call));
+  // Whatever the snippet prints for a scheme must be reset by each scheme
+  // itself first: the first scheme's block is also the page's own (:root),
+  // so a token it alone declares would be inherited by every other scheme.
+  const printed = Object.keys(declared(runSnippet({ background: "#c8a24a", text: "#141414", border: "#000000" })));
+  assert.ok(printed.length >= 20, `${printed.length} tokens`);
+  for (const token of printed)
+    assert.ok(before.includes(`${token}:`), `${token} is declared before the scheme's own colours`);
 });

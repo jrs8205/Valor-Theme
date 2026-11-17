@@ -36,6 +36,7 @@
       if (this.filter) this.filter.hidden = false;
 
       this.onPagePress = this.onPagePress.bind(this);
+      this.afterEscape = this.afterEscape.bind(this);
       this.listeners = new AbortController();
       const options = { signal: this.listeners.signal };
       this.disclosure.addEventListener("toggle", this.onToggle.bind(this), options);
@@ -48,6 +49,7 @@
     disconnectedCallback() {
       if (this.listeners) this.listeners.abort();
       document.removeEventListener("pointerdown", this.onPagePress, true);
+      this.forgetEscape();
     }
 
     close(returnFocus) {
@@ -90,6 +92,11 @@
         if (!this.disclosure.open) return;
         event.preventDefault();
         event.stopPropagation();
+        // The same key press must not close what is around the picker
+        // either: the header's menu drawer closes on Escape's key up.
+        document.addEventListener("keyup", this.afterEscape, true);
+        document.addEventListener("keydown", this.afterEscape, true);
+        window.addEventListener("blur", this.afterEscape);
         this.close(true);
         return;
       }
@@ -106,6 +113,27 @@
       const step = event.key === "ArrowDown" ? 1 : -1;
       const next = at === -1 ? (step > 0 ? 0 : options.length - 1) : (at + step + options.length) % options.length;
       options[next].focus();
+    }
+
+    // After an Escape this picker used to close itself: its key up is caught
+    // at the document before anything else sees it, wherever focus is by
+    // then. A key up can also never arrive (the window lost focus first); the
+    // next key going down, or the window losing focus, ends the wait, so a
+    // later Escape is never swallowed by mistake.
+    afterEscape(event) {
+      if (event.type === "keyup") {
+        if (event.key !== "Escape") return;
+        event.stopPropagation();
+      } else if (event.type === "keydown" && event.repeat) {
+        return; // Escape still held down
+      }
+      this.forgetEscape();
+    }
+
+    forgetEscape() {
+      document.removeEventListener("keyup", this.afterEscape, true);
+      document.removeEventListener("keydown", this.afterEscape, true);
+      window.removeEventListener("blur", this.afterEscape);
     }
 
     visibleOptions() {

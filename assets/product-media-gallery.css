@@ -559,8 +559,12 @@
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
+/* While its player is live the preview stays in the layout, unseen: with the
+   "adapt" media ratio the preview image is what gives the item its height,
+   and the stage on top of it has none of its own. */
 .valor-product-media__poster[hidden] {
-  display: none;
+  display: block;
+  visibility: hidden;
 }
 .valor-product-media__poster:focus-visible {
   outline: 2px solid var(--color-foreground);
@@ -627,6 +631,24 @@
   outline: 2px solid var(--color-foreground);
   outline-offset: -2px;
 }
+/* A live player keeps its own gestures, so a swipe on it does not change
+   the media. With the arrows turned off in the theme settings the gallery
+   would then have no way on: the arrows are in the markup anyway and show
+   while a player is live, wherever the gallery shows one media at a time. */
+.valor-product-media__nav--live-only {
+  display: none;
+}
+.valor-product-media--desktop-layout-single
+  .valor-product-media__main:has([data-media-live]:not([hidden]))
+  .valor-product-media__nav--live-only {
+  display: inline-flex;
+}
+@media (max-width: 989px) {
+  .valor-product-media__main:has([data-media-live]:not([hidden])) .valor-product-media__nav--live-only {
+    display: inline-flex;
+  }
+}
+
 /* The arrows and the counter sit over the main area; a live player's own
    controls need that room. */
 .valor-product-media__main:has([data-media-live]:not([hidden])) .valor-product-media__counter {

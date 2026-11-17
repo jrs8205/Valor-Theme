@@ -40,6 +40,7 @@ class ValorProductMedia extends HTMLElement {
     this._handleThumbsNext = this.onThumbsNextClick.bind(this);
     this._handleResize = this.updateThumbsNavState.bind(this);
     this._handleActivate = this.onActivateClick.bind(this);
+    this._handleLayout = this.stopHiddenMedia.bind(this);
   }
 
   connectedCallback() {
@@ -59,6 +60,7 @@ class ValorProductMedia extends HTMLElement {
     this.richItems = Array.from(this.querySelectorAll("[data-media-rich]"));
     this.xrButton = this.querySelector("[data-shopify-xr]");
     this.addEventListener("click", this._handleActivate);
+    window.addEventListener("resize", this._handleLayout);
 
     this.thumbs.forEach((t) => t.addEventListener("click", this._handleThumbClick));
     this.progressButtons.forEach((button) => button.addEventListener("click", this._handleProgressClick));
@@ -522,6 +524,9 @@ class ValorProductMedia extends HTMLElement {
     stage.hidden = false;
     if (control) control.hidden = true;
     item.setAttribute("data-media-live", "");
+    // In the layouts that show several media at once the shopper can start
+    // one that is not the active item; the AR button follows what they chose.
+    this.updateXrTarget(item.dataset.mediaId);
 
     const player = stage.querySelector("video, iframe, model-viewer");
     if (!player) return;
@@ -560,6 +565,15 @@ class ValorProductMedia extends HTMLElement {
       if (hadFocus && !item.hidden) control.focus({ preventScroll: true });
     }
     item.removeAttribute("data-media-live");
+  }
+
+  // The stacked layout swaps the carousel for the grid at its breakpoint, and
+  // back: a player in the part that is no longer rendered must not go on
+  // playing where nobody can see or stop it.
+  stopHiddenMedia() {
+    this.richItems.forEach((item) => {
+      if (item.hasAttribute("data-media-live") && item.getClientRects().length === 0) this.deactivateMedia(item);
+    });
   }
 
   // Shopify's viewer controls (zoom, fullscreen) for a 3D model.
@@ -643,6 +657,7 @@ class ValorProductMedia extends HTMLElement {
 
   disconnectedCallback() {
     this.removeEventListener("click", this._handleActivate);
+    window.removeEventListener("resize", this._handleLayout);
     if (this.richItems) this.richItems.forEach((item) => this.deactivateMedia(item));
     if (this.thumbsTrack) {
       this.thumbsTrack.removeEventListener("scroll", this._handleThumbsScroll);

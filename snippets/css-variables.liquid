@@ -140,21 +140,10 @@
     --color-background: #FFFFFF;
     --color-foreground: #333333;
 
-    /* Buttons — the scheme-INDEPENDENT button tokens. Explicit button
-       color settings always win; blank or transparent background settings
-       stay transparent. The tokens whose fallback chain ends in the
-       scheme's background/text colors live in the per-scheme blocks
-       below — custom properties resolve var() at the element that
-       declares them, so a :root-level var(--color-foreground) fallback
-       would bake the first scheme's colors into every scheme. */
-    --color-button-bg:                     {%- if button_bg_is_set -%}{{ settings.button_background_color }}{%- else -%}transparent{%- endif -%};
-    --color-button-hover-bg:               {%- if button_hover_bg_is_set -%}{{ settings.button_hover_background_color }}{%- elsif button_bg_is_set -%}{{ settings.button_background_color }}{%- else -%}transparent{%- endif -%};
-    --color-button-outline-hover-bg:       {%- if button_hover_bg_is_set -%}{{ settings.button_hover_background_color }}{%- elsif button_bg_is_set -%}{{ settings.button_background_color }}{%- else -%}transparent{%- endif -%};
-    {%- if button_hover_bg_is_set or button_hover_text_is_set or button_hover_border_is_set or button_outline_hover_text_is_set %}
-    --button-hover-opacity: 1;
-    {%- else %}
-    --button-hover-opacity: 0.85;
-    {%- endif %}
+    /* Buttons — the measures every scheme shares. The button colours are
+       in the per-scheme blocks below, every one of them in every block:
+       the first scheme's block is also the page's own (:root), so a token
+       that only it declared would be inherited by every other scheme. */
     --style-button-border-width:   {{ settings.button_border_width }}px;
     --style-border-radius-buttons: {{ settings.button_corner_radius }}px;
 
@@ -236,6 +225,23 @@
     --valor-border-subtle:  color-mix(in srgb, {{ scheme.settings.text }} 16%, transparent);
     --valor-border-default: color-mix(in srgb, {{ scheme.settings.text }} 24%, transparent);
     --valor-border-strong:  {{ scheme.settings.text }};
+
+    {%- comment -%}
+      The fill of a solid button and the hover measures come from Theme
+      settings > Buttons alone; an explicit colour there always wins, and a
+      blank or transparent one stays transparent. They are repeated in every
+      scheme so that a scheme's own button colours (the last lines of this
+      block) end with that scheme.
+    {%- endcomment -%}
+    --color-button-bg:                     {%- if button_bg_is_set -%}{{ settings.button_background_color }}{%- else -%}transparent{%- endif -%};
+    --color-button-hover-bg:               {%- if button_hover_bg_is_set -%}{{ settings.button_hover_background_color }}{%- elsif button_bg_is_set -%}{{ settings.button_background_color }}{%- else -%}transparent{%- endif -%};
+    --color-button-outline-hover-bg:       {%- if button_hover_bg_is_set -%}{{ settings.button_hover_background_color }}{%- elsif button_bg_is_set -%}{{ settings.button_background_color }}{%- else -%}transparent{%- endif -%};
+    {%- if button_hover_bg_is_set or button_hover_text_is_set or button_hover_border_is_set or button_outline_hover_text_is_set %}
+    --button-hover-opacity: 1;
+    {%- else %}
+    --button-hover-opacity: 0.85;
+    {%- endif %}
+    --button-outline-hover-opacity: 1;
 
     --color-button-text:                   {%- if button_text_is_set -%}{{ settings.button_text_color }}{%- elsif button_bg_is_set -%}{{ scheme.settings.background }}{%- else -%}{{ scheme.settings.text }}{%- endif -%};
     --color-button-border:                 {%- if button_border_is_set -%}{{ settings.button_border_color }}{%- elsif button_bg_is_set -%}{{ settings.button_background_color }}{%- else -%}{{ scheme.settings.text }}{%- endif -%};

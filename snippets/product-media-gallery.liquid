@@ -50,6 +50,21 @@
 
   assign arrow_size = settings.gallery_arrow_size | default: 40
   assign active_media_index = 0
+
+  # A live video or 3D model keeps its own gestures, so the shopper cannot
+  # swipe on from it: a product with such media always gets the arrows in its
+  # markup. With the arrows setting off they only show while a player is live.
+  assign has_rich_media = false
+  for media in product.media
+    unless media.media_type == 'image'
+      assign has_rich_media = true
+      break
+    endunless
+  endfor
+  assign nav_modifier = ''
+  unless show_arrows
+    assign nav_modifier = ' valor-product-media__nav--live-only'
+  endunless
 -%}
 
 <valor-product-media
@@ -147,10 +162,10 @@
       {%- endfor -%}
 
       {%- if product.media.size > 1 -%}
-        {%- if show_arrows -%}
+        {%- if show_arrows or has_rich_media -%}
           <button
             type="button"
-            class="valor-product-media__nav valor-product-media__nav--prev"
+            class="valor-product-media__nav valor-product-media__nav--prev{{ nav_modifier }}"
             data-gallery-prev
             aria-label="{{ 'accessibility.previous' | t | default: 'Previous image' }}"
           >
@@ -169,7 +184,7 @@
           </button>
           <button
             type="button"
-            class="valor-product-media__nav valor-product-media__nav--next"
+            class="valor-product-media__nav valor-product-media__nav--next{{ nav_modifier }}"
             data-gallery-next
             aria-label="{{ 'accessibility.next' | t | default: 'Next image' }}"
           >

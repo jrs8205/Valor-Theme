@@ -46,7 +46,19 @@ function rich(type) {
 }
 
 // items: [{ type, alt }] — type is image | video | external_video | model.
-function markup({ items, layout = "single", lightbox = true, colorGrouping = false, colors = [] }) {
+// arrows: true (the setting is on), false (no arrow markup, as before video
+// support) or "live" (the setting is off: arrows that only show while a
+// player is live). aspect: the gallery's media ratio setting.
+function markup({
+  items,
+  layout = "single",
+  lightbox = true,
+  colorGrouping = false,
+  colors = [],
+  arrows = true,
+  thumbnails = true,
+  aspect = "portrait",
+}) {
   const main = items
     .map((item, i) => {
       const state = `${i === 0 ? " is-active" : ""}`;
@@ -100,15 +112,19 @@ function markup({ items, layout = "single", lightbox = true, colorGrouping = fal
     </script>
     <div class="valor-mp" style="width: 640px">
       ${picker}
-      <valor-product-media class="valor-product-media valor-product-media--portrait valor-product-media--fit-cover valor-product-media--desktop-layout-${layout}" data-lightbox-enabled="${lightbox}" data-desktop-layout="${layout}"${colorGrouping ? ' data-color-grouping="true"' : ""}>
+      <valor-product-media class="valor-product-media valor-product-media--${aspect} valor-product-media--fit-cover valor-product-media--desktop-layout-${layout}" data-lightbox-enabled="${lightbox}" data-desktop-layout="${layout}"${colorGrouping ? ' data-color-grouping="true"' : ""}>
         <div class="valor-product-media__main">${main}
-          <button type="button" class="valor-product-media__nav valor-product-media__nav--prev" data-gallery-prev aria-label="Previous"></button>
-          <button type="button" class="valor-product-media__nav valor-product-media__nav--next" data-gallery-next aria-label="Next"></button>
+          ${
+            arrows
+              ? `<button type="button" class="valor-product-media__nav valor-product-media__nav--prev${arrows === "live" ? " valor-product-media__nav--live-only" : ""}" data-gallery-prev aria-label="Previous"></button>
+          <button type="button" class="valor-product-media__nav valor-product-media__nav--next${arrows === "live" ? " valor-product-media__nav--live-only" : ""}" data-gallery-next aria-label="Next"></button>`
+              : ""
+          }
           <div class="valor-product-media__counter" data-gallery-counter></div>
         </div>
         ${xr}
         ${grid}
-        <div class="valor-product-media__thumbs-wrap"><div class="valor-product-media__thumbs" data-thumbs-track>${thumbs}</div></div>
+        ${thumbnails ? `<div class="valor-product-media__thumbs-wrap"><div class="valor-product-media__thumbs" data-thumbs-track>${thumbs}</div></div>` : ""}
       </valor-product-media>
     </div>
     <script>${script}</script>
@@ -458,3 +474,98 @@ test("removing the gallery from the page stops what was playing", async (t) => {
   await page.evaluate(() => document.querySelector("valor-product-media").remove());
   assert.equal((await page.evaluate(() => window.__calls)).at(-1), "pause");
 });
+
+// --- Round 2 ---------------------------------------------------------------
+
+for (const layout of ["single", "column", "two_columns"]) {
+  test(`media ratio "adapt", ${layout} layout: a live player keeps the height its preview had`, async (t) => {
+    const page = await open(
+      t,
+      { items: [{ type: "video" }, { type: "image" }], layout, aspect: "adapt" },
+      { width: 1200 },
+    );
+    const height = () => page.locator(mainItem(0)).evaluate((el) => Math.round(el.getBoundingClientRect().height));
+    const before = await height();
+    assert.ok(before > 100, `the preview has a height (${before})`);
+    await page.click(poster(0));
+    assert.deepEqual((await state(page)).live, ["main:0"]);
+    assert.equal(await height(), before, "the item is as tall with the player as with the preview");
+    const video = await page.locator(`${mainItem(0)} video`).boundingBox();
+    assert.equal(Math.round(video.height), before, "and the player fills it");
+  });
+}
+
+test("with arrows and thumbnails turned off, a live player brings the arrows, so the shopper can always move on", async (t) => {
+  const page = await open(
+    t,
+    { items: [{ type: "image" }, { type: "video" }, { type: "image" }], arrows: "live", thumbnails: false },
+    { width: 390 },
+  );
+  const next = page.locator("[data-gallery-next]");
+  assert.equal(await next.isVisible(), false, "the setting is off: no arrows on an image");
+  await swipe(page, mainItem(0), -120);
+  assert.equal((await state(page)).active, 1);
+  assert.equal(await next.isVisible(), false, "nor on a preview");
+  await page.click(poster(1));
+  assert.deepEqual((await state(page)).live, ["main:1"]);
+  await swipe(page, `${mainItem(1)} [data-media-stage]`, -120);
+  assert.equal((await state(page)).active, 1, "the player keeps its own gestures");
+  assert.equal(await next.isVisible(), true, "so the arrows are there while it is live");
+  assert.equal(await page.locator("[data-gallery-prev]").isVisible(), true);
+  await next.click();
+  const s = await state(page);
+  assert.equal(s.active, 2);
+  assert.deepEqual(s.live, []);
+  assert.equal(await next.isVisible(), false, "and gone again on the image");
+});
+
+for (const [from, to] of [
+  [800, 1200],
+  [1200, 800],
+]) {
+  test(`stacked layout: a player that the layout hides when the window goes from ${from}px to ${to}px is stopped`, async (t) => {
+    const page = await open(t, { items: MIXED, layout: "stacked" }, { width: from });
+    const narrow = from < 990;
+    if (narrow) {
+      await page.click(thumb(1));
+      await page.click(poster(1));
+      assert.deepEqual((await state(page)).live, ["main:1"]);
+    } else {
+      await page.click('.valor-product-media__desktop-grid [data-media-index="1"] [data-media-activate]');
+      assert.deepEqual((await state(page)).live, ["grid:1"]);
+    }
+    await page.setViewportSize({ width: to, height: 900 });
+    await page.waitForFunction(() => document.querySelectorAll("[data-media-live]").length === 0);
+    const s = await state(page);
+    assert.equal(s.calls.at(-1), "pause", "no sound from a player nobody can see");
+    assert.equal(s.playing, 0);
+  });
+}
+
+test("a resize that keeps the player on screen leaves it playing", async (t) => {
+  const page = await open(t, { items: MIXED }, { width: 800 });
+  await page.click(thumb(1));
+  await page.click(poster(1));
+  await page.setViewportSize({ width: 1200, height: 900 });
+  await page.waitForTimeout(200);
+  const s = await state(page);
+  assert.deepEqual(s.live, ["main:1"]);
+  assert.equal(s.playing, 1);
+});
+
+for (const layout of ["column", "two_columns", "stacked"]) {
+  test(`${layout} layout: starting a model from its own control points the AR button at that model`, async (t) => {
+    const page = await open(
+      t,
+      { items: [{ type: "image" }, { type: "model" }, { type: "model" }], layout },
+      { width: 1200 },
+    );
+    const scope = layout === "stacked" ? ".valor-product-media__desktop-grid" : ".valor-product-media__main";
+    const target = () => page.locator("[data-shopify-xr]").getAttribute("data-shopify-model3d-id");
+    assert.equal(await target(), "101");
+    await page.click(`${scope} [data-media-index="2"] [data-media-activate]`);
+    assert.equal(await target(), "102", "the model the shopper just opened");
+    await page.click(`${scope} [data-media-index="1"] [data-media-activate]`);
+    assert.equal(await target(), "101");
+  });
+}
