@@ -5,7 +5,7 @@
  * WebKit never shipped customized built-in elements, so an `is=` dialog would
  * never upgrade there and the lightbox would silently do nothing. Wrapping a
  * real <dialog> keeps the native focus trap + ESC-to-close while working in
- * every browser. Mirrors how Dawn/Horizon build modals as autonomous elements.
+ * every browser.
  *
  * Listens for `valor:lightbox:open` events:
  *   document.dispatchEvent(new CustomEvent('valor:lightbox:open', {

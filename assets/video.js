@@ -3,7 +3,7 @@
  *
  * Autonomous (not a customized built-in) so it upgrades in Safari/WebKit,
  * which never shipped `is=` elements — otherwise the play button would do
- * nothing there. Mirrors Dawn's <deferred-media> autonomous-element pattern.
+ * nothing there.
  *
  * Handles two play modes:
  *  1. Cover image visible → click play hides cover, reveals video, starts playback.

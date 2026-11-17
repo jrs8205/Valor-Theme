@@ -232,7 +232,7 @@
             price but only some carry a compare-at (price_varies == false,
             compare_at_price_varies == true). Showing "$20 was $30" then implies
             the whole product was reduced, when only one variant actually has
-            that former price. Dawn suppresses the strikethrough the same way.
+            that former price.
           {%- endcomment -%}
           {%- unless product.price_varies == false and product.compare_at_price_varies -%}
             <span class="valor-card__price-compare"

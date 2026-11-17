@@ -4,7 +4,7 @@
  * Progressive-enhancement wrapper around a product card. When the card
  * renders colour swatches, clicking one swaps the card's primary image,
  * price, and active state IN PLACE instead of navigating to the product
- * page — the Horizon-style behaviour. Each swatch is still a real
+ * page. Each swatch is still a real
  * <a href="…?variant=ID"> link, so without JavaScript (or on modified /
  * middle clicks) it falls back to opening the product page. The per-swatch
  * data (image src/srcset, price HTML, availability) is rendered by Liquid

@@ -134,8 +134,7 @@
        quickly from min to max doesn't trigger two back-to-back fetches.
        Note: text/number inputs only emit `change` on blur or Enter,
        so this isn't keystroke-live — it's "applies on commit". That's
-       the same behaviour Dawn ships and it avoids spamming the server
-       mid-typing.
+       deliberate: it avoids a request for every keystroke.
 
        Mobile drawer behaviour:
          - Checkbox / boolean / list filters → close the drawer after
@@ -489,7 +488,7 @@
 
        2. One-at-a-time: opening a filter popover closes any other
           one that's open. This is what users expect from horizontal
-          filter bars — Dawn, Studio, and most modern themes do this.
+          filter bars.
 
        3. Click outside: clicking anywhere outside the open popover
           closes it. ESC also closes. Both keep keyboard and mouse

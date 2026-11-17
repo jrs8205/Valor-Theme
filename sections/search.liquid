@@ -1,8 +1,7 @@
 {%- comment -%}
   Search results page section.
 
-  Pattern follows Dawn's main-search.liquid but with Valor naming
-  conventions and reusing the existing collection page primitives
+  Reuses the existing collection page primitives
   (facets snippet, product-card snippet, pagination snippet).
 
   Layout:
@@ -19,8 +18,8 @@
 
   Result kinds:
     Shopify search returns mixed object types — products, articles,
-    and pages — and Dawn renders them with separate card components
-    in the same grid. We do the same: products use product-card so
+    and pages — rendered here with separate card components
+    in the same grid: products use product-card so
     they look identical to the collection grid; articles and pages
     use lightweight inline cards so a search hit on a Page/Blog post
     is still clickable and visually distinct from a product image.
@@ -145,7 +144,7 @@
       The reset link (× icon) navigates back to the clean search
       URL — this clears both the input and the results in one
       action, which matches user expectations better than a
-      plain form reset (Dawn-style) that would only clear the
+      plain form reset that would only clear the
       field while leaving stale results on screen. CSS hides the
       link when the input is empty (sibling selector against
       :placeholder-shown), so it only appears when there is

@@ -142,9 +142,8 @@ body {
   grid-column: 1 / -1;
 }
 
-/* A section's colour scheme paints its whole row, edge to edge, as in Dawn
-   and Horizon, while its content stays in the page-width column with the
-   page margins. The section's root (the element with the scheme class)
+/* A section's colour scheme paints its whole row, edge to edge, while its
+   content stays in the page-width column with the page margins. The section's root (the element with the scheme class)
    keeps painting its own box; a border image paints only the two side
    strips beside it, out to the screen edges: the left and right border
    image regions are 100vw wide and sit in the outset, the middle is not
@@ -502,15 +501,13 @@ html {
   font-style: var(--font-heading--style);
   /* Use the picker's own weight rather than the font-modify'd bold
      variant. Lets merchants pick a Regular heading font and have it
-     stay regular — matching how Dawn handles --font-heading-weight
-     and avoiding a permanently-heavy heading look. The bold variant
+     stay regular, avoiding a permanently-heavy heading look. The bold variant
      is still loaded for use inside <strong> within headings. */
   font-weight: var(--font-heading--weight);
   line-height: 1.15;
   /* Neutral tracking: -0.02em combined with a heavy weight made
      headings feel cramped on the search/collection toolbars. 0
-     is closer to Dawn's slightly-positive default and reads
-     comfortably across the small/medium/large size tokens. */
+     reads comfortably across the small/medium/large size tokens. */
   letter-spacing: 0;
 }
 /* Size modifiers — all sections use the same small/medium/large values,

@@ -9,8 +9,7 @@ const playwright = require("playwright");
 // (webkit = Safari's engine); chromium by default.
 const engine = playwright[process.env.VALOR_BROWSER || "chromium"];
 
-// A section's colour scheme paints its whole row, edge to edge, as in Dawn
-// and Horizon; the content stays in the page-width column with the page
+// A section's colour scheme paints its whole row, edge to edge; the content stays in the page-width column with the page
 // margins. Before 2.2.1 the scheme only coloured the content column, a box
 // with the content touching its edges. Real critical.css; the markup is a
 // section as Shopify renders it (.shopify-section > the section's root with

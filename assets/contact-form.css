@@ -2,8 +2,7 @@
  * Contact form section
  *
  * Renders /contact and any page using the page.contact template. Pairs with
- * sections/contact-form.liquid. Pattern follows Dawn's contact-form section
- * but with Valor naming conventions and styling. Layout is intentionally
+ * sections/contact-form.liquid. Layout is intentionally
  * narrow so the form sits comfortably on tall content like FAQ or About
  * pages, where the form is usually preceded by a page block above.
  * ============================================================================ */

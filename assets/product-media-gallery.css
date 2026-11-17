@@ -178,7 +178,8 @@
   display: none;
 }
 
-/* Desktop stacked grid: Lounge-style PDP media presentation. Hidden by
+/* Desktop stacked grid: every media in a two-column grid, each third one
+   full width. Hidden by
    default and enabled only on wider product-page layouts, so mobile keeps
    the swipe gallery and existing thumbnail/counter/progress behaviour. */
 .valor-product-media__desktop-grid {

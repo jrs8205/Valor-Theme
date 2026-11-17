@@ -110,7 +110,7 @@
     {%- comment -%}
       Add-to-cart AJAX is always loaded, decoupled from the drawer. When the
       drawer is disabled it still intercepts add-to-cart, then navigates to the
-      cart page, matching Dawn/Horizon "page" cart mode.
+      cart page, as a cart of type "page" does.
     {%- endcomment -%}
     <script src="{{ 'cart-drawer.js' | asset_url }}" defer></script>
 

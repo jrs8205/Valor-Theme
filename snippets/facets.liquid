@@ -265,8 +265,8 @@
 
           {%- when 'price_range' -%}
             {%- comment -%}
-              Price inputs use type=text + inputmode=decimal (Dawn's
-              approach) so locale-specific decimal separators (comma
+              Price inputs use type=text + inputmode=decimal
+              so locale-specific decimal separators (comma
               vs period) survive. money_without_currency renders the
               value in the shop's locale; we DON'T strip punctuation
               afterwards because that would silently turn 10.50 into

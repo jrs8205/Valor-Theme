@@ -499,7 +499,7 @@
     height: 1.5rem;
   }
 
-  /* Cart icon + count bubble (Dawn-style pill on the icon corner) */
+  /* Cart icon + count bubble (a pill on the icon's corner) */
   .valor-header__cart {
     position: relative;
   }
@@ -881,7 +881,7 @@
     display: flex;
   }
 
-  /* Logo position: left (Dawn-style) - desktop only */
+  /* Logo position: left - desktop only */
   @media (min-width: 990px) {
     .valor-header--logo-left {
       grid-template-areas: 'heading navigation icons';
@@ -928,8 +928,7 @@
 
   @media (max-width: 989px) {
     /* Mobile: menu + search on the left, account + cart on the right, logo
-       centred between two equal-width icon pairs (the Dawn / Horizon
-       mobile layout). The icon container dissolves (display: contents) so
+       centred between two equal-width icon pairs. The icon container dissolves (display: contents) so
        each icon takes its own fixed-width cell; a cell stays empty when its
        icon is turned off, which keeps the logo centred in every
        combination. */
@@ -1767,7 +1766,7 @@
     }
   }
 
-  /* ===== Sticky header (Dawn-style) =====
+  /* ===== Sticky header =====
      Sticky class is applied to Shopify's section-wrapper (.valor-section-header)
      because that element is a child of <body>, giving sticky enough room to work.
      Also acts as the positioned ancestor for the absolutely-positioned drawer. */
@@ -1808,8 +1807,7 @@
      The account sheet is rendered by Shopify; these documented custom
      properties make it follow Valor's fonts, colours and corner radii. The
      sheet opens from the bottom edge of the account button (the offset is
-     measured on open by the script at the end of this section), matching
-     the Horizon 4.2 alignment fix. */
+     measured on open by the script at the end of this section). */
   .valor-header shopify-account {
     --shopify-account-font-heading: var(--font-heading--family);
     --shopify-account-font-heading-weight: var(--font-heading--weight);
@@ -2094,7 +2092,7 @@
 <script>
   /* Anchor the <shopify-account> sheet to the bottom of the account button
      that opened it, so it drops down from the header icon on desktop and
-     mobile alike instead of from a fixed offset (Horizon 4.2 behaviour).
+     mobile alike instead of from a fixed offset.
      The component dispatches a non-bubbling "open" event; listen in the
      capture phase on the document. */
   (function () {
@@ -2501,7 +2499,7 @@
       "type": "checkbox",
       "id": "show_menu_view_all",
       "label": "Show \"View all\" link in menu dropdowns",
-      "info": "Adds an automatic \"View all [item]\" link at the top of each dropdown, pointing to the parent menu item's own URL. Off by default to match Shopify reference themes (Dawn, Horizon). If you want a \"View all\" entry, you can also add it manually as a nested link in your navigation.",
+      "info": "Adds an automatic \"View all [item]\" link at the top of each dropdown, pointing to the parent menu item's own URL. Off by default. If you want a \"View all\" entry, you can also add it manually as a nested link in your navigation.",
       "default": false
     },
     {

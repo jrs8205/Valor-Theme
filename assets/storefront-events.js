@@ -543,7 +543,7 @@
 
   /* ---------------------------------------------------------------
      shopify:page:view — once per page load, inside a DOMContentLoaded
-     listener (Shopify's dispatch guide; same pattern as Dawn). The
+     listener (Shopify's dispatch guide). The
      listener is registered while this deferred script executes, so every
      deferred script before and after it (theme and apps) has run and
      attached its listeners before the event fires, and it still fires
@@ -633,7 +633,7 @@
   /* ---------------------------------------------------------------
      Standard actions — make Shopify.actions refresh Valor's own cart UI.
 
-     Valor is neither Horizon- nor Dawn-shaped, so without this the
+     Shopify's defaults do not know Valor's cart elements, so without this the
      default updateCart falls back to a full page reload and openCart to
      navigating to /cart. Only the first configure() call on an action
      takes effect, which is why this file loads above content_for_header.

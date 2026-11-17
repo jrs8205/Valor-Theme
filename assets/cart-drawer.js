@@ -1781,8 +1781,8 @@
 
         // If the cart drawer isn't on the page (merchant turned off "Enable
         // cart drawer"), there's no panel to slide open — navigate to the cart
-        // page after the AJAX add, the same way Dawn/Horizon behave in "page"
-        // cart mode. The AJAX add already ran, so inline sold-out errors and
+        // page after the AJAX add, which is what a cart of type "page" does.
+        // The AJAX add already ran, so inline sold-out errors and
         // the cart-count update still work; only the post-add destination
         // differs. When the drawer IS present its valor:cart:added listener
         // opens it and this branch is skipped.
@@ -1805,8 +1805,7 @@
   /* ----- Back / forward cache restore -----
      A page restored with the Back button replays a frozen DOM, so the
      drawer, the header count and the cart page would keep showing the
-     cart as it was before the buyer navigated away. Two channels, as in
-     Horizon 4.2:
+     cart as it was before the buyer navigated away. Two channels:
        - event.persisted: a true bfcache restore (Safari, Firefox, Chrome
          when the page is eligible);
        - navigation type "back_forward": Chrome rebuilt the document from
