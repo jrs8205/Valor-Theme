@@ -6,7 +6,8 @@ const path = require("node:path");
 // Valor's code, comments, setting texts and tests describe what Valor does in
 // its own terms: they do not name other storefront themes or stores. The
 // names are assembled here from halves, so this file does not contain them
-// either and can check itself.
+// either and can check itself. Theme names that are everyday words in a
+// storefront (a button that reloads, for one) are left out of the list.
 const root = path.resolve(__dirname, "..");
 const NAMES = [
   ["Da", "wn"],
@@ -22,14 +23,9 @@ const NAMES = [
   ["Stu", "dio"],
   ["Cra", "ve"],
   ["Color", "block"],
-  ["Refr", "esh"],
   ["Sav", "or"],
   ["Loun", "ge"],
 ].map((halves) => halves.join(""));
-
-// One of the names is also an ordinary word, which stays allowed in its plain
-// meaning: the text of the pickup dialog's reload button.
-const ALLOWED = [/"refresh": "Refresh pickup availability"/];
 
 const FOLDERS = ["assets", "blocks", "config", "layout", "locales", "sections", "snippets", "templates", "tests"];
 const TOP_LEVEL = ["README.md", "CONTRIBUTING.md", "SECURITY.md"];
@@ -63,7 +59,7 @@ test("no file names another theme or store", () => {
     fs.readFileSync(file, "utf8")
       .split("\n")
       .forEach((line, index) => {
-        if (!pattern.test(line) || ALLOWED.some((allowed) => allowed.test(line))) return;
+        if (!pattern.test(line)) return;
         hits.push(`${path.relative(root, file).replace(/\\/g, "/")}:${index + 1} ${line.trim().slice(0, 120)}`);
       });
   }

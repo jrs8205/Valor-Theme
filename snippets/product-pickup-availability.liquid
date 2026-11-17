@@ -33,13 +33,13 @@
       {% endif %}
     >
       <template>
-        <valor-pickup-availability-preview class="valor-pickup__preview valor-pickup__preview--error">
+        <div class="valor-pickup__preview valor-pickup__preview--error" data-pickup-preview>
           <span class="valor-pickup__status-dot valor-pickup__status-dot--unavailable" aria-hidden="true"></span>
           <span class="valor-pickup__preview-text">{{ 'pickup_availability.error' | t }}</span>
           <button type="button" class="valor-pickup__button" data-pickup-refresh>
             {{ 'pickup_availability.refresh' | t }}
           </button>
-        </valor-pickup-availability-preview>
+        </div>
       </template>
     </valor-pickup-availability>
   </div>

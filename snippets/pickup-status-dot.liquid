@@ -1,0 +1,12 @@
+{%- comment -%}
+  The small dot before a pickup location's stock line: one colour when the
+  variant can be picked up there, another when it cannot. Decorative; the
+  text beside it says the same.
+
+  Accepts:
+    available  {Boolean}  required
+{%- endcomment -%}
+<span
+  class="valor-pickup__status-dot valor-pickup__status-dot--{% if available %}available{% else %}unavailable{% endif %}"
+  aria-hidden="true"
+></span>

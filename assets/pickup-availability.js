@@ -1,209 +1,151 @@
+/* Pickup availability — <valor-pickup-availability>
+ *
+ * The host element (snippets/product-pickup-availability.liquid) asks Shopify
+ * for the pickup-availability section rendered for one variant and shows its
+ * two parts inside itself: the short preview and a <dialog> with every
+ * location. A native modal dialog brings the backdrop, the focus trap, Escape
+ * and the return of focus, so this script only opens and closes it.
+ *
+ * product-info.js calls update(variant) when the shopper picks a variant.
+ *
+ * In the section's markup:
+ *   [data-pickup-preview]   the preview
+ *   [data-pickup-dialog]    the <dialog>, titled by [data-pickup-title]
+ *   [data-pickup-open], [data-pickup-close]
+ * In the host's <template>: the message shown when the request fails, with a
+ * [data-pickup-refresh] button.
+ */
 (function () {
-  if (typeof customElements === "undefined") return;
+  "use strict";
 
-  if (!customElements.get("valor-pickup-availability")) {
-    customElements.define(
-      "valor-pickup-availability",
-      class ValorPickupAvailability extends HTMLElement {
-        constructor() {
-          super();
-          this._handleRefresh = this.refresh.bind(this);
-        }
+  if (customElements.get("valor-pickup-availability")) return;
 
-        connectedCallback() {
-          if (this._initialized) return;
-          this._initialized = true;
-          this.errorHtml =
-            this.querySelector("template") && this.querySelector("template").content.firstElementChild
-              ? this.querySelector("template").content.firstElementChild.cloneNode(true)
-              : null;
-          if (this.hasAttribute("available")) this.fetchAvailability(this.dataset.variantId);
-        }
+  class ValorPickupAvailability extends HTMLElement {
+    connectedCallback() {
+      if (this.ready) return;
+      this.ready = true;
+      const template = this.querySelector("template");
+      this.failureView = template ? template.content.firstElementChild : null;
+      this.ticket = 0;
+      this.request = null;
+      this.addEventListener("click", this.onClick.bind(this));
+      if (this.hasAttribute("available")) this.load(this.dataset.variantId);
+    }
 
-        update(variant) {
-          if (variant && variant.available && variant.id) {
-            this.dataset.variantId = variant.id;
-            this.fetchAvailability(variant.id);
-          } else {
-            this.clear();
-          }
-        }
+    disconnectedCallback() {
+      if (this.request) this.request.abort();
+    }
 
-        refresh() {
-          if (this.dataset.variantId) this.fetchAvailability(this.dataset.variantId);
-        }
+    get dialog() {
+      return this.querySelector("[data-pickup-dialog]");
+    }
 
-        fetchAvailability(variantId) {
-          if (!variantId) {
-            this.clear();
-            return;
-          }
+    update(variant) {
+      if (variant && variant.available && variant.id) {
+        this.dataset.variantId = variant.id;
+        this.load(variant.id);
+      } else {
+        this.clear();
+      }
+    }
 
-          if (this.abortController) this.abortController.abort();
-          this.abortController = new AbortController();
-          this.setAttribute("aria-busy", "true");
+    refresh() {
+      if (this.dataset.variantId) this.load(this.dataset.variantId);
+    }
 
-          let rootUrl = this.dataset.rootUrl || "/";
-          if (rootUrl.charAt(rootUrl.length - 1) !== "/") rootUrl += "/";
+    onClick(event) {
+      const target = event.target;
+      if (!target || !target.closest) return;
+      const dialog = this.dialog;
+      if (target.closest("[data-pickup-open]")) {
+        if (dialog && !dialog.open) dialog.showModal();
+      } else if (target.closest("[data-pickup-close]")) {
+        this.closeDialog();
+      } else if (target.closest("[data-pickup-refresh]")) {
+        this.refresh();
+      } else if (target === dialog) {
+        // The panel fills the dialog, so a press on the dialog element itself
+        // landed on its backdrop.
+        this.closeDialog();
+      }
+    }
 
-          fetch(rootUrl + "variants/" + variantId + "/?section_id=pickup-availability", {
-            signal: this.abortController.signal,
-            credentials: "same-origin",
-          })
-            .then((response) => response.text())
-            .then((text) => {
-              const section = new DOMParser().parseFromString(text, "text/html").querySelector(".shopify-section");
-              this.render(section);
-            })
-            .catch((error) => {
-              if (error && error.name === "AbortError") return;
-              this.renderError();
-            })
-            .finally(() => {
-              this.removeAttribute("aria-busy");
-            });
-        }
+    closeDialog() {
+      const dialog = this.dialog;
+      if (dialog && dialog.open) dialog.close();
+    }
 
-        render(section) {
-          if (!section) {
-            this.clear();
-            return;
-          }
+    load(variantId) {
+      if (!variantId) {
+        this.clear();
+        return;
+      }
+      if (this.request) this.request.abort();
+      const request = new AbortController();
+      this.request = request;
+      const mine = ++this.ticket;
+      const isLatest = () => mine === this.ticket;
+      this.setAttribute("aria-busy", "true");
 
-          const preview = section.querySelector("valor-pickup-availability-preview");
-          const drawer = section.querySelector("valor-pickup-availability-drawer");
-          this.removeDrawer();
+      let base = this.dataset.rootUrl || "/";
+      if (!base.endsWith("/")) base += "/";
+      const address = base + "variants/" + encodeURIComponent(variantId) + "/?section_id=pickup-availability";
 
-          if (!preview || !drawer) {
-            this.clear();
-            return;
-          }
+      fetch(address, { signal: request.signal, credentials: "same-origin" })
+        .then(function (response) {
+          if (!response.ok) throw new Error("Pickup availability answered " + response.status);
+          return response.text();
+        })
+        .then((text) => {
+          if (isLatest()) this.show(text);
+        })
+        .catch((error) => {
+          if (error && error.name === "AbortError") return;
+          if (isLatest()) this.showFailure();
+        })
+        .finally(() => {
+          if (isLatest()) this.removeAttribute("aria-busy");
+        });
+    }
 
-          this.innerHTML = preview.outerHTML;
-          const owner = this.dataset.pickupId || this.id || "";
-          drawer.dataset.pickupOwner = owner;
-          const title = drawer.querySelector(".valor-pickup-drawer__title");
-          if (title && owner) {
-            const titleId = "ValorPickupAvailabilityTitle-" + owner;
-            title.id = titleId;
-            drawer.setAttribute("aria-labelledby", titleId);
-          }
-          document.body.appendChild(drawer);
+    show(responseText) {
+      const holder = document.createElement("template");
+      holder.innerHTML = responseText;
+      const preview = holder.content.querySelector("[data-pickup-preview]");
+      const dialog = holder.content.querySelector("[data-pickup-dialog]");
+      if (!preview || !dialog) {
+        this.clear();
+        return;
+      }
+      // A page can hold more than one product section; the dialog's title
+      // takes an id of this host's own.
+      const title = dialog.querySelector("[data-pickup-title]");
+      if (title) {
+        title.id = (this.id || "ValorPickup") + "-title";
+        dialog.setAttribute("aria-labelledby", title.id);
+      }
+      this.closeDialog();
+      this.replaceChildren(preview, dialog);
+    }
 
-          const button = this.querySelector("[data-pickup-open]");
-          if (button) {
-            button.addEventListener("click", () => {
-              const activeDrawer = document.querySelector(
-                'valor-pickup-availability-drawer[data-pickup-owner="' + owner + '"]',
-              );
-              if (activeDrawer && typeof activeDrawer.show === "function") activeDrawer.show(button);
-            });
-          }
-        }
+    showFailure() {
+      this.closeDialog();
+      if (!this.failureView) {
+        this.clear();
+        return;
+      }
+      this.replaceChildren(this.failureView.cloneNode(true));
+    }
 
-        renderError() {
-          this.removeDrawer();
-          if (!this.errorHtml) {
-            this.clear();
-            return;
-          }
-          this.innerHTML = "";
-          const error = this.errorHtml.cloneNode(true);
-          this.appendChild(error);
-          const refreshButton = this.querySelector("[data-pickup-refresh]");
-          if (refreshButton) refreshButton.addEventListener("click", this._handleRefresh);
-        }
-
-        clear() {
-          this.removeDrawer();
-          this.innerHTML = "";
-          this.removeAttribute("available");
-        }
-
-        removeDrawer() {
-          const owner = this.dataset.pickupId || this.id || "";
-          if (!owner) return;
-          document
-            .querySelectorAll('valor-pickup-availability-drawer[data-pickup-owner="' + owner + '"]')
-            .forEach((drawer) => {
-              drawer.remove();
-            });
-        }
-      },
-    );
+    clear() {
+      this.ticket += 1;
+      if (this.request) this.request.abort();
+      this.removeAttribute("aria-busy");
+      this.closeDialog();
+      this.replaceChildren();
+      this.removeAttribute("available");
+    }
   }
 
-  if (!customElements.get("valor-pickup-availability-drawer")) {
-    customElements.define(
-      "valor-pickup-availability-drawer",
-      class ValorPickupAvailabilityDrawer extends HTMLElement {
-        constructor() {
-          super();
-          this._handleKeydown = this.onKeydown.bind(this);
-          this._handleClose = this.hide.bind(this);
-        }
-
-        connectedCallback() {
-          if (this._initialized) return;
-          this._initialized = true;
-          this.querySelectorAll("[data-pickup-close]").forEach((button) => {
-            button.addEventListener("click", this._handleClose);
-          });
-          this.addEventListener("keydown", this._handleKeydown);
-        }
-
-        disconnectedCallback() {
-          this.querySelectorAll("[data-pickup-close]").forEach((button) => {
-            button.removeEventListener("click", this._handleClose);
-          });
-          this.removeEventListener("keydown", this._handleKeydown);
-          if (this.hasAttribute("open")) document.body.classList.remove("valor-pickup-drawer-open");
-        }
-
-        show(trigger) {
-          this.trigger = trigger;
-          this.hidden = false;
-          this.setAttribute("open", "");
-          document.body.classList.add("valor-pickup-drawer-open");
-          const focusTarget = this.querySelector("[data-pickup-close]");
-          if (focusTarget) focusTarget.focus();
-        }
-
-        hide() {
-          this.removeAttribute("open");
-          this.hidden = true;
-          document.body.classList.remove("valor-pickup-drawer-open");
-          if (this.trigger && typeof this.trigger.focus === "function") this.trigger.focus();
-        }
-
-        onKeydown(event) {
-          if (event.key === "Escape") {
-            event.preventDefault();
-            this.hide();
-            return;
-          }
-          if (event.key !== "Tab") return;
-
-          const focusable = Array.prototype.slice
-            .call(
-              this.querySelectorAll(
-                'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
-              ),
-            )
-            .filter((el) => el.offsetParent !== null);
-          if (!focusable.length) return;
-
-          const first = focusable[0];
-          const last = focusable[focusable.length - 1];
-          if (event.shiftKey && document.activeElement === first) {
-            event.preventDefault();
-            last.focus();
-          } else if (!event.shiftKey && document.activeElement === last) {
-            event.preventDefault();
-            first.focus();
-          }
-        }
-      },
-    );
-  }
+  customElements.define("valor-pickup-availability", ValorPickupAvailability);
 })();

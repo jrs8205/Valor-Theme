@@ -1,61 +1,59 @@
+{%- comment -%}
+  Pickup availability of one variant. assets/pickup-availability.js requests
+  this section at /variants/<id>/?section_id=pickup-availability and puts its
+  two parts into the product page: the short preview, and a <dialog> that
+  lists every pickup location.
+
+  Shopify returns the locations nearest first. The preview names the nearest
+  one that has the variant in stock, so a sold-out nearest store does not
+  hide pickup that another store offers; with no stock anywhere it names the
+  nearest one as unavailable.
+
+  For the script:
+    data-pickup-preview   the preview
+    data-pickup-dialog    the dialog; data-pickup-title is its title
+    data-pickup-open / data-pickup-close
+{%- endcomment -%}
+
 {%- liquid
-  assign pick_up_availabilities = product_variant.store_availabilities | where: 'pick_up_enabled', true
-  # Prefer the first location (nearest first) that has the variant in stock,
-  # so a sold-out nearest store doesn't hide pickup that another store offers.
-  assign closest_location = pick_up_availabilities | where: 'available', true | first
-  if closest_location == blank
-    assign closest_location = pick_up_availabilities.first
-  endif
+  assign pickup_locations = product_variant.store_availabilities | where: 'pick_up_enabled', true
+  assign stocked_locations = pickup_locations | where: 'available', true
+  assign featured_location = stocked_locations.first | default: pickup_locations.first
+  assign pickup_product = product_variant.product
 -%}
 
-{%- if pick_up_availabilities.size > 0 -%}
-  <valor-pickup-availability-preview class="valor-pickup__preview">
-    <span
-      class="valor-pickup__status-dot{% if closest_location.available %} valor-pickup__status-dot--available{% else %} valor-pickup__status-dot--unavailable{% endif %}"
-      aria-hidden="true"
-    ></span>
+{%- if pickup_locations.size > 0 -%}
+  <div class="valor-pickup__preview" data-pickup-preview>
+    {%- render 'pickup-status-dot', available: featured_location.available -%}
     <span class="valor-pickup__preview-content">
       <span class="valor-pickup__preview-title">
-        {%- if closest_location.available -%}
-          {{ 'pickup_availability.available_at_html' | t: location_name: closest_location.location.name }}
+        {%- if featured_location.available -%}
+          {{ 'pickup_availability.available_at_html' | t: location_name: featured_location.location.name }}
         {%- else -%}
-          {{ 'pickup_availability.unavailable_at_html' | t: location_name: closest_location.location.name }}
+          {{ 'pickup_availability.unavailable_at_html' | t: location_name: featured_location.location.name }}
         {%- endif -%}
       </span>
-      {%- if closest_location.available and closest_location.pick_up_time != blank -%}
-        <span class="valor-pickup__preview-time">{{ closest_location.pick_up_time }}</span>
+      {%- if featured_location.available and featured_location.pick_up_time != blank -%}
+        <span class="valor-pickup__preview-time">{{ featured_location.pick_up_time }}</span>
       {%- endif -%}
-      <button
-        type="button"
-        class="valor-pickup__button"
-        aria-haspopup="dialog"
-        data-pickup-open
-      >
-        {%- if pick_up_availabilities.size == 1 -%}
-          {{ 'pickup_availability.view_store_info' | t }}
-        {%- else -%}
+      <button type="button" class="valor-pickup__button" aria-haspopup="dialog" data-pickup-open>
+        {%- if pickup_locations.size > 1 -%}
           {{ 'pickup_availability.check_other_stores' | t }}
+        {%- else -%}
+          {{ 'pickup_availability.view_store_info' | t }}
         {%- endif -%}
       </button>
     </span>
-  </valor-pickup-availability-preview>
+  </div>
 
-  <valor-pickup-availability-drawer
-    class="valor-pickup-drawer"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="ValorPickupAvailabilityTitle"
-    data-valor-pickup-drawer
-    hidden
-  >
-    <div class="valor-pickup-drawer__overlay" data-pickup-close></div>
-    <aside class="valor-pickup-drawer__panel">
+  <dialog class="valor-pickup-drawer" data-pickup-dialog scroll-lock aria-labelledby="ValorPickupTitle">
+    <div class="valor-pickup-drawer__panel">
       <header class="valor-pickup-drawer__header">
         <div>
-          <h2 id="ValorPickupAvailabilityTitle" class="valor-pickup-drawer__title">
-            {{ product_variant.product.title | escape }}
+          <h2 id="ValorPickupTitle" class="valor-pickup-drawer__title" data-pickup-title>
+            {{- pickup_product.title | escape -}}
           </h2>
-          {%- unless product_variant.product.has_only_default_variant -%}
+          {%- unless pickup_product.has_only_default_variant -%}
             <p class="valor-pickup-drawer__variant">{{ product_variant.title | escape }}</p>
           {%- endunless -%}
         </div>
@@ -65,41 +63,36 @@
           aria-label="{{ 'accessibility.close' | t }}"
           data-pickup-close
         >
-          {{ 'icon-close.svg' | inline_asset_content }}
+          {{- 'icon-close.svg' | inline_asset_content -}}
         </button>
       </header>
 
       <ul class="valor-pickup-drawer__list" role="list">
-        {%- for availability in pick_up_availabilities -%}
+        {%- for place in pickup_locations -%}
+          {%- assign place_address = place.location.address -%}
           <li class="valor-pickup-drawer__item">
-            <h3 class="valor-pickup-drawer__location">{{ availability.location.name | escape }}</h3>
+            <h3 class="valor-pickup-drawer__location">{{ place.location.name | escape }}</h3>
             <p class="valor-pickup-drawer__stock">
-              <span
-                class="valor-pickup__status-dot{% if availability.available %} valor-pickup__status-dot--available{% else %} valor-pickup__status-dot--unavailable{% endif %}"
-                aria-hidden="true"
-              ></span>
-              {%- if availability.available -%}
-                {{ 'pickup_availability.available' | t }}
-                {%- if availability.pick_up_time != blank -%}
-                  , {{ availability.pick_up_time | downcase }}
-                {%- endif -%}
+              {%- render 'pickup-status-dot', available: place.available -%}
+              {%- if place.available -%}
+                {{- 'pickup_availability.available' | t -}}
+                {%- if place.pick_up_time != blank -%}, {{ place.pick_up_time | downcase }}{%- endif -%}
               {%- else -%}
-                {{ 'pickup_availability.currently_unavailable' | t }}
+                {{- 'pickup_availability.currently_unavailable' | t -}}
               {%- endif -%}
             </p>
-            {%- assign address = availability.location.address -%}
             <address class="valor-pickup-drawer__address">
-              {{ address | format_address }}
-              {%- if address.phone != blank -%}
+              {{- place_address | format_address -}}
+              {%- if place_address.phone != blank -%}
                 <br>
-                {{ address.phone }}
+                {{- place_address.phone -}}
               {%- endif -%}
             </address>
           </li>
         {%- endfor -%}
       </ul>
-    </aside>
-  </valor-pickup-availability-drawer>
+    </div>
+  </dialog>
 {%- endif -%}
 
 {% schema %}

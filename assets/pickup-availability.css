@@ -75,37 +75,39 @@
   border-radius: 2px;
 }
 
-.valor-pickup-drawer[hidden] {
-  display: none;
-}
-
+/* The locations dialog: a native modal <dialog> shown as a full-height
+   panel on the end edge of the screen. The browser supplies the backdrop,
+   the focus trap and Escape; critical.css stops the page behind from
+   scrolling (dialog[scroll-lock][open]). */
 .valor-pickup-drawer {
   position: fixed;
-  inset: 0;
-  z-index: 220;
-}
-
-.valor-pickup-drawer__overlay {
-  position: absolute;
-  inset: 0;
-  background: color-mix(in srgb, #000 45%, transparent);
-}
-
-.valor-pickup-drawer__panel {
-  position: absolute;
-  top: 0;
-  inset-inline-end: 0;
-  bottom: 0;
+  inset-block: 0;
+  inset-inline: auto 0;
   width: min(100%, 28rem);
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
   background: var(--color-background);
   color: var(--color-foreground);
-  display: flex;
-  flex-direction: column;
   box-shadow: -4px 0 24px color-mix(in srgb, #000 18%, transparent);
   overflow-y: auto;
 }
-[dir="rtl"] .valor-pickup-drawer__panel {
+[dir="rtl"] .valor-pickup-drawer {
   box-shadow: 4px 0 24px color-mix(in srgb, #000 18%, transparent);
+}
+.valor-pickup-drawer::backdrop {
+  background: color-mix(in srgb, #000 45%, transparent);
+}
+
+/* The panel fills the dialog, so a press on the dialog element itself can
+   only be a press on the backdrop. */
+.valor-pickup-drawer__panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
 }
 
 .valor-pickup-drawer__header {
@@ -188,8 +190,4 @@
   font-size: 0.875rem;
   line-height: 1.5;
   color: color-mix(in srgb, var(--color-foreground) 82%, transparent);
-}
-
-body.valor-pickup-drawer-open {
-  overflow: hidden;
 }

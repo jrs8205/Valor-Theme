@@ -270,7 +270,9 @@
           try {
             deferred.resolve({
               cart: toCart(ajaxCart),
-              userErrors: [{ code: "INVALID", field: [], message: String(message || "The cart could not be updated.") }],
+              userErrors: [
+                { code: "INVALID", field: [], message: String(message || "The cart could not be updated.") },
+              ],
             });
           } catch (error) {
             warn("Could not resolve " + className, error);
