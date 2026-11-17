@@ -216,7 +216,9 @@ function schemeBlock(theme, scheme) {
     if (/^--color-button-(bg|hover-bg|outline-hover-bg)$/.test(name)) continue;
     declarations.push(`${name}: ${resolveLine(line, theme, scheme)};`);
   }
-  return declarations.join(" ");
+  // A color scheme's own button colours: the same snippet a section uses,
+  // printed after the lines above so that it wins over them.
+  return declarations.join(" ") + runSnippet({ background: scheme.button, text: scheme.button_label });
 }
 // The tokens that do not depend on the scheme (:root).
 function rootBlock(theme) {
@@ -827,3 +829,155 @@ for (const name of Object.keys(OTHER)) {
     );
   });
 }
+
+// --- 4. A color scheme's own button colours --------------------------------
+// Theme settings > Colors: every scheme has a background, a text colour and,
+// optionally, a button colour and a button label colour. Empty, they change
+// nothing: buttons come from Theme settings > Buttons and the scheme's text
+// colour as before. Set, they act for that scheme the way a section's own
+// button colours act for a section, and a section's own still win.
+
+test("the color scheme has four colours: background and text, and an optional button and button label", () => {
+  const schema = JSON.parse(read("config", "settings_schema.json"));
+  const group = schema
+    .flatMap((entry) => entry.settings || [])
+    .find((setting) => setting.type === "color_scheme_group");
+  const colours = group.definition.filter((entry) => entry.type === "color");
+  assert.deepEqual(
+    colours.map((entry) => entry.id),
+    ["background", "text", "button", "button_label"],
+  );
+  assert.ok(group.definition.every((entry) => entry.type === "color" || entry.type === "header"));
+  // The two old colours keep their defaults; the new ones have none, so a
+  // scheme saved before they existed, and a new scheme, both leave them empty.
+  assert.deepEqual(
+    colours.map((entry) => entry.default),
+    ["#FFFFFF", "#333333", undefined, undefined],
+  );
+  assert.deepEqual(
+    colours.slice(2).map((entry) => entry.label),
+    ["t:labels.button_background", "t:labels.button_text"],
+  );
+  assert.equal(colours[2].info, "t:labels.scheme_button_colors_info");
+  const strings = JSON.parse(read("locales", "en.default.schema.json")).labels;
+  assert.equal(typeof strings.scheme_button_colors_info, "string");
+  // The scheme previews in the editor keep showing the two colours every scheme has.
+  assert.equal(group.role.primary_button, "text");
+  assert.equal(group.role.on_primary_button, "background");
+});
+
+test("the shipped color schemes leave the new colours out, so they look as they did", () => {
+  const data = JSON.parse(read("config", "settings_data.json").replace(/^\s*\/\*[\s\S]*?\*\//, ""));
+  for (const [id, scheme] of Object.entries(data.current.color_schemes)) {
+    assert.deepEqual(Object.keys(scheme.settings).sort(), ["background", "text"], id);
+  }
+});
+
+test("each scheme's block prints its own button colours through the snippet, after every computed button line", () => {
+  const capture = variables.match(/{%-\s*capture scheme_declarations\s*-%}([\s\S]*?){%-\s*endcapture\s*%}/)[1];
+  const call = "{%- render 'button-colors', background: scheme.settings.button, text: scheme.settings.button_label -%}";
+  assert.ok(capture.includes(call), "the scheme block renders the snippet with the scheme's two colours");
+  const lastLine = Math.max(...[...capture.matchAll(/--color-button-[\w-]+:/g)].map((match) => match.index));
+  assert.ok(capture.indexOf(call) > lastLine, "after the computed lines, so that it wins over them");
+});
+
+const SCHEMES = [
+  ["a light scheme", LIGHT],
+  ["a dark scheme", DARK],
+];
+const THEMES = [
+  ["no theme button colours", {}],
+  [
+    "theme button colours",
+    {
+      button_background_color: "#101010",
+      button_text_color: "#aa0000",
+      button_border_color: "#00aa00",
+      button_hover_background_color: "#222222",
+      button_outline_text_color: "#0000aa",
+    },
+  ],
+];
+
+for (const [schemeName, scheme] of SCHEMES) {
+  for (const [themeName, theme] of THEMES) {
+    test(`${schemeName}, ${themeName}: empty scheme button colours change nothing, at rest or under the pointer`, async (t) => {
+      for (const hover of [null, '#plain [data-b="solid"]']) {
+        const before = await colours(t, { theme, scheme }, { hover });
+        const empty = await colours(t, { theme, scheme: { ...scheme, button: "", button_label: "" } }, { hover });
+        assert.deepEqual(empty, before, hover ? "under the pointer" : "at rest");
+      }
+    });
+  }
+}
+
+test("a scheme's button and label colours: the solid button is filled, an outline button and a text link are drawn in the fill colour", async (t) => {
+  const r = await colours(t, { scheme: { ...DARK, button: "#c8a24a", button_label: "#141414" } });
+  for (const where of ["plain", "banner"]) {
+    assert.deepEqual(
+      { text: r[where].solid.text, fill: r[where].solid.fill, border: r[where].solid.border },
+      { text: rgb("#141414"), fill: rgb("#c8a24a"), border: rgb("#c8a24a") },
+      where,
+    );
+    assert.deepEqual(
+      { text: r[where].outline.text, fill: r[where].outline.fill, border: r[where].outline.border },
+      { text: rgb("#c8a24a"), fill: CLEAR, border: rgb("#c8a24a") },
+      where,
+    );
+    assert.equal(r[where].link.text, rgb("#c8a24a"), where);
+  }
+});
+
+test("a scheme's label colour alone: every button's label, the solid button stays unfilled", async (t) => {
+  const r = await colours(t, { scheme: { ...LIGHT, button_label: "#aa0000" } });
+  for (const kind of ["solid", "outline", "link"]) assert.equal(r.plain[kind].text, rgb("#aa0000"), kind);
+  assert.equal(r.plain.solid.fill, CLEAR);
+});
+
+test("a scheme's button colours win over the theme's button colours", async (t) => {
+  const theme = THEMES[1][1];
+  const r = await colours(t, { theme, scheme: { ...LIGHT, button: "#c8a24a", button_label: "#141414" } });
+  assert.deepEqual(
+    { text: r.plain.solid.text, fill: r.plain.solid.fill, border: r.plain.solid.border },
+    { text: rgb("#141414"), fill: rgb("#c8a24a"), border: rgb("#c8a24a") },
+  );
+  assert.equal(r.plain.outline.text, rgb("#c8a24a"));
+});
+
+test("a section's own button colours win over its scheme's", async (t) => {
+  const r = await colours(t, {
+    scheme: { ...LIGHT, button: "#c8a24a", button_label: "#141414" },
+    colors: { background: "#ffffff", text: "#000000", border: "#0000aa" },
+  });
+  assert.deepEqual(
+    { text: r.plain.solid.text, fill: r.plain.solid.fill, border: r.plain.solid.border },
+    { text: rgb("#000000"), fill: rgb("#ffffff"), border: rgb("#0000aa") },
+  );
+  assert.equal(r.plain.outline.text, rgb("#0000aa"));
+});
+
+test("a section's text colour alone keeps the scheme's fill and replaces its label", async (t) => {
+  const r = await colours(t, {
+    scheme: { ...LIGHT, button: "#c8a24a", button_label: "#141414" },
+    colors: { text: "#ffffff" },
+  });
+  assert.equal(r.plain.solid.fill, rgb("#c8a24a"));
+  assert.equal(r.plain.solid.text, rgb("#ffffff"));
+});
+
+test("under the pointer a scheme's button keeps its colours and dims, whatever hover colours the theme has", async (t) => {
+  const theme = { button_hover_background_color: "#ff0000", button_hover_text_color: "#00ff00" };
+  const scheme = { ...LIGHT, button: "#c8a24a", button_label: "#141414" };
+  const rest = await colours(t, { theme, scheme });
+  const hovered = await colours(t, { theme, scheme }, { hover: '#plain [data-b="solid"]' });
+  assert.equal(hovered.plain.solid.fill, rest.plain.solid.fill);
+  assert.equal(hovered.plain.solid.text, rest.plain.solid.text);
+  assert.equal(hovered.plain.solid.opacity, "0.85");
+  assert.equal(rest.plain.solid.opacity, "1");
+});
+
+test("a promo card's button over its picture takes the scheme's button colours too", async (t) => {
+  const r = await colours(t, { scheme: { ...DARK, button: "#c8a24a", button_label: "#141414" } });
+  assert.equal(r.promo.solid.fill, rgb("#c8a24a"));
+  assert.equal(r.promo.solid.text, rgb("#141414"));
+});

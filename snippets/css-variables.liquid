@@ -263,6 +263,16 @@
     --color-button-outline-border-on-media: {%- if button_border_is_set -%}{{ settings.button_border_color }}{%- elsif button_bg_is_set -%}{{ settings.button_background_color }}{%- else -%}currentColor{%- endif -%};
     --color-button-outline-hover-text-on-media: {%- if button_outline_hover_text_is_set -%}{{ settings.button_outline_hover_text_color }}{%- elsif button_hover_text_is_set -%}{{ settings.button_hover_text_color }}{%- elsif button_hover_bg_is_set or button_bg_is_set -%}{{ scheme.settings.background }}{%- else -%}currentColor{%- endif -%};
     --color-button-outline-hover-border-on-media: {%- if button_hover_border_is_set -%}{{ settings.button_hover_border_color }}{%- elsif button_hover_bg_is_set -%}{{ settings.button_hover_background_color }}{%- elsif button_border_is_set -%}{{ settings.button_border_color }}{%- elsif button_bg_is_set -%}{{ settings.button_background_color }}{%- else -%}currentColor{%- endif -%};
+
+    {%- comment -%}
+      The scheme's own button colours (Theme settings > Colors), both
+      optional. They go through the snippet that a section's own button
+      colours use, so they mean the same thing. Printed after the lines
+      above, they win over them; a section's own colours are an inline style
+      and win over these. With both empty the snippet prints nothing and the
+      scheme's buttons are exactly what the lines above make them.
+    {%- endcomment -%}
+    {%- render 'button-colors', background: scheme.settings.button, text: scheme.settings.button_label -%}
   {%- endcapture %}
   {% if forloop.first %}:root,
   {% endif -%}

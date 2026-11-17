@@ -611,6 +611,21 @@
             "id": "text",
             "label": "t:labels.text",
             "default": "#333333"
+          },
+          {
+            "type": "header",
+            "content": "t:labels.scheme_buttons_header"
+          },
+          {
+            "type": "color",
+            "id": "button",
+            "label": "t:labels.button_background",
+            "info": "t:labels.scheme_button_colors_info"
+          },
+          {
+            "type": "color",
+            "id": "button_label",
+            "label": "t:labels.button_text"
           }
         ],
         "role": {

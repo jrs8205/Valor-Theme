@@ -43,6 +43,8 @@
     "button_text": "Button text",
     "button_border": "Button border",
     "button_colors_info": "Optional. The three button colors here apply to this part only. Leave them empty to use Theme settings > Buttons and the color scheme.",
+    "scheme_buttons_header": "Buttons",
+    "scheme_button_colors_info": "Optional. The two button colors here apply wherever this color scheme is used. Leave them empty to use Theme settings > Buttons and this scheme's text color.",
     "button_hover_background": "Button background on hover",
     "button_hover_text": "Button text on hover",
     "button_hover_border": "Button border on hover",
