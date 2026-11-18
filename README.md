@@ -16,7 +16,7 @@ accessories, and other visual product brands.
 
 ## Current Version
 
-The current release is `2.3.0`.
+The current release is `2.4.0`.
 
 Download the release ZIP from
 [GitHub Releases](https://github.com/jrs8205/Valor-Theme/releases/latest) or
@@ -53,11 +53,12 @@ See [LICENSE.md](LICENSE.md) and the canonical license page:
   applied per section. Four ship out of the box (light, subtle, dark, accent);
   borders and button fallbacks derive from the chosen scheme automatically. A
   section's scheme fills its whole row from edge to edge, with the content kept
-  within the page width.
+  within the page width. A scheme can also carry its own button colours.
 - Page width: Compact, Standard, Wide, or Full width, followed by every section.
 - Product, collection, search, cart, blog, article, policy, password, and gift
   card templates.
-- Cart drawer with discounts and order notes.
+- Cart drawer with discounts and order notes; a custom Liquid block on the cart
+  page and in blog posts.
 - Cart tax and shipping note that matches the store: VAT-inclusive stores say
   taxes are included, and the note mentions duties, discounts, fees, and a link
   to the shipping policy when they apply.
@@ -69,7 +70,7 @@ See [LICENSE.md](LICENSE.md) and the canonical license page:
   can have its own videos through collection metafields.
 - Header with an optional drawer menu on desktop and a bottom border with
   thickness and colour settings.
-- Predictive search.
+- Predictive search in the header and on the search page.
 - Product cards with in-place colour swatch swap: click a swatch to update the
   card image and price without leaving the page.
 - Colour swatches in the product page variant picker and collection filters,
@@ -78,7 +79,11 @@ See [LICENSE.md](LICENSE.md) and the canonical license page:
   swatches for multicolour products.
 - Combined listings: choosing a colour or other option that belongs to a sibling
   product opens that product, on product pages and product cards.
-- Product media gallery with lightbox support and a two-column desktop layout.
+- Product media gallery for images, video (Shopify-hosted, YouTube, Vimeo) and
+  3D models, with a "View in your space" augmented reality button, lightbox
+  support and a two-column desktop layout.
+- Image focal points: the focal point set for an image in Shopify admin decides
+  which part stays in view where a section crops the image.
 - Product page blocks for title, vendor, SKU, price, unit price, variant
   picker, quantity, buy buttons with gift card recipient fields, inventory
   status, description, collapsible rows, popups, text, share, rating,
@@ -120,6 +125,7 @@ See [LICENSE.md](LICENSE.md) and the canonical license page:
   configured so apps that change or open the cart update the cart drawer,
   header count, and cart page in place.
 - Shopify account sign-in in the header on desktop and mobile.
+- Country and language selectors that also work with JavaScript turned off.
 - Ordered cart updates: quantity, discount, and note changes are processed in
   sequence so the cart drawer, cart page, and header count always match the
   cart, including after returning with the browser Back button.
