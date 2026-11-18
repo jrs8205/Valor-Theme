@@ -45,13 +45,20 @@ function rich(type) {
     <template data-media-template>${PLAYER[type]}</template>`;
 }
 
+// The rule for text that only a screen reader gets, which every page has
+// from the header section (sections/header.liquid). The progress line's
+// legend relies on it.
+const HIDDEN_TEXT =
+  ".visually-hidden { position: absolute !important; overflow: hidden; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; clip: rect(0 0 0 0); word-wrap: normal !important; }";
+
 // The class the arrows carry when "Show navigation arrows" is turned off.
 const NAV_OFF = "valor-product-media__nav--if-needed";
 
 // items: [{ type, alt }] — type is image | video | external_video | model.
 // arrows, thumbnails, lightbox: the three gallery settings, each rendered the
 // way the snippet renders it. The arrows are in the markup either way; turned
-// off they carry NAV_OFF. aspect: the gallery's media ratio setting.
+// off they carry NAV_OFF. indicator: "counter" or "progress", what a phone
+// shows. aspect: the gallery's media ratio setting.
 function markup({
   items,
   layout = "single",
@@ -60,6 +67,7 @@ function markup({
   colors = [],
   arrows = true,
   thumbnails = true,
+  indicator = "counter",
   aspect = "portrait",
   below = "",
 }) {
@@ -109,8 +117,17 @@ function markup({
           <button type="button" class="valor-product-media__nav valor-product-media__nav--next${navOff}" data-gallery-next aria-label="Next"></button>
           <div class="valor-product-media__counter" data-gallery-counter></div>`
       : "";
-  const settingClasses = `${lightbox ? "" : " valor-product-media--no-lightbox"}${thumbnails ? "" : " valor-product-media--no-thumbnails"}`;
-  return `<!doctype html><html><head><meta charset="utf-8"><style>${css} body { margin: 0; }</style></head><body>
+  const settingClasses = ` valor-product-media--mobile-indicator-${indicator}${lightbox ? "" : " valor-product-media--no-lightbox"}${thumbnails ? "" : " valor-product-media--no-thumbnails"}`;
+  const progress =
+    items.length > 1
+      ? `<fieldset class="valor-product-media__progress" data-gallery-progress style="--gallery-progress-width: ${100 / items.length}%; --gallery-progress-left: 0%;"><legend class="visually-hidden">Product media slides</legend><span class="valor-product-media__progress-indicator" aria-hidden="true"></span>${items
+          .map(
+            (item, i) =>
+              `<button type="button" class="valor-product-media__progress-button" data-gallery-progress-button data-media-id="${100 + i}" data-media-index="${i}" aria-current="${i === 0}" aria-label="Go to slide ${i + 1}"></button>`,
+          )
+          .join("")}</fieldset>`
+      : "";
+  return `<!doctype html><html><head><meta charset="utf-8"><style>${css} body { margin: 0; } ${HIDDEN_TEXT}</style></head><body>
     <script>
       window.__calls = []; window.__lightbox = []; window.__features = []; window.__modelUi = 0; window.__modelCalls = [];
       HTMLMediaElement.prototype.play = function () { window.__calls.push("play"); this.__playing = true; return Promise.resolve(); };
@@ -168,6 +185,7 @@ function markup({
         </div>
         ${xr}
         ${grid}
+        ${progress}
         ${thumbnails ? `<div class="valor-product-media__thumbs-wrap"><div class="valor-product-media__thumbs" data-thumbs-track>${thumbs}</div></div>` : ""}
       </valor-product-media>
     </div>
@@ -793,6 +811,7 @@ test("controls that arrive after the shopper has scrolled on and is typing elsew
 // the arrows after all.
 const IMAGES = [{ type: "image" }, { type: "image" }, { type: "image" }];
 const IMAGE_FIRST = [{ type: "image" }, { type: "video" }, { type: "model" }];
+const VIDEO_FIRST = [{ type: "video" }, { type: "image" }, { type: "image" }];
 
 // The media a mouse or a keyboard can bring into view: what is on screen,
 // what the visible thumbnails and arrows lead to, and the images the image
@@ -831,25 +850,30 @@ async function reachable(page, items) {
 
 for (const width of [390, 800, 1200]) {
   for (const layout of ["single", "stacked", "column", "two_columns"]) {
-    test(`arrows turned off, ${layout} layout at ${width}px: a mouse or a keyboard reaches every media, and the arrows show only where nothing else does`, async (t) => {
+    test(`${layout} layout at ${width}px: a mouse or a keyboard reaches every media whatever is turned off, and arrows that are turned off show only where nothing else does`, async (t) => {
       const oneAtATime = width < 990 || layout === "single";
       for (const [name, items] of [
         ["images only", IMAGES],
         ["an image, a video and a 3D model", IMAGE_FIRST],
+        ["a video, then images", VIDEO_FIRST],
       ]) {
         const rich = items.some((item) => item.type !== "image");
-        for (const thumbnails of [true, false]) {
-          for (const lightbox of [true, false]) {
-            const label = `${name}, thumbnails ${thumbnails ? "on" : "off"}, image viewer ${lightbox ? "on" : "off"}`;
-            const page = await open(t, { items, layout, arrows: false, thumbnails, lightbox }, { width });
-            const needed = oneAtATime && !thumbnails && (rich || !lightbox);
-            assert.equal(await page.locator("[data-gallery-next]").isVisible(), needed, `next arrow: ${label}`);
-            assert.equal(await page.locator("[data-gallery-prev]").isVisible(), needed, `previous arrow: ${label}`);
-            assert.deepEqual(
-              await reachable(page, items),
-              items.map((item, i) => i),
-              `every media: ${label}`,
-            );
+        for (const arrows of [true, false]) {
+          for (const thumbnails of [true, false]) {
+            for (const lightbox of [true, false]) {
+              const on = (value) => (value ? "on" : "off");
+              const label = `${name}, arrows ${on(arrows)}, thumbnails ${on(thumbnails)}, image viewer ${on(lightbox)}`;
+              const page = await open(t, { items, layout, arrows, thumbnails, lightbox }, { width });
+              const shown = oneAtATime && (arrows || (!thumbnails && (rich || !lightbox)));
+              assert.equal(await page.locator("[data-gallery-next]").isVisible(), shown, `next arrow: ${label}`);
+              assert.equal(await page.locator("[data-gallery-prev]").isVisible(), shown, `previous arrow: ${label}`);
+              assert.deepEqual(
+                await reachable(page, items),
+                items.map((item, i) => i),
+                `every media: ${label}`,
+              );
+              await page.close();
+            }
           }
         }
       }
@@ -967,16 +991,18 @@ test("arrows and thumbnails turned off with colour grouping: the arrows step thr
         { type: "video", alt: "Black clip" },
         { type: "image", alt: "Red front" },
         { type: "model", alt: "Red model" },
+        { type: "image", alt: "Blue front" },
+        { type: "image", alt: "Blue back" },
       ],
       colorGrouping: true,
-      colors: ["Black", "Red"],
+      colors: ["Black", "Red", "Blue"],
       arrows: false,
       thumbnails: false,
     },
     { width: 1200 },
   );
   await page.waitForFunction(
-    () => document.querySelectorAll(".valor-product-media__main-item.is-color-hidden").length === 2,
+    () => document.querySelectorAll(".valor-product-media__main-item.is-color-hidden").length === 4,
   );
   const next = page.locator("[data-gallery-next]");
   assert.equal(await next.isVisible(), true);
@@ -990,9 +1016,112 @@ test("arrows and thumbnails turned off with colour grouping: the arrows step thr
   );
   assert.equal(await next.isVisible(), true);
   await next.click();
-  const s = await state(page);
+  let s = await state(page);
   assert.equal(s.active, 3, "Red's 3D model");
   assert.deepEqual(s.live, ["main:3"]);
+  // A colour with images only, on a product that has video elsewhere: the
+  // arrows are a matter of the product, and they still keep to the colour.
+  await page.check('input[value="Blue"]');
+  await page.waitForFunction(
+    () => document.querySelector(".valor-product-media__main-item.is-active").dataset.mediaIndex === "4",
+  );
+  s = await state(page);
+  assert.deepEqual(s.live, [], "leaving Red stopped its model");
+  assert.equal(await next.isVisible(), true);
+  await next.click();
+  assert.equal((await state(page)).active, 5);
+  await next.click();
+  assert.equal((await state(page)).active, 4, "round within Blue");
+});
+
+test("arrows and thumbnails turned off on a phone with the progress line: the arrows and the line's segments both lead on", async (t) => {
+  const page = await open(
+    t,
+    { items: IMAGE_FIRST, arrows: false, thumbnails: false, indicator: "progress" },
+    { width: 390 },
+  );
+  const segment = (index) => `[data-gallery-progress-button][data-media-index="${index}"]`;
+  assert.equal(await page.locator("[data-gallery-next]").isVisible(), true);
+  assert.equal(await page.locator("[data-gallery-counter]").isVisible(), false, "the line replaces the counter");
+  const line = await page.locator("[data-gallery-progress]").boundingBox();
+  assert.equal(line.height, 4);
+  for (const index of [0, 1, 2]) {
+    const box = await page.locator(segment(index)).boundingBox();
+    assert.ok(box && box.height >= 3, `segment ${index + 1} is as tall as the line (${box && box.height}px)`);
+  }
+  await page.click(segment(2));
+  let s = await state(page);
+  assert.equal(s.active, 2, "a press on the line's third segment shows the third media");
+  assert.equal(await page.locator(segment(2)).getAttribute("aria-current"), "true");
+  await page.locator(segment(1)).focus();
+  await page.keyboard.press("Enter");
+  assert.equal((await state(page)).active, 1, "and the keyboard works the segments too");
+  await page.click(segment(2));
+  await page.click("[data-gallery-next]");
+  s = await state(page);
+  assert.equal(s.active, 0);
+  assert.equal(await page.locator(segment(0)).getAttribute("aria-current"), "true", "the line follows the arrows");
+  const arrow = await page.locator("[data-gallery-next]").boundingBox();
+  assert.ok(arrow.y + arrow.height <= line.y, "the arrows sit on the media, clear of the line below it");
+});
+
+// With thumbnails to move with, turned-off arrows show only while a player is
+// live. Pressed with the keyboard, an arrow can lead to a media on which it
+// is hidden again: the focus must not be left on a button that is gone.
+for (const width of [390, 1200]) {
+  test(`arrows turned off, thumbnails on, at ${width}px: an arrow that goes away once it has been used hands its focus to the media it led to`, async (t) => {
+    const page = await open(
+      t,
+      { items: [{ type: "image" }, { type: "video" }, { type: "image" }], arrows: false },
+      { width },
+    );
+    const next = page.locator("[data-gallery-next]");
+    const prev = page.locator("[data-gallery-prev]");
+    const start = async () => {
+      await page.click(thumb(1));
+      if (width < 990) await page.click(poster(1));
+      assert.deepEqual((await state(page)).live, ["main:1"]);
+      assert.equal(await next.isVisible(), true, "live: the arrows are there");
+    };
+    await start();
+    await next.focus();
+    await page.keyboard.press("Enter");
+    assert.equal((await state(page)).active, 2);
+    assert.equal(await next.isVisible(), false, "on the image the arrows are hidden again");
+    assert.equal(await focusIs(page, mainItem(2)), true, "the focus is on the image the arrow led to");
+    await start();
+    await prev.focus();
+    await page.keyboard.press("Enter");
+    assert.equal((await state(page)).active, 0);
+    assert.equal(await focusIs(page, mainItem(0)), true, "and the same the other way");
+    assert.equal((await state(page)).lightbox, 0, "moving the focus opened nothing");
+  });
+}
+
+test("arrows turned off, thumbnails on, below the computer width: an arrow that leads from a live video to another video's preview hands its focus to that preview's control", async (t) => {
+  const page = await open(t, { items: [{ type: "video" }, { type: "external_video" }], arrows: false }, { width: 800 });
+  await page.click(poster(0));
+  const next = page.locator("[data-gallery-next]");
+  assert.equal(await next.isVisible(), true);
+  await next.focus();
+  await page.keyboard.press("Enter");
+  const s = await state(page);
+  assert.equal(s.active, 1);
+  assert.deepEqual(s.live, [], "the shopper starts the next one");
+  assert.equal(await next.isVisible(), false);
+  assert.equal(await focusIs(page, poster(1)), true, "one press of Enter away from playing it");
+});
+
+test("an arrow that stays in view keeps the focus, so it can be pressed again", async (t) => {
+  for (const options of [{ items: IMAGES }, { items: IMAGE_FIRST, arrows: false, thumbnails: false }]) {
+    const page = await open(t, options, { width: 390 });
+    await page.locator("[data-gallery-next]").focus();
+    await page.keyboard.press("Enter");
+    assert.equal(await focusIs(page, "[data-gallery-next]"), true);
+    await page.keyboard.press("Enter");
+    assert.equal((await state(page)).active, 2);
+    await page.close();
+  }
 });
 
 test("arrows and thumbnails turned off, stacked layout: the arrows come and go with the one-at-a-time view as the window crosses 990px", async (t) => {

@@ -221,6 +221,7 @@ class ValorProductMedia extends HTMLElement {
     e.stopPropagation();
     this.prev();
     this.activateOnArrival();
+    this.keepFocusFrom(e.currentTarget);
   }
 
   onNextClick(e) {
@@ -228,6 +229,20 @@ class ValorProductMedia extends HTMLElement {
     e.stopPropagation();
     this.next();
     this.activateOnArrival();
+    this.keepFocusFrom(e.currentTarget);
+  }
+
+  // With the arrows setting off, an arrow can show on one media (a live
+  // player) and be hidden on the media it leads to. The focus it had goes to
+  // that media, so the keyboard is not left on a button that is gone.
+  keepFocusFrom(arrow) {
+    if (document.activeElement !== arrow || arrow.getClientRects().length > 0) return;
+    const active = this.mainItems[this.getActiveIndex()];
+    if (!active) return;
+    const target = active.hasAttribute("data-media-rich")
+      ? active.querySelector("[data-media-activate]:not([hidden])")
+      : active;
+    if (target) target.focus({ preventScroll: true });
   }
 
   updateNavState() {
