@@ -631,20 +631,32 @@
   outline: 2px solid var(--color-foreground);
   outline-offset: -2px;
 }
-/* A live player keeps its own gestures, so a swipe on it does not change
-   the media. With the arrows turned off in the theme settings the gallery
-   would then have no way on: the arrows are in the markup anyway and show
-   while a player is live, wherever the gallery shows one media at a time. */
-.valor-product-media__nav--live-only {
+/* "Show navigation arrows" turned off. The arrows are in the markup anyway
+   (--if-needed) and hidden, except where the shopper would have no other
+   control that leads to every media. That is wherever the gallery shows one
+   media at a time (below 990px, and in the "single" desktop layout) and:
+   - a video or 3D model is live: the player keeps its own gestures, so a
+     swipe on it does not change the media;
+   - the thumbnails are turned off too and the product has video or 3D
+     media: the image viewer shows images only;
+   - the thumbnails and the image viewer are both turned off: a swipe would
+     be the only way on, and a mouse or a keyboard has none. */
+.valor-product-media__nav--if-needed {
   display: none;
 }
 .valor-product-media--desktop-layout-single
   .valor-product-media__main:has([data-media-live]:not([hidden]))
-  .valor-product-media__nav--live-only {
+  .valor-product-media__nav--if-needed,
+.valor-product-media--desktop-layout-single.valor-product-media--no-thumbnails:has([data-media-rich])
+  .valor-product-media__nav--if-needed,
+.valor-product-media--desktop-layout-single.valor-product-media--no-thumbnails.valor-product-media--no-lightbox
+  .valor-product-media__nav--if-needed {
   display: inline-flex;
 }
 @media (max-width: 989px) {
-  .valor-product-media__main:has([data-media-live]:not([hidden])) .valor-product-media__nav--live-only {
+  .valor-product-media__main:has([data-media-live]:not([hidden])) .valor-product-media__nav--if-needed,
+  .valor-product-media--no-thumbnails:has([data-media-rich]) .valor-product-media__nav--if-needed,
+  .valor-product-media--no-thumbnails.valor-product-media--no-lightbox .valor-product-media__nav--if-needed {
     display: inline-flex;
   }
 }

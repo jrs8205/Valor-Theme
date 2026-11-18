@@ -45,10 +45,13 @@ function rich(type) {
     <template data-media-template>${PLAYER[type]}</template>`;
 }
 
+// The class the arrows carry when "Show navigation arrows" is turned off.
+const NAV_OFF = "valor-product-media__nav--if-needed";
+
 // items: [{ type, alt }] — type is image | video | external_video | model.
-// arrows: true (the setting is on), false (no arrow markup, as before video
-// support) or "live" (the setting is off: arrows that only show while a
-// player is live). aspect: the gallery's media ratio setting.
+// arrows, thumbnails, lightbox: the three gallery settings, each rendered the
+// way the snippet renders it. The arrows are in the markup either way; turned
+// off they carry NAV_OFF. aspect: the gallery's media ratio setting.
 function markup({
   items,
   layout = "single",
@@ -99,6 +102,14 @@ function markup({
   const picker = colors.length
     ? `<fieldset>${colors.map((c, i) => `<label><input type="radio" name="color" value="${c}" data-option-color${i === 0 ? " checked" : ""}>${c}</label>`).join("")}</fieldset>`
     : "";
+  const navOff = arrows ? "" : ` ${NAV_OFF}`;
+  const nav =
+    items.length > 1
+      ? `<button type="button" class="valor-product-media__nav valor-product-media__nav--prev${navOff}" data-gallery-prev aria-label="Previous"></button>
+          <button type="button" class="valor-product-media__nav valor-product-media__nav--next${navOff}" data-gallery-next aria-label="Next"></button>
+          <div class="valor-product-media__counter" data-gallery-counter></div>`
+      : "";
+  const settingClasses = `${lightbox ? "" : " valor-product-media--no-lightbox"}${thumbnails ? "" : " valor-product-media--no-thumbnails"}`;
   return `<!doctype html><html><head><meta charset="utf-8"><style>${css} body { margin: 0; }</style></head><body>
     <script>
       window.__calls = []; window.__lightbox = []; window.__features = []; window.__modelUi = 0; window.__modelCalls = [];
@@ -151,15 +162,9 @@ function markup({
     </script>
     <div class="valor-mp" style="width: 640px">
       ${picker}
-      <valor-product-media class="valor-product-media valor-product-media--${aspect} valor-product-media--fit-cover valor-product-media--desktop-layout-${layout}" data-lightbox-enabled="${lightbox}" data-desktop-layout="${layout}"${colorGrouping ? ' data-color-grouping="true"' : ""}>
+      <valor-product-media class="valor-product-media valor-product-media--${aspect} valor-product-media--fit-cover valor-product-media--desktop-layout-${layout}${settingClasses}" data-lightbox-enabled="${lightbox}" data-desktop-layout="${layout}"${colorGrouping ? ' data-color-grouping="true"' : ""}>
         <div class="valor-product-media__main">${main}
-          ${
-            arrows
-              ? `<button type="button" class="valor-product-media__nav valor-product-media__nav--prev${arrows === "live" ? " valor-product-media__nav--live-only" : ""}" data-gallery-prev aria-label="Previous"></button>
-          <button type="button" class="valor-product-media__nav valor-product-media__nav--next${arrows === "live" ? " valor-product-media__nav--live-only" : ""}" data-gallery-next aria-label="Next"></button>`
-              : ""
-          }
-          <div class="valor-product-media__counter" data-gallery-counter></div>
+          ${nav}
         </div>
         ${xr}
         ${grid}
@@ -602,10 +607,10 @@ for (const layout of ["single", "column", "two_columns"]) {
   });
 }
 
-test("with arrows and thumbnails turned off, a live player brings the arrows, so the shopper can always move on", async (t) => {
+test("with the arrows turned off and thumbnails to move with, a live player still brings the arrows: a swipe on it is the player's", async (t) => {
   const page = await open(
     t,
-    { items: [{ type: "image" }, { type: "video" }, { type: "image" }], arrows: "live", thumbnails: false },
+    { items: [{ type: "image" }, { type: "video" }, { type: "image" }], arrows: false },
     { width: 390 },
   );
   const next = page.locator("[data-gallery-next]");
@@ -778,4 +783,241 @@ test("controls that arrive after the shopper has scrolled on and is typing elsew
   assert.equal(await page.evaluate(() => window.__modelUi), 1);
   assert.equal(await page.evaluate(() => document.activeElement.id), "far", "the focus is still in the field");
   assert.equal(await page.evaluate(() => window.scrollY), before, "and the page has not jumped back to the model");
+});
+
+// --- Round 5 ---------------------------------------------------------------
+
+// Turning the arrows off must never leave a media that only a touch screen
+// can reach. Wherever the gallery shows one media at a time, the shopper has
+// the thumbnails, or the image viewer when every media is an image, or else
+// the arrows after all.
+const IMAGES = [{ type: "image" }, { type: "image" }, { type: "image" }];
+const IMAGE_FIRST = [{ type: "image" }, { type: "video" }, { type: "model" }];
+
+// The media a mouse or a keyboard can bring into view: what is on screen,
+// what the visible thumbnails and arrows lead to, and the images the image
+// viewer lists. No swipe.
+async function reachable(page, items) {
+  const found = new Set();
+  const shown = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll(".valor-product-media__main-item, .valor-product-media__desktop-grid-item")]
+        .filter((el) => el.getClientRects().length > 0)
+        .map((el) => Number(el.dataset.mediaIndex)),
+    );
+  const note = async () => (await shown()).forEach((index) => found.add(index));
+  await note();
+  for (let i = 0; i < items.length; i += 1) {
+    if (await page.locator(thumb(i)).isVisible()) {
+      await page.click(thumb(i));
+      await note();
+    }
+  }
+  const next = page.locator("[data-gallery-next]");
+  for (let i = 0; i < items.length; i += 1) {
+    if (!(await next.isVisible())) break;
+    await next.click();
+    await note();
+  }
+  const image = page.locator(".valor-product-media__main-item.is-active:not([data-media-rich])");
+  if ((await image.count()) && (await image.isVisible())) {
+    await image.click();
+    const viewer = await page.evaluate(() => window.__lightbox.at(-1));
+    const images = items.map((item, i) => (item.type === "image" ? i : -1)).filter((i) => i >= 0);
+    if (viewer && viewer.images.length === images.length) images.forEach((index) => found.add(index));
+  }
+  return [...found].sort((a, b) => a - b);
+}
+
+for (const width of [390, 800, 1200]) {
+  for (const layout of ["single", "stacked", "column", "two_columns"]) {
+    test(`arrows turned off, ${layout} layout at ${width}px: a mouse or a keyboard reaches every media, and the arrows show only where nothing else does`, async (t) => {
+      const oneAtATime = width < 990 || layout === "single";
+      for (const [name, items] of [
+        ["images only", IMAGES],
+        ["an image, a video and a 3D model", IMAGE_FIRST],
+      ]) {
+        const rich = items.some((item) => item.type !== "image");
+        for (const thumbnails of [true, false]) {
+          for (const lightbox of [true, false]) {
+            const label = `${name}, thumbnails ${thumbnails ? "on" : "off"}, image viewer ${lightbox ? "on" : "off"}`;
+            const page = await open(t, { items, layout, arrows: false, thumbnails, lightbox }, { width });
+            const needed = oneAtATime && !thumbnails && (rich || !lightbox);
+            assert.equal(await page.locator("[data-gallery-next]").isVisible(), needed, `next arrow: ${label}`);
+            assert.equal(await page.locator("[data-gallery-prev]").isVisible(), needed, `previous arrow: ${label}`);
+            assert.deepEqual(
+              await reachable(page, items),
+              items.map((item, i) => i),
+              `every media: ${label}`,
+            );
+          }
+        }
+      }
+    });
+  }
+}
+
+const focusIs = (page, selector) => page.evaluate((s) => !!document.activeElement?.matches(s), selector);
+// Tab until the focus is on the element, as a shopper would.
+async function tabTo(page, selector, key = "Tab") {
+  for (let presses = 0; presses < 25; presses += 1) {
+    if (await focusIs(page, selector)) return true;
+    await page.keyboard.press(key);
+  }
+  return focusIs(page, selector);
+}
+
+test("arrows and thumbnails turned off on a computer, a gallery that starts with an image: Tab finds the arrows and they lead through the video and the 3D model", async (t) => {
+  const page = await open(t, { items: IMAGE_FIRST, arrows: false, thumbnails: false }, { width: 1200 });
+  await page.locator(mainItem(0)).focus();
+  await page.keyboard.press("Tab");
+  assert.equal(await focusIs(page, "[data-gallery-prev]"), true, "from the image, Tab lands on the previous arrow");
+  await page.keyboard.press("Tab");
+  assert.equal(await focusIs(page, "[data-gallery-next]"), true, "then on the next arrow");
+  await page.keyboard.press("Enter");
+  let s = await state(page);
+  assert.equal(s.active, 1);
+  assert.deepEqual(s.live, ["main:1"], "on a computer arriving at the video starts it");
+  assert.equal(await tabTo(page, "[data-gallery-next]"), true, "from the player, Tab reaches the arrow again");
+  await page.keyboard.press("Enter");
+  s = await state(page);
+  assert.equal(s.active, 2);
+  assert.deepEqual(s.live, ["main:2"], "the 3D model");
+  assert.equal(s.playing, 0, "and the video was stopped");
+  assert.equal(await tabTo(page, "[data-gallery-next]"), true);
+  await page.keyboard.press("Enter");
+  s = await state(page);
+  assert.equal(s.active, 0, "round to the image again");
+  assert.deepEqual(s.live, []);
+  assert.equal(await page.locator("[data-gallery-next]").isVisible(), true, "the arrows are still there on the image");
+  assert.equal(s.lightbox, 0, "none of it opened the image viewer");
+});
+
+for (const width of [390, 800]) {
+  test(`arrows and thumbnails turned off at ${width}px: the arrows are there on an image, on a preview and on a live player, and the keyboard starts the video`, async (t) => {
+    const page = await open(t, { items: IMAGE_FIRST, arrows: false, thumbnails: false }, { width });
+    const next = page.locator("[data-gallery-next]");
+    const prev = page.locator("[data-gallery-prev]");
+    assert.equal(await next.isVisible(), true, "on the image");
+    await page.locator(mainItem(0)).focus();
+    assert.equal(await tabTo(page, "[data-gallery-next]"), true);
+    await page.keyboard.press("Enter");
+    let s = await state(page);
+    assert.equal(s.active, 1);
+    assert.deepEqual(s.live, [], "below the computer width the shopper starts the video");
+    assert.equal(await next.isVisible(), true, "on the preview");
+    assert.equal(await prev.isVisible(), true);
+    assert.equal(await tabTo(page, poster(1), "Shift+Tab"), true, "the preview's control is one step back");
+    await page.keyboard.press("Enter");
+    s = await state(page);
+    assert.deepEqual(s.live, ["main:1"]);
+    assert.equal(await next.isVisible(), true, "on the live player");
+    await next.click();
+    s = await state(page);
+    assert.equal(s.active, 2);
+    assert.deepEqual(s.live, []);
+    assert.equal(await next.isVisible(), true, "and on the next preview");
+    await prev.click();
+    await prev.click();
+    assert.equal((await state(page)).active, 0, "back to the image with the other arrow");
+  });
+}
+
+test("arrows and thumbnails turned off, images only: the image viewer is the way to the other images, and it lists them all", async (t) => {
+  const page = await open(t, { items: IMAGES, arrows: false, thumbnails: false }, { width: 1200 });
+  assert.equal(await page.locator("[data-gallery-next]").isVisible(), false, "the setting is kept");
+  await page.locator(mainItem(0)).focus();
+  await page.keyboard.press("Enter");
+  const detail = await page.evaluate(() => window.__lightbox[0]);
+  assert.equal(detail.images.length, 3);
+  assert.equal(detail.index, 0);
+});
+
+test("arrows, thumbnails and the image viewer all turned off, images only: the arrows stay, or the other images could not be seen at all", async (t) => {
+  const page = await open(t, { items: IMAGES, arrows: false, thumbnails: false, lightbox: false }, { width: 1200 });
+  await page.locator(mainItem(0)).focus();
+  assert.equal(await tabTo(page, "[data-gallery-next]"), true);
+  await page.keyboard.press("Enter");
+  assert.equal((await state(page)).active, 1);
+  await page.keyboard.press("Enter");
+  assert.equal((await state(page)).active, 2);
+  await page.click("[data-gallery-prev]");
+  assert.equal((await state(page)).active, 1);
+  assert.equal((await state(page)).lightbox, 0);
+});
+
+test("arrows turned off, thumbnails on: no arrows on a gallery with a video, and the thumbnails take the keyboard to it", async (t) => {
+  const page = await open(t, { items: IMAGE_FIRST, arrows: false }, { width: 1200 });
+  assert.equal(await page.locator("[data-gallery-next]").isVisible(), false);
+  assert.equal(await page.locator("[data-gallery-prev]").isVisible(), false);
+  await page.locator(mainItem(0)).focus();
+  assert.equal(await tabTo(page, thumb(1)), true, "Tab passes the hidden arrows and reaches the thumbnails");
+  await page.keyboard.press("Enter");
+  const s = await state(page);
+  assert.equal(s.active, 1);
+  assert.deepEqual(s.live, ["main:1"]);
+});
+
+test("arrows and thumbnails turned off with colour grouping: the arrows step through the selected colour's media only", async (t) => {
+  const page = await open(
+    t,
+    {
+      items: [
+        { type: "image", alt: "Black front" },
+        { type: "video", alt: "Black clip" },
+        { type: "image", alt: "Red front" },
+        { type: "model", alt: "Red model" },
+      ],
+      colorGrouping: true,
+      colors: ["Black", "Red"],
+      arrows: false,
+      thumbnails: false,
+    },
+    { width: 1200 },
+  );
+  await page.waitForFunction(
+    () => document.querySelectorAll(".valor-product-media__main-item.is-color-hidden").length === 2,
+  );
+  const next = page.locator("[data-gallery-next]");
+  assert.equal(await next.isVisible(), true);
+  await next.click();
+  assert.equal((await state(page)).active, 1, "Black's video");
+  await next.click();
+  assert.equal((await state(page)).active, 0, "and round to Black's image: Red's media are not in the round");
+  await page.check('input[value="Red"]');
+  await page.waitForFunction(
+    () => document.querySelector(".valor-product-media__main-item.is-active").dataset.mediaIndex === "2",
+  );
+  assert.equal(await next.isVisible(), true);
+  await next.click();
+  const s = await state(page);
+  assert.equal(s.active, 3, "Red's 3D model");
+  assert.deepEqual(s.live, ["main:3"]);
+});
+
+test("arrows and thumbnails turned off, stacked layout: the arrows come and go with the one-at-a-time view as the window crosses 990px", async (t) => {
+  const page = await open(
+    t,
+    { items: IMAGE_FIRST, layout: "stacked", arrows: false, thumbnails: false },
+    { width: 800 },
+  );
+  const next = page.locator("[data-gallery-next]");
+  const gridShown = () =>
+    page.evaluate(
+      () =>
+        [...document.querySelectorAll(".valor-product-media__desktop-grid-item")].filter(
+          (el) => el.getClientRects().length > 0,
+        ).length,
+    );
+  assert.equal(await next.isVisible(), true, "800px: one media at a time");
+  assert.equal(await gridShown(), 0);
+  await page.setViewportSize({ width: 1200, height: 900 });
+  await page.waitForFunction(() => window.innerWidth === 1200);
+  assert.equal(await next.isVisible(), false, "1200px: every media is on screen, no arrows");
+  assert.equal(await gridShown(), 3);
+  await page.setViewportSize({ width: 800, height: 900 });
+  await page.waitForFunction(() => window.innerWidth === 800);
+  assert.equal(await next.isVisible(), true, "800px again");
+  await next.click();
+  assert.equal((await state(page)).active, 1);
 });

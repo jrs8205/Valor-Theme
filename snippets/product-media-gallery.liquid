@@ -51,24 +51,19 @@
   assign arrow_size = settings.gallery_arrow_size | default: 40
   assign active_media_index = 0
 
-  # A live video or 3D model keeps its own gestures, so the shopper cannot
-  # swipe on from it: a product with such media always gets the arrows in its
-  # markup. With the arrows setting off they only show while a player is live.
-  assign has_rich_media = false
-  for media in product.media
-    unless media.media_type == 'image'
-      assign has_rich_media = true
-      break
-    endunless
-  endfor
+  # The arrows are in the markup of every gallery with more than one media.
+  # With the arrows setting off they are hidden, except where the shopper
+  # would have no other control that leads to every media: while a video or
+  # 3D model is live, and when the thumbnails are off too and the image
+  # viewer does not cover the media (assets/product-media-gallery.css).
   assign nav_modifier = ''
   unless show_arrows
-    assign nav_modifier = ' valor-product-media__nav--live-only'
+    assign nav_modifier = ' valor-product-media__nav--if-needed'
   endunless
 -%}
 
 <valor-product-media
-  class="valor-product-media valor-product-media--{{ aspect }} valor-product-media--fit-{{ media_fit }} valor-product-media--desktop-layout-{{ desktop_layout }} valor-product-media--mobile-indicator-{{ mobile_indicator }}{% unless enable_lightbox %} valor-product-media--no-lightbox{% endunless %}"
+  class="valor-product-media valor-product-media--{{ aspect }} valor-product-media--fit-{{ media_fit }} valor-product-media--desktop-layout-{{ desktop_layout }} valor-product-media--mobile-indicator-{{ mobile_indicator }}{% unless enable_lightbox %} valor-product-media--no-lightbox{% endunless %}{% unless show_thumbnails %} valor-product-media--no-thumbnails{% endunless %}"
   data-section-id="{{ section_id }}"
   data-lightbox-enabled="{{ enable_lightbox }}"
   data-desktop-layout="{{ desktop_layout }}"
@@ -162,46 +157,44 @@
       {%- endfor -%}
 
       {%- if product.media.size > 1 -%}
-        {%- if show_arrows or has_rich_media -%}
-          <button
-            type="button"
-            class="valor-product-media__nav valor-product-media__nav--prev{{ nav_modifier }}"
-            data-gallery-prev
-            aria-label="{{ 'accessibility.previous' | t | default: 'Previous image' }}"
+        <button
+          type="button"
+          class="valor-product-media__nav valor-product-media__nav--prev{{ nav_modifier }}"
+          data-gallery-prev
+          aria-label="{{ 'accessibility.previous' | t | default: 'Previous image' }}"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
           >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <polyline points="15 18 9 12 15 6"></polyline>
-            </svg>
-          </button>
-          <button
-            type="button"
-            class="valor-product-media__nav valor-product-media__nav--next{{ nav_modifier }}"
-            data-gallery-next
-            aria-label="{{ 'accessibility.next' | t | default: 'Next image' }}"
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="valor-product-media__nav valor-product-media__nav--next{{ nav_modifier }}"
+          data-gallery-next
+          aria-label="{{ 'accessibility.next' | t | default: 'Next image' }}"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
           >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <polyline points="9 18 15 12 9 6"></polyline>
-            </svg>
-          </button>
-        {%- endif -%}
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
         <div class="valor-product-media__counter" data-gallery-counter aria-live="polite"></div>
       {%- endif -%}
     </div>

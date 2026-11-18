@@ -366,7 +366,7 @@
         "id": "gallery_show_arrows",
         "label": "Show navigation arrows",
         "default": true,
-        "info": "Show clickable arrows on the main image to browse photos."
+        "info": "Show clickable arrows on the main image to browse photos. When off, the arrows still appear where nothing else leads to a photo, video, or 3D model, such as when thumbnails are off too."
       },
       {
         "type": "select",

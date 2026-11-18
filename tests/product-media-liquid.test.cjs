@@ -113,22 +113,68 @@ test("every new text comes from the locale file", () => {
   assert.equal(locale.accessibility.view_in_space, "View in your space");
 });
 
-test("a product with video or 3D media always has the arrows in its markup; with the arrows setting off they show only while a player is live", () => {
-  assert.match(
-    gallery,
-    /assign has_rich_media = false\s+for media in product\.media\s+unless media\.media_type == 'image'\s+assign has_rich_media = true/,
-  );
-  assert.match(gallery, /unless show_arrows\s+assign nav_modifier = ' valor-product-media__nav--live-only'/);
-  assert.match(gallery, /{%-\s*if show_arrows or has_rich_media\s*-%}/);
+test("every gallery with more than one media has the arrows in its markup; the arrows setting only marks them", () => {
+  assert.match(gallery, /unless show_arrows\s+assign nav_modifier = ' valor-product-media__nav--if-needed'/);
   assert.equal(
     (gallery.match(/class="valor-product-media__nav valor-product-media__nav--(prev|next){{ nav_modifier }}"/g) || [])
       .length,
     2,
   );
-  const css = read("assets", "product-media-gallery.css");
-  assert.match(css, /\.valor-product-media__nav--live-only \{\s*display: none;/);
-  assert.match(
-    css,
-    /:has\(\[data-media-live\]:not\(\[hidden\]\)\)\s+\.valor-product-media__nav--live-only \{\s*display: inline-flex;/,
+  // The arrows and the counter sit in one block that only asks how many media
+  // there are: no setting and no media type decides whether they are rendered.
+  const block = gallery.match(
+    /{%-\s*if product\.media\.size > 1\s*-%}\s*<button(?:(?!{%-?\s*(?:end)?(?:if|unless|case|for)\b)[\s\S])*?data-gallery-prev(?:(?!{%-?\s*(?:end)?(?:if|unless|case|for)\b)[\s\S])*?data-gallery-next(?:(?!{%-?\s*(?:end)?(?:if|unless|case|for)\b)[\s\S])*?data-gallery-counter[^>]*><\/div>\s*{%-\s*endif\s*-%}/,
   );
+  assert.ok(block, "prev, next and counter directly inside {% if product.media.size > 1 %}");
+  assert.doesNotMatch(gallery, /has_rich_media/, "the stylesheet finds video and 3D media itself");
+});
+
+test("the gallery tells the stylesheet which of the other ways to a media are turned off", () => {
+  const root = gallery.match(/<valor-product-media\s+class="([^"]*)"/);
+  assert.ok(root);
+  assert.match(root[1], /{% unless enable_lightbox %} valor-product-media--no-lightbox{% endunless %}/);
+  assert.match(root[1], /{% unless show_thumbnails %} valor-product-media--no-thumbnails{% endunless %}/);
+  assert.match(root[1], /valor-product-media--desktop-layout-{{ desktop_layout }}/);
+  // The thumbnails are rendered on the same condition the class is the opposite of.
+  assert.match(
+    gallery,
+    /{%-\s*if product\.media\.size > 1 and show_thumbnails\s*-%}\s*<div class="valor-product-media__thumbs-wrap">/,
+  );
+  // Video and 3D items carry the mark the stylesheet looks for.
+  assert.match(gallery, /valor-product-media__main-item--rich[^"]*"\s+data-media-rich/);
+});
+
+test("hidden arrows come back only where one media shows at a time: while a player is live, and when neither thumbnails nor the image viewer lead to every media", () => {
+  const css = read("assets", "product-media-gallery.css");
+  assert.match(css, /\.valor-product-media__nav--if-needed \{\s*display: none;/);
+  const show = [...css.matchAll(/([^{}]*\.valor-product-media__nav--if-needed[^{}]*)\{\s*display: inline-flex;\s*\}/g)];
+  assert.equal(show.length, 2, "one rule for the single desktop layout, one below 990px");
+  const selectors = (rule) =>
+    rule[1]
+      .split(",")
+      .map((s) => s.replace(/\s+/g, " ").trim())
+      .sort();
+  const live = ".valor-product-media__main:has([data-media-live]:not([hidden]))";
+  const noThumbs = ".valor-product-media--no-thumbnails";
+  const arrows = ".valor-product-media__nav--if-needed";
+  const single = ".valor-product-media--desktop-layout-single";
+  assert.deepEqual(
+    selectors(show[0]),
+    [
+      `${single} ${live} ${arrows}`,
+      `${single}${noThumbs}:has([data-media-rich]) ${arrows}`,
+      `${single}${noThumbs}.valor-product-media--no-lightbox ${arrows}`,
+    ].sort(),
+  );
+  assert.deepEqual(
+    selectors(show[1]),
+    [
+      `${live} ${arrows}`,
+      `${noThumbs}:has([data-media-rich]) ${arrows}`,
+      `${noThumbs}.valor-product-media--no-lightbox ${arrows}`,
+    ].sort(),
+  );
+  const before = css.slice(0, show[1].index);
+  assert.match(before, /@media \(max-width: 989px\) \{\s*$/, "the second rule sits in the below-990px block");
+  assert.doesNotMatch(css, /nav--live-only/, "the old name is gone");
 });
