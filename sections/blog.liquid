@@ -80,16 +80,31 @@
                 {%- endif -%}
 
                 <div class="valor-blog-card__body">
-                  {%- if show_date or show_author -%}
+                  {%- liquid
+                    assign show_comment_count = false
+                    if blog.comments_enabled? and article.comments_count > 0
+                      assign show_comment_count = true
+                    endif
+                    assign meta_started = false
+                  -%}
+                  {%- if show_date or show_author or show_comment_count -%}
                     <p class="valor-blog-card__meta">
                       {%- if show_date -%}
                         <time datetime="{{ article.published_at | date: '%Y-%m-%d' }}">
                           {{ article.published_at | date: format: 'date' }}
                         </time>
+                        {%- assign meta_started = true -%}
                       {%- endif -%}
-                      {%- if show_date and show_author and article.author != blank %} · {% endif -%}
                       {%- if show_author and article.author != blank -%}
+                        {%- if meta_started %} · {% endif -%}
                         <span class="valor-blog-card__author">{{ article.author | escape }}</span>
+                        {%- assign meta_started = true -%}
+                      {%- endif -%}
+                      {%- if show_comment_count -%}
+                        {%- if meta_started %} · {% endif -%}
+                        <span class="valor-blog-card__comments">
+                          {{- 'blog.comments_count' | t: count: article.comments_count -}}
+                        </span>
                       {%- endif -%}
                     </p>
                   {%- endif -%}

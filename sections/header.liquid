@@ -179,6 +179,15 @@
                   {% for child in link.links %}
                     <li>
                       <a href="{{ child.url }}">{{ child.title }}</a>
+                      {%- if child.links != blank -%}
+                        <ul class="valor-header__submenu-sublist">
+                          {% for grandchild in child.links %}
+                            <li>
+                              <a href="{{ grandchild.url }}">{{ grandchild.title }}</a>
+                            </li>
+                          {% endfor %}
+                        </ul>
+                      {%- endif -%}
                     </li>
                   {% endfor %}
                 </ul>
@@ -675,6 +684,18 @@
   }
   .valor-header__submenu-view-all a {
     font-weight: var(--font-body--weight-bold);
+  }
+  /* A menu's third level: listed under its second-level link, set in. */
+  .valor-header__submenu-sublist {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0.25rem;
+  }
+  .valor-header__submenu .valor-header__submenu-sublist a {
+    padding-block: 0.3rem;
+    padding-inline-start: 1.75rem;
+    font-size: 0.9375rem;
+    color: color-mix(in srgb, var(--color-foreground) 82%, transparent);
   }
   .valor-header__submenu-view-all {
     border-bottom: 1px solid color-mix(in srgb, var(--color-foreground) 8%, transparent);

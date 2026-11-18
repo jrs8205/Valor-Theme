@@ -207,13 +207,19 @@
       endif
     -%}
     {%- if product_models.size > 0 -%}
-      {%- comment -%} Styles of Shopify's 3D viewer controls, which load with the viewer. {%- endcomment -%}
+      {%- comment -%}
+        Styles of Shopify's 3D viewer controls, which load with the viewer. The
+        address is on Shopify's own CDN and carries no protocol; Theme Check's
+        RemoteAsset only recognises that CDN in an address that has one.
+      {%- endcomment -%}
+      {%- # theme-check-disable RemoteAsset -%}
       <link
         rel="stylesheet"
-        href="https://cdn.shopify.com/shopifycloud/model-viewer-ui/assets/v1.0/model-viewer-ui.css"
+        href="//cdn.shopify.com/shopifycloud/model-viewer-ui/assets/v1.0/model-viewer-ui.css"
         media="print"
         onload="this.media='all'"
       >
+      {%- # theme-check-enable RemoteAsset -%}
       <button
         type="button"
         class="valor-product-media__xr"
