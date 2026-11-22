@@ -150,7 +150,17 @@ test("before any typing the panel is closed", async (t) => {
 
 test("typing sends one request, after a pause, to the store's suggest address with the section and resource types", async (t) => {
   const { page, requests } = await open(t);
-  await type(page, "shoe");
+  // Four keystrokes with no pause between them: entered inside the page in
+  // one go, so that a busy machine cannot put a pause between two of them
+  // (a pause longer than the typing pause rightly sends a request).
+  await page.evaluate(() => {
+    const input = document.getElementById("s1-input");
+    input.focus();
+    for (const letter of "shoe") {
+      input.value += letter;
+      input.dispatchEvent(new InputEvent("input", { bubbles: true, data: letter, inputType: "insertText" }));
+    }
+  });
   await settled(page, "results");
   assert.equal(requests.length, 1, "four fast keystrokes, one request");
   assert.equal(requests[0].q, "shoe");
