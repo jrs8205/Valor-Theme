@@ -852,6 +852,9 @@ class ValorProductInfo extends HTMLElement {
   }
 
   _openPopup(dialog, trigger) {
+    // A layer that opens over the page says so first: a video or 3D model
+    // playing under it stops (assets/product-media-gallery.js).
+    document.dispatchEvent(new CustomEvent("valor:overlay:open", { detail: { overlay: "product-popup" } }));
     this._lockBodyScroll();
     if (typeof dialog.showModal === "function") {
       dialog.showModal();

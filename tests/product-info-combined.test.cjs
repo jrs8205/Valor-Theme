@@ -40,7 +40,10 @@ async function fixture(t) {
     const url = new URL(request.url());
     requests.push({ path: url.pathname, search: url.search, navigation: request.isNavigationRequest() });
     if (url.pathname.startsWith("/assets/")) {
-      return route.fulfill({ contentType: "text/javascript", body: fs.readFileSync(path.join(root, url.pathname), "utf8") });
+      return route.fulfill({
+        contentType: "text/javascript",
+        body: fs.readFileSync(path.join(root, url.pathname), "utf8"),
+      });
     }
     if (url.pathname !== "/products/tee" || url.searchParams.has("section_id")) {
       return route.fulfill({ contentType: "text/html", body: "<!doctype html><html><body>other</body></html>" });
@@ -84,7 +87,11 @@ test("a combined-listing sibling value opens that product with the chosen option
   await page.click('label[for="opt-Red"]');
   const request = await navigation;
   assert.equal(new URL(request.url()).search, "?option_values=102,201");
-  assert.equal(requests.filter((r) => r.search.includes("section_id")).length, 0, "no section fetch for the old product");
+  assert.equal(
+    requests.filter((r) => r.search.includes("section_id")).length,
+    0,
+    "no section fetch for the old product",
+  );
 });
 
 test("a value of the current product keeps the section rendering update", async (t) => {
@@ -96,4 +103,20 @@ test("a value of the current product keeps the section rendering update", async 
   assert.equal(sectionFetches.length, 1);
   assert.match(sectionFetches[0].search, /variant=12/);
   assert.equal(requests.filter((r) => r.navigation && r.path !== "/products/tee").length, 0);
+});
+
+test("a product popup says that it opens before it is open: what plays on the page can stop first", async (t) => {
+  const { page } = await fixture(t);
+  const result = await page.evaluate(() => {
+    const dialog = document.createElement("dialog");
+    dialog.textContent = "Size guide";
+    document.body.appendChild(dialog);
+    const seen = [];
+    document.addEventListener("valor:overlay:open", (event) => {
+      seen.push({ overlay: event.detail && event.detail.overlay, openAlready: dialog.open });
+    });
+    document.querySelector("product-info")._openPopup(dialog, null);
+    return { seen, open: dialog.open && dialog.matches(":modal") };
+  });
+  assert.deepEqual(result, { seen: [{ overlay: "product-popup", openAlready: false }], open: true });
 });

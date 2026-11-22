@@ -393,3 +393,20 @@ test("the settings tell how a collection gets its own video", () => {
   assert.match(setting("banner_video").info, /custom\.banner_video/);
   assert.match(setting("banner_video_mobile").info, /custom\.banner_video_mobile/);
 });
+
+test("the filter drawer says that it opens before it is open: what plays on the page can stop first", async (t) => {
+  const page = await openSwapPage(t);
+  const result = await page.evaluate(() => {
+    const collection = document.querySelector("valor-collection");
+    const seen = [];
+    document.addEventListener("valor:overlay:open", (event) => {
+      seen.push({
+        overlay: event.detail && event.detail.overlay,
+        openAlready: collection.hasAttribute("data-drawer-open"),
+      });
+    });
+    collection._openDrawer();
+    return { seen, open: collection.hasAttribute("data-drawer-open") };
+  });
+  assert.deepEqual(result, { seen: [{ overlay: "filter-drawer", openAlready: false }], open: true });
+});

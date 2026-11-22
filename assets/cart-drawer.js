@@ -1089,6 +1089,11 @@
           }
 
           var wasOpen = this.hasAttribute("data-open");
+          // A layer that opens over the page says so first: a video or 3D
+          // model playing under it stops (assets/product-media-gallery.js).
+          if (!wasOpen) {
+            document.dispatchEvent(new CustomEvent("valor:overlay:open", { detail: { overlay: "cart-drawer" } }));
+          }
           this.removeAttribute("hidden");
           // Force reflow so the slide-in transition runs from initial state
           // eslint-disable-next-line no-unused-expressions

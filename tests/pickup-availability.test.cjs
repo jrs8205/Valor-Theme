@@ -283,3 +283,22 @@ test("two product sections on one page each get their own dialog and title", asy
   await page.click("#P2 [data-pickup-open]");
   assert.deepEqual([await dialogOpen(page, "P1"), await dialogOpen(page, "P2")], [false, true]);
 });
+
+test("the pickup dialog says that it opens before it is open: what plays on the page can stop first", async (t) => {
+  const { page } = await open(t, { variants: { 111: { locations: [HELSINKI, TAMPERE] } } });
+  await page.waitForSelector("#P1 [data-pickup-open]");
+  await page.evaluate(() => {
+    window.__overlays = [];
+    document.addEventListener("valor:overlay:open", (event) => {
+      window.__overlays.push({
+        overlay: event.detail && event.detail.overlay,
+        openAlready: document.querySelector("#P1 dialog").open,
+      });
+    });
+  });
+  await page.click("#P1 [data-pickup-open]");
+  assert.deepEqual(await page.evaluate(() => window.__overlays), [
+    { overlay: "pickup-availability", openAlready: false },
+  ]);
+  assert.equal(await dialogOpen(page), true, "and then it is open");
+});

@@ -1288,3 +1288,68 @@ test("a player that had the keyboard focus when the image viewer opens hands it 
   assert.equal((await state(page)).lightbox, 1);
   assert.equal(await page.evaluate(() => window.__focusAtOpen), true, "the video's own control, back in view");
 });
+
+// --- Review round 7 ---------------------------------------------------------
+
+// Every layer of the theme that opens over the page says so on the document
+// before it opens ("valor:overlay:open"): the cart drawer, the menu drawer,
+// the search panel, the filter drawer, a product popup, the pickup dialog.
+// Each one's own test file checks that it does; here, what the gallery does
+// when it hears it.
+const layerOpens = (page) =>
+  page.evaluate(() =>
+    document.dispatchEvent(new CustomEvent("valor:overlay:open", { detail: { overlay: "cart-drawer" } })),
+  );
+
+for (const [layout, width] of [
+  ["single", 390],
+  ["single", 1200],
+  ["stacked", 1200],
+  ["two_columns", 1200],
+]) {
+  for (const [type, index] of [
+    ["hosted video", 1],
+    ["external video", 3],
+    ["3D model", 4],
+  ]) {
+    test(`${layout} layout at ${width}px: a layer that opens over the page stops a playing ${type}, which can be started again afterwards`, async (t) => {
+      const page = await open(t, { items: MIXED, layout }, { width });
+      await start(page, layout, width, index);
+      assert.equal((await going(page)).live, 1, "it is live");
+      await layerOpens(page);
+      assert.deepEqual(await going(page), STOPPED, "nothing goes on playing under the layer");
+      await start(page, layout, width, index);
+      assert.equal((await going(page)).live, 1, "and it starts again");
+    });
+  }
+}
+
+test("a player that had the keyboard focus when a layer opens over the page hands it to its control", async (t) => {
+  const page = await open(t, { items: MIXED, layout: "column" }, { width: 1200 });
+  await start(page, "column", 1200, 1);
+  assert.equal(await page.evaluate(() => document.activeElement.tagName), "VIDEO", "the focus is in the player");
+  await layerOpens(page);
+  assert.equal(
+    await page.evaluate(() => {
+      const el = document.activeElement;
+      return el.hasAttribute("data-media-activate") && el.getClientRects().length > 0;
+    }),
+    true,
+    "the layer finds the focus on the video's control, and can return it there when it closes",
+  );
+});
+
+test("a gallery that was taken off the page no longer listens for layers", async (t) => {
+  const page = await open(t, { items: MIXED }, { width: 390 });
+  await start(page, "single", 390, 1);
+  const calls = await page.evaluate(() => {
+    const gallery = document.querySelector("valor-product-media");
+    gallery.remove();
+    const before = window.__calls.length;
+    gallery.stopAllMedia = () => window.__calls.push("heard");
+    document.dispatchEvent(new CustomEvent("valor:overlay:open", { detail: { overlay: "cart-drawer" } }));
+    document.dispatchEvent(new CustomEvent("valor:lightbox:open", { detail: { images: [], index: 0 } }));
+    return window.__calls.slice(before);
+  });
+  assert.deepEqual(calls, []);
+});

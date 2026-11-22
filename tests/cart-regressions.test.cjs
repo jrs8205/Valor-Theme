@@ -1195,3 +1195,26 @@ test("a cart page error whose line is re-keyed after it appeared is shown above 
   ]);
   assert.deepEqual(await shownErrors(f), [["cart", "You can only add 1 of this item to your cart."]]);
 });
+
+test("the cart drawer says that it opens, once, before it is open: what plays on the page can stop first", async (t) => {
+  const f = await fixture(t);
+  await f.page.evaluate(() => customElements.whenDefined("valor-cart-drawer"));
+  await f.page.evaluate(() => {
+    window.__overlays = [];
+    document.addEventListener("valor:overlay:open", (event) => {
+      window.__overlays.push({
+        overlay: event.detail && event.detail.overlay,
+        openAlready: document.querySelector("valor-cart-drawer").hasAttribute("data-open"),
+      });
+    });
+    document.querySelector("valor-cart-drawer").open();
+  });
+  assert.deepEqual(await f.page.evaluate(() => window.__overlays), [{ overlay: "cart-drawer", openAlready: false }]);
+  assert.equal(
+    await f.page.evaluate(() => document.querySelector("valor-cart-drawer").hasAttribute("data-open")),
+    true,
+    "and then it is open",
+  );
+  await f.page.evaluate(() => document.querySelector("valor-cart-drawer").open());
+  assert.equal(await f.page.evaluate(() => window.__overlays.length), 1, "open already: nothing more is said");
+});

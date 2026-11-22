@@ -792,9 +792,10 @@
     display: grid;
     gap: 0.45rem;
   }
+  /* The third level keeps the colour scheme's text colour as it is, like the
+     plain submenu's: the smaller size tells the level. */
   .valor-header__mega-sublist a {
     font-size: 0.9375rem;
-    color: color-mix(in srgb, var(--color-foreground) 82%, transparent);
   }
   .valor-header__menu-item--mega:hover .valor-header__mega,
   .valor-header__menu-item--mega:focus-within .valor-header__mega {
@@ -2145,6 +2146,10 @@
       function (event) {
         var target = event.target;
         if (!(target instanceof HTMLElement) || !target.matches('shopify-account')) return;
+        // The sheet opens over the page, and says so as every such layer of
+        // the theme does: a video or 3D model playing under it stops
+        // (assets/product-media-gallery.js).
+        document.dispatchEvent(new CustomEvent('valor:overlay:open', { detail: { overlay: 'account' } }));
         var bottom = Math.max(0, Math.round(target.getBoundingClientRect().bottom));
         target.style.setProperty('--valor-account-dialog-top', bottom + 'px');
       },
@@ -2361,6 +2366,9 @@
       // overlay (top: 0) covering the whole page, no header measurement
       // or coordination is needed — it just slides in over everything,
       // with the backdrop fading in at the same rhythm.
+      // A layer that opens over the page says so first: a video or 3D model
+      // playing under it stops (assets/product-media-gallery.js).
+      document.dispatchEvent(new CustomEvent('valor:overlay:open', { detail: { overlay: 'menu-drawer' } }));
       drawer.removeAttribute('hidden');
       if (backdrop) backdrop.removeAttribute('hidden');
       document.body.classList.add('valor-drawer-open');
@@ -2474,6 +2482,10 @@
         btn.addEventListener('click', function () {
           // If the drawer is open, close it first to avoid stacking modals
           if (drawer && drawer.hasAttribute('data-open')) closeDrawer();
+          // Said before the panel opens, as every layer over the page says it.
+          if (!searchModal.open) {
+            document.dispatchEvent(new CustomEvent('valor:overlay:open', { detail: { overlay: 'search' } }));
+          }
           searchModal.showModal();
           if (searchInput) {
             setTimeout(function () {

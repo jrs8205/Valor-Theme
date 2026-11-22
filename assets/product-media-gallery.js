@@ -67,6 +67,7 @@ class ValorProductMedia extends HTMLElement {
     this.addEventListener("click", this._handleActivate);
     window.addEventListener("resize", this._handleLayout);
     document.addEventListener("valor:lightbox:open", this._handleViewerOpen);
+    document.addEventListener("valor:overlay:open", this._handleViewerOpen);
 
     this.thumbs.forEach((t) => t.addEventListener("click", this._handleThumbClick));
     this.progressButtons.forEach((button) => button.addEventListener("click", this._handleProgressClick));
@@ -617,9 +618,12 @@ class ValorProductMedia extends HTMLElement {
     });
   }
 
-  // The image viewer covers the page: a video or model left going under it
-  // could be heard but not reached. Whichever gallery opens the viewer, the
-  // players of every gallery on the page stop.
+  // A layer that covers the page: a video or model left going under it could
+  // be heard but not reached. The image viewer is one ("valor:lightbox:open",
+  // whichever gallery asks for it). The others say "valor:overlay:open" on
+  // the document before they open: the cart drawer, the menu drawer, the
+  // search panel, the filter drawer, a product popup and the pickup dialog.
+  // The players of every gallery on the page stop.
   stopAllMedia() {
     this.richItems.forEach((item) => this.deactivateMedia(item));
   }
@@ -744,6 +748,7 @@ class ValorProductMedia extends HTMLElement {
     this.removeEventListener("click", this._handleActivate);
     window.removeEventListener("resize", this._handleLayout);
     document.removeEventListener("valor:lightbox:open", this._handleViewerOpen);
+    document.removeEventListener("valor:overlay:open", this._handleViewerOpen);
     if (this.richItems) this.stopAllMedia();
     if (this.thumbsTrack) {
       this.thumbsTrack.removeEventListener("scroll", this._handleThumbsScroll);

@@ -392,6 +392,14 @@ test("a mega menu that fits has nothing to scroll", async (t) => {
   assert.equal(await page.locator(".valor-header__mega-inner").evaluate((el) => el.scrollHeight - el.clientHeight), 0);
 });
 
+test("a mega menu's third-level links have the colour scheme's text colour, undimmed, as its headings have", async (t) => {
+  const page = await open(t, menuPage({ kind: "mega" }), 1200, WINDOW_HEIGHT);
+  await page.locator("#top").focus();
+  const colour = (id) => page.locator(`#${id}`).evaluate((el) => getComputedStyle(el).color);
+  assert.equal(await colour("g0"), "rgb(51, 51, 51)");
+  assert.equal(await colour("g0l0"), "rgb(51, 51, 51)", "a text colour that just meets the contrast need still does");
+});
+
 // --- Comment count on blog cards --------------------------------------------
 
 test("a blog card shows the post's comment count when the blog takes comments", () => {

@@ -464,6 +464,11 @@
     }
 
     _openDrawer() {
+      // A layer that opens over the page says so first: a video or 3D model
+      // playing under it stops (assets/product-media-gallery.js).
+      if (!this.hasAttribute("data-drawer-open")) {
+        document.dispatchEvent(new CustomEvent("valor:overlay:open", { detail: { overlay: "filter-drawer" } }));
+      }
       this.setAttribute("data-drawer-open", "");
       document.body.classList.add("valor-collection-drawer-open");
     }

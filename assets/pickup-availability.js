@@ -58,7 +58,12 @@
       if (!target || !target.closest) return;
       const dialog = this.dialog;
       if (target.closest("[data-pickup-open]")) {
-        if (dialog && !dialog.open) dialog.showModal();
+        if (dialog && !dialog.open) {
+          // A layer that opens over the page says so first: a video or 3D
+          // model playing under it stops (assets/product-media-gallery.js).
+          document.dispatchEvent(new CustomEvent("valor:overlay:open", { detail: { overlay: "pickup-availability" } }));
+          dialog.showModal();
+        }
       } else if (target.closest("[data-pickup-close]")) {
         this.closeDialog();
       } else if (target.closest("[data-pickup-refresh]")) {

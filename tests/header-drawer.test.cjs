@@ -31,7 +31,15 @@ after(async () => {
   await Promise.race([browser?.close(), new Promise((resolve) => setTimeout(resolve, 5000).unref())]);
 });
 
-function markup({ dir = "ltr" } = {}) {
+// search: the page also has the search panel and the button that opens it,
+// as snippets/header-search.liquid renders them.
+function markup({ dir = "ltr", search = false } = {}) {
+  const searchPanel = search
+    ? `<dialog id="ValorSearchModal" class="valor-search-modal" aria-label="Search">
+        <form action="/search" method="get" role="search"><input id="SearchInput" type="search" name="q" value=""><button type="reset" class="valor-search-modal__reset">x</button></form>
+        <button type="button" class="valor-search-modal__close" data-search-modal-close>x</button>
+      </dialog>`
+    : "";
   return `<!doctype html><html dir="${dir}"><head><meta charset="utf-8">
     <style>:root { --color-foreground: #333333; --color-background: #ffffff; --valor-border-default: rgb(229, 229, 229); --valor-border-strong: rgb(200, 200, 200); --page-width: 1200px; --page-margin: 40px; }
     ${criticalCss}${headerCss} body { margin: 0; }</style></head><body>
@@ -45,7 +53,7 @@ function markup({ dir = "ltr" } = {}) {
         <div class="valor-header__title"><a href="#home" class="valor-header__title-link" id="HeaderLogo">Valor Demo Store</a></div>
         <nav class="valor-header__menu"><ul class="valor-header__menu-list"><li class="valor-header__menu-item"><a href="#shirts" class="valor-header__menu-link">Shirts</a></li></ul></nav>
         <div class="valor-header__icons">
-          <button type="button" class="valor-header__search-toggle" id="HeaderSearch">S</button>
+          <button type="button" class="valor-header__search-toggle" id="HeaderSearch"${search ? " data-search-modal-open" : ""}>S</button>${searchPanel}
           <a href="#cart" class="valor-header__cart" id="HeaderCart">C</a>
         </div>
       </header>
@@ -239,3 +247,65 @@ for (const dir of ["ltr", "rtl"]) {
     else assert.ok(r.thirdText.right <= r.secondText.right - 12, JSON.stringify(r));
   });
 }
+
+// --- Layers that open over the page say so -----------------------------------
+
+// What the product gallery listens for to stop a playing video or 3D model
+// (assets/product-media-gallery.js): each layer says that it opens, before it
+// does.
+const overlaysHeard = (page, isOpen) =>
+  page.evaluate((isOpen) => {
+    window.__overlays = [];
+    const openAlready = new Function(`return ${isOpen}`);
+    document.addEventListener("valor:overlay:open", (event) => {
+      window.__overlays.push({ overlay: event.detail && event.detail.overlay, openAlready: openAlready() });
+    });
+  }, isOpen);
+
+test("the menu drawer says that it opens before it is open: what plays on the page can stop first", async (t) => {
+  const page = await open(t, 390);
+  await overlaysHeard(page, '!document.getElementById("MobileDrawer").hidden');
+  await page.click("[data-drawer-toggle]");
+  await settle(page);
+  assert.deepEqual(await page.evaluate(() => window.__overlays), [{ overlay: "menu-drawer", openAlready: false }]);
+  assert.equal(
+    await page.evaluate(() => document.getElementById("MobileDrawer").hasAttribute("data-open")),
+    true,
+    "and then it is open",
+  );
+  await page.click("[data-drawer-close]");
+  await settle(page);
+  assert.equal(await page.evaluate(() => window.__overlays.length), 1, "closing says nothing");
+});
+
+test("the search panel says that it opens before it is open: what plays on the page can stop first", async (t) => {
+  const page = await open(t, 1200, { search: true });
+  await overlaysHeard(page, 'document.getElementById("ValorSearchModal").open');
+  await page.click("#HeaderSearch");
+  assert.deepEqual(await page.evaluate(() => window.__overlays), [{ overlay: "search", openAlready: false }]);
+  assert.equal(
+    await page.evaluate(() => document.getElementById("ValorSearchModal").matches(":modal")),
+    true,
+    "and then it is open",
+  );
+});
+
+test("the account sheet's opening is passed on as a layer over the page", async (t) => {
+  const accountScript = [...liquid.matchAll(/<script>([\s\S]*?)<\/script>/g)]
+    .map((m) => m[1])
+    .find((s) => s.includes("__valorAccountAnchor"));
+  const page = await browser.newPage({ viewport: { width: 1200, height: 800 } });
+  t.after(() => page.close());
+  await page.setContent(
+    `<!doctype html><body><shopify-account style="display: block; height: 40px"></shopify-account><div id="Other"></div><script>${accountScript}</script></body>`,
+  );
+  const heard = await page.evaluate(() => {
+    const seen = [];
+    document.addEventListener("valor:overlay:open", (event) => seen.push(event.detail && event.detail.overlay));
+    // The component's own event does not bubble; neither does this one.
+    document.querySelector("shopify-account").dispatchEvent(new Event("open"));
+    document.getElementById("Other").dispatchEvent(new Event("open"));
+    return seen;
+  });
+  assert.deepEqual(heard, ["account"], "from the account element only");
+});
