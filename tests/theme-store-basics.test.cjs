@@ -59,11 +59,63 @@ for (const [file, wrapper] of [
     assert.match(markup, /when 'custom_liquid'/, "the block type is rendered");
     assert.match(markup, /{{ block\.settings\.custom_liquid }}/, "its Liquid is output");
     assert.ok(markup.includes(wrapper), `it renders inside .${wrapper}`);
+    // The wrapper's own tag, up to the output it wraps (the cart's block
+    // also captures its output once before the wrapper, for a fingerprint).
     const rendered = markup.slice(markup.indexOf("when 'custom_liquid'"));
+    const wrapperTag = rendered.slice(rendered.indexOf(wrapper));
     assert.match(
-      rendered.slice(0, rendered.indexOf("{{ block.settings.custom_liquid }}")),
+      wrapperTag.slice(0, wrapperTag.indexOf("{{ block.settings.custom_liquid }}")),
       /block\.shopify_attributes/,
       "the wrapper is selectable in the editor",
     );
   });
 }
+
+// --- Review round 7 -------------------------------------------------------------
+
+test("the cart form holds the lines only: the summary, with its blocks, comes after it and names it", () => {
+  const source = fs.readFileSync(path.join(root, "sections", "main-cart.liquid"), "utf8");
+  const markup = source.replace(/{%\s*schema\s*%}[\s\S]*?{%\s*endschema\s*%}/, "");
+  const form = markup.match(/<form\b[^>]*\bid="cart"[\s\S]*?<\/form>/);
+  assert.ok(form, "the cart form");
+  assert.match(form[0], /data-cart-form/);
+  assert.match(form[0], /<valor-cart-items/, "the lines are inside it");
+  assert.doesNotMatch(form[0], /section\.blocks/, "no block is rendered inside it");
+  assert.doesNotMatch(form[0], /<aside/, "nor the summary");
+  const after = markup.slice(form.index + form[0].length);
+  assert.match(after, /<aside[\s\S]*?data-cart-summary/, "the summary follows the form");
+  assert.match(after, /when 'custom_liquid'/, "with the Custom Liquid block");
+  assert.match(after, /name="checkout"[\s\S]{0,160}?form="cart"/, "Check out names the form");
+  assert.equal(
+    (after.match(/name="note"[\s\S]{0,40}?form="cart"/g) || []).length,
+    2,
+    "and so does the note, both ways it is rendered",
+  );
+  assert.equal((markup.match(/<form\b/g) || []).length, 1, "the section has no other form");
+});
+
+test("the cart's Custom Liquid block carries its id and a fingerprint of its output", () => {
+  const source = fs.readFileSync(path.join(root, "sections", "main-cart.liquid"), "utf8");
+  const block = source.slice(source.indexOf("when 'custom_liquid'"), source.indexOf("{%- endcase -%}"));
+  assert.match(
+    block,
+    /{%-?\s*capture custom_liquid_output\s*-?%}\s*{{ block\.settings\.custom_liquid }}\s*{%-?\s*endcapture\s*-?%}/,
+  );
+  assert.match(block, /data-cart-block="{{ block\.id }}"/);
+  assert.match(block, /data-cart-block-version="{{ custom_liquid_output \| md5 }}"/);
+  assert.match(block, /{{ block\.settings\.custom_liquid }}/, "its Liquid is output");
+});
+
+test("the search-for option marks the searched term, inside whatever the translation says around it", () => {
+  const source = fs.readFileSync(path.join(root, "sections", "predictive-search.liquid"), "utf8");
+  assert.match(
+    source,
+    /<span data-suggestion-term>{{ predictive_search\.terms \| escape }}<\/span>/,
+    "the term has an element of its own, escaped",
+  );
+  assert.match(
+    source,
+    /'general\.search\.view_all_for_html' \| t: terms: '\[\[terms\]\]' \| replace: '\[\[terms\]\]', \w+/,
+    "put where the translation has its terms",
+  );
+});

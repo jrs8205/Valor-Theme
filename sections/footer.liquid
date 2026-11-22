@@ -57,7 +57,7 @@
 -%}
 
 <div
-  class="color-{{ section.settings.color_scheme }} valor-footer{% if section.settings.heading_style == 'uppercase' %} valor-footer--headings-uppercase{% endif %}{% if section.settings.mobile_columns == 'all' %} valor-footer--fold-all{% endif %}{% unless section.settings.show_top_line %} valor-footer--no-top-line{% endunless %}"
+  class="color-{{ section.settings.color_scheme }} valor-footer{% if section.settings.heading_style == 'uppercase' %} valor-footer--headings-uppercase{% endif %}{% if section.settings.mobile_columns == 'all' %} valor-footer--fold-all{% endif %}{% unless section.settings.show_top_line %} valor-footer--no-top-line{% endunless %}{% if section.settings.margin_top != 0 %} valor-footer--margin-top{% endif %}"
   style="--valor-footer-padding-top: {{ section.settings.padding_top }}px; --valor-footer-padding-bottom: {{ section.settings.padding_bottom }}px; --valor-footer-margin-top: {{ section.settings.margin_top }}px; --valor-footer-social-size: {{ social_icon_scale }};{% render 'button-colors', background: section.settings.button_background_color, text: section.settings.button_text_color, border: section.settings.button_border_color %}"
 >
   {%- if section.blocks.size > 0
@@ -422,7 +422,8 @@
   }
   /* "Divider line above" turned off. The line is the background layer
      above; the border stays, so nothing moves. A footer bar with a line
-     below does the same for the footer that follows it
+     below does the same for the footer that follows it, when no top margin
+     (.valor-footer--margin-top) keeps the two lines apart
      (assets/footer-bar.css). */
   .valor-footer--no-top-line {
     background-image: none;
@@ -1335,7 +1336,7 @@
       "type": "checkbox",
       "id": "show_top_line",
       "label": "Divider line above",
-      "info": "A footer bar shown directly above the footer with its own divider line below replaces this line, so the two never show together.",
+      "info": "A footer bar shown directly above the footer with its own divider line below replaces this line, so the two never show on top of each other. With a top margin between them, both lines show.",
       "default": true
     },
     {

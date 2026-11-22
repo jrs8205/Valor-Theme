@@ -166,11 +166,23 @@ const menuRoomScript = (headerSource.match(/<script>\s*(\/\* Menu panel room[\s\
 // the theme's header does by default. Red page, green header, blue bar: what
 // shows through a see-through part of the panel is told by its colour.
 // kind: "dropdown" (the plain list) or "mega" (the mega menu panel).
-const menuPage = ({ kind = "dropdown", groups = 4, perGroup = 5, dir = "ltr" } = {}) => {
+// start: how far from the window's starting edge the menu begins, in px.
+// atEnd: the menu stands at the far end of the header instead, as the last
+// items of a long menu do. longName: the text of the first third-level link.
+const menuPage = ({
+  kind = "dropdown",
+  groups = 4,
+  perGroup = 5,
+  dir = "ltr",
+  start = 40,
+  atEnd = false,
+  longName = "",
+} = {}) => {
   const children = Array.from({ length: groups }, (_, g) => {
     const links = Array.from(
       { length: perGroup },
-      (_, i) => `<li><a href="#g${g}l${i}" id="g${g}l${i}">Group ${g + 1} link ${i + 1}</a></li>`,
+      (_, i) =>
+        `<li><a href="#g${g}l${i}" id="g${g}l${i}">${longName && g === 0 && i === 0 ? longName : `Group ${g + 1} link ${i + 1}`}</a></li>`,
     ).join("");
     if (kind === "mega") {
       return `<li class="valor-header__mega-column"><a href="#g${g}" class="valor-header__mega-heading" id="g${g}">Group ${g + 1}</a><ul class="valor-header__mega-sublist">${links}</ul></li>`;
@@ -186,7 +198,7 @@ const menuPage = ({ kind = "dropdown", groups = 4, perGroup = 5, dir = "ltr" } =
     :root { --color-foreground: #333333; --color-background: #ffffff; --font-body--weight-bold: 700; }
     body { margin: 0; background: rgb(255, 0, 0); font: 16px/1.5 sans-serif; } a { color: inherit; text-decoration: none; }
     .bar { height: 40px; background: rgb(0, 0, 255); }
-    .head { position: sticky; top: 0; height: 80px; padding: 0 40px; display: flex; align-items: center; background: rgb(0, 128, 0); }
+    .head { position: sticky; top: 0; height: 80px; padding-inline: ${start}px 40px; display: flex; align-items: center; justify-content: ${atEnd ? "flex-end" : "flex-start"}; background: rgb(0, 128, 0); }
     main { height: 3000px; }</style>
   <style>${headerStyles}</style></head><body>
   <div class="bar"></div>
@@ -400,6 +412,147 @@ test("a mega menu's third-level links have the colour scheme's text colour, undi
   assert.equal(await colour("g0l0"), "rgb(51, 51, 51)", "a text colour that just meets the contrast need still does");
 });
 
+// --- Review round 7: an open panel and the window ------------------------------
+
+test("a long dropdown that is open while the window gets lower is measured again, and stays where it was scrolled to", async (t) => {
+  const page = await open(t, menuPage(), 1200, 800);
+  await page.hover("#top");
+  const panel = page.locator(".valor-header__submenu");
+  const box = await panel.boundingBox();
+  await page.mouse.move(box.x + 60, box.y + 60, { steps: 4 });
+  await page.mouse.wheel(0, 3000);
+  await atItsEnd(page, ".valor-header__submenu");
+  const scrolledTo = await panel.evaluate((el) => el.scrollTop);
+
+  await page.setViewportSize({ width: 1200, height: 450 });
+  await page.waitForFunction(() => {
+    const el = document.querySelector(".valor-header__submenu");
+    return window.innerHeight === 450 && el.getBoundingClientRect().bottom <= 450;
+  });
+  assert.equal(await panel.isVisible(), true, "still open");
+  assert.ok((await panel.evaluate((el) => el.scrollTop)) >= scrolledTo, "not sent back to its start");
+  await page.mouse.wheel(0, 3000);
+  await atItsEnd(page, ".valor-header__submenu");
+  const last = await page.locator("#g3l4").boundingBox();
+  assert.ok(last.y + last.height <= 450, `the last link ends at ${last.y + last.height}px in a window 450px high`);
+
+  await page.setViewportSize({ width: 1200, height: 800 });
+  await page.waitForFunction(() => {
+    const el = document.querySelector(".valor-header__submenu");
+    return window.innerHeight === 800 && el.getBoundingClientRect().height > 450;
+  });
+  assert.ok((await panel.boundingBox()).y + (await panel.boundingBox()).height <= 800, "and it takes the room back");
+});
+
+test("a long mega menu that is open while the window gets lower is measured again", async (t) => {
+  const page = await open(t, menuPage({ kind: "mega", perGroup: 30 }), 1200, 800);
+  await page.locator("#top").focus();
+  const panel = page.locator(".valor-header__mega-inner");
+  const box = await panel.boundingBox();
+  await page.mouse.move(box.x + 200, box.y + 100);
+  await page.mouse.wheel(0, 3000);
+  await atItsEnd(page, ".valor-header__mega-inner");
+  await page.setViewportSize({ width: 1200, height: 450 });
+  await page.waitForFunction(() => {
+    const el = document.querySelector(".valor-header__mega-inner");
+    return window.innerHeight === 450 && el.getBoundingClientRect().bottom <= 450;
+  });
+  assert.ok((await panel.evaluate((el) => el.scrollTop)) > 0, "not sent back to its start");
+  await page.mouse.wheel(0, 3000);
+  await atItsEnd(page, ".valor-header__mega-inner");
+  const last = await page.locator("#g3l29").boundingBox();
+  assert.ok(last.y + last.height <= 450, `the last link ends at ${last.y + last.height}px`);
+});
+
+// Where a dropdown and the text of its links lie, and the window's width.
+const acrossTheWindow = (page) =>
+  page.evaluate(() => {
+    const panel = document.querySelector(".valor-header__submenu");
+    const rect = panel.getBoundingClientRect();
+    const texts = [...panel.querySelectorAll("a")].map((a) => {
+      const range = document.createRange();
+      range.selectNodeContents(a);
+      const box = range.getBoundingClientRect();
+      return { id: a.id, left: box.left, right: box.right, lines: Math.round(box.height / 24) };
+    });
+    const top = document.getElementById("top").getBoundingClientRect();
+    return {
+      view: document.documentElement.clientWidth,
+      left: rect.left,
+      right: rect.right,
+      texts,
+      link: { left: top.left, right: top.right },
+    };
+  });
+const EDGE = 16;
+const A_LONG_NAME = "Waterproof insulated mountaineering jackets and shells for winter expeditions";
+
+for (const dir of ["ltr", "rtl"]) {
+  test(`a dropdown at the far end of the menu with a long third-level name is moved inside the window, its names on one line (${dir})`, async (t) => {
+    const page = await open(t, menuPage({ dir, atEnd: true, perGroup: 2, longName: A_LONG_NAME }), 990, WINDOW_HEIGHT);
+    await page.hover("#top");
+    const s = await acrossTheWindow(page);
+    assert.ok(s.left >= EDGE - 0.5, `the dropdown starts at ${s.left}px`);
+    assert.ok(s.right <= s.view - EDGE + 0.5, `and ends at ${s.right}px in a window ${s.view}px wide`);
+    for (const text of s.texts) {
+      assert.ok(text.left >= s.left && text.right <= s.right, `${text.id}: the text lies inside the dropdown`);
+      assert.equal(text.lines, 1, `${text.id}: on one line`);
+    }
+    assert.ok(s.left <= s.link.left + 0.5 && s.right >= s.link.right - 0.5, "the dropdown still lies under its link");
+    // The pointer goes from the link down into the dropdown without it closing.
+    const box = await page.locator(".valor-header__submenu").boundingBox();
+    const from = await page.locator("#top").boundingBox();
+    await page.mouse.move(from.x + from.width / 2, box.y + 40, { steps: 6 });
+    assert.equal(await page.locator(".valor-header__submenu").isVisible(), true);
+  });
+
+  test(`a dropdown whose longest name is wider than the window breaks the name into lines and fills the window's width (${dir})`, async (t) => {
+    const page = await open(
+      t,
+      menuPage({ dir, atEnd: true, perGroup: 2, longName: `${A_LONG_NAME} and ${A_LONG_NAME.toLowerCase()}` }),
+      990,
+      WINDOW_HEIGHT,
+    );
+    await page.locator("#top").focus();
+    const s = await acrossTheWindow(page);
+    assert.ok(s.left >= EDGE - 0.5 && s.right <= s.view - EDGE + 0.5, `from ${s.left}px to ${s.right}px`);
+    const long = s.texts.find((text) => text.id === "g0l0");
+    assert.ok(long.lines > 1, "the long name takes more than one line");
+    for (const text of s.texts) {
+      assert.ok(text.left >= s.left && text.right <= s.right, `${text.id}: the text lies inside the dropdown`);
+    }
+    assert.equal(s.texts.find((text) => text.id === "g1").lines, 1, "a short name stays on one line");
+  });
+}
+
+test("a dropdown that fits where it opens is not moved, and its names stay on one line", async (t) => {
+  const page = await open(t, menuPage({ perGroup: 2, longName: A_LONG_NAME }), 1200, WINDOW_HEIGHT);
+  await page.hover("#top");
+  const s = await acrossTheWindow(page);
+  assert.ok(Math.abs(s.left - s.link.left) <= 0.5, "it starts where its link starts");
+  assert.ok(s.texts.every((text) => text.lines === 1));
+});
+
+test("a dropdown that is open while the window gets narrower is moved inside it, and back when the window is wide again", async (t) => {
+  const page = await open(t, menuPage({ start: 700, perGroup: 2, longName: A_LONG_NAME }), 1500, WINDOW_HEIGHT);
+  await page.locator("#top").focus();
+  let s = await acrossTheWindow(page);
+  assert.ok(Math.abs(s.left - s.link.left) <= 0.5, "1500px: it fits where it opens");
+  await page.setViewportSize({ width: 990, height: WINDOW_HEIGHT });
+  await page.waitForFunction(
+    () => document.querySelector(".valor-header__submenu").getBoundingClientRect().right <= window.innerWidth,
+  );
+  s = await acrossTheWindow(page);
+  assert.ok(s.left >= EDGE - 0.5 && s.right <= s.view - EDGE + 0.5, `990px: from ${s.left}px to ${s.right}px`);
+  await page.setViewportSize({ width: 1500, height: WINDOW_HEIGHT });
+  await page.waitForFunction(() => {
+    const panel = document.querySelector(".valor-header__submenu").getBoundingClientRect();
+    return (
+      window.innerWidth === 1500 &&
+      Math.abs(panel.left - document.getElementById("top").getBoundingClientRect().left) <= 0.5
+    );
+  });
+});
 // --- Comment count on blog cards --------------------------------------------
 
 test("a blog card shows the post's comment count when the blog takes comments", () => {

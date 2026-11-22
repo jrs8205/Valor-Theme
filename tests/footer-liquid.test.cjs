@@ -659,7 +659,10 @@ test("footer bar: a line below merges with the line above of the section that fo
     const bar = `\\.shopify-section:has\\(\\.valor-footer-bar--line-below:not\\(\\.valor-footer-bar--${hidden}\\)\\)`;
     assert.match(
       css,
-      new RegExp(`${bar}\\s*\\+ \\.shopify-section\\s*\\.valor-footer \\{\\s*background-image: none;`),
+      // A footer with a top margin stands apart from the bar and is left out.
+      new RegExp(
+        `${bar}\\s*\\+ \\.shopify-section\\s*\\.valor-footer:not\\(\\.valor-footer--margin-top\\) \\{\\s*background-image: none;`,
+      ),
       hidden,
     );
     assert.match(
@@ -671,4 +674,17 @@ test("footer bar: a line below merges with the line above of the section that fo
     );
   }
   assert.doesNotMatch(css, /:has\(\.valor-footer-bar--line-below\)/, "no merge that ignores whether the bar is drawn");
+});
+
+test("footer: a top margin is a class on its root, and a bar's line below merges only with a footer that has none", () => {
+  const source = read("sections", "footer.liquid");
+  assert.match(
+    source,
+    /{% if section\.settings\.margin_top != 0 %} valor-footer--margin-top{% endif %}/,
+    "a margin other than 0 puts the class on the footer's root (the setting starts at 0)",
+  );
+  const css = read("assets", "footer-bar.css");
+  const merged = css.match(/\+ \.shopify-section\s*\.valor-footer[^-\w][^{]*\{\s*background-image: none;/g) || [];
+  assert.equal(merged.length, 2, "one rule for computers, one for phones");
+  for (const rule of merged) assert.match(rule, /\.valor-footer:not\(\.valor-footer--margin-top\)/);
 });

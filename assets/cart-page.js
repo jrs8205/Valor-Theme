@@ -498,6 +498,20 @@
     }
   }
 
+  /* Runs the scripts inside markup that was set as HTML, which the browser
+     does not run by itself: each is replaced by a script element made here,
+     with the same attributes and text. */
+  function runScripts(root) {
+    root.querySelectorAll("script").forEach(function (inert) {
+      var script = document.createElement("script");
+      Array.prototype.forEach.call(inert.attributes, function (attribute) {
+        script.setAttribute(attribute.name, attribute.value);
+      });
+      script.textContent = inert.textContent;
+      inert.replaceWith(script);
+    });
+  }
+
   /* ----- <valor-cart-page> custom element ----- */
   if (!customElements.get("valor-cart-page")) {
     customElements.define(
@@ -511,6 +525,7 @@
             this._bindDelegatedEvents();
             this._bound = true;
           }
+          this.adoptBlockFields();
 
           if (!this._broadcastBound) {
             this._onExternalCartUpdate = this._onExternalCartUpdate.bind(this);
@@ -540,6 +555,21 @@
             document.removeEventListener("valor:cart:updated", this._onExternalCartUpdate);
             this._broadcastBound = false;
           }
+        }
+
+        /* Until 2.4.0 the cart form wrapped the summary, so a named field
+           that an app block or a Custom Liquid block put there was sent with
+           the cart (a cart attribute, for one). The form now ends before the
+           summary, so that a block can hold a form of its own; a field that
+           belongs to no form is given to the cart form here, as before. A
+           field inside a block's own form, or one that already names a form,
+           is left alone. */
+        adoptBlockFields() {
+          this.querySelectorAll(
+            ".valor-cart__block--app :is(input, select, textarea)[name], .valor-cart__block--custom-liquid :is(input, select, textarea)[name]",
+          ).forEach(function (field) {
+            if (!field.form && !field.hasAttribute("form")) field.setAttribute("form", "cart");
+          });
         }
 
         /* External cart mutations (e.g. drawer remove) trigger a section
@@ -584,6 +614,10 @@
              a non-form wrapper because the cart checkout form already wraps
              the page layout; nested forms are invalid HTML. */
           this.addEventListener("click", function (event) {
+            // Before the cart form is sent: a field that a block's script
+            // added since the page was rendered goes with it too.
+            if (event.target.closest("[data-cart-checkout]")) self.adoptBlockFields();
+
             var discountApply = event.target.closest("[data-discount-apply]");
             if (discountApply) {
               event.preventDefault();
@@ -1003,7 +1037,37 @@
           var gen = options && typeof options.generation === "number" ? options.generation : cartGeneration();
           if (typeof this._renderedGeneration === "number" && gen < this._renderedGeneration) return true;
           this._renderedGeneration = gen;
+
+          // Custom Liquid blocks (data-cart-block, with a fingerprint of the
+          // block's output in data-cart-block-version). A block whose output
+          // is what it was stays as the very element the page has, with its
+          // listeners, its state and what the shopper typed in it. A block
+          // whose output changed with the cart is replaced, like the rest,
+          // and its scripts run again: markup set as HTML runs none.
+          var standing = {};
+          this.querySelectorAll("[data-cart-block]").forEach(function (block) {
+            standing[block.getAttribute("data-cart-block")] = block;
+          });
+          var focused = document.activeElement;
+
           this.innerHTML = fresh.innerHTML;
+
+          this.querySelectorAll("[data-cart-block]").forEach(function (block) {
+            var before = standing[block.getAttribute("data-cart-block")];
+            var same =
+              before &&
+              before.getAttribute("data-cart-block-version") === block.getAttribute("data-cart-block-version");
+            if (same) {
+              block.replaceWith(before);
+              // Taking the element out of the page and putting it back
+              // dropped the focus it held.
+              if (focused && before.contains(focused)) focused.focus({ preventScroll: true });
+            } else {
+              runScripts(block);
+            }
+          });
+          this.adoptBlockFields();
+
           this.liveRegion = this.querySelector("[data-cart-live-region]");
           this.renderChangeErrors();
 

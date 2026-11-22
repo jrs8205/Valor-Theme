@@ -166,316 +166,341 @@
       </div>
 
     {%- else -%}
-      <form
-        action="{{ routes.cart_url }}"
-        method="post"
-        id="cart"
-        class="valor-cart__form"
-        data-cart-form
-        novalidate
-      >
-        <div class="valor-cart__layout">
-          <div class="valor-cart__items-column" data-cart-items-wrapper>
-            <valor-cart-items class="valor-cart-items">
-              <ul class="valor-cart-items__list" role="list">
-                {%- for item in cart.items -%}
-                  {%- render 'cart-line-item',
-                    item: item,
-                    line_index: forloop.index,
-                    section_id: section.id,
-                    show_vendor: show_vendor
-                  -%}
-                {%- endfor -%}
-              </ul>
-            </valor-cart-items>
-          </div>
+      {%- comment -%}
+        The cart form holds the lines and nothing else. The summary follows
+        it, outside the form: a block there (an app block, a Custom Liquid
+        block) can have a form of its own, which HTML does not allow inside
+        another form. What belongs to the cart form from out there names it
+        with form="cart": the note and the Check out button, and
+        assets/cart-page.js does the same for a block's named fields that
+        have no form of their own.
+      {%- endcomment -%}
+      <div class="valor-cart__layout">
+        <form
+          action="{{ routes.cart_url }}"
+          method="post"
+          id="cart"
+          class="valor-cart__form valor-cart__items-column"
+          data-cart-form
+          data-cart-items-wrapper
+          novalidate
+        >
+          <valor-cart-items class="valor-cart-items">
+            <ul class="valor-cart-items__list" role="list">
+              {%- for item in cart.items -%}
+                {%- render 'cart-line-item',
+                  item: item,
+                  line_index: forloop.index,
+                  section_id: section.id,
+                  show_vendor: show_vendor
+                -%}
+              {%- endfor -%}
+            </ul>
+          </valor-cart-items>
+        </form>
 
-          <aside
-            class="valor-cart__summary"
-            data-cart-summary
-            aria-labelledby="CartSummaryHeading-{{ section.id }}"
+        <aside
+          class="valor-cart__summary"
+          data-cart-summary
+          aria-labelledby="CartSummaryHeading-{{ section.id }}"
+        >
+          <h2
+            id="CartSummaryHeading-{{ section.id }}"
+            class="visually-hidden"
           >
-            <h2
-              id="CartSummaryHeading-{{ section.id }}"
-              class="visually-hidden"
-            >
-              {{ 'cart.summary_heading' | t }}
-            </h2>
+            {{ 'cart.summary_heading' | t }}
+          </h2>
 
-            <div class="valor-cart__summary-inner">
-              {%- comment -%}
-                Totals: itemized subtotal + per-discount lines + final total
-                when at least one cart-level discount is applied. Otherwise
-                a single subtotal row equal to cart.total_price.
-              {%- endcomment -%}
-              <div class="valor-cart__totals" data-cart-totals>
-                {%- if cart.cart_level_discount_applications.size > 0 -%}
-                  <div class="valor-cart__totals-row">
-                    <span class="valor-cart__totals-label">{{ 'cart.subtotal' | t }}</span>
-                    <span class="valor-cart__totals-value">{{ cart.items_subtotal_price | money_with_currency }}</span>
-                  </div>
+          <div class="valor-cart__summary-inner">
+            {%- comment -%}
+              Totals: itemized subtotal + per-discount lines + final total
+              when at least one cart-level discount is applied. Otherwise
+              a single subtotal row equal to cart.total_price.
+            {%- endcomment -%}
+            <div class="valor-cart__totals" data-cart-totals>
+              {%- if cart.cart_level_discount_applications.size > 0 -%}
+                <div class="valor-cart__totals-row">
+                  <span class="valor-cart__totals-label">{{ 'cart.subtotal' | t }}</span>
+                  <span class="valor-cart__totals-value">{{ cart.items_subtotal_price | money_with_currency }}</span>
+                </div>
 
-                  <ul class="valor-cart__discounts-list" aria-label="{{ 'cart.discounts' | t }}">
-                    {%- for discount in cart.cart_level_discount_applications -%}
-                      {%- assign is_code = false -%}
-                      {%- if code_discount_titles contains discount.title -%}
-                        {%- assign is_code = true -%}
-                      {%- endif -%}
-                      <li
-                        class="valor-cart__discount-row{% if is_code %} valor-cart__discount-row--code{% endif %}"
-                        data-discount-title="{{ discount.title | escape }}"
-                      >
-                        <span class="valor-cart__discount-label">
-                          <span class="valor-cart__discount-icon" aria-hidden="true">−</span>
-                          <span class="valor-cart__discount-title">{{ discount.title | escape }}</span>
-                        </span>
-                        <span class="valor-cart__discount-amount">−{{ discount.total_allocated_amount | money }}</span>
-                      </li>
-                    {%- endfor -%}
-                  </ul>
-
-                  <div class="valor-cart__totals-row valor-cart__totals-row--total">
-                    <span class="valor-cart__totals-label">{{ 'cart.total' | t }}</span>
-                    <span class="valor-cart__totals-value">{{ cart.total_price | money_with_currency }}</span>
-                  </div>
-                {%- else -%}
-                  <div class="valor-cart__totals-row">
-                    <span class="valor-cart__totals-label">{{ 'cart.subtotal' | t }}</span>
-                    <span class="valor-cart__totals-value">{{ cart.total_price | money_with_currency }}</span>
-                  </div>
-                {%- endif -%}
-              </div>
-
-              {%- comment -%}
-                Merchant-configurable blocks. Order is whatever the
-                merchant set in the theme editor; the schema declares
-                only one of each (limit: 1) plus unlimited @app blocks.
-              {%- endcomment -%}
-              {%- if section.blocks.size > 0 -%}
-                <div class="valor-cart__blocks">
-                  {%- for block in section.blocks -%}
-                    {%- case block.type -%}
-                      {%- when '@app' -%}
-                        <div class="valor-cart__block valor-cart__block--app" {{ block.shopify_attributes }}>
-                          {%- render block -%}
-                        </div>
-
-                      {%- when 'discount_code' -%}
-                        <div class="valor-cart__block valor-cart__block--discount" {{ block.shopify_attributes }}>
-                          <div class="valor-cart__discount-form" data-discount-form>
-                            <label
-                              for="ValorCartDiscount-{{ section.id }}"
-                              class="visually-hidden"
-                            >
-                              {{ 'cart.discount_label' | t }}
-                            </label>
-                            <div class="valor-cart__discount-form-row">
-                              <input
-                                id="ValorCartDiscount-{{ section.id }}"
-                                type="text"
-                                class="valor-cart__discount-input"
-                                placeholder="{{ 'cart.discount_placeholder' | t }}"
-                                autocomplete="off"
-                                autocorrect="off"
-                                autocapitalize="characters"
-                                spellcheck="false"
-                                data-discount-input
-                              >
-                              <button
-                                type="button"
-                                class="valor-cart__discount-apply"
-                                data-discount-apply
-                              >
-                                {{ 'cart.discount_apply' | t }}
-                              </button>
-                            </div>
-                            <p
-                              class="valor-cart__discount-message"
-                              data-discount-message
-                              aria-live="polite"
-                            ></p>
-
-                            {%- comment -%}
-                              Active customer-applied discount codes,
-                              listed with remove buttons. The titles
-                              are collected at the top of this section
-                              from cart.cart_level_discount_applications
-                              and cart.items[].line_level_discount_allocations
-                              filtered by type == 'discount_code', so
-                              both order-subtotal codes and codes that
-                              target specific products appear here.
-
-                              The same logic is mirrored in cart-page.js
-                              getApplicableDiscountCodes() so AJAX cart
-                              responses re-render this list identically.
-                              Automatic discounts and product compare-at
-                              sale prices are excluded — those are not
-                              customer-removable.
-                            {%- endcomment -%}
-                            <ul
-                              class="valor-cart__active-discounts"
-                              aria-label="{{ 'cart.active_discounts' | t }}"
-                              data-active-discounts
-                              data-remove-label="{{ 'cart.remove_discount' | t }}"
-                              {% if code_discount_titles.size == 0 %}
-                                hidden
-                              {% endif %}
-                            >
-                              {%- for code in code_discount_titles -%}
-                                <li class="valor-cart__active-discount" data-discount-code="{{ code | escape }}">
-                                  <span class="valor-cart__discount-label">
-                                    <span class="valor-cart__discount-icon" aria-hidden="true">−</span>
-                                    <span class="valor-cart__discount-title">{{ code | escape }}</span>
-                                  </span>
-                                  <button
-                                    type="button"
-                                    class="valor-cart__discount-remove"
-                                    aria-label="{{ 'cart.remove_discount' | t }}: {{ code | escape }}"
-                                    data-discount-remove
-                                    data-discount-code="{{ code | escape }}"
-                                  >
-                                    <span aria-hidden="true">×</span>
-                                  </button>
-                                </li>
-                              {%- endfor -%}
-                            </ul>
-                            {%- if has_shipping_discount -%}
-                              <p class="valor-cart__shipping-discount-notice" data-shipping-discount-notice>
-                                {{ 'cart.shipping_discount_notice' | t }}
-                              </p>
-                            {%- endif -%}
-                          </div>
-                        </div>
-
-                      {%- when 'shipping_note' -%}
-                        {%- if block.settings.note != blank -%}
-                          <div
-                            class="valor-cart__block valor-cart__block--shipping-note rte"
-                            {{ block.shopify_attributes }}
-                          >
-                            {{ block.settings.note }}
-                          </div>
-                        {%- endif -%}
-
-                      {%- when 'cart_note' -%}
-                        {%- assign note_collapsed = block.settings.collapsed_by_default -%}
-                        {%- if note_collapsed and cart.note == blank -%}
-                          <details
-                            class="valor-cart__block valor-cart__block--note valor-cart__note"
-                            {{ block.shopify_attributes }}
-                          >
-                            <summary class="valor-cart__note-summary">
-                              <span class="valor-cart__note-summary-text">{{ 'cart.note_add' | t }}</span>
-                              <span class="valor-cart__note-chevron" aria-hidden="true">
-                                {{ 'icon-chevron-down.svg' | inline_asset_content }}
-                              </span>
-                            </summary>
-                            <label
-                              for="ValorCartNote-{{ section.id }}"
-                              class="visually-hidden"
-                            >
-                              {{ 'cart.note' | t }}
-                            </label>
-                            <textarea
-                              id="ValorCartNote-{{ section.id }}"
-                              class="valor-cart__note-input"
-                              name="note"
-                              form="cart"
-                              placeholder="{{ 'cart.note_placeholder' | t }}"
-                              data-cart-note
-                            >{{ cart.note }}</textarea>
-                          </details>
-                        {%- else -%}
-                          <div
-                            class="valor-cart__block valor-cart__block--note valor-cart__note valor-cart__note--expanded"
-                            {{ block.shopify_attributes }}
-                          >
-                            <label
-                              for="ValorCartNote-{{ section.id }}"
-                              class="valor-cart__note-label"
-                            >
-                              {{ 'cart.note' | t }}
-                            </label>
-                            <textarea
-                              id="ValorCartNote-{{ section.id }}"
-                              class="valor-cart__note-input"
-                              name="note"
-                              form="cart"
-                              placeholder="{{ 'cart.note_placeholder' | t }}"
-                              data-cart-note
-                            >{{ cart.note }}</textarea>
-                          </div>
-                        {%- endif -%}
-
-                      {%- when 'trust_badges' -%}
-                        <div class="valor-cart__block valor-cart__block--trust-badges" {{ block.shopify_attributes }}>
-                          {%- if block.settings.heading != blank -%}
-                            <h3 class="valor-cart__trust-badges-heading">
-                              {{ block.settings.heading | escape }}
-                            </h3>
-                          {%- endif -%}
-                          {%- if block.settings.content != blank -%}
-                            <div class="valor-cart__trust-badges-content rte">
-                              {{ block.settings.content }}
-                            </div>
-                          {%- endif -%}
-                        </div>
-
-                      {%- when 'custom_liquid' -%}
-                        {%- if block.settings.custom_liquid != blank -%}
-                          <div class="valor-cart__block valor-cart__block--custom-liquid" {{ block.shopify_attributes }}>
-                            {{ block.settings.custom_liquid }}
-                          </div>
-                        {%- endif -%}
-                    {%- endcase -%}
+                <ul class="valor-cart__discounts-list" aria-label="{{ 'cart.discounts' | t }}">
+                  {%- for discount in cart.cart_level_discount_applications -%}
+                    {%- assign is_code = false -%}
+                    {%- if code_discount_titles contains discount.title -%}
+                      {%- assign is_code = true -%}
+                    {%- endif -%}
+                    <li
+                      class="valor-cart__discount-row{% if is_code %} valor-cart__discount-row--code{% endif %}"
+                      data-discount-title="{{ discount.title | escape }}"
+                    >
+                      <span class="valor-cart__discount-label">
+                        <span class="valor-cart__discount-icon" aria-hidden="true">−</span>
+                        <span class="valor-cart__discount-title">{{ discount.title | escape }}</span>
+                      </span>
+                      <span class="valor-cart__discount-amount">−{{ discount.total_allocated_amount | money }}</span>
+                    </li>
                   {%- endfor -%}
+                </ul>
+
+                <div class="valor-cart__totals-row valor-cart__totals-row--total">
+                  <span class="valor-cart__totals-label">{{ 'cart.total' | t }}</span>
+                  <span class="valor-cart__totals-value">{{ cart.total_price | money_with_currency }}</span>
+                </div>
+              {%- else -%}
+                <div class="valor-cart__totals-row">
+                  <span class="valor-cart__totals-label">{{ 'cart.subtotal' | t }}</span>
+                  <span class="valor-cart__totals-value">{{ cart.total_price | money_with_currency }}</span>
+                </div>
+              {%- endif -%}
+            </div>
+
+            {%- comment -%}
+              Merchant-configurable blocks. Order is whatever the
+              merchant set in the theme editor; the schema declares
+              only one of each (limit: 1) plus unlimited @app blocks.
+            {%- endcomment -%}
+            {%- if section.blocks.size > 0 -%}
+              <div class="valor-cart__blocks">
+                {%- for block in section.blocks -%}
+                  {%- case block.type -%}
+                    {%- when '@app' -%}
+                      <div class="valor-cart__block valor-cart__block--app" {{ block.shopify_attributes }}>
+                        {%- render block -%}
+                      </div>
+
+                    {%- when 'discount_code' -%}
+                      <div class="valor-cart__block valor-cart__block--discount" {{ block.shopify_attributes }}>
+                        <div class="valor-cart__discount-form" data-discount-form>
+                          <label
+                            for="ValorCartDiscount-{{ section.id }}"
+                            class="visually-hidden"
+                          >
+                            {{ 'cart.discount_label' | t }}
+                          </label>
+                          <div class="valor-cart__discount-form-row">
+                            <input
+                              id="ValorCartDiscount-{{ section.id }}"
+                              type="text"
+                              class="valor-cart__discount-input"
+                              placeholder="{{ 'cart.discount_placeholder' | t }}"
+                              autocomplete="off"
+                              autocorrect="off"
+                              autocapitalize="characters"
+                              spellcheck="false"
+                              data-discount-input
+                            >
+                            <button
+                              type="button"
+                              class="valor-cart__discount-apply"
+                              data-discount-apply
+                            >
+                              {{ 'cart.discount_apply' | t }}
+                            </button>
+                          </div>
+                          <p
+                            class="valor-cart__discount-message"
+                            data-discount-message
+                            aria-live="polite"
+                          ></p>
+
+                          {%- comment -%}
+                            Active customer-applied discount codes,
+                            listed with remove buttons. The titles
+                            are collected at the top of this section
+                            from cart.cart_level_discount_applications
+                            and cart.items[].line_level_discount_allocations
+                            filtered by type == 'discount_code', so
+                            both order-subtotal codes and codes that
+                            target specific products appear here.
+
+                            The same logic is mirrored in cart-page.js
+                            getApplicableDiscountCodes() so AJAX cart
+                            responses re-render this list identically.
+                            Automatic discounts and product compare-at
+                            sale prices are excluded — those are not
+                            customer-removable.
+                          {%- endcomment -%}
+                          <ul
+                            class="valor-cart__active-discounts"
+                            aria-label="{{ 'cart.active_discounts' | t }}"
+                            data-active-discounts
+                            data-remove-label="{{ 'cart.remove_discount' | t }}"
+                            {% if code_discount_titles.size == 0 %}
+                              hidden
+                            {% endif %}
+                          >
+                            {%- for code in code_discount_titles -%}
+                              <li class="valor-cart__active-discount" data-discount-code="{{ code | escape }}">
+                                <span class="valor-cart__discount-label">
+                                  <span class="valor-cart__discount-icon" aria-hidden="true">−</span>
+                                  <span class="valor-cart__discount-title">{{ code | escape }}</span>
+                                </span>
+                                <button
+                                  type="button"
+                                  class="valor-cart__discount-remove"
+                                  aria-label="{{ 'cart.remove_discount' | t }}: {{ code | escape }}"
+                                  data-discount-remove
+                                  data-discount-code="{{ code | escape }}"
+                                >
+                                  <span aria-hidden="true">×</span>
+                                </button>
+                              </li>
+                            {%- endfor -%}
+                          </ul>
+                          {%- if has_shipping_discount -%}
+                            <p class="valor-cart__shipping-discount-notice" data-shipping-discount-notice>
+                              {{ 'cart.shipping_discount_notice' | t }}
+                            </p>
+                          {%- endif -%}
+                        </div>
+                      </div>
+
+                    {%- when 'shipping_note' -%}
+                      {%- if block.settings.note != blank -%}
+                        <div
+                          class="valor-cart__block valor-cart__block--shipping-note rte"
+                          {{ block.shopify_attributes }}
+                        >
+                          {{ block.settings.note }}
+                        </div>
+                      {%- endif -%}
+
+                    {%- when 'cart_note' -%}
+                      {%- assign note_collapsed = block.settings.collapsed_by_default -%}
+                      {%- if note_collapsed and cart.note == blank -%}
+                        <details
+                          class="valor-cart__block valor-cart__block--note valor-cart__note"
+                          {{ block.shopify_attributes }}
+                        >
+                          <summary class="valor-cart__note-summary">
+                            <span class="valor-cart__note-summary-text">{{ 'cart.note_add' | t }}</span>
+                            <span class="valor-cart__note-chevron" aria-hidden="true">
+                              {{ 'icon-chevron-down.svg' | inline_asset_content }}
+                            </span>
+                          </summary>
+                          <label
+                            for="ValorCartNote-{{ section.id }}"
+                            class="visually-hidden"
+                          >
+                            {{ 'cart.note' | t }}
+                          </label>
+                          <textarea
+                            id="ValorCartNote-{{ section.id }}"
+                            class="valor-cart__note-input"
+                            name="note"
+                            form="cart"
+                            placeholder="{{ 'cart.note_placeholder' | t }}"
+                            data-cart-note
+                          >{{ cart.note }}</textarea>
+                        </details>
+                      {%- else -%}
+                        <div
+                          class="valor-cart__block valor-cart__block--note valor-cart__note valor-cart__note--expanded"
+                          {{ block.shopify_attributes }}
+                        >
+                          <label
+                            for="ValorCartNote-{{ section.id }}"
+                            class="valor-cart__note-label"
+                          >
+                            {{ 'cart.note' | t }}
+                          </label>
+                          <textarea
+                            id="ValorCartNote-{{ section.id }}"
+                            class="valor-cart__note-input"
+                            name="note"
+                            form="cart"
+                            placeholder="{{ 'cart.note_placeholder' | t }}"
+                            data-cart-note
+                          >{{ cart.note }}</textarea>
+                        </div>
+                      {%- endif -%}
+
+                    {%- when 'trust_badges' -%}
+                      <div class="valor-cart__block valor-cart__block--trust-badges" {{ block.shopify_attributes }}>
+                        {%- if block.settings.heading != blank -%}
+                          <h3 class="valor-cart__trust-badges-heading">
+                            {{ block.settings.heading | escape }}
+                          </h3>
+                        {%- endif -%}
+                        {%- if block.settings.content != blank -%}
+                          <div class="valor-cart__trust-badges-content rte">
+                            {{ block.settings.content }}
+                          </div>
+                        {%- endif -%}
+                      </div>
+
+                    {%- when 'custom_liquid' -%}
+                      {%- if block.settings.custom_liquid != blank -%}
+                        {%- comment -%}
+                          The cart page renders itself again after every
+                          change to the cart (assets/cart-page.js). The block
+                          carries its id and a fingerprint of what its Liquid
+                          put out: with the same output the element on the
+                          page stays, with whatever its own scripts have done
+                          to it; with a new output the new markup takes its
+                          place and its scripts run again.
+                        {%- endcomment -%}
+                        {%- capture custom_liquid_output -%}
+                          {{ block.settings.custom_liquid }}
+                        {%- endcapture -%}
+                        <div
+                          class="valor-cart__block valor-cart__block--custom-liquid"
+                          data-cart-block="{{ block.id }}"
+                          data-cart-block-version="{{ custom_liquid_output | md5 }}"
+                          {{ block.shopify_attributes }}
+                        >
+                          {{ block.settings.custom_liquid }}
+                        </div>
+                      {%- endif -%}
+                  {%- endcase -%}
+                {%- endfor -%}
+              </div>
+            {%- endif -%}
+
+            {%- liquid
+              assign cart_has_discount_input = false
+              for block in section.blocks
+                if block.type == 'discount_code'
+                  assign cart_has_discount_input = true
+                  break
+                endif
+              endfor
+            -%}
+            {%- render 'cart-tax-note', discounts_in_cart: cart_has_discount_input, class: 'valor-cart__taxes-note' -%}
+
+            {%- comment -%}
+              Critical checkout flow: hard-coded so merchants cannot
+              accidentally remove it from the schema. Continue
+              shopping sits below additional checkout buttons.
+            {%- endcomment -%}
+            <div class="valor-cart__checkout-flow">
+              <button
+                type="submit"
+                name="checkout"
+                class="valor-button valor-button--primary valor-cart__checkout-button"
+                form="cart"
+                data-cart-checkout
+              >
+                {{ 'cart.checkout' | t }}
+              </button>
+
+              {%- if additional_checkout_buttons -%}
+                <div class="valor-cart__additional-checkout-buttons">
+                  {{ content_for_additional_checkout_buttons }}
                 </div>
               {%- endif -%}
 
-              {%- liquid
-                assign cart_has_discount_input = false
-                for block in section.blocks
-                  if block.type == 'discount_code'
-                    assign cart_has_discount_input = true
-                    break
-                  endif
-                endfor
-              -%}
-              {%- render 'cart-tax-note', discounts_in_cart: cart_has_discount_input, class: 'valor-cart__taxes-note' -%}
-
-              {%- comment -%}
-                Critical checkout flow: hard-coded so merchants cannot
-                accidentally remove it from the schema. Continue
-                shopping sits below additional checkout buttons.
-              {%- endcomment -%}
-              <div class="valor-cart__checkout-flow">
-                <button
-                  type="submit"
-                  name="checkout"
-                  class="valor-button valor-button--primary valor-cart__checkout-button"
-                  form="cart"
-                  data-cart-checkout
-                >
-                  {{ 'cart.checkout' | t }}
-                </button>
-
-                {%- if additional_checkout_buttons -%}
-                  <div class="valor-cart__additional-checkout-buttons">
-                    {{ content_for_additional_checkout_buttons }}
-                  </div>
-                {%- endif -%}
-
-                <a
-                  href="{{ continue_url }}"
-                  class="valor-cart__continue-shopping"
-                >
-                  {{ 'cart.continue_shopping' | t }}
-                </a>
-              </div>
+              <a
+                href="{{ continue_url }}"
+                class="valor-cart__continue-shopping"
+              >
+                {{ 'cart.continue_shopping' | t }}
+              </a>
             </div>
-          </aside>
-        </div>
-      </form>
+          </div>
+        </aside>
+      </div>
     {%- endif -%}
   </div>
 </valor-cart-page>

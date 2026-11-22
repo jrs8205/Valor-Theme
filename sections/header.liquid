@@ -654,11 +654,13 @@
      the links scroll.
      A list longer than the room under the header scrolls inside itself. The
      room is measured when the list opens ("Menu panel room", the script at
-     the end of this section); the value here is for the moment before. */
+     the end of this section); the value here is for the moment before.
+     The same script moves a list that would run past the window's edge back
+     inside the window (--valor-menu-panel-shift). */
   .valor-header__submenu {
     position: absolute;
     top: 100%;
-    inset-inline-start: 0;
+    inset-inline-start: calc(0px - var(--valor-menu-panel-shift, 0px));
     box-sizing: border-box;
     list-style: none;
     padding: 0;
@@ -687,6 +689,15 @@
     padding: 0.5rem 1rem;
     white-space: nowrap;
     justify-content: flex-start;
+  }
+  /* A list whose longest name is wider than the window (the script marks
+     it): it takes the window's width, and its names break into lines. */
+  .valor-header__submenu[data-wraps] {
+    width: var(--valor-menu-panel-width);
+  }
+  .valor-header__submenu[data-wraps] a {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
   /* The list clips what lies outside it, and its links are as wide as it is:
      their focus ring is drawn inside them. */
@@ -2529,24 +2540,60 @@
      Under a header that stays at the top of the window, scrolling the page
      could never bring the panel's end into view. The room is measured each
      time a panel opens: what stands above the header, and whether the header
-     is at the top of the window just then, are not known to the stylesheet. */
+     is at the top of the window just then, are not known to the stylesheet.
+
+     Sideways it is the same for a dropdown. One that would run past the
+     window's edge (a long name, a menu item near the end of the header) is
+     moved back inside the window. One that is wider than the window takes
+     the window's width, and its names break into lines.
+
+     A panel is measured when it opens, and again while it is open and the
+     window changes size. */
   (function () {
     if (window.__valorMenuPanelRoom) return;
     window.__valorMenuPanelRoom = true;
-    var EDGE = 16; // px left free between the panel's end and the window's
+    var EDGE = 16; // px left free between a panel and the window's edges
     var LEAST = 160; // px: a panel is never made shorter than this
+    var PANELS = '.valor-header__submenu, .valor-header__mega-inner';
 
-    function measure(event) {
+    function fitHeight(panel) {
+      var room = window.innerHeight - panel.getBoundingClientRect().top - EDGE;
+      panel.style.setProperty('--valor-menu-panel-room', Math.max(LEAST, Math.round(room)) + 'px');
+    }
+
+    // A dropdown only: the mega menu panel spans the header.
+    function fitWidth(panel) {
+      if (!panel.classList.contains('valor-header__submenu')) return;
+      // First back to where it stands and how wide it is by itself.
+      panel.style.removeProperty('--valor-menu-panel-shift');
+      panel.style.removeProperty('--valor-menu-panel-width');
+      panel.removeAttribute('data-wraps');
+      var view = document.documentElement.clientWidth;
+      var rect = panel.getBoundingClientRect();
+      var rtl = getComputedStyle(panel).direction === 'rtl';
+      // How far its end lies past the window's edge, and how far it can move
+      // toward its start before its start reaches the other edge.
+      var past = rtl ? EDGE - rect.left : rect.right - (view - EDGE);
+      if (past <= 0) return;
+      var slack = Math.max(0, rtl ? view - EDGE - rect.right : rect.left - EDGE);
+      panel.style.setProperty('--valor-menu-panel-shift', Math.ceil(Math.min(past, slack)) + 'px');
+      if (past > slack) {
+        panel.style.setProperty('--valor-menu-panel-width', Math.floor(view - 2 * EDGE) + 'px');
+        panel.setAttribute('data-wraps', '');
+      }
+    }
+
+    function opened(event) {
       var target = event.target;
       if (!(target instanceof Element)) return;
       var item = target.closest('.valor-header__menu-item');
       if (!item) return;
       // A move inside the item: its panel is open and measured already.
       if (event.relatedTarget instanceof Node && item.contains(event.relatedTarget)) return;
-      var panel = item.querySelector('.valor-header__submenu, .valor-header__mega-inner');
+      var panel = item.querySelector(PANELS);
       if (!panel || panel.getClientRects().length === 0) return;
-      var room = window.innerHeight - panel.getBoundingClientRect().top - EDGE;
-      panel.style.setProperty('--valor-menu-panel-room', Math.max(LEAST, Math.round(room)) + 'px');
+      fitWidth(panel);
+      fitHeight(panel);
       // A panel that was left scrolled keeps its place while it is closed:
       // opened again it starts from its first link. When the focus is on a
       // link inside the panel, the browser has brought that link into view,
@@ -2554,8 +2601,19 @@
       if (!panel.contains(document.activeElement)) panel.scrollTop = 0;
     }
 
-    document.addEventListener('mouseover', measure);
-    document.addEventListener('focusin', measure);
+    // The window changed size under an open panel: the room is not what it
+    // was when the panel opened. Where the panel is scrolled to stays.
+    function resized() {
+      document.querySelectorAll(PANELS).forEach(function (panel) {
+        if (panel.getClientRects().length === 0) return;
+        fitWidth(panel);
+        fitHeight(panel);
+      });
+    }
+
+    document.addEventListener('mouseover', opened);
+    document.addEventListener('focusin', opened);
+    window.addEventListener('resize', resized);
   })();
 </script>
 

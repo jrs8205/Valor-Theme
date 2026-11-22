@@ -167,8 +167,18 @@
         role="option"
         aria-selected="false"
       >
+        {%- comment -%}
+          The term has an element of its own inside the translated sentence,
+          whatever the translation says around it. While a newer answer is
+          on its way these results stay on screen, and this button submits
+          the form with what the field holds by then: the script writes that
+          term here, so the button names what it sends.
+        {%- endcomment -%}
+        {%- capture searched_term -%}
+          <span data-suggestion-term>{{ predictive_search.terms | escape }}</span>
+        {%- endcapture -%}
         <span>
-          {{- 'general.search.view_all_for_html' | t: terms: predictive_search.terms -}}
+          {{- 'general.search.view_all_for_html' | t: terms: '[[terms]]' | replace: '[[terms]]', searched_term -}}
         </span>
         <span class="valor-psearch__view-all-arrow" aria-hidden="true">→</span>
       </button>

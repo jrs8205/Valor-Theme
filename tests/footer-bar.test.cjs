@@ -1120,3 +1120,40 @@ test("an empty bar with a line below takes no line away from the footer under it
     assert.equal(s.footerLine, true, `${width}px`);
   }
 });
+
+// --- Review round 7: a top margin keeps the lines apart ------------------------
+
+for (const width of [1200, 390]) {
+  test(`a bar with a line below and a footer with a top margin: the lines do not meet, so both are drawn (${width}px)`, async (t) => {
+    const page = await open(browser, t, {
+      width,
+      body: barMarkup({ items: item(), lineBelow: true }) + footerMarkup({ marginTop: 40 }),
+    });
+    const apart = await meetingLines(page);
+    assert.equal(apart.footerLine, true, "the footer keeps its own top line");
+    assert.notEqual(apart.bar.below[1], CLEAR_LINE, "and the bar its line below");
+    const gap = await page.evaluate(
+      () =>
+        document.getElementById("footer").getBoundingClientRect().top -
+        document.getElementById("bar").getBoundingClientRect().bottom,
+    );
+    assert.equal(Math.round(gap), 40, "with the margin between them");
+  });
+}
+
+test("a bar with a line below and a footer with no top margin still share one line", async (t) => {
+  const s = await meetingLines(
+    await open(browser, t, { body: barMarkup({ items: item(), lineBelow: true }) + footerMarkup({ marginTop: 0 }) }),
+  );
+  assert.equal(s.footerLine, false);
+  assert.notEqual(s.bar.below[1], CLEAR_LINE);
+});
+
+test("a footer with a top margin and its line turned off has no line, bar or no bar", async (t) => {
+  for (const body of [
+    footerMarkup({ marginTop: 40, topLine: false }),
+    barMarkup({ items: item(), lineBelow: true }) + footerMarkup({ marginTop: 40, topLine: false }),
+  ]) {
+    assert.equal((await meetingLines(await open(browser, t, { body }))).footerLine, false);
+  }
+});

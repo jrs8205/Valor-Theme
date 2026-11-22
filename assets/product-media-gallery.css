@@ -159,6 +159,12 @@
   outline: 2px solid var(--color-foreground);
   outline-offset: 2px;
 }
+/* The script hides the arrows when one media is in view, or none (colour
+   grouping: a colour with one image, or with no media). That goes before
+   every rule here that shows them, hence the !important. */
+.valor-product-media__nav[hidden] {
+  display: none !important;
+}
 
 /* Counter pill — bottom-left so it doesn't collide with the zoom hint */
 .valor-product-media__counter {

@@ -293,6 +293,12 @@
         return;
       }
       this.settleEvent("fail", new DOMException("A newer search replaced this one", "AbortError"));
+      // The results of the term before stay on screen until the answer
+      // comes, and their "search for" option submits the form with what the
+      // field holds now: it names this term from here on, not the old one.
+      this.results.querySelectorAll("[data-suggestion-term]").forEach(function (shown) {
+        shown.textContent = term;
+      });
       this.searchEvent = this.startEvent(term);
       this.enter("loading");
       this.announce(this.dataset.loadingText || "");

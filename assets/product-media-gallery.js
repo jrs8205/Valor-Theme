@@ -187,6 +187,22 @@ class ValorProductMedia extends HTMLElement {
     this.updateThumbsNavState();
   }
 
+  // No media is in view (a colour without any). An item left marked active
+  // while out of sight could still be acted on: an arrow would start its
+  // video again, and the AR button would open its model. With none active
+  // the gallery's controls have nothing to act on, and the AR button points
+  // at the product's first model, as it was rendered.
+  clearActiveMedia() {
+    this.mainItems.forEach((item) => {
+      item.classList.remove("is-active");
+      item.setAttribute("hidden", "");
+    });
+    this.thumbs.forEach((thumb) => thumb.classList.remove("is-active"));
+    this.progressButtons.forEach((button) => button.setAttribute("aria-current", "false"));
+    this.gridItems.forEach((button) => button.classList.remove("is-active"));
+    this.updateXrTarget(null);
+  }
+
   setActiveByIndex(index) {
     const total = this.mainItems.length;
     if (total === 0) return;
@@ -255,6 +271,11 @@ class ValorProductMedia extends HTMLElement {
     const activeItem = this.mainItems[this.getActiveIndex()];
     const i = activeItem ? items.indexOf(activeItem) : -1;
     const total = items.length;
+    // With one media in view, or none (a colour with one image, or with no
+    // media at all), there is nowhere to step: the arrows go, as the counter
+    // does below.
+    if (this.prevBtn) this.prevBtn.hidden = total <= 1;
+    if (this.nextBtn) this.nextBtn.hidden = total <= 1;
     if (this.counterEl) {
       if (i >= 0 && total > 1) {
         this.counterEl.textContent = i + 1 + " / " + total;
@@ -527,6 +548,9 @@ class ValorProductMedia extends HTMLElement {
         this.setActiveMedia(target.dataset.mediaId);
         return;
       }
+      // The colour has no media of its own and none is shared: nothing is
+      // in view, so nothing is the active media.
+      this.clearActiveMedia();
     }
     this.updateNavState();
     this.updateThumbsNavState();
@@ -701,7 +725,9 @@ class ValorProductMedia extends HTMLElement {
     if (this.dataset.desktopLayout && this.dataset.desktopLayout !== "single") return;
     if (!window.matchMedia("(min-width: 990px) and (hover: hover) and (pointer: fine)").matches) return;
     const active = this.mainItems[this.getActiveIndex()];
-    if (active && active.hasAttribute("data-media-rich")) this.activateMedia(active);
+    // Only a media that is in view goes live: the step may have led nowhere.
+    if (!active || active.classList.contains("is-color-hidden")) return;
+    if (active.hasAttribute("data-media-rich")) this.activateMedia(active);
   }
 
   /* --- Augmented reality ("View in your space") ---------------------------- */

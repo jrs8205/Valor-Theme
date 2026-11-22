@@ -1353,3 +1353,133 @@ test("a gallery that was taken off the page no longer listens for layers", async
   });
   assert.deepEqual(calls, []);
 });
+
+// --- Review round 8 ---------------------------------------------------------
+
+const arrowsShown = (page) =>
+  page.evaluate(
+    () =>
+      [...document.querySelectorAll("[data-gallery-prev], [data-gallery-next]")].filter(
+        (el) => el.getClientRects().length > 0,
+      ).length,
+  );
+const markedCurrent = (page) =>
+  page.evaluate(
+    () =>
+      document.querySelectorAll(
+        ".valor-product-media__main-item.is-active, .valor-product-media__thumb.is-active, [data-gallery-progress-button][aria-current='true'], [data-gallery-grid-item].is-active",
+      ).length,
+  );
+
+test("a colour with no media leaves no media active and no arrows: the video that was playing cannot be started from out of sight", async (t) => {
+  const page = await open(
+    t,
+    {
+      items: [
+        { type: "image", alt: "Black front" },
+        { type: "video", alt: "Black in motion" },
+        { type: "image", alt: "Black back" },
+      ],
+      colorGrouping: true,
+      colors: ["Black", "Red"],
+    },
+    { width: 1200 },
+  );
+  await colourHidden(page, 0);
+  await settle(page);
+  assert.equal(await arrowsShown(page), 2, "three media: both arrows");
+  await start(page, "single", 1200, 1);
+  assert.equal((await going(page)).live, 1, "the video plays");
+
+  await page.check('input[value="Red"]');
+  await colourHidden(page, 3);
+  assert.equal((await state(page)).active, -1, "no media is the active one");
+  assert.equal(await markedCurrent(page), 0, "and no thumbnail or segment is marked as current");
+  assert.equal(await arrowsShown(page), 0, "nothing to step to: no arrows");
+  // Whatever still reaches the arrows' handlers: nothing starts.
+  const before = (await state(page)).calls.length;
+  await page.evaluate(() => {
+    document.querySelector("[data-gallery-next]").click();
+    document.querySelector("[data-gallery-prev]").click();
+  });
+  assert.deepEqual((await state(page)).calls.slice(before), [], "no player was told to play");
+  assert.deepEqual(await going(page), STOPPED);
+
+  await page.check('input[value="Black"]');
+  await colourHidden(page, 0);
+  await settle(page);
+  assert.equal((await state(page)).active, 0, "back on Black its first media is active");
+  assert.equal(await arrowsShown(page), 2, "and the arrows are back");
+  await page.click("[data-gallery-next]");
+  assert.equal((await going(page)).live, 1, "the arrow leads to the video and starts it, as it did");
+});
+
+test("a colour with one media has no arrows and no counter; a colour with more has both", async (t) => {
+  const page = await open(
+    t,
+    {
+      items: [
+        { type: "image", alt: "Black front" },
+        { type: "image", alt: "Black back" },
+        { type: "image", alt: "Red front" },
+      ],
+      colorGrouping: true,
+      colors: ["Black", "Red"],
+    },
+    { width: 1200 },
+  );
+  const counterShown = () => page.locator("[data-gallery-counter]").evaluate((el) => !el.hidden);
+  await colourHidden(page, 1);
+  await settle(page);
+  assert.equal(await arrowsShown(page), 2, "Black has two images");
+  await page.check('input[value="Red"]');
+  await page.waitForFunction(
+    () => document.querySelector(".valor-product-media__main-item.is-active").dataset.mediaIndex === "2",
+  );
+  assert.equal(await arrowsShown(page), 0, "Red has one: nowhere to step");
+  assert.equal(await counterShown(), false);
+  await page.check('input[value="Black"]');
+  await page.waitForFunction(
+    () => document.querySelector(".valor-product-media__main-item.is-active").dataset.mediaIndex === "0",
+  );
+  assert.equal(await arrowsShown(page), 2);
+  assert.equal(await counterShown(), true);
+});
+
+test("a gallery without colour grouping keeps its arrows whatever the media", async (t) => {
+  const page = await open(t, { items: MIXED }, { width: 1200 });
+  assert.equal(await arrowsShown(page), 2);
+  await page.click("[data-gallery-next]");
+  assert.equal(await arrowsShown(page), 2);
+});
+
+for (const width of [390, 1200]) {
+  test(`the AR button goes back to the product's first model when the colour leaves no media in view (${width}px)`, async (t) => {
+    const page = await open(
+      t,
+      {
+        items: [
+          { type: "model", alt: "Black chair" },
+          { type: "model", alt: "Black stool" },
+        ],
+        colorGrouping: true,
+        colors: ["Black", "Red"],
+      },
+      { width },
+    );
+    const target = () => page.locator("[data-shopify-xr]").getAttribute("data-shopify-model3d-id");
+    await colourHidden(page, 0);
+    await settle(page);
+    await page.click(thumb(1));
+    assert.equal(await target(), "101", "the second model is in view");
+    await page.check('input[value="Red"]');
+    await colourHidden(page, 2);
+    assert.equal(await target(), "100", "no model in view: the first model, as the button was rendered");
+    await page.check('input[value="Black"]');
+    await colourHidden(page, 0);
+    await settle(page);
+    assert.equal(await target(), "100", "back on Black its first model is in view");
+    await page.click(thumb(1));
+    assert.equal(await target(), "101");
+  });
+}

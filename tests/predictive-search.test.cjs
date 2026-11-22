@@ -45,7 +45,7 @@ function section(term, titles) {
           : `<div class="valor-psearch__group"><h3 class="valor-psearch__heading">Products</h3><ul class="valor-psearch__list" role="group">${options}</ul></div>`
       }
       <div class="valor-psearch__view-all-wrap">
-        <button type="submit" id="ValorSuggestion-all" class="valor-psearch__view-all" tabindex="-1" role="option" aria-selected="false"><span>Search for “${term}”</span></button>
+        <button type="submit" id="ValorSuggestion-all" class="valor-psearch__view-all" tabindex="-1" role="option" aria-selected="false"><span>View all results for <strong><span data-suggestion-term>${term}</span></strong></span></button>
       </div>
     </div>
     <span class="visually-hidden" data-suggestion-summary>${count === 0 ? `No results found for “${term}”.` : `${count} results`}</span>
@@ -138,7 +138,24 @@ const state = (page, id = "s1") => page.locator(`#${id}`).getAttribute("data-sta
 const settled = (page, expected, id = "s1") =>
   page.waitForFunction(({ id, expected }) => document.getElementById(id).dataset.state === expected, { id, expected });
 const titles = (page, id = "s1") => page.locator(`#${id} .valor-psearch__product-title`).allTextContents();
-const type = (page, text, id = "s1") => page.locator(`#${id}-input`).pressSequentially(text, { delay: 20 });
+// Types text into a form's field: the field takes the focus and gets the
+// letters one by one, each with its input event, all inside the page in one
+// go. Keys sent from here one at a time would leave it to the machine how
+// long the gap between two of them is, and a gap longer than the element's
+// typing pause rightly sends a request of its own: with every test file
+// running at once that happened now and then.
+const type = (page, text, id = "s1") =>
+  page.evaluate(
+    ({ id, text }) => {
+      const input = document.getElementById(`${id}-input`);
+      input.focus();
+      for (const letter of text) {
+        input.value += letter;
+        input.dispatchEvent(new InputEvent("input", { bubbles: true, data: letter, inputType: "insertText" }));
+      }
+    },
+    { id, text },
+  );
 
 test("before any typing the panel is closed", async (t) => {
   const { page, requests } = await open(t);
@@ -150,17 +167,7 @@ test("before any typing the panel is closed", async (t) => {
 
 test("typing sends one request, after a pause, to the store's suggest address with the section and resource types", async (t) => {
   const { page, requests } = await open(t);
-  // Four keystrokes with no pause between them: entered inside the page in
-  // one go, so that a busy machine cannot put a pause between two of them
-  // (a pause longer than the typing pause rightly sends a request).
-  await page.evaluate(() => {
-    const input = document.getElementById("s1-input");
-    input.focus();
-    for (const letter of "shoe") {
-      input.value += letter;
-      input.dispatchEvent(new InputEvent("input", { bubbles: true, data: letter, inputType: "insertText" }));
-    }
-  });
+  await type(page, "shoe");
   await settled(page, "results");
   assert.equal(requests.length, 1, "four fast keystrokes, one request");
   assert.equal(requests[0].q, "shoe");
@@ -485,4 +492,38 @@ test("removing the search form while a request is on its way rejects the storefr
   assert.equal(log.length, 1);
   assert.equal(log[0].resolved, undefined);
   assert.equal(log[0].failed, "AbortError", "the event is settled, not left waiting");
+});
+
+// --- Review round 7 -------------------------------------------------------------
+
+const searchFor = (page) => page.locator("#s1 .valor-psearch__view-all");
+
+test("while a new answer is on its way the search-for option names the term the field holds, which is the term it sends", async (t) => {
+  const { page, release } = await open(t, {
+    replies: { shirt: { titles: ["Shirt A"] }, boots: { titles: ["Boots B"], hold: true } },
+  });
+  await type(page, "shirt");
+  await settled(page, "results");
+  assert.equal((await searchFor(page).textContent()).trim(), "View all results for shirt");
+  await page.locator("#s1-input").fill("boots");
+  await settled(page, "loading");
+  assert.deepEqual(await titles(page), ["Shirt A"], "the old results are still on screen");
+  assert.equal((await searchFor(page).textContent()).trim(), "View all results for boots", "the option names boots");
+  await searchFor(page).click();
+  await page.waitForURL("**/search?q=boots");
+  await release("boots").catch(() => {});
+});
+
+test("when the new answer arrives the search-for option is the answer's own", async (t) => {
+  const { page, release } = await open(t, {
+    replies: { shirt: { titles: ["Shirt A"] }, boots: { titles: ["Boots B"], hold: true } },
+  });
+  await type(page, "shirt");
+  await settled(page, "results");
+  await page.locator("#s1-input").fill("boots");
+  await settled(page, "loading");
+  await release("boots");
+  await settled(page, "results");
+  assert.deepEqual(await titles(page), ["Boots B"]);
+  assert.equal((await searchFor(page).textContent()).trim(), "View all results for boots");
 });

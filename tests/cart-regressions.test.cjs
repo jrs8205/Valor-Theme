@@ -38,7 +38,12 @@ const escapeHtml = (value) =>
 const liquidProperties = (properties) =>
   escapeHtml(JSON.stringify(Object.entries(properties || {}).map(([name, value]) => [escapeHtml(name), escapeHtml(value)])));
 
-function markup(cart, surface) {
+// What Liquid's md5 filter gives the page: a fingerprint of a block's output.
+const fingerprint = (html) => `${html.length}-${[...html].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7)}`;
+
+// blocks: (cart) => [{ id, html }], the cart page's Custom Liquid blocks as
+// sections/main-cart.liquid prints them in the summary.
+function markup(cart, surface, blocks) {
   const rows = cart.items
     .map(
       (item, i) => `
@@ -58,13 +63,21 @@ function markup(cart, surface) {
     )
     .join("");
   // Mirrors the real forms: the cart page wraps its lines in form#cart
-  // (whose only submit is Check out), the drawer's checkout form sits
-  // after the lines.
-  const checkout = `<button type="submit" name="checkout" id="${surface}-checkout">Check out</button>`;
+  // (whose only submit is Check out); the summary, with its blocks and the
+  // Check out button, comes after the form and names it. The drawer's
+  // checkout form sits after the lines.
+  const checkout = `<button type="submit" name="checkout" id="${surface}-checkout"${surface === "page" ? ' form="cart" data-cart-checkout' : ""}>Check out</button>`;
   const items = `<valor-cart-items><ul>${rows}</ul></valor-cart-items>`;
+  const summaryBlocks = (blocks ? blocks(cart) : [])
+    .map(
+      (block) =>
+        `<div class="valor-cart__block valor-cart__block--custom-liquid" data-cart-block="${block.id}" data-cart-block-version="${fingerprint(block.html)}">${block.html}</div>`,
+    )
+    .join("");
   const body =
     surface === "page"
-      ? `<form id="cart" action="/cart" method="post">${items}${checkout}</form>`
+      ? `<form id="cart" action="/cart" method="post" data-cart-form>${items}</form>
+         <aside data-cart-summary><div class="valor-cart__blocks">${summaryBlocks}</div>${checkout}</aside>`
       : `${items}<form id="ValorCartDrawerForm" action="/cart" method="post">${checkout}</form>`;
   const notice = surface === "page" ? "<div data-cart-notice><small></small></div>" : "";
   return `<valor-cart-${surface} id="${surface === "drawer" ? "ValorCartDrawer" : "CartPage"}"
@@ -104,7 +117,7 @@ async function fixture(t, options = {}) {
   function withSections() {
     const cart = snapshot();
     if (!state.missingSections)
-      cart.sections = { "cart-drawer": markup(cart, "drawer"), "main-cart": markup(cart, "page") };
+      cart.sections = { "cart-drawer": markup(cart, "drawer"), "main-cart": markup(cart, "page", options.blocks) };
     return cart;
   }
   await page.route("http://valor.test/**", async (route) => {
@@ -131,7 +144,7 @@ async function fixture(t, options = {}) {
           <span data-cart-count-text data-template="Cart (%count%)"></span></a>
         <output id="in-cart"></output>
         ${options.drawer === false ? "" : markup(snapshot(), "drawer")}
-        ${options.page === false ? "" : markup(snapshot(), "page")}
+        ${options.page === false ? "" : markup(snapshot(), "page", options.blocks)}
         <script>window.Shopify = { routes: { root: '/' } };
           window.submits = 0; document.addEventListener('submit', function(e) {
             if (!e.defaultPrevented) { window.submits++; e.preventDefault(); }
@@ -166,7 +179,7 @@ async function fixture(t, options = {}) {
       if (Object.hasOwn(entry.body, "discount")) state.codes = entry.body.discount.split(",").filter(Boolean);
       body = withSections();
     } else {
-      body = entry.section ? markup(snapshot(), entry.section === "cart-drawer" ? "drawer" : "page") : snapshot();
+      body = entry.section ? markup(snapshot(), entry.section === "cart-drawer" ? "drawer" : "page", options.blocks) : snapshot();
     }
     const response = { status: 200, body };
     if (state.hook) await state.hook(entry, response);
@@ -1217,4 +1230,135 @@ test("the cart drawer says that it opens, once, before it is open: what plays on
   );
   await f.page.evaluate(() => document.querySelector("valor-cart-drawer").open());
   assert.equal(await f.page.evaluate(() => window.__overlays.length), 1, "open already: nothing more is said");
+});
+
+// --- The cart page's Custom Liquid block (review round 7) ---------------------
+
+// What a merchant's block may hold: a control and a script that wires it up
+// when it runs. It counts its own runs and the clicks it hears.
+const PROBE =
+  '<button type="button" id="Probe">Probe</button>' +
+  '<script>window.probeRuns = (window.probeRuns || 0) + 1;' +
+  'document.getElementById("Probe").addEventListener("click", function () { window.probeClicks = (window.probeClicks || 0) + 1; });</scr' +
+  "ipt>";
+const cartPage = (page) => page.locator("valor-cart-page");
+const quantityShows = (page, line, value) =>
+  page.waitForFunction(
+    ({ line, value }) => {
+      const field = document.querySelector(`valor-cart-page [data-quantity-field][data-line="${line}"]`);
+      return field && field.value === value;
+    },
+    { line, value },
+  );
+
+test("a form inside the cart page's Custom Liquid block is a form of its own, beside the cart form", async (t) => {
+  const f = await fixture(t, {
+    drawer: false,
+    drawerScript: false,
+    blocks: () => [
+      {
+        id: "c1",
+        html: '<form action="/contact" method="post" id="Own"><input name="contact[email]" id="OwnField"><button type="submit" id="OwnSubmit">Join</button></form>',
+      },
+    ],
+  });
+  const found = await f.page.evaluate(() => ({
+    ownForm: !!document.getElementById("Own"),
+    submitGoesTo: document.getElementById("OwnSubmit").form && document.getElementById("OwnSubmit").form.getAttribute("action"),
+    fieldBelongsTo: document.getElementById("OwnField").form && document.getElementById("OwnField").form.id,
+    checkoutBelongsTo: document.getElementById("page-checkout").form && document.getElementById("page-checkout").form.id,
+    insideCartForm: !!document.getElementById("cart").querySelector(".valor-cart__blocks"),
+  }));
+  assert.deepEqual(found, {
+    ownForm: true,
+    submitGoesTo: "/contact",
+    fieldBelongsTo: "Own",
+    checkoutBelongsTo: "cart",
+    insideCartForm: false,
+  });
+});
+
+test("a Custom Liquid block whose output is the same after a cart update stays the very element it was, with what its script did", async (t) => {
+  const f = await fixture(t, { drawer: false, drawerScript: false, blocks: () => [{ id: "c1", html: PROBE }] });
+  await f.page.click("#Probe");
+  await f.page.evaluate(() => {
+    document.getElementById("Probe").dataset.mark = "the first one";
+  });
+  await f.page.evaluate(() => document.querySelector("valor-cart-page").changeLine(1, 4));
+  await quantityShows(f.page, 1, "4");
+  assert.equal(await f.page.locator("#Probe").getAttribute("data-mark"), "the first one", "the same button");
+  await f.page.click("#Probe");
+  assert.deepEqual(
+    await f.page.evaluate(() => [window.probeRuns, window.probeClicks]),
+    [1, 2],
+    "its script ran once, and the click after the update was heard",
+  );
+  assert.equal(await cartPage(f.page).locator(".valor-cart__block--custom-liquid").count(), 1, "one block, not two");
+});
+
+test("a Custom Liquid block whose output changed with the cart is replaced, and its script runs again on the new markup", async (t) => {
+  const f = await fixture(t, {
+    drawer: false,
+    drawerScript: false,
+    blocks: (cart) => [{ id: "c1", html: `<p id="Count">${cart.item_count} in the cart</p>${PROBE}` }],
+  });
+  assert.equal(await f.page.locator("#Count").textContent(), "3 in the cart");
+  await f.page.click("#Probe");
+  await f.page.evaluate(() => document.querySelector("valor-cart-page").changeLine(1, 4));
+  await quantityShows(f.page, 1, "4");
+  assert.equal(await f.page.locator("#Count").textContent(), "6 in the cart", "the block shows the cart as it is now");
+  await f.page.click("#Probe");
+  assert.deepEqual(
+    await f.page.evaluate(() => [window.probeRuns, window.probeClicks]),
+    [2, 2],
+    "the script ran again for the new button, and its click was heard",
+  );
+});
+
+test("a focused field in a Custom Liquid block that stays keeps the focus and what was typed through a cart update", async (t) => {
+  const f = await fixture(t, {
+    drawer: false,
+    drawerScript: false,
+    blocks: () => [{ id: "c1", html: '<form action="/contact" id="Own"><input name="contact[email]" id="OwnField"></form>' }],
+  });
+  await f.page.locator("#OwnField").pressSequentially("me@example.org");
+  await f.page.evaluate(() => document.querySelector("valor-cart-page").changeLine(2, 3));
+  await quantityShows(f.page, 2, "3");
+  assert.equal(await f.page.evaluate(() => document.activeElement.id), "OwnField");
+  assert.equal(await f.page.locator("#OwnField").inputValue(), "me@example.org");
+});
+
+test("a named field in a block that has no form of its own goes with the cart form, as when the form wrapped the summary; a field in the block's own form stays with that form", async (t) => {
+  const f = await fixture(t, {
+    drawer: false,
+    drawerScript: false,
+    blocks: (cart) => [
+      {
+        id: "c1",
+        html: `<p>${cart.item_count}</p><input name="attributes[Gift note]" id="Loose"><form action="/contact" id="Own"><input name="contact[email]" id="Owned"></form><input id="Nameless">`,
+      },
+    ],
+  });
+  const owners = () =>
+    f.page.evaluate(() =>
+      ["Loose", "Owned", "Nameless", "Late"].map((id) => {
+        const field = document.getElementById(id);
+        return field ? (field.form ? field.form.id : null) : "absent";
+      }),
+    );
+  assert.deepEqual(await owners(), ["cart", "Own", null, "absent"]);
+  await f.page.evaluate(() => document.querySelector("valor-cart-page").changeLine(1, 2));
+  await quantityShows(f.page, 1, "2");
+  assert.deepEqual(await owners(), ["cart", "Own", null, "absent"], "the same after the block was rendered again");
+  // A field that a script adds later is taken in when Check out is pressed.
+  await f.page.evaluate(() => {
+    const late = document.createElement("input");
+    late.name = "attributes[Delivery day]";
+    late.id = "Late";
+    late.value = "Friday";
+    document.querySelector(".valor-cart__block--custom-liquid").appendChild(late);
+  });
+  await f.page.click("#page-checkout");
+  assert.deepEqual(await owners(), ["cart", "Own", null, "cart"]);
+  assert.equal(await f.page.evaluate(() => window.submits), 1, "and the cart form was sent");
 });
