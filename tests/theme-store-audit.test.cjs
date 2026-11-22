@@ -17,6 +17,7 @@ const TAB = engine.name() === "webkit" ? null : "Tab";
 // Liquid is read from the source; the styles run in a browser.
 const root = path.resolve(__dirname, "..");
 const read = (...p) => fs.readFileSync(path.join(root, ...p), "utf8");
+const { pixel } = require("./footer-fixture.cjs");
 const markupOf = (source) => source.replace(/{%\s*schema\s*%}[\s\S]*?{%\s*endschema\s*%}/, "");
 
 let browser;
@@ -27,8 +28,8 @@ after(async () => {
   await Promise.race([browser?.close(), new Promise((resolve) => setTimeout(resolve, 5000).unref())]);
 });
 
-async function open(t, html, width = 1200) {
-  const page = await browser.newPage({ viewport: { width, height: 800 } });
+async function open(t, html, width = 1200, height = 800) {
+  const page = await browser.newPage({ viewport: { width, height } });
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   t.after(async () => {
@@ -148,6 +149,249 @@ for (const dir of ["ltr", "rtl"]) {
   });
 }
 
+test("third-level links have the colour scheme's text colour, undimmed, as the second-level links have", async (t) => {
+  const page = await open(t, dropdownPage());
+  await page.locator("#top").focus();
+  const colour = (id) => page.locator(`#${id}`).evaluate((el) => getComputedStyle(el).color);
+  assert.equal(await colour("tops"), "rgb(51, 51, 51)");
+  assert.equal(await colour("tees"), "rgb(51, 51, 51)", "a text colour that just meets the contrast need still does");
+});
+
+// --- A menu panel longer than the room under the header ------------------------
+
+// The script that measures the room when a panel opens (sections/header.liquid).
+const menuRoomScript = (headerSource.match(/<script>\s*(\/\* Menu panel room[\s\S]*?)<\/script>/) || [])[1] || "";
+
+// A page with a bar above a header that stays at the top of the window, as
+// the theme's header does by default. Red page, green header, blue bar: what
+// shows through a see-through part of the panel is told by its colour.
+// kind: "dropdown" (the plain list) or "mega" (the mega menu panel).
+const menuPage = ({ kind = "dropdown", groups = 4, perGroup = 5, dir = "ltr" } = {}) => {
+  const children = Array.from({ length: groups }, (_, g) => {
+    const links = Array.from(
+      { length: perGroup },
+      (_, i) => `<li><a href="#g${g}l${i}" id="g${g}l${i}">Group ${g + 1} link ${i + 1}</a></li>`,
+    ).join("");
+    if (kind === "mega") {
+      return `<li class="valor-header__mega-column"><a href="#g${g}" class="valor-header__mega-heading" id="g${g}">Group ${g + 1}</a><ul class="valor-header__mega-sublist">${links}</ul></li>`;
+    }
+    return `<li><a href="#g${g}" id="g${g}">Group ${g + 1}</a>${perGroup ? `<ul class="valor-header__submenu-sublist">${links}</ul>` : ""}</li>`;
+  }).join("");
+  const panel =
+    kind === "mega"
+      ? `<div class="valor-header__mega"><div class="valor-header__mega-inner valor-header__mega-inner--links-only"><div class="valor-header__mega-links"><ul class="valor-header__mega-list">${children}</ul></div></div></div>`
+      : `<ul class="valor-header__submenu">${children}</ul>`;
+  return `<!doctype html><html dir="${dir}"><head><meta charset="utf-8">
+  <style>*, *::before, *::after { box-sizing: border-box; }
+    :root { --color-foreground: #333333; --color-background: #ffffff; --font-body--weight-bold: 700; }
+    body { margin: 0; background: rgb(255, 0, 0); font: 16px/1.5 sans-serif; } a { color: inherit; text-decoration: none; }
+    .bar { height: 40px; background: rgb(0, 0, 255); }
+    .head { position: sticky; top: 0; height: 80px; padding: 0 40px; display: flex; align-items: center; background: rgb(0, 128, 0); }
+    main { height: 3000px; }</style>
+  <style>${headerStyles}</style></head><body>
+  <div class="bar"></div>
+  <div class="head"><ul class="valor-header__menu-list">
+    <li class="valor-header__menu-item${kind === "mega" ? " valor-header__menu-item--mega" : ""}">
+      <a href="#shop" class="valor-header__menu-link" id="top">Shop</a>${panel}
+    </li>
+  </ul></div>
+  <main></main>
+  <script>${menuRoomScript}</script></body></html>`;
+};
+
+const WINDOW_HEIGHT = 640;
+const atItsEnd = (page, selector) =>
+  page.waitForFunction((selector) => {
+    const el = document.querySelector(selector);
+    return el.scrollTop > 0 && el.scrollTop + el.clientHeight >= el.scrollHeight - 1;
+  }, selector);
+
+// The wheel turned once more at a panel's end does not move the page under
+// it (overscroll-behavior). The WebKit build that runs these tests does not
+// know the property at all (CSS.supports says so; Safari has had it since
+// 16): there the page moves, and the callers check that the panel is still
+// usable afterwards.
+async function wheelAtTheEnd(page, scrolled) {
+  await page.mouse.wheel(0, 400);
+  await page.waitForTimeout(200);
+  if (await page.evaluate(() => CSS.supports("overscroll-behavior", "contain"))) {
+    assert.equal(await page.evaluate(() => window.scrollY), scrolled, "the page stays where it was");
+  }
+}
+
+// scrolled 0: the bar is above the header, so the panel starts lower in the
+// window. scrolled 700: the header is pinned to the top of the window, where
+// scrolling the page can never bring the end of a long panel into view.
+for (const scrolled of [0, 700]) {
+  test(`a dropdown longer than the room under the header ends inside the window and scrolls inside itself (page scrolled ${scrolled}px)`, async (t) => {
+    const page = await open(t, menuPage(), 1200, WINDOW_HEIGHT);
+    await page.evaluate((y) => window.scrollTo(0, y), scrolled);
+    await page.hover("#top");
+    const panel = page.locator(".valor-header__submenu");
+    assert.equal(await panel.isVisible(), true);
+    const box = await panel.boundingBox();
+    assert.ok(box.y + box.height <= WINDOW_HEIGHT, `the dropdown ends at ${box.y + box.height}px`);
+    const last = page.locator("#g3l4");
+    const hiddenAt = (await last.boundingBox()).y;
+    assert.ok(hiddenAt >= box.y + box.height - 8, "the last link starts out beyond the dropdown's end");
+
+    // The pointer goes down from the link, over the gap, into the dropdown,
+    // and the wheel turns there.
+    await page.mouse.move(box.x + 60, box.y + 60, { steps: 8 });
+    assert.equal(await panel.isVisible(), true, "crossing the gap under the link does not close it");
+    await page.mouse.wheel(0, 3000);
+    await atItsEnd(page, ".valor-header__submenu");
+    const shown = await last.boundingBox();
+    assert.ok(shown.y >= box.y, "the last link is in the dropdown now");
+    assert.ok(shown.y + shown.height <= box.y + box.height + 0.5, "all of it");
+    assert.ok(shown.y + shown.height <= WINDOW_HEIGHT, "and inside the window");
+
+    // The box is drawn where it was, however far its content has moved; the
+    // gap above it stays empty, with no link showing through it.
+    assert.equal(await pixel(page, box.x + 4, box.y + 6), "rgb(0, 128, 0)", "the gap shows the header behind it");
+    assert.equal(await pixel(page, box.x + 4, box.y + 18), "rgb(255, 255, 255)", "the box has its background");
+    assert.equal(await pixel(page, box.x + 4, box.y + box.height - 14), "rgb(255, 255, 255)", "down to its lower edge");
+
+    await wheelAtTheEnd(page, scrolled);
+    assert.equal(await panel.isVisible(), true, "the dropdown is still open");
+    const still = await last.boundingBox();
+    assert.ok(still.y >= 0 && still.y + still.height <= WINDOW_HEIGHT, "with its last link in the window");
+
+    // Closed and opened again, it starts from its first link.
+    await page.mouse.move(700, 400, { steps: 4 });
+    assert.equal(await panel.isVisible(), false, "the pointer left: closed");
+    await page.hover("#top");
+    assert.equal(await panel.isVisible(), true);
+    assert.equal(await panel.evaluate((el) => el.scrollTop), 0, "opened again it is at its start");
+    const again = await panel.boundingBox();
+    assert.ok(again.y + again.height <= WINDOW_HEIGHT, "and ends inside the window where the header is now");
+  });
+}
+
+for (const dir of ["ltr", "rtl"]) {
+  test(`the keyboard brings every link of a long dropdown into view, with a focus ring drawn inside the dropdown (${dir})`, async (t) => {
+    const page = await open(t, menuPage({ dir }), 1200, WINDOW_HEIGHT);
+    await page.locator("#top").focus();
+    const box = await page.locator(".valor-header__submenu").boundingBox();
+    assert.ok(box.y + box.height <= WINDOW_HEIGHT, "opened with the keyboard it ends inside the window too");
+    for (const id of ["g0", "g1l2", "g3l4", "g0"]) {
+      await page.locator(`#${id}`).focus();
+      const link = await page.locator(`#${id}`).boundingBox();
+      assert.ok(link.y >= box.y + 12 - 0.5, `${id} is not under the gap above the box`);
+      assert.ok(link.y + link.height <= box.y + box.height - 8 + 0.5, `${id} is inside the box`);
+      const ring = await page.locator(`#${id}`).evaluate((el) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const text = range.getBoundingClientRect();
+        const list = el.closest(".valor-header__submenu");
+        const inner = list.getBoundingClientRect();
+        // The part of the list that is not under a scrollbar.
+        const start = inner.left + list.clientLeft;
+        return {
+          shown: el.matches(":focus-visible"),
+          style: getComputedStyle(el).outlineStyle,
+          width: parseFloat(getComputedStyle(el).outlineWidth),
+          offset: parseFloat(getComputedStyle(el).outlineOffset),
+          textInside: text.left >= start - 0.5 && text.right <= start + list.clientWidth + 0.5,
+        };
+      });
+      assert.equal(ring.shown, true, "the focus is shown");
+      assert.equal(ring.style, "solid");
+      assert.ok(ring.width >= 2 && ring.offset <= -ring.width, `the ring lies inside the link (${ring.offset}px)`);
+      assert.equal(ring.textInside, true, `${id}: the text is clear of the list's edges and its scrollbar`);
+    }
+
+    // Left at its end, closed and opened again: it starts from its first
+    // link. (A closed list's links cannot take the focus, so the keyboard
+    // always opens it from the top link.)
+    const panel = page.locator(".valor-header__submenu");
+    await page.locator("#g3l4").focus();
+    assert.ok((await panel.evaluate((el) => el.scrollTop)) > 0, "at its end it is scrolled");
+    await page.evaluate(() => document.activeElement.blur());
+    assert.equal(await panel.isVisible(), false, "the focus left: closed");
+    await page.locator("#top").focus();
+    assert.equal(await panel.evaluate((el) => el.scrollTop), 0, "opened again it is at its start");
+    // The pointer coming over the list while a link inside has the focus
+    // does not take that link out of view.
+    await page.locator("#g3l4").focus();
+    await page.mouse.move(700, 400);
+    await page.hover("#g3l3");
+    const last = await page.locator("#g3l4").boundingBox();
+    assert.ok(
+      last.y + last.height <= box.y + box.height - 8 + 0.5 && last.y >= box.y + 12 - 0.5,
+      "the link that has the focus stays in view when the pointer arrives",
+    );
+  });
+}
+
+test("a short dropdown is as tall as its links, has nothing to scroll and keeps its box and its line", async (t) => {
+  const page = await open(t, menuPage({ groups: 2, perGroup: 0 }), 1200, WINDOW_HEIGHT);
+  await page.hover("#top");
+  const measured = await page.locator(".valor-header__submenu").evaluate((el) => ({
+    scrollable: el.scrollHeight - el.clientHeight,
+    height: el.getBoundingClientRect().height,
+    links: [...el.querySelectorAll("a")].reduce((sum, a) => sum + a.getBoundingClientRect().height, 0),
+    width: el.getBoundingClientRect().width,
+  }));
+  assert.equal(measured.scrollable, 0);
+  assert.ok(
+    Math.abs(measured.height - (measured.links + 12 + 8)) <= 0.5,
+    `the links, the gap above the box and the space under it (${measured.height}px)`,
+  );
+  assert.ok(Math.abs(measured.width - 192) <= 0.5, "at its smallest width, with no room kept for a scrollbar");
+  const box = await page.locator(".valor-header__submenu").boundingBox();
+  assert.equal(await pixel(page, box.x + 4, box.y + 6), "rgb(0, 128, 0)", "the gap is see-through");
+  assert.equal(await pixel(page, box.x + 4, box.y + 30), "rgb(255, 255, 255)", "the box has its background");
+  // The line around the box: a tenth of the text colour over the background.
+  for (const [name, x, y] of [
+    ["left", box.x, box.y + 30],
+    ["right", box.x + box.width - 1, box.y + 30],
+    ["top", box.x + 40, box.y + 12],
+    ["bottom", box.x + 40, box.y + box.height - 9],
+  ]) {
+    const channels = (await pixel(page, x, y)).match(/\d+/g).map(Number);
+    assert.ok(
+      channels.every((c) => Math.abs(c - 235) <= 2),
+      `the ${name} edge has the line (${channels})`,
+    );
+  }
+});
+
+for (const scrolled of [0, 700]) {
+  test(`a mega menu longer than the room under the header ends inside the window and scrolls inside itself (page scrolled ${scrolled}px)`, async (t) => {
+    const page = await open(t, menuPage({ kind: "mega", perGroup: 30 }), 1200, WINDOW_HEIGHT);
+    await page.evaluate((y) => window.scrollTo(0, y), scrolled);
+    await page.locator("#top").focus();
+    const panel = page.locator(".valor-header__mega-inner");
+    assert.equal(await panel.isVisible(), true);
+    const box = await panel.boundingBox();
+    assert.ok(box.y + box.height <= WINDOW_HEIGHT, `the panel ends at ${box.y + box.height}px`);
+    const last = page.locator("#g3l29");
+    assert.ok((await last.boundingBox()).y >= box.y + box.height - 40, "the last link starts out beyond its end");
+    await page.mouse.move(box.x + 200, box.y + 100);
+    await page.mouse.wheel(0, 3000);
+    await atItsEnd(page, ".valor-header__mega-inner");
+    const shown = await last.boundingBox();
+    assert.ok(shown.y >= box.y && shown.y + shown.height <= box.y + box.height, "the last link is in the panel now");
+    assert.ok(shown.y + shown.height <= WINDOW_HEIGHT, "and inside the window");
+    await wheelAtTheEnd(page, scrolled);
+    const still = await last.boundingBox();
+    assert.ok(still.y >= 0 && still.y + still.height <= WINDOW_HEIGHT, "the last link is still in the window");
+    // The keyboard: the first link again. The panel is measured anew, as it
+    // has moved with the header where the page moved.
+    await page.locator("#g0").focus();
+    const first = await page.locator("#g0").boundingBox();
+    const now = await panel.boundingBox();
+    assert.ok(first.y >= now.y && first.y + first.height <= now.y + now.height, "the keyboard brings a link into view");
+  });
+}
+
+test("a mega menu that fits has nothing to scroll", async (t) => {
+  const page = await open(t, menuPage({ kind: "mega", perGroup: 5 }), 1200, WINDOW_HEIGHT);
+  await page.locator("#top").focus();
+  assert.equal(await page.locator(".valor-header__mega-inner").evaluate((el) => el.scrollHeight - el.clientHeight), 0);
+});
+
 // --- Comment count on blog cards --------------------------------------------
 
 test("a blog card shows the post's comment count when the blog takes comments", () => {
@@ -211,8 +455,58 @@ test("a short product title still keeps room for two lines, so prices line up ac
 });
 
 test("the product card's Liquid does not shorten the title either", () => {
-  const snippet = read("snippets", "product-card.liquid");
-  assert.doesNotMatch(snippet, /product\.title[^}]*\|\s*truncate/, "no truncate filter on product.title");
+  for (const file of ["product-card.liquid", "product-card-horizontal.liquid"]) {
+    const snippet = read("snippets", file);
+    assert.doesNotMatch(snippet, /product\.title[^}]*\|\s*truncate/, `${file}: no truncate filter on product.title`);
+  }
+});
+
+// The small card with the image beside the text (complementary products on
+// the product page): snippets/product-card-horizontal.liquid.
+const horizontalCardPage = (title) => `<!doctype html><html><head><meta charset="utf-8">
+  <style>:root { --color-foreground: #333333; --color-background: #ffffff; --valor-border-strong: #cccccc; } body { margin: 0; font: 16px/1.5 sans-serif; }</style>
+  <style>${cardStyles}</style></head><body>
+  <div style="width: 260px"><a href="/products/tee" class="valor-card-horizontal">
+    <div class="valor-card-horizontal__media"><div class="valor-card-horizontal__placeholder"></div></div>
+    <div class="valor-card-horizontal__info">
+      <div class="valor-card-horizontal__title">${title}</div>
+      <div class="valor-card-horizontal__price"><span class="valor-card-horizontal__price-current">€29.00</span></div>
+    </div>
+  </a></div></body></html>`;
+
+for (const [name, title] of [
+  ["many words", "Organic cotton long sleeve crew neck relaxed fit t-shirt in washed midnight blue"],
+  ["one long word", "Baumwolllangarmrundhalsausschnittfreizeithemd in Mitternachtsblau gewaschen"],
+]) {
+  test(`a product title that needs more than two lines on the small card beside its image is shown in full (${name})`, async (t) => {
+    const page = await open(t, horizontalCardPage(title));
+    const measured = await page.locator(".valor-card-horizontal__title").evaluate((el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const text = range.getBoundingClientRect();
+      const box = el.getBoundingClientRect();
+      const card = el.closest(".valor-card-horizontal").getBoundingClientRect();
+      const price = el.parentElement.querySelector(".valor-card-horizontal__price").getBoundingClientRect();
+      return {
+        lines: Math.round(text.height / parseFloat(getComputedStyle(el).lineHeight)),
+        cut: text.bottom - box.bottom,
+        beside: text.right - card.right,
+        overflow: getComputedStyle(el).overflow,
+        priceBelow: price.top - text.bottom,
+        priceInCard: card.bottom - price.bottom,
+      };
+    });
+    assert.ok(measured.lines > 2, `the title takes ${measured.lines} lines here`);
+    assert.ok(measured.cut <= 0.5, `none of it lies under the title's box (${measured.cut}px did)`);
+    assert.ok(measured.beside <= 0, `or beside the card (${measured.beside}px did)`);
+    assert.equal(measured.overflow, "visible", "and nothing clips it");
+    assert.ok(measured.priceBelow >= 0, "the price comes after the whole title");
+    assert.ok(measured.priceInCard >= 0, "inside the card, which grew with it");
+  });
+}
+
+test("no product card style caps a title's lines", () => {
+  assert.doesNotMatch(cardStyles, /line-clamp/);
 });
 
 // --- Asset addresses ----------------------------------------------------------

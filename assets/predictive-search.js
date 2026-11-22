@@ -170,6 +170,7 @@
       this.input.addEventListener("input", this.onInput.bind(this), options);
       this.input.addEventListener("focus", this.onInputFocus.bind(this), options);
       this.input.addEventListener("keydown", this.onKeydown.bind(this), options);
+      this.form.addEventListener("submit", this.onSubmit.bind(this), options);
       this.form.addEventListener("reset", this.onReset.bind(this), options);
       this.addEventListener("focusout", this.onFocusOut.bind(this), options);
       this.syncResetButton();
@@ -255,6 +256,12 @@
       if (!link) return; // the "search for" option is the form's submit button
       event.preventDefault();
       link.click();
+    }
+
+    // A search for nothing, or for spaces only, goes nowhere: the shopper
+    // stays on the page they are on.
+    onSubmit(event) {
+      if (!this.term) event.preventDefault();
     }
 
     onReset(event) {

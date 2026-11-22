@@ -310,6 +310,32 @@ test("Enter with no option selected, and on the search-for option, both run the 
   }
 });
 
+for (const [name, typed] of [
+  ["an empty field", ""],
+  ["a field with spaces only", "   "],
+]) {
+  test(`Enter in ${name} sends no search and stays on the page; a term typed after it still searches`, async (t) => {
+    const { page, requests } = await open(t);
+    await page.evaluate(() => {
+      window.__submits = [];
+      document.querySelector("#s1 form").addEventListener("submit", (event) => {
+        window.__submits.push(event.defaultPrevented);
+      });
+    });
+    await page.locator("#s1-input").focus();
+    if (typed) await type(page, typed);
+    await page.keyboard.press("Enter");
+    assert.deepEqual(await page.evaluate(() => window.__submits), [true], "the form's submit was stopped");
+    assert.equal(page.url(), "http://valor.test/", "the shopper is still on the page");
+    assert.equal(requests.length, 0, "and no suggestions were asked for");
+    assert.equal(await page.evaluate(() => document.activeElement.id), "s1-input", "with the focus in the field");
+    await type(page, "shoe");
+    await settled(page, "results");
+    await page.keyboard.press("Enter");
+    await page.waitForURL(/\/search\?q=(\+|%20)*shoe$/);
+  });
+}
+
 test("typing more keeps the old results on screen, dimmed, until the new ones arrive", async (t) => {
   const { page, release } = await open(t, { replies: { shoes: { titles: ["Shoes X"], hold: true } } });
   await type(page, "shoe");

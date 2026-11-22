@@ -383,7 +383,7 @@ valor-product-card {
 }
 .valor-card-horizontal__info {
   flex: 1;
-  min-width: 0; /* allow title to truncate inside flex */
+  min-width: 0; /* lets a long title wrap inside the flex row */
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
@@ -393,11 +393,9 @@ valor-product-card {
   font-weight: 500;
   line-height: 1.3;
   color: var(--color-foreground);
-  /* Cap to two lines so very long titles don't blow up the card height */
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  /* Shown in full, as on the other product cards: the card grows with a long
+     title, and a long word breaks instead of leaving the card. */
+  overflow-wrap: anywhere;
 }
 .valor-card-horizontal__price {
   font-size: 0.875rem;

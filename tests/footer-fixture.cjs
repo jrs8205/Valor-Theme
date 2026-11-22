@@ -194,10 +194,25 @@ const boxes = (page, ids) =>
 
 const near = (actual, expected, tolerance = 0.6) => Math.abs(actual - expected) <= tolerance;
 
+// A screenshot of a part of the page. With every test file running at once,
+// the browser now and then answers "Unable to capture screenshot" for a
+// capture that succeeds when asked again: it is asked up to three times. Any
+// other error, and a third refusal, fail the test as before.
+async function capture(page, clip) {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await page.screenshot({ clip });
+    } catch (error) {
+      if (attempt === 3 || !/Unable to capture screenshot/.test(String(error && error.message))) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+  }
+}
+
 // The colour of one screen pixel (a 1×1 screenshot: no PNG filter can change
 // a lone pixel's bytes, so the inflated row is filter byte + RGB(A)).
 async function pixel(page, x, y) {
-  const png = await page.screenshot({ clip: { x, y, width: 1, height: 1 } });
+  const png = await capture(page, { x, y, width: 1, height: 1 });
   const chunks = [];
   let offset = 8;
   let colourType = 6;

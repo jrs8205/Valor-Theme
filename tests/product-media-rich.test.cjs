@@ -1150,3 +1150,141 @@ test("arrows and thumbnails turned off, stacked layout: the arrows come and go w
   await next.click();
   assert.equal((await state(page)).active, 1);
 });
+
+// --- Review round 6 ---------------------------------------------------------
+
+// Starts the video or model at an index where the layout shows it: in the
+// one-at-a-time view the shopper moves to it first.
+async function start(page, layout, width, index) {
+  if (layout === "stacked" && width >= 990) {
+    await page.click(`.valor-product-media__desktop-grid [data-media-index="${index}"] [data-media-activate]`);
+  } else if (layout === "single" || width < 990) {
+    await page.click(thumb(index));
+    if (!(await state(page)).live.length) await page.click(poster(index));
+  } else {
+    await page.click(poster(index));
+  }
+}
+
+// What is still going: live items, playing videos, external players, and
+// whether the last word to a 3D model's controls was "pause".
+const going = (page) =>
+  page.evaluate(() => ({
+    live: document.querySelectorAll("[data-media-live]").length,
+    playing: [...document.querySelectorAll("video")].filter((v) => v.__playing).length,
+    iframes: document.querySelectorAll("valor-product-media iframe").length,
+    modelPlaying: window.__modelCalls.length > 0 && window.__modelCalls.at(-1) !== "pause",
+  }));
+const STOPPED = { live: 0, playing: 0, iframes: 0, modelPlaying: false };
+
+for (const layout of ["column", "two_columns", "stacked"]) {
+  for (const [type, index] of [
+    ["hosted video", 1],
+    ["external video", 3],
+    ["3D model", 4],
+  ]) {
+    test(`${layout} layout: opening the image viewer from another image stops a playing ${type}, which can be started again afterwards`, async (t) => {
+      const page = await open(t, { items: MIXED, layout }, { width: 1200 });
+      const scope = layout === "stacked" ? ".valor-product-media__desktop-grid" : ".valor-product-media__main";
+      await start(page, layout, 1200, index);
+      assert.equal((await going(page)).live, 1, "it is live");
+      assert.equal((await state(page)).active, 0, "and the active media is still the first image");
+      await page.click(`${scope} [data-media-index="2"]`);
+      assert.equal((await state(page)).lightbox, 1, "the image viewer opened");
+      assert.deepEqual(await going(page), STOPPED, "nothing goes on playing under it");
+      assert.equal(
+        await page.locator(`${scope} [data-media-index="${index}"] [data-media-activate]`).isVisible(),
+        true,
+        "its preview and control are back",
+      );
+      await start(page, layout, 1200, index);
+      assert.equal((await going(page)).live, 1, "and it starts again");
+    });
+  }
+}
+
+test("an image viewer opened by anything else on the page stops the gallery's player too", async (t) => {
+  const page = await open(t, { items: MIXED }, { width: 390 });
+  await start(page, "single", 390, 1);
+  assert.equal((await going(page)).playing, 1);
+  await page.evaluate(() =>
+    document.dispatchEvent(new CustomEvent("valor:lightbox:open", { detail: { images: [], index: 0 } })),
+  );
+  assert.deepEqual(await going(page), STOPPED);
+});
+
+test("an image viewer that does not open, because the media asked for is no image, stops nothing", async (t) => {
+  const page = await open(t, { items: MIXED }, { width: 390 });
+  await start(page, "single", 390, 1);
+  await page.evaluate(() => document.querySelector("valor-product-media").openLightbox("101"));
+  assert.equal((await state(page)).lightbox, 0);
+  assert.equal((await going(page)).playing, 1, "the video plays on");
+});
+
+const settle = (page) =>
+  page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+const colourHidden = (page, count) =>
+  page.waitForFunction(
+    (count) => document.querySelectorAll(".valor-product-media__main-item.is-color-hidden").length === count,
+    count,
+  );
+
+for (const [layout, width, type] of [
+  ["single", 390, "video"],
+  ["single", 1200, "external_video"],
+  ["stacked", 1200, "external_video"],
+  ["column", 1200, "model"],
+  ["two_columns", 1200, "video"],
+]) {
+  // otherColour: whether the colour the shopper changes to has media.
+  for (const otherColour of [false, true]) {
+    const label = otherColour ? "a colour with media of its own" : "a colour with no media at all";
+    test(`${layout} layout at ${width}px: changing to ${label} stops the ${type} that was playing, and it starts again on the way back`, async (t) => {
+      const items = [
+        { type: "image", alt: "Black front" },
+        { type, alt: "Black in motion" },
+        { type: "image", alt: "Black back" },
+      ];
+      if (otherColour) items.push({ type: "image", alt: "Red front" });
+      const page = await open(t, { items, layout, colorGrouping: true, colors: ["Black", "Red"] }, { width });
+      await colourHidden(page, otherColour ? 1 : 0);
+      await settle(page);
+      await start(page, layout, width, 1);
+      assert.equal((await going(page)).live, 1, "it is live");
+
+      await page.check('input[value="Red"]');
+      await colourHidden(page, 3);
+      assert.equal(
+        await page.evaluate(
+          () => [...document.querySelectorAll("[data-media-rich]")].filter((el) => el.getClientRects().length).length,
+        ),
+        0,
+        "the video or model is out of sight",
+      );
+      assert.deepEqual(await going(page), STOPPED, "and nothing goes on playing there");
+
+      await page.check('input[value="Black"]');
+      await colourHidden(page, otherColour ? 1 : 0);
+      await settle(page);
+      await start(page, layout, width, 1);
+      assert.equal((await going(page)).live, 1, "back on Black it starts again");
+    });
+  }
+}
+
+test("a player that had the keyboard focus when the image viewer opens hands it to its control before the viewer opens", async (t) => {
+  const page = await open(t, { items: MIXED, layout: "column" }, { width: 1200 });
+  await start(page, "column", 1200, 1);
+  assert.equal(await page.evaluate(() => document.activeElement.tagName), "VIDEO", "the focus is in the player");
+  // What has the focus at the moment the viewer is asked to open is where
+  // the viewer returns it when it closes.
+  await page.evaluate(() => {
+    document.addEventListener("valor:lightbox:open", () => {
+      const el = document.activeElement;
+      window.__focusAtOpen = el.hasAttribute("data-media-activate") && el.isConnected && el.getClientRects().length > 0;
+    });
+    document.querySelector("valor-product-media").openLightbox("102");
+  });
+  assert.equal((await state(page)).lightbox, 1);
+  assert.equal(await page.evaluate(() => window.__focusAtOpen), true, "the video's own control, back in view");
+});

@@ -45,6 +45,7 @@ class ValorProductMedia extends HTMLElement {
     this._handleResize = this.updateThumbsNavState.bind(this);
     this._handleActivate = this.onActivateClick.bind(this);
     this._handleLayout = this.stopHiddenMedia.bind(this);
+    this._handleViewerOpen = this.stopAllMedia.bind(this);
   }
 
   connectedCallback() {
@@ -65,6 +66,7 @@ class ValorProductMedia extends HTMLElement {
     this.xrButton = this.querySelector("[data-shopify-xr]");
     this.addEventListener("click", this._handleActivate);
     window.addEventListener("resize", this._handleLayout);
+    document.addEventListener("valor:lightbox:open", this._handleViewerOpen);
 
     this.thumbs.forEach((t) => t.addEventListener("click", this._handleThumbClick));
     this.progressButtons.forEach((button) => button.addEventListener("click", this._handleProgressClick));
@@ -295,6 +297,10 @@ class ValorProductMedia extends HTMLElement {
     }));
     const index = source.findIndex((item) => String(item.dataset.mediaId) === String(mediaId));
 
+    // Before the viewer opens, not after: a player that had the keyboard
+    // focus hands it to its control, and the viewer returns the focus there
+    // when it closes.
+    this.stopAllMedia();
     document.dispatchEvent(
       new CustomEvent("valor:lightbox:open", {
         detail: { images: images, index: index },
@@ -499,6 +505,12 @@ class ValorProductMedia extends HTMLElement {
     this.progressButtons.forEach((button) => {
       button.classList.toggle("is-color-hidden", !shouldShow(button.dataset.mediaId));
     });
+    // A video or model that the colour has just taken out of sight stops,
+    // whether or not another media takes its place: a colour can be left
+    // with no media at all.
+    this.richItems.forEach((item) => {
+      if (item.classList.contains("is-color-hidden")) this.deactivateMedia(item);
+    });
 
     // Decide the active image. On an explicit color change jump to that color's
     // first OWN image; on load keep the variant's featured image if still visible.
@@ -589,7 +601,9 @@ class ValorProductMedia extends HTMLElement {
     }
     if (control) {
       control.hidden = false;
-      if (hadFocus && !item.hidden) control.focus({ preventScroll: true });
+      // Where the item is still on screen: the layouts that show several
+      // media at once render the items that are not the active one too.
+      if (hadFocus && item.getClientRects().length > 0) control.focus({ preventScroll: true });
     }
     item.removeAttribute("data-media-live");
   }
@@ -601,6 +615,13 @@ class ValorProductMedia extends HTMLElement {
     this.richItems.forEach((item) => {
       if (item.hasAttribute("data-media-live") && item.getClientRects().length === 0) this.deactivateMedia(item);
     });
+  }
+
+  // The image viewer covers the page: a video or model left going under it
+  // could be heard but not reached. Whichever gallery opens the viewer, the
+  // players of every gallery on the page stop.
+  stopAllMedia() {
+    this.richItems.forEach((item) => this.deactivateMedia(item));
   }
 
   // Shopify's viewer controls (zoom, fullscreen) for a 3D model.
@@ -722,7 +743,8 @@ class ValorProductMedia extends HTMLElement {
   disconnectedCallback() {
     this.removeEventListener("click", this._handleActivate);
     window.removeEventListener("resize", this._handleLayout);
-    if (this.richItems) this.richItems.forEach((item) => this.deactivateMedia(item));
+    document.removeEventListener("valor:lightbox:open", this._handleViewerOpen);
+    if (this.richItems) this.stopAllMedia();
     if (this.thumbsTrack) {
       this.thumbsTrack.removeEventListener("scroll", this._handleThumbsScroll);
       window.removeEventListener("resize", this._handleResize);

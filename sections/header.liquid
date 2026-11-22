@@ -646,31 +646,37 @@
   }
 
   /* Desktop submenu: hidden by default, shown on hover/focus.
-     Padding-top creates visual gap WITHOUT breaking hover (a margin/top offset
-     would create dead space where the submenu disappears as the cursor crosses it). */
+     The gap between the link and the box is a see-through border. It is part
+     of the list, so the pointer crosses it without the submenu closing (a
+     margin or a top offset would be dead space), and it lies outside the
+     part that scrolls. The box is the list's own background, kept inside
+     the borders, with its line drawn as an inset shadow: neither moves when
+     the links scroll.
+     A list longer than the room under the header scrolls inside itself. The
+     room is measured when the list opens ("Menu panel room", the script at
+     the end of this section); the value here is for the moment before. */
   .valor-header__submenu {
     position: absolute;
     top: 100%;
     inset-inline-start: 0;
+    box-sizing: border-box;
     list-style: none;
-    padding: 0.75rem 0 0.5rem;
+    padding: 0;
     margin: 0;
     min-width: 12rem;
-    background-color: transparent;
+    max-height: var(--valor-menu-panel-room, calc(100vh - 8rem));
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    border: solid transparent;
+    border-width: 0.75rem 0 0.5rem;
+    background-color: var(--color-background);
+    background-clip: padding-box;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-foreground) 10%, transparent);
     color: var(--color-foreground);
     display: none;
     z-index: 10;
-  }
-  .valor-header__submenu::before {
-    content: '';
-    position: absolute;
-    top: 0.75rem;
-    left: 0;
-    right: 0;
-    bottom: 0.5rem;
-    background-color: var(--color-background);
-    border: 1px solid color-mix(in srgb, var(--color-foreground) 10%, transparent);
-    z-index: -1;
   }
   .valor-header__submenu li {
     display: block;
@@ -682,10 +688,19 @@
     white-space: nowrap;
     justify-content: flex-start;
   }
+  /* The list clips what lies outside it, and its links are as wide as it is:
+     their focus ring is drawn inside them. */
+  .valor-header__submenu a:focus-visible {
+    outline: 2px solid var(--color-foreground);
+    outline-offset: -2px;
+  }
   .valor-header__submenu-view-all a {
     font-weight: var(--font-body--weight-bold);
   }
-  /* A menu's third level: listed under its second-level link, set in. */
+  /* A menu's third level: listed under its second-level link, set in. The
+     text keeps the colour scheme's text colour as it is: the indent tells
+     the level, and a dimmed colour could fall under the contrast a merchant
+     chose their colours for. */
   .valor-header__submenu-sublist {
     list-style: none;
     margin: 0;
@@ -695,7 +710,6 @@
     padding-block: 0.3rem;
     padding-inline-start: 1.75rem;
     font-size: 0.9375rem;
-    color: color-mix(in srgb, var(--color-foreground) 82%, transparent);
   }
   .valor-header__submenu-view-all {
     border-bottom: 1px solid color-mix(in srgb, var(--color-foreground) 8%, transparent);
@@ -718,8 +732,15 @@
     padding-top: 0.75rem;
     z-index: 20;
   }
+  /* A panel longer than the room under the header scrolls inside itself,
+     like the plain submenu above. */
   .valor-header__mega-inner {
+    box-sizing: border-box;
     width: min(100%, 75rem);
+    max-height: var(--valor-menu-panel-room, calc(100vh - 8rem));
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
     margin: 0 auto;
     padding: 1.75rem clamp(1rem, 4vw, 3rem);
     display: grid;
@@ -2486,6 +2507,43 @@
         });
       }
     }
+  })();
+</script>
+
+<script>
+  /* Menu panel room.
+     A dropdown or a mega menu panel that is longer than the room left under
+     the header scrolls inside itself (max-height in the stylesheet above).
+     Under a header that stays at the top of the window, scrolling the page
+     could never bring the panel's end into view. The room is measured each
+     time a panel opens: what stands above the header, and whether the header
+     is at the top of the window just then, are not known to the stylesheet. */
+  (function () {
+    if (window.__valorMenuPanelRoom) return;
+    window.__valorMenuPanelRoom = true;
+    var EDGE = 16; // px left free between the panel's end and the window's
+    var LEAST = 160; // px: a panel is never made shorter than this
+
+    function measure(event) {
+      var target = event.target;
+      if (!(target instanceof Element)) return;
+      var item = target.closest('.valor-header__menu-item');
+      if (!item) return;
+      // A move inside the item: its panel is open and measured already.
+      if (event.relatedTarget instanceof Node && item.contains(event.relatedTarget)) return;
+      var panel = item.querySelector('.valor-header__submenu, .valor-header__mega-inner');
+      if (!panel || panel.getClientRects().length === 0) return;
+      var room = window.innerHeight - panel.getBoundingClientRect().top - EDGE;
+      panel.style.setProperty('--valor-menu-panel-room', Math.max(LEAST, Math.round(room)) + 'px');
+      // A panel that was left scrolled keeps its place while it is closed:
+      // opened again it starts from its first link. When the focus is on a
+      // link inside the panel, the browser has brought that link into view,
+      // and that is left alone.
+      if (!panel.contains(document.activeElement)) panel.scrollTop = 0;
+    }
+
+    document.addEventListener('mouseover', measure);
+    document.addEventListener('focusin', measure);
   })();
 </script>
 
