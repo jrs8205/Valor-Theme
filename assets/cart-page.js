@@ -1214,6 +1214,7 @@
           var stays = new Map(); // an element of the new markup -> the element of the page that stands for it
           var claimed = new Map(); // and the other way round
           var kept = new Set(); // the blocks of the page that stay
+          var moved = {}; // block id -> a block that stays, but not where it stood
           var remembered = {}; // block id -> the fields of a block that is rendered again
           // The same block in the same place: the elements around it pair
           // up, level by level, up to the cart page itself.
@@ -1247,6 +1248,11 @@
             if (!before || kept.has(before)) return;
             var same = before.getAttribute("data-cart-block-version") === block.getAttribute("data-cart-block-version");
             if (same && pairUp(block, before)) kept.add(before);
+            // The elements around it are no longer what they were (the
+            // summary moved out of the cart form, or back in): it stays the
+            // element it was, with its listeners and its state, but has to be
+            // put in its new place. Only a frame in it loads again.
+            else if (same) moved[id] = before;
             else remembered[id] = rememberBlock(before, focused);
           });
 
@@ -1288,7 +1294,15 @@
 
           Array.prototype.filter.call(this.querySelectorAll("[data-cart-block]"), outermost).forEach(function (block) {
             if (kept.has(block)) return;
-            var memory = remembered[block.getAttribute("data-cart-block")];
+            var id = block.getAttribute("data-cart-block");
+            if (moved[id]) {
+              block.replaceWith(moved[id]);
+              // Taking the element out of the page and putting it back
+              // dropped the focus it held.
+              if (focused && moved[id].contains(focused)) focused.focus({ preventScroll: true });
+              return;
+            }
+            var memory = remembered[id];
             // Before its scripts run: they find the fields as the shopper left them.
             if (memory) restoreBlock(block, memory);
             runScripts(block);

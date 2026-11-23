@@ -1688,3 +1688,37 @@ test("a deferred script in a block that is rendered again runs after the scripts
   await f.page.waitForFunction(() => window.order.length === 2);
   assert.deepEqual(await f.page.evaluate(() => window.order), ["widget with settings 3", "widget with settings 6"]);
 });
+
+test("when a cart update moves the summary out of the cart form (a block now has a form of its own), a block that stays is still the element it was", async (t) => {
+  const f = await fixture(t, {
+    drawer: false,
+    drawerScript: false,
+    blocks: (cart) => [
+      { id: "a1", app: true, html: PROBE },
+      {
+        id: "c1",
+        html: cart.item_count > 3 ? '<form action="/contact" id="Own"><input name="contact[email]" id="Owned"></form>' : "<p>No form yet</p>",
+      },
+    ],
+  });
+  const summaryInForm = () => f.page.evaluate(() => !!document.getElementById("cart").querySelector("[data-cart-summary]"));
+  assert.equal(await summaryInForm(), true, "the cart form wraps the summary");
+  await f.page.click("#Probe");
+  await f.page.evaluate(() => {
+    document.getElementById("Probe").dataset.mark = "the first one";
+  });
+  await f.page.evaluate(() => document.querySelector("valor-cart-page").changeLine(1, 4));
+  await quantityShows(f.page, 1, "4");
+  assert.equal(await summaryInForm(), false, "the summary now follows the cart form");
+  assert.equal(await f.page.evaluate(() => document.getElementById("Owned").form.id), "Own");
+  assert.equal(await f.page.locator("#Probe").getAttribute("data-mark"), "the first one", "the app block is the same element");
+  await f.page.click("#Probe");
+  assert.deepEqual(await f.page.evaluate(() => [window.probeRuns, window.probeClicks]), [1, 2], "its script did not run a second time");
+  assert.equal(await cartPage(f.page).locator(".valor-cart__block--app").count(), 1);
+  // And back: the form wraps the summary again.
+  await f.page.evaluate(() => document.querySelector("valor-cart-page").changeLine(1, 1));
+  await quantityShows(f.page, 1, "1");
+  assert.equal(await summaryInForm(), true);
+  await f.page.click("#Probe");
+  assert.deepEqual(await f.page.evaluate(() => [window.probeRuns, window.probeClicks]), [1, 3]);
+});
