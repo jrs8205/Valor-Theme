@@ -1,0 +1,212 @@
+{%- comment -%}
+  Renders one block of the Featured product section (every block type but an
+  app block, which the section renders itself).
+
+  The section has two structures (sections/featured-product.liquid). In the
+  usual one its product form wraps every block, and each block is given that
+  form. When a block puts out a form of its own, the product form holds the
+  buy buttons only: the buy buttons are given their form, the other blocks
+  none. A block that needs the form and is given none stands on its own feet:
+  the payment terms bring a product form of their own, and the variant picker
+  names the product form, as the quantity always does.
+
+  Accepts:
+    block                    {Block}   required
+    product                  {Product} required
+    current_variant          {Variant} required
+    section                  {Section} required
+    product_form_id          {String}  required, the product form's id
+    form                     {Form}    optional, the product form the block is inside
+    variant_style            {String}  the section's variant picker style
+    inline_size_guide_block  {Block}   optional, a popup block shown with the size option
+{%- endcomment -%}
+
+{%- case block.type -%}
+  {%- when 'title' -%}
+    <h2
+      class="valor-fp__title valor-heading valor-heading--{{ block.settings.heading_size }}"
+      {{ block.shopify_attributes }}
+    >
+      <a href="{{ product.url }}" class="valor-fp__title-link">{{ product.title | escape }}</a>
+    </h2>
+
+  {%- when 'vendor' -%}
+    {%- if product.vendor != blank -%}
+      <p
+        class="valor-fp__vendor valor-fp__vendor--{{ block.settings.text_style }}"
+        {{ block.shopify_attributes }}
+      >
+        {%- if block.settings.show_as_link -%}
+          <a href="{{ product.vendor | url_for_vendor }}">{{ product.vendor }}</a>
+        {%- else -%}
+          {{ product.vendor }}
+        {%- endif -%}
+      </p>
+    {%- endif -%}
+
+  {%- when 'text' -%}
+    {%- if block.settings.text != blank -%}
+      <p
+        class="valor-mp__text valor-mp__text--{{ block.settings.text_style }}"
+        {{ block.shopify_attributes }}
+      >
+        {{- block.settings.text -}}
+      </p>
+    {%- endif -%}
+
+  {%- when 'inventory' -%}
+    {%- render 'product-inventory',
+      variant: current_variant,
+      block: block,
+      section_id: section.id
+    -%}
+
+  {%- when 'sku' -%}
+    {%- render 'product-sku',
+      variant: current_variant,
+      block: block,
+      section_id: section.id,
+      class_prefix: 'valor-fp'
+    -%}
+
+  {%- when 'price' -%}
+    {%- render 'product-price',
+      variant: current_variant,
+      block: block,
+      section_id: section.id,
+      class_prefix: 'valor-fp'
+    -%}
+
+  {%- when 'payment_terms' -%}
+    {%- if form -%}
+      {%- render 'product-payment-terms',
+        variant: current_variant,
+        form: form,
+        block: block,
+        class_name: 'valor-fp__payment-terms'
+      -%}
+    {%- else -%}
+      {%- assign payment_terms_form_id = 'fp-payment-terms-'
+        | append: section.id
+        | append: '-'
+        | append: block.id
+      -%}
+      {%- render 'product-payment-terms',
+        product: product,
+        variant: current_variant,
+        block: block,
+        form_id: payment_terms_form_id,
+        class_name: 'valor-fp__payment-terms'
+      -%}
+    {%- endif -%}
+
+  {%- when 'description' -%}
+    {%- render 'product-description', product: product, block: block, class_prefix: 'valor-fp' -%}
+
+  {%- when 'custom_text' -%}
+    {%- if block.settings.text != blank -%}
+      <div class="valor-fp__custom-text" {{ block.shopify_attributes }}>
+        {{ block.settings.text }}
+      </div>
+    {%- endif -%}
+
+  {%- when 'custom_liquid' -%}
+    {%- if block.settings.custom_liquid != blank -%}
+      <div class="valor-fp__custom-liquid" {{ block.shopify_attributes }}>
+        {{ block.settings.custom_liquid }}
+      </div>
+    {%- endif -%}
+
+  {%- when 'variant_picker' -%}
+    {%- liquid
+      # Outside the product form the choices name it: they are sent with the
+      # product as before, and two sections' choices of the same name stay
+      # two groups.
+      assign picker_form_id = ''
+      unless form
+        assign picker_form_id = product_form_id
+      endunless
+    -%}
+    {%- render 'product-variant-picker',
+      product: product,
+      block: block,
+      section_id: section.id,
+      class_prefix: 'valor-fp',
+      picker_style: variant_style,
+      swatch_shape: section.settings.swatch_shape,
+      swatch_size: section.settings.swatch_size,
+      size_option_style: section.settings.size_option_style,
+      size_guide_block: inline_size_guide_block,
+      form_id: picker_form_id
+    -%}
+
+  {%- when 'quantity' -%}
+    {%- render 'product-quantity',
+      product: product,
+      variant: current_variant,
+      block: block,
+      section_id: section.id,
+      form_id: product_form_id
+    -%}
+
+  {%- when 'buy_buttons' -%}
+    {%- liquid
+      assign gift_card_recipient_enabled = false
+      if block.settings.show_gift_card_recipient and product.gift_card?
+        assign gift_card_recipient_enabled = true
+      endif
+
+      assign show_dynamic_checkout = block.settings.show_dynamic_checkout
+      if gift_card_recipient_enabled
+        assign show_dynamic_checkout = false
+      endif
+    -%}
+    <div {{ block.shopify_attributes }}>
+      {%- if gift_card_recipient_enabled -%}
+        {%- render 'product-recipient-form', product: product, form: form, section: section -%}
+      {%- endif -%}
+      <button
+        type="submit"
+        name="add"
+        class="valor-button valor-button--primary valor-fp__add"
+        data-add-button="{{ section.id }}"
+        {% unless current_variant.available %}
+          disabled
+        {% endunless %}
+      >
+        <span data-add-button-text>
+          {%- if current_variant.available -%}
+            {{ 'product.add_to_cart' | t | default: 'Add to cart' }}
+          {%- else -%}
+            {{ settings.soldout_badge_text | default: 'Sold out' }}
+          {%- endif -%}
+        </span>
+      </button>
+      {%- if show_dynamic_checkout -%}
+        {{ form | payment_button }}
+      {%- endif -%}
+    </div>
+
+  {%- when 'pickup_availability' -%}
+    {%- render 'product-pickup-availability', variant: current_variant, block: block, section: section -%}
+
+  {%- when 'rating' -%}
+    {%- render 'product-rating', product: product, block: block -%}
+
+  {%- when 'share' -%}
+    {%- render 'product-share', block: block -%}
+
+  {%- when 'collapsible_tab' -%}
+    {%- render 'product-collapsible-tab', block: block -%}
+
+  {%- when 'popup' -%}
+    {%- liquid
+      assign render_popup_block = true
+      if inline_size_guide_block != blank and block.settings.display_style == 'inline_size'
+        assign render_popup_block = false
+      endif
+    -%}
+    {%- if render_popup_block -%}
+      {%- render 'product-popup', block: block, section_id: section.id -%}
+    {%- endif -%}
+{%- endcase -%}

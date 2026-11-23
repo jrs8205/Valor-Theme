@@ -144,184 +144,106 @@
             "shareLinkCopied": {{ 'product.share_link_copied' | t | json }}
           }
         </script>
-        {%- form 'product', product, id: product_form_id, class: 'valor-fp__form', novalidate: 'novalidate' -%}
-          <input type="hidden" name="id" value="{{ current_variant.id }}" data-variant-id-input="{{ section.id }}">
-          {%- for block in section.blocks -%}
-            {%- case block.type -%}
-              {%- when '@app' -%}
+        {%- comment -%}
+          The product form wraps every block, as it did up to 2.3.0: a field
+          that an app block or a Custom Liquid block puts here (a line item
+          property, for one) is sent with the product, with or without
+          JavaScript.
+
+          A block can also put out a form of its own, which HTML does not
+          allow inside another form. The blocks' output is looked through for
+          one first. When there is one, the section takes the product page's
+          structure: the product form holds the buy buttons only, the variant
+          picker and the quantity name it, and assets/product-info.js gives
+          it a block's fields and buttons that have no form of their own.
+
+          An app block is rendered once more further down, where it is
+          shown: here its output is only read.
+        {%- endcomment -%}
+        {%- liquid
+          assign block_has_form = false
+          for block in section.blocks
+            assign block_output = ''
+            case block.type
+              when 'custom_liquid'
+                capture block_output
+                  echo block.settings.custom_liquid
+                endcapture
+              when '@app'
+                capture block_output
+                  render block
+                endcapture
+            endcase
+            assign block_output = block_output | downcase
+            if block_output contains '<form'
+              assign block_has_form = true
+              break
+            endif
+          endfor
+        -%}
+        {%- if block_has_form -%}
+          <div class="valor-fp__blocks">
+            {%- for block in section.blocks -%}
+              {%- if block.type == '@app' -%}
                 {%- render block -%}
-
-              {%- when 'title' -%}
-                <h2
-                  class="valor-fp__title valor-heading valor-heading--{{ block.settings.heading_size }}"
-                  {{ block.shopify_attributes }}
-                >
-                  <a href="{{ product.url }}" class="valor-fp__title-link">{{ product.title | escape }}</a>
-                </h2>
-
-              {%- when 'vendor' -%}
-                {%- if product.vendor != blank -%}
-                  <p
-                    class="valor-fp__vendor valor-fp__vendor--{{ block.settings.text_style }}"
-                    {{ block.shopify_attributes }}
-                  >
-                    {%- if block.settings.show_as_link -%}
-                      <a href="{{ product.vendor | url_for_vendor }}">{{ product.vendor }}</a>
-                    {%- else -%}
-                      {{ product.vendor }}
-                    {%- endif -%}
-                  </p>
-                {%- endif -%}
-
-              {%- when 'text' -%}
-                {%- if block.settings.text != blank -%}
-                  <p
-                    class="valor-mp__text valor-mp__text--{{ block.settings.text_style }}"
-                    {{ block.shopify_attributes }}
-                  >
-                    {{- block.settings.text -}}
-                  </p>
-                {%- endif -%}
-
-              {%- when 'inventory' -%}
-                {%- render 'product-inventory',
-                  variant: current_variant,
+              {%- elsif block.type == 'buy_buttons' -%}
+                {%- form 'product', product, id: product_form_id, class: 'valor-fp__form', novalidate: 'novalidate' -%}
+                  <input type="hidden" name="id" value="{{ current_variant.id }}" data-variant-id-input="{{ section.id }}">
+                  {%- render 'featured-product-block',
+                    block: block,
+                    product: product,
+                    current_variant: current_variant,
+                    section: section,
+                    product_form_id: product_form_id,
+                    form: form,
+                    variant_style: variant_style,
+                    inline_size_guide_block: inline_size_guide_block
+                  -%}
+                  {%- comment -%}
+                    Inline error target, as below: under the buy buttons here.
+                  {%- endcomment -%}
+                  <div class="valor-fp__add-error" data-cart-error role="alert" hidden></div>
+                {%- endform -%}
+              {%- else -%}
+                {%- render 'featured-product-block',
                   block: block,
-                  section_id: section.id
+                  product: product,
+                  current_variant: current_variant,
+                  section: section,
+                  product_form_id: product_form_id,
+                  variant_style: variant_style,
+                  inline_size_guide_block: inline_size_guide_block
                 -%}
-
-              {%- when 'sku' -%}
-                {%- render 'product-sku',
-                  variant: current_variant,
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+        {%- else -%}
+          {%- form 'product', product, id: product_form_id, class: 'valor-fp__form valor-fp__blocks', novalidate: 'novalidate' -%}
+            <input type="hidden" name="id" value="{{ current_variant.id }}" data-variant-id-input="{{ section.id }}">
+            {%- for block in section.blocks -%}
+              {%- if block.type == '@app' -%}
+                {%- render block -%}
+              {%- else -%}
+                {%- render 'featured-product-block',
                   block: block,
-                  section_id: section.id,
-                  class_prefix: 'valor-fp'
-                -%}
-
-              {%- when 'price' -%}
-                {%- render 'product-price',
-                  variant: current_variant,
-                  block: block,
-                  section_id: section.id,
-                  class_prefix: 'valor-fp'
-                -%}
-
-              {%- when 'payment_terms' -%}
-                {%- render 'product-payment-terms',
-                  variant: current_variant,
+                  product: product,
+                  current_variant: current_variant,
+                  section: section,
+                  product_form_id: product_form_id,
                   form: form,
-                  block: block,
-                  class_name: 'valor-fp__payment-terms'
+                  variant_style: variant_style,
+                  inline_size_guide_block: inline_size_guide_block
                 -%}
-
-              {%- when 'description' -%}
-                {%- render 'product-description', product: product, block: block, class_prefix: 'valor-fp' -%}
-
-              {%- when 'custom_text' -%}
-                {%- if block.settings.text != blank -%}
-                  <div class="valor-fp__custom-text" {{ block.shopify_attributes }}>
-                    {{ block.settings.text }}
-                  </div>
-                {%- endif -%}
-
-              {%- when 'custom_liquid' -%}
-                {%- if block.settings.custom_liquid != blank -%}
-                  <div class="valor-fp__custom-liquid" {{ block.shopify_attributes }}>
-                    {{ block.settings.custom_liquid }}
-                  </div>
-                {%- endif -%}
-
-              {%- when 'variant_picker' -%}
-                {%- render 'product-variant-picker',
-                  product: product,
-                  block: block,
-                  section_id: section.id,
-                  class_prefix: 'valor-fp',
-                  picker_style: variant_style,
-                  swatch_shape: section.settings.swatch_shape,
-                  swatch_size: section.settings.swatch_size,
-                  size_option_style: section.settings.size_option_style,
-                  size_guide_block: inline_size_guide_block
-                -%}
-
-              {%- when 'quantity' -%}
-                {%- render 'product-quantity',
-                  product: product,
-                  variant: current_variant,
-                  block: block,
-                  section_id: section.id,
-                  form_id: product_form_id
-                -%}
-
-              {%- when 'buy_buttons' -%}
-                {%- liquid
-                  assign gift_card_recipient_enabled = false
-                  if block.settings.show_gift_card_recipient and product.gift_card?
-                    assign gift_card_recipient_enabled = true
-                  endif
-
-                  assign show_dynamic_checkout = block.settings.show_dynamic_checkout
-                  if gift_card_recipient_enabled
-                    assign show_dynamic_checkout = false
-                  endif
-                -%}
-                <div {{ block.shopify_attributes }}>
-                  {%- if gift_card_recipient_enabled -%}
-                    {%- render 'product-recipient-form', product: product, form: form, section: section -%}
-                  {%- endif -%}
-                  <button
-                    type="submit"
-                    name="add"
-                    class="valor-button valor-button--primary valor-fp__add"
-                    data-add-button="{{ section.id }}"
-                    {% unless current_variant.available %}
-                      disabled
-                    {% endunless %}
-                  >
-                    <span data-add-button-text>
-                      {%- if current_variant.available -%}
-                        {{ 'product.add_to_cart' | t | default: 'Add to cart' }}
-                      {%- else -%}
-                        {{ settings.soldout_badge_text | default: 'Sold out' }}
-                      {%- endif -%}
-                    </span>
-                  </button>
-                  {%- if show_dynamic_checkout -%}
-                    {{ form | payment_button }}
-                  {%- endif -%}
-                </div>
-
-              {%- when 'pickup_availability' -%}
-                {%- render 'product-pickup-availability', variant: current_variant, block: block, section: section -%}
-
-              {%- when 'rating' -%}
-                {%- render 'product-rating', product: product, block: block -%}
-
-              {%- when 'share' -%}
-                {%- render 'product-share', block: block -%}
-
-              {%- when 'collapsible_tab' -%}
-                {%- render 'product-collapsible-tab', block: block -%}
-
-              {%- when 'popup' -%}
-                {%- liquid
-                  assign render_popup_block = true
-                  if inline_size_guide_block != blank and block.settings.display_style == 'inline_size'
-                    assign render_popup_block = false
-                  endif
-                -%}
-                {%- if render_popup_block -%}
-                  {%- render 'product-popup', block: block, section_id: section.id -%}
-                {%- endif -%}
-            {%- endcase -%}
-          {%- endfor -%}
-          {%- comment -%}
-            Inline error target — same convention as the main product
-            page. cart-drawer.js fills this in if /cart/add.js rejects
-            (out of stock, sold out, etc.).
-          {%- endcomment -%}
-          <div class="valor-fp__add-error" data-cart-error role="alert" hidden></div>
-        {%- endform -%}
+              {%- endif -%}
+            {%- endfor -%}
+            {%- comment -%}
+              Inline error target — same convention as the main product
+              page. cart-drawer.js fills this in if /cart/add.js rejects
+              (out of stock, sold out, etc.).
+            {%- endcomment -%}
+            <div class="valor-fp__add-error" data-cart-error role="alert" hidden></div>
+          {%- endform -%}
+        {%- endif -%}
       </product-info>
     {%- else -%}
       <div class="valor-fp__media">
@@ -414,7 +336,10 @@
     display: flex;
     flex-direction: column;
   }
-  .valor-fp__form {
+  /* The column of blocks: the product form itself, or, when a block has a
+     form of its own, a plain element with the product form among the blocks
+     (around the buy buttons only). */
+  .valor-fp__blocks {
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
@@ -862,11 +787,11 @@
   }
   /* Shopify renders dynamic checkout buttons inside .shopify-payment-button.
      Force them to match Add to cart in size (Shopify defaults to a smaller pill). */
-  .valor-fp__form .shopify-payment-button {
+  .valor-fp__blocks .shopify-payment-button {
     width: 100%;
     margin-top: 0.625rem;
   }
-  .valor-fp__form .shopify-payment-button__button {
+  .valor-fp__blocks .shopify-payment-button__button {
     width: 100% !important;
     min-height: 52px !important;
     padding: 1rem 1.5rem !important;
@@ -877,15 +802,15 @@
   }
   /* Unbranded "Buy it now" (shown when no express wallet applies) uses the
      theme's primary button colors; Shopify's default blue fails text contrast. */
-  .valor-fp__form .shopify-payment-button__button--unbranded {
+  .valor-fp__blocks .shopify-payment-button__button--unbranded {
     background-color: var(--color-button-bg, var(--color-foreground)) !important;
     color: var(--color-button-text, var(--color-background)) !important;
   }
-  .valor-fp__form .shopify-payment-button__button--unbranded:hover:not([disabled]) {
+  .valor-fp__blocks .shopify-payment-button__button--unbranded:hover:not([disabled]) {
     background-color: var(--color-button-hover-bg, var(--color-button-bg, var(--color-foreground))) !important;
     color: var(--color-button-hover-text, var(--color-button-text, var(--color-background))) !important;
   }
-  .valor-fp__form .shopify-payment-button__more-options {
+  .valor-fp__blocks .shopify-payment-button__more-options {
     margin-top: 0.5rem;
     font-size: 0.8125rem;
   }

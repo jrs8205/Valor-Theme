@@ -22,6 +22,10 @@
     swatch_size        {Number} optional, pixel size
     size_option_style  {String} optional override, 'default' or 'minimal'
     size_guide_block   {Block} optional popup block rendered inline for size options
+    form_id            {String} optional, the product form the choices name when
+                       the picker stands outside it (Featured product section):
+                       they are sent with it, and choices of the same name in
+                       another section stay a group of their own
 {%- endcomment -%}
 
 {%- unless product.has_only_default_variant -%}
@@ -289,6 +293,9 @@
                 type="radio"
                 id="{{ input_id }}"
                 name="options[{{ option.name | escape }}]"
+                {% if form_id != blank %}
+                  form="{{ form_id }}"
+                {% endif %}
                 value="{{ value | escape }}"
                 class="{{ prefix }}__option-input"
                 {% if is_selected %}

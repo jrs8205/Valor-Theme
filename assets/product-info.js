@@ -134,6 +134,7 @@ class ValorProductInfo extends HTMLElement {
     this._bindShare();
     this._bindPopups();
     this._bindStickyAddToCart();
+    this._bindBlockFields();
 
     // Initial state
     if (this.optionInputs.length || this.optionSelects.length) {
@@ -219,6 +220,40 @@ class ValorProductInfo extends HTMLElement {
      with updated once it has the fresh cart state. */
   _bindCartEvents() {
     document.addEventListener("valor:cart:updated", this._handleCartEvent);
+  }
+
+  /* Featured product section only. Its product form wraps every block, so a
+     named field that an app block or a Custom Liquid block puts there (a
+     line item property, for one) is sent with the product. When a block has
+     a form of its own, the product form holds the buy buttons only
+     (sections/featured-product.liquid): a named field or a button of a block
+     that then belongs to no form is given to the product form here. One
+     inside a block's own form, or one that already names a form, is left
+     alone. The product page's form has always held the buy buttons only,
+     and its blocks are left as they are. */
+  _adoptBlockFields() {
+    if (this.classPrefix !== "valor-fp") return;
+    const form = this.variantIdInput && this.variantIdInput.form;
+    // The form's id attribute: form.id is its field named "id".
+    const formId = form && form.getAttribute("id");
+    if (!formId) return;
+    const controls = ':is(input, select, textarea)[name], button, input:is([type="submit"], [type="image"])';
+    this.querySelectorAll(
+      ".valor-fp__custom-liquid :is(" + controls + "), .shopify-app-block :is(" + controls + ")",
+    ).forEach(function (control) {
+      if (!control.form && !control.hasAttribute("form")) control.setAttribute("form", formId);
+    });
+  }
+
+  _bindBlockFields() {
+    this._adoptBlockFields();
+    // Before the product form is sent: a field or a button that a block's
+    // script added since the page was rendered goes with it too.
+    this.addEventListener("click", (event) => {
+      const target = event.target;
+      if (!target.closest) return;
+      if (target.closest('[type="submit"], .valor-fp__custom-liquid, .shopify-app-block')) this._adoptBlockFields();
+    });
   }
 
   _bindStickyAddToCart() {
