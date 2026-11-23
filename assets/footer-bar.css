@@ -55,14 +55,42 @@
 
    Only lines that meet are merged: a Footer with a top margin
    (.valor-footer--margin-top, sections/footer.liquid) stands apart from the
-   bar above it and keeps its own line. A bar has no margins. */
+   bar above it and keeps its own line. A bar has no margins.
+
+   The lines also meet across bars that are not drawn on this device: such a
+   bar takes no room, so the sections on either side of it touch. The bar
+   whose line stays is the one drawn last above, not the neighbour in the
+   markup. A selector cannot say "every section in between", so up to three
+   bars that are not drawn are looked past, one after another. */
 @media (min-width: 750px) {
-  .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-desktop))
+  :is(
+      .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-desktop)),
+      .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-desktop))
+        + .shopify-section:has(.valor-footer-bar--no-desktop),
+      .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-desktop))
+        + .shopify-section:has(.valor-footer-bar--no-desktop)
+        + .shopify-section:has(.valor-footer-bar--no-desktop),
+      .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-desktop))
+        + .shopify-section:has(.valor-footer-bar--no-desktop)
+        + .shopify-section:has(.valor-footer-bar--no-desktop)
+        + .shopify-section:has(.valor-footer-bar--no-desktop)
+    )
     + .shopify-section
     .valor-footer:not(.valor-footer--margin-top) {
     background-image: none;
   }
-  .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-desktop))
+  :is(
+      .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-desktop)),
+      .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-desktop))
+        + .shopify-section:has(.valor-footer-bar--no-desktop),
+      .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-desktop))
+        + .shopify-section:has(.valor-footer-bar--no-desktop)
+        + .shopify-section:has(.valor-footer-bar--no-desktop),
+      .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-desktop))
+        + .shopify-section:has(.valor-footer-bar--no-desktop)
+        + .shopify-section:has(.valor-footer-bar--no-desktop)
+        + .shopify-section:has(.valor-footer-bar--no-desktop)
+    )
     + .shopify-section
     .valor-footer-bar--line-above
     .valor-footer-bar__inner {
@@ -70,12 +98,34 @@
   }
 }
 @media not all and (min-width: 750px) {
-  .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-phone))
+  :is(
+      .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-phone)),
+      .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-phone))
+        + .shopify-section:has(.valor-footer-bar--no-phone),
+      .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-phone))
+        + .shopify-section:has(.valor-footer-bar--no-phone)
+        + .shopify-section:has(.valor-footer-bar--no-phone),
+      .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-phone))
+        + .shopify-section:has(.valor-footer-bar--no-phone)
+        + .shopify-section:has(.valor-footer-bar--no-phone)
+        + .shopify-section:has(.valor-footer-bar--no-phone)
+    )
     + .shopify-section
     .valor-footer:not(.valor-footer--margin-top) {
     background-image: none;
   }
-  .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-phone))
+  :is(
+      .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-phone)),
+      .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-phone))
+        + .shopify-section:has(.valor-footer-bar--no-phone),
+      .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-phone))
+        + .shopify-section:has(.valor-footer-bar--no-phone)
+        + .shopify-section:has(.valor-footer-bar--no-phone),
+      .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-phone))
+        + .shopify-section:has(.valor-footer-bar--no-phone)
+        + .shopify-section:has(.valor-footer-bar--no-phone)
+        + .shopify-section:has(.valor-footer-bar--no-phone)
+    )
     + .shopify-section
     .valor-footer-bar--line-above
     .valor-footer-bar__inner {

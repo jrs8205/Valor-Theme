@@ -2553,12 +2553,14 @@
     if (window.__valorMenuPanelRoom) return;
     window.__valorMenuPanelRoom = true;
     var EDGE = 16; // px left free between a panel and the window's edges
-    var LEAST = 160; // px: a panel is never made shorter than this
     var PANELS = '.valor-header__submenu, .valor-header__mega-inner';
 
+    // The room that is really left, however little: a panel given more than
+    // that would end below the window, and under a header that stays at the
+    // top its last links could not be reached at all.
     function fitHeight(panel) {
       var room = window.innerHeight - panel.getBoundingClientRect().top - EDGE;
-      panel.style.setProperty('--valor-menu-panel-room', Math.max(LEAST, Math.round(room)) + 'px');
+      panel.style.setProperty('--valor-menu-panel-room', Math.max(0, Math.floor(room)) + 'px');
     }
 
     // A dropdown only: the mega menu panel spans the header.

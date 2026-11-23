@@ -194,12 +194,35 @@
       return this.dataset.state;
     }
 
-    // The one place the state changes.
+    // Whether a list of suggestions is on screen to be used: after an answer,
+    // and also while a newer answer loads over the list of the term before
+    // (which stays on screen, and whose links can be clicked). The first
+    // search, with only its spinner to show, has no list yet.
+    listShown() {
+      const state = this.state;
+      return state === "results" || state === "empty" || (state === "loading" && this.results.childElementCount > 0);
+    }
+
+    // The one place the state changes. What the field tells a screen reader,
+    // and whether the arrow keys walk the options (onKeydown), both follow
+    // from the list being on screen.
     enter(state) {
       this.dataset.state = state;
-      this.input.setAttribute("aria-expanded", state === "results" || state === "empty" ? "true" : "false");
       this.toggleAttribute("data-has-results", this.results.childElementCount > 0);
+      this.input.setAttribute("aria-expanded", this.listShown() ? "true" : "false");
       if (state !== "results") this.cursor.clear();
+    }
+
+    // The "search for" option submits the form with what the field holds, so
+    // that is the term it names, whatever term its list was made for: while
+    // the shopper types on, while a newer answer loads, and when a list the
+    // panel still holds is opened again.
+    nameTerm() {
+      const term = this.term;
+      if (!term) return;
+      this.results.querySelectorAll("[data-suggestion-term]").forEach(function (shown) {
+        shown.textContent = term;
+      });
     }
 
     announce(text) {
@@ -217,6 +240,7 @@
         this.close();
         return;
       }
+      this.nameTerm();
       this.typingTimer = window.setTimeout(this.search.bind(this), TYPING_PAUSE_MS);
     }
 
@@ -224,6 +248,7 @@
       if (!this.term || this.state !== "idle") return;
       // The results for this very term are still in the panel: show them.
       if (this.term === this.shownTerm && this.results.childElementCount > 0) {
+        this.nameTerm();
         this.enter(this.resultCount() > 0 ? "results" : "empty");
       } else {
         this.search();
@@ -244,7 +269,7 @@
 
     onKeydown(event) {
       if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-        if (this.state !== "results" && this.state !== "empty") return;
+        if (!this.listShown()) return;
         event.preventDefault();
         this.cursor.move(event.key === "ArrowDown" ? 1 : -1);
         return;
@@ -294,11 +319,8 @@
       }
       this.settleEvent("fail", new DOMException("A newer search replaced this one", "AbortError"));
       // The results of the term before stay on screen until the answer
-      // comes, and their "search for" option submits the form with what the
-      // field holds now: it names this term from here on, not the old one.
-      this.results.querySelectorAll("[data-suggestion-term]").forEach(function (shown) {
-        shown.textContent = term;
-      });
+      // comes; their "search for" option names this term from here on.
+      this.nameTerm();
       this.searchEvent = this.startEvent(term);
       this.enter("loading");
       this.announce(this.dataset.loadingText || "");
@@ -322,8 +344,11 @@
     }
 
     show(term, markup) {
+      // An option chosen in the list that goes is chosen no more.
+      this.cursor.clear();
       this.results.innerHTML = markup;
       this.claimIds();
+      this.nameTerm();
       this.shownTerm = term;
       const count = this.resultCount();
       const summary = this.results.querySelector("[data-suggestion-summary]");

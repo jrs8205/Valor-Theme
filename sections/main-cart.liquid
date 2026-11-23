@@ -167,37 +167,84 @@
 
     {%- else -%}
       {%- comment -%}
-        The cart form holds the lines and nothing else. The summary follows
-        it, outside the form: a block there (an app block, a Custom Liquid
-        block) can have a form of its own, which HTML does not allow inside
-        another form. What belongs to the cart form from out there names it
-        with form="cart": the note and the Check out button, and
-        assets/cart-page.js does the same for a block's named fields that
-        have no form of their own.
+        The cart form wraps the lines and the summary, as it did up to
+        2.3.0: a field or a button that an app block or a Custom Liquid block
+        puts in the summary (a cart attribute, for one) is the cart form's,
+        with or without JavaScript.
+
+        A block can also put out a form of its own, which HTML does not
+        allow inside another form. The blocks' output is looked through for
+        one first. When there is one, the cart form holds the lines only and
+        ends before the summary. What belongs to the cart form from out
+        there names it with form="cart": the note and the Check out button
+        always do, and assets/cart-page.js does the same for a block's
+        fields and buttons that have no form of their own.
+
+        An app block is rendered once more further down, where it is shown:
+        here its output is only read.
       {%- endcomment -%}
-      <div class="valor-cart__layout">
+      {%- liquid
+        assign summary_has_form = false
+        for block in section.blocks
+          assign block_output = ''
+          case block.type
+            when 'custom_liquid'
+              capture block_output
+                echo block.settings.custom_liquid
+              endcapture
+            when '@app'
+              capture block_output
+                render block
+              endcapture
+          endcase
+          assign block_output = block_output | downcase
+          if block_output contains '<form'
+            assign summary_has_form = true
+            break
+          endif
+        endfor
+      -%}
+      {%- unless summary_has_form -%}
         <form
           action="{{ routes.cart_url }}"
           method="post"
           id="cart"
-          class="valor-cart__form valor-cart__items-column"
+          class="valor-cart__form"
           data-cart-form
-          data-cart-items-wrapper
           novalidate
         >
-          <valor-cart-items class="valor-cart-items">
-            <ul class="valor-cart-items__list" role="list">
-              {%- for item in cart.items -%}
-                {%- render 'cart-line-item',
-                  item: item,
-                  line_index: forloop.index,
-                  section_id: section.id,
-                  show_vendor: show_vendor
-                -%}
-              {%- endfor -%}
-            </ul>
-          </valor-cart-items>
-        </form>
+      {%- endunless -%}
+      <div class="valor-cart__layout">
+        {%- if summary_has_form -%}
+          <form
+            action="{{ routes.cart_url }}"
+            method="post"
+            id="cart"
+            class="valor-cart__form valor-cart__items-column"
+            data-cart-form
+            data-cart-items-wrapper
+            novalidate
+          >
+        {%- else -%}
+          <div class="valor-cart__items-column" data-cart-items-wrapper>
+        {%- endif -%}
+        <valor-cart-items class="valor-cart-items">
+          <ul class="valor-cart-items__list" role="list">
+            {%- for item in cart.items -%}
+              {%- render 'cart-line-item',
+                item: item,
+                line_index: forloop.index,
+                section_id: section.id,
+                show_vendor: show_vendor
+              -%}
+            {%- endfor -%}
+          </ul>
+        </valor-cart-items>
+        {%- if summary_has_form -%}
+          </form>
+        {%- else -%}
+          </div>
+        {%- endif -%}
 
         <aside
           class="valor-cart__summary"
@@ -265,7 +312,17 @@
                 {%- for block in section.blocks -%}
                   {%- case block.type -%}
                     {%- when '@app' -%}
-                      <div class="valor-cart__block valor-cart__block--app" {{ block.shopify_attributes }}>
+                      {%- comment -%}
+                        An app block stays in place through a cart update
+                        (assets/cart-page.js finds it by its id): its markup
+                        is the app's to update, as in Shopify's reference
+                        theme.
+                      {%- endcomment -%}
+                      <div
+                        class="valor-cart__block valor-cart__block--app"
+                        data-cart-block="{{ block.id }}"
+                        {{ block.shopify_attributes }}
+                      >
                         {%- render block -%}
                       </div>
 
@@ -501,6 +558,9 @@
           </div>
         </aside>
       </div>
+      {%- unless summary_has_form -%}
+        </form>
+      {%- endunless -%}
     {%- endif -%}
   </div>
 </valor-cart-page>

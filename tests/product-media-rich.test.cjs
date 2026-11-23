@@ -1483,3 +1483,67 @@ for (const width of [390, 1200]) {
     assert.equal(await target(), "101");
   });
 }
+
+// --- Review round 8 ---------------------------------------------------------------
+
+const xrTarget = (page) => page.locator("[data-shopify-xr]").getAttribute("data-shopify-model3d-id");
+const IMAGE_AND_MODELS = [{ type: "image" }, { type: "model" }, { type: "model" }];
+const gridControl = (index) => `.valor-product-media__desktop-grid [data-media-index="${index}"] [data-media-activate]`;
+const noneLive = (page) => page.waitForFunction(() => document.querySelectorAll("[data-media-live]").length === 0);
+
+test("stacked layout: the AR button lets go of a model that a narrower window takes out of sight", async (t) => {
+  const page = await open(t, { items: IMAGE_AND_MODELS, layout: "stacked" }, { width: 1200 });
+  await page.click(gridControl(2));
+  assert.equal(await xrTarget(page), "102", "the model the shopper opened in the grid");
+  await page.setViewportSize({ width: 800, height: 900 });
+  await noneLive(page);
+  assert.equal((await state(page)).active, 0, "the one-at-a-time view shows the image");
+  assert.equal(await xrTarget(page), "101", "no model in view: the product's first model");
+});
+
+test("stacked layout: a model that a layer stopped and a narrower window then took out of sight is let go of too", async (t) => {
+  const page = await open(t, { items: IMAGE_AND_MODELS, layout: "stacked" }, { width: 1200 });
+  await page.click(gridControl(2));
+  await page.evaluate(() => document.dispatchEvent(new CustomEvent("valor:overlay:open", { detail: { overlay: "test" } })));
+  await noneLive(page);
+  assert.equal(await xrTarget(page), "102", "stopped, and still in view in the grid");
+  await page.setViewportSize({ width: 800, height: 900 });
+  await page.waitForFunction(
+    () => document.querySelector("[data-shopify-xr]").getAttribute("data-shopify-model3d-id") === "101",
+  );
+});
+
+test("stacked layout: the AR button keeps the model the shopper was on when a wider window shows it in the grid", async (t) => {
+  const page = await open(t, { items: IMAGE_AND_MODELS, layout: "stacked" }, { width: 800 });
+  await page.click(thumb(2));
+  await page.click(poster(2));
+  assert.equal(await xrTarget(page), "102");
+  await page.setViewportSize({ width: 1200, height: 900 });
+  await noneLive(page);
+  assert.equal(await xrTarget(page), "102", "it is in view in the grid");
+});
+
+test("stacked layout: the AR button lets go of a model in the grid that a colour change hides", async (t) => {
+  const page = await open(
+    t,
+    {
+      items: [
+        { type: "image", alt: "Black front" },
+        { type: "model", alt: "Black chair" },
+        { type: "model", alt: "Black stool" },
+        { type: "image", alt: "Red front" },
+      ],
+      layout: "stacked",
+      colorGrouping: true,
+      colors: ["Black", "Red"],
+    },
+    { width: 1200 },
+  );
+  await colourHidden(page, 1);
+  await settle(page);
+  await page.click(gridControl(2));
+  assert.equal(await xrTarget(page), "102");
+  await page.check('input[value="Red"]');
+  await colourHidden(page, 3);
+  assert.equal(await xrTarget(page), "101", "no model in view: the product's first model");
+});

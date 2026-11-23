@@ -703,3 +703,38 @@ test("the two assets from Shopify's own CDN keep their addresses, without the pr
     /import \* as StandardEvents from '\/\/cdn\.shopify\.com\/storefront\/standard-events\.js';/,
   );
 });
+
+// --- Review round 8: a window with less room than a panel was once given at least ---
+
+for (const [kind, selector, last, perGroup] of [
+  ["dropdown", ".valor-header__submenu", "#g3l4", 5],
+  ["mega menu", ".valor-header__mega-inner", "#g3l29", 30],
+]) {
+  test(`a ${kind} in a window 150px high, under a header pinned to its top, ends inside the window, and its last link can be reached`, async (t) => {
+    const LOW = 150;
+    const page = await open(t, menuPage({ kind: kind === "dropdown" ? "dropdown" : "mega", perGroup }), 1100, LOW);
+    await page.evaluate(() => window.scrollTo(0, 700));
+    if (kind === "dropdown") await page.hover("#top");
+    else await page.locator("#top").focus();
+    const panel = page.locator(selector);
+    assert.equal(await panel.isVisible(), true);
+    const box = await panel.boundingBox();
+    assert.ok(box.y + box.height <= LOW, `the panel ends at ${box.y + box.height}px in a window ${LOW}px high`);
+    assert.ok(box.height >= 30, `and has the room that is left (${box.height}px)`);
+    await page.mouse.move(box.x + 60, box.y + box.height - 8, { steps: 8 });
+    assert.equal(await panel.isVisible(), true);
+    await page.mouse.wheel(0, 6000);
+    await atItsEnd(page, selector);
+    const shown = await page.locator(last).boundingBox();
+    const middle = shown.y + shown.height / 2;
+    assert.ok(middle >= box.y && middle <= LOW, `the last link's middle is at ${middle}px`);
+    assert.equal(
+      await page.evaluate(
+        ({ x, y, last }) => document.elementFromPoint(x, y) === document.querySelector(last),
+        { x: shown.x + shown.width / 2, y: middle, last },
+      ),
+      true,
+      "and the pointer finds it there",
+    );
+  });
+}

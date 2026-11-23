@@ -640,6 +640,23 @@ class ValorProductMedia extends HTMLElement {
     this.richItems.forEach((item) => {
       if (item.hasAttribute("data-media-live") && item.getClientRects().length === 0) this.deactivateMedia(item);
     });
+    this.releaseXrTarget();
+  }
+
+  // The AR button follows a model the shopper opened in the grid, which need
+  // not be the active media. When the layout no longer renders that model
+  // (whether it was still going or a layer had stopped it), the button goes
+  // back to the media the gallery shows now: its model, or the product's
+  // first model.
+  releaseXrTarget() {
+    if (!this.xrButton) return;
+    const target = String(this.xrButton.getAttribute("data-shopify-model3d-id"));
+    const inView = this.mainItems
+      .concat(this.richItems)
+      .some((item) => String(item.dataset.mediaId) === target && item.getClientRects().length > 0);
+    if (inView) return;
+    const active = this.mainItems[this.getActiveIndex()];
+    this.updateXrTarget(active ? active.dataset.mediaId : null);
   }
 
   // A layer that covers the page: a video or model left going under it could

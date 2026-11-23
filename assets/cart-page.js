@@ -500,15 +500,161 @@
 
   /* Runs the scripts inside markup that was set as HTML, which the browser
      does not run by itself: each is replaced by a script element made here,
-     with the same attributes and text. */
+     with the same attributes and text.
+
+     They run in the order a page load runs them. A script that is fetched
+     (src, not marked async) is waited for before the next one runs, so a
+     script can use the library that the script before it brings; one that
+     fails to load does not hold the rest. Deferred scripts (defer with src,
+     and modules) come after the others, in their own order. What is not a
+     script to run (JSON, a template) is left as it is. */
+  var RUNNABLE_SCRIPT = /^(?:|module|(?:text|application)\/(?:x-)?(?:java|ecma)script)$/i;
+
   function runScripts(root) {
-    root.querySelectorAll("script").forEach(function (inert) {
+    var isModule = function (script) {
+      return (script.getAttribute("type") || "").trim().toLowerCase() === "module";
+    };
+    var isDeferred = function (script) {
+      if (script.hasAttribute("async")) return false;
+      return isModule(script) || (script.hasAttribute("defer") && script.hasAttribute("src"));
+    };
+    var scripts = Array.prototype.filter.call(root.querySelectorAll("script"), function (script) {
+      return RUNNABLE_SCRIPT.test((script.getAttribute("type") || "").trim());
+    });
+    var waiting = scripts
+      .filter(function (script) {
+        return !isDeferred(script);
+      })
+      .concat(scripts.filter(isDeferred));
+
+    (function next() {
+      var inert = waiting.shift();
+      if (!inert) return;
+      // Its markup was rendered again in the meantime: not this one's turn any more.
+      if (!inert.isConnected) return next();
       var script = document.createElement("script");
       Array.prototype.forEach.call(inert.attributes, function (attribute) {
         script.setAttribute(attribute.name, attribute.value);
       });
       script.textContent = inert.textContent;
+      // A script the browser will fetch and run tells when it is done, either
+      // way. One it will not run (nomodule) tells nothing, and is not waited for.
+      var fetched = script.hasAttribute("src") && !script.hasAttribute("async") && !script.hasAttribute("nomodule");
+      if (fetched) {
+        script.addEventListener("load", next, { once: true });
+        script.addEventListener("error", next, { once: true });
+      }
       inert.replaceWith(script);
+      if (!fetched) next();
+    })();
+  }
+
+  /* ----- A block of the summary that is rendered again -----
+     Its fields are new elements. What the shopper had put in the old ones is
+     carried over to the fields that are still there. */
+
+  /* The fields of a block the shopper fills in, each with a key that finds
+     the same field in the block's next rendering: what it is, its name (or
+     id), for a choice its value, and its place among the fields that share
+     all of that. A hidden field is its script's to fill, and that script
+     runs again. */
+  function blockFields(block) {
+    var seen = {};
+    var fields = [];
+    block.querySelectorAll("input, select, textarea").forEach(function (field) {
+      var type = field.type;
+      if (/^(?:hidden|file|submit|image|button|reset)$/.test(type)) return;
+      var name = field.getAttribute("name") || field.id;
+      if (!name) return;
+      var key = field.localName + "/" + type + "/" + name;
+      if (type === "checkbox" || type === "radio") key += "/" + field.value;
+      seen[key] = (seen[key] || 0) + 1;
+      fields.push({ field: field, key: key + "/" + seen[key] });
+    });
+    return fields;
+  }
+
+  /* given: what the field's markup made of it. now: what it holds. */
+  function fieldState(field) {
+    if (field.localName === "select") {
+      var chosen = [];
+      var given = [];
+      Array.prototype.forEach.call(field.options, function (option) {
+        if (option.selected) chosen.push(option.value);
+        if (option.defaultSelected) given.push(option.value);
+      });
+      // A list that marks no option shows its first one.
+      if (!given.length && !field.multiple && field.options.length) given.push(field.options[0].value);
+      return { given: given.join("\n"), now: chosen.join("\n"), chosen: chosen };
+    }
+    if (field.type === "checkbox" || field.type === "radio") {
+      return { given: String(field.defaultChecked), now: String(field.checked), checked: field.checked };
+    }
+    return { given: field.defaultValue, now: field.value };
+  }
+
+  function rememberBlock(block, focused) {
+    var memory = { fields: {}, focusKey: null, focusId: null, selection: null };
+    blockFields(block).forEach(function (entry) {
+      memory.fields[entry.key] = fieldState(entry.field);
+      if (entry.field === focused) memory.focusKey = entry.key;
+    });
+    if (focused && block.contains(focused)) {
+      memory.focusId = focused.id || null;
+      try {
+        if (typeof focused.selectionStart === "number") {
+          memory.selection = [focused.selectionStart, focused.selectionEnd, focused.selectionDirection];
+        }
+      } catch (error) {
+        // A field of a kind that has no selection.
+      }
+    }
+    return memory;
+  }
+
+  /* A field keeps what the shopper made of it when its markup is what it
+     was. When the cart update changed the field's own markup, the new markup
+     stands: the field says something else now. */
+  function restoreBlock(block, memory) {
+    var toFocus = null;
+    blockFields(block).forEach(function (entry) {
+      var field = entry.field;
+      var before = memory.fields[entry.key];
+      if (memory.focusKey === entry.key) toFocus = field;
+      if (!before || before.now === before.given) return;
+      if (fieldState(field).given !== before.given) return;
+      if (field.localName === "select") {
+        Array.prototype.forEach.call(field.options, function (option) {
+          option.selected = before.chosen.indexOf(option.value) !== -1;
+        });
+      } else if (field.type === "checkbox" || field.type === "radio") {
+        field.checked = before.checked;
+      } else {
+        field.value = before.now;
+      }
+    });
+    if (!toFocus && memory.focusId) {
+      var byId = document.getElementById(memory.focusId);
+      if (byId && block.contains(byId)) toFocus = byId;
+    }
+    if (!toFocus) return;
+    toFocus.focus({ preventScroll: true });
+    if (memory.selection) {
+      try {
+        toFocus.setSelectionRange(memory.selection[0], memory.selection[1], memory.selection[2] || "none");
+      } catch (error) {
+        // As above.
+      }
+    }
+  }
+
+  /* Makes onPage's attributes those of incoming. */
+  function takeAttributes(onPage, incoming) {
+    Array.prototype.slice.call(onPage.attributes).forEach(function (attribute) {
+      if (!incoming.hasAttribute(attribute.name)) onPage.removeAttribute(attribute.name);
+    });
+    Array.prototype.forEach.call(incoming.attributes, function (attribute) {
+      if (onPage.getAttribute(attribute.name) !== attribute.value) onPage.setAttribute(attribute.name, attribute.value);
     });
   }
 
@@ -557,18 +703,20 @@
           }
         }
 
-        /* Until 2.4.0 the cart form wrapped the summary, so a named field
-           that an app block or a Custom Liquid block put there was sent with
-           the cart (a cart attribute, for one). The form now ends before the
-           summary, so that a block can hold a form of its own; a field that
-           belongs to no form is given to the cart form here, as before. A
-           field inside a block's own form, or one that already names a form,
-           is left alone. */
+        /* The cart form wraps the summary, so a named field or a submit
+           button that an app block or a Custom Liquid block puts there goes
+           with the cart (a cart attribute, for one). When a block has a form
+           of its own, the cart form ends before the summary instead
+           (sections/main-cart.liquid): HTML allows no form inside a form.
+           A named field or a button that then belongs to no form is given to
+           the cart form here. One inside a block's own form, or one that
+           already names a form, is left alone. */
         adoptBlockFields() {
+          var controls = ':is(input, select, textarea)[name], button, input:is([type="submit"], [type="image"])';
           this.querySelectorAll(
-            ".valor-cart__block--app :is(input, select, textarea)[name], .valor-cart__block--custom-liquid :is(input, select, textarea)[name]",
-          ).forEach(function (field) {
-            if (!field.form && !field.hasAttribute("form")) field.setAttribute("form", "cart");
+            ".valor-cart__block--app :is(" + controls + "), .valor-cart__block--custom-liquid :is(" + controls + ")",
+          ).forEach(function (control) {
+            if (!control.form && !control.hasAttribute("form")) control.setAttribute("form", "cart");
           });
         }
 
@@ -614,9 +762,12 @@
              a non-form wrapper because the cart checkout form already wraps
              the page layout; nested forms are invalid HTML. */
           this.addEventListener("click", function (event) {
-            // Before the cart form is sent: a field that a block's script
-            // added since the page was rendered goes with it too.
-            if (event.target.closest("[data-cart-checkout]")) self.adoptBlockFields();
+            // Before the cart form is sent: a field or a button that a
+            // block's script added since the page was rendered goes with it
+            // too. A click in a block may be on such a button.
+            if (event.target.closest("[data-cart-checkout], .valor-cart__block--app, .valor-cart__block--custom-liquid")) {
+              self.adoptBlockFields();
+            }
 
             var discountApply = event.target.closest("[data-discount-apply]");
             if (discountApply) {
@@ -1038,33 +1189,109 @@
           if (typeof this._renderedGeneration === "number" && gen < this._renderedGeneration) return true;
           this._renderedGeneration = gen;
 
-          // Custom Liquid blocks (data-cart-block, with a fingerprint of the
-          // block's output in data-cart-block-version). A block whose output
-          // is what it was stays as the very element the page has, with its
-          // listeners, its state and what the shopper typed in it. A block
-          // whose output changed with the cart is replaced, like the rest,
-          // and its scripts run again: markup set as HTML runs none.
+          // The summary's blocks (data-cart-block). An app block stays as it
+          // is: its markup is the app's to update, as in Shopify's reference
+          // theme. A Custom Liquid block carries a fingerprint of its output
+          // (data-cart-block-version) and stays while that is what it was.
+          //
+          // A block that stays is never taken out of the page: a frame in it
+          // would load again, and a script's state in it would be lost. So
+          // the elements around it stay too, and what lies between them is
+          // replaced. Everything else is replaced as a whole. A Custom Liquid
+          // block whose output changed with the cart is replaced like the
+          // rest: its fields keep what the shopper put in them, and its
+          // scripts run again (markup set as HTML runs none).
+          var self = this;
+          var focused = document.activeElement;
+          var outermost = function (block) {
+            return !block.parentNode.closest("[data-cart-block]");
+          };
           var standing = {};
-          this.querySelectorAll("[data-cart-block]").forEach(function (block) {
+          Array.prototype.filter.call(this.querySelectorAll("[data-cart-block]"), outermost).forEach(function (block) {
             standing[block.getAttribute("data-cart-block")] = block;
           });
-          var focused = document.activeElement;
 
-          this.innerHTML = fresh.innerHTML;
-
-          this.querySelectorAll("[data-cart-block]").forEach(function (block) {
-            var before = standing[block.getAttribute("data-cart-block")];
-            var same =
-              before &&
-              before.getAttribute("data-cart-block-version") === block.getAttribute("data-cart-block-version");
-            if (same) {
-              block.replaceWith(before);
-              // Taking the element out of the page and putting it back
-              // dropped the focus it held.
-              if (focused && before.contains(focused)) focused.focus({ preventScroll: true });
-            } else {
-              runScripts(block);
+          var stays = new Map(); // an element of the new markup -> the element of the page that stands for it
+          var claimed = new Map(); // and the other way round
+          var kept = new Set(); // the blocks of the page that stay
+          var remembered = {}; // block id -> the fields of a block that is rendered again
+          // The same block in the same place: the elements around it pair
+          // up, level by level, up to the cart page itself.
+          var pairUp = function (block, before) {
+            var chain = [[block, before]];
+            var incoming = block.parentNode;
+            var onPage = before.parentNode;
+            while (onPage !== self && incoming !== fresh) {
+              if (!onPage || !incoming || onPage.localName !== incoming.localName) return false;
+              chain.push([incoming, onPage]);
+              incoming = incoming.parentNode;
+              onPage = onPage.parentNode;
             }
+            if (onPage !== self || incoming !== fresh) return false;
+            var free = chain.every(function (pair) {
+              return (
+                (!stays.has(pair[0]) || stays.get(pair[0]) === pair[1]) &&
+                (!claimed.has(pair[1]) || claimed.get(pair[1]) === pair[0])
+              );
+            });
+            if (!free) return false;
+            chain.forEach(function (pair) {
+              stays.set(pair[0], pair[1]);
+              claimed.set(pair[1], pair[0]);
+            });
+            return true;
+          };
+          Array.prototype.filter.call(fresh.querySelectorAll("[data-cart-block]"), outermost).forEach(function (block) {
+            var id = block.getAttribute("data-cart-block");
+            var before = standing[id];
+            if (!before || kept.has(before)) return;
+            var same = before.getAttribute("data-cart-block-version") === block.getAttribute("data-cart-block-version");
+            if (same && pairUp(block, before)) kept.add(before);
+            else remembered[id] = rememberBlock(before, focused);
+          });
+
+          // onPage's children become incoming's: an element that stays is
+          // left where it is (and what is inside it is settled the same way,
+          // unless it is a block that stays), the rest is replaced.
+          var settle = function (onPage, incoming) {
+            Array.prototype.slice.call(onPage.childNodes).forEach(function (node) {
+              if (!claimed.has(node)) onPage.removeChild(node);
+            });
+            var cursor = onPage.firstChild;
+            var run = [];
+            var flush = function () {
+              if (!run.length) return;
+              var box = doc.createElement("div");
+              run.forEach(function (node) {
+                box.appendChild(node);
+              });
+              run = [];
+              if (cursor) cursor.insertAdjacentHTML("beforebegin", box.innerHTML);
+              else onPage.insertAdjacentHTML("beforeend", box.innerHTML);
+            };
+            Array.prototype.slice.call(incoming.childNodes).forEach(function (node) {
+              var mine = stays.get(node);
+              if (!mine) {
+                run.push(node);
+                return;
+              }
+              flush();
+              if (mine === cursor) cursor = cursor.nextSibling;
+              else onPage.insertBefore(mine, cursor);
+              if (kept.has(mine)) return;
+              takeAttributes(mine, node);
+              settle(mine, node);
+            });
+            flush();
+          };
+          settle(this, fresh);
+
+          Array.prototype.filter.call(this.querySelectorAll("[data-cart-block]"), outermost).forEach(function (block) {
+            if (kept.has(block)) return;
+            var memory = remembered[block.getAttribute("data-cart-block")];
+            // Before its scripts run: they find the fields as the shopper left them.
+            if (memory) restoreBlock(block, memory);
+            runScripts(block);
           });
           this.adoptBlockFields();
 

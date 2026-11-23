@@ -527,3 +527,106 @@ test("when the new answer arrives the search-for option is the answer's own", as
   assert.deepEqual(await titles(page), ["Boots B"]);
   assert.equal((await searchFor(page).textContent()).trim(), "View all results for boots");
 });
+
+// --- Review round 8 ---------------------------------------------------------------
+
+const expanded = (page) => page.locator("#s1-input").getAttribute("aria-expanded");
+const activeOption = (page) =>
+  page.evaluate(() => {
+    const selected = [...document.querySelectorAll('#s1 [role="option"][aria-selected="true"]')].map((option) => option.id);
+    return { selected, named: document.getElementById("s1-input").getAttribute("aria-activedescendant") };
+  });
+
+test("while a newer answer loads, the suggestions still on screen are a list the keyboard uses too", async (t) => {
+  const { page, release } = await open(t, {
+    replies: { shoe: { titles: ["Shoe A", "Shoe B"] }, shoes: { titles: ["Shoes X"], hold: true } },
+  });
+  await type(page, "shoe");
+  await settled(page, "results");
+  await type(page, "s");
+  await settled(page, "loading");
+  assert.deepEqual(await titles(page), ["Shoe A", "Shoe B"], "the list is on screen");
+  assert.equal(await expanded(page), "true", "and the field says so");
+  await page.keyboard.press("ArrowDown");
+  assert.deepEqual(await activeOption(page), {
+    selected: ["s1-input-ValorSuggestion-product-1"],
+    named: "s1-input-ValorSuggestion-product-1",
+  });
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("ArrowUp");
+  assert.deepEqual((await activeOption(page)).selected, ["s1-input-ValorSuggestion-product-2"], "the arrows wrap as ever");
+  await page.keyboard.press("Enter");
+  await page.waitForURL("**/products/shoe-b");
+  await release("shoes").catch(() => {});
+});
+
+test("an option chosen in the old list is let go of when the new list takes its place", async (t) => {
+  const { page, release } = await open(t, {
+    replies: { shoe: { titles: ["Shoe A", "Shoe B"] }, shoes: { titles: ["Shoes X"], hold: true } },
+  });
+  await type(page, "shoe");
+  await settled(page, "results");
+  await type(page, "s");
+  await settled(page, "loading");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  assert.equal((await activeOption(page)).named, "s1-input-ValorSuggestion-product-2");
+  await release("shoes");
+  await settled(page, "results");
+  assert.deepEqual(await titles(page), ["Shoes X"]);
+  assert.deepEqual(await activeOption(page), { selected: [], named: "" }, "the field names no option that is gone");
+  await page.keyboard.press("ArrowDown");
+  assert.deepEqual((await activeOption(page)).selected, ["s1-input-ValorSuggestion-product-1"], "and the arrows start from the top");
+});
+
+test("the first search, with no list on screen yet, is not announced as an open list and takes no arrows", async (t) => {
+  const { page, release } = await open(t, { replies: { shoe: { titles: ["Shoe A"], hold: true } } });
+  await type(page, "shoe");
+  await settled(page, "loading");
+  assert.equal(await expanded(page), "false");
+  await page.keyboard.press("ArrowDown");
+  assert.deepEqual(await activeOption(page), { selected: [], named: "" });
+  await release("shoe");
+  await settled(page, "results");
+  assert.equal(await expanded(page), "true");
+});
+
+test("a list opened again from what the panel still holds names the term the field holds in its search-for option", async (t) => {
+  const { page, requests, release } = await open(t, {
+    replies: { hat: { titles: ["Hat A"] }, coat: { titles: ["Coat B"], hold: true } },
+  });
+  await type(page, "hat");
+  await settled(page, "results");
+  await page.locator("#s1-input").fill("coat");
+  await settled(page, "loading");
+  assert.equal((await searchFor(page).textContent()).trim(), "View all results for coat");
+  // Back to the first term, and away from the field before the typing pause is over.
+  await page.evaluate(() => {
+    const input = document.getElementById("s1-input");
+    input.value = "hat";
+    input.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertText" }));
+    document.getElementById("elsewhere").focus();
+  });
+  await settled(page, "idle");
+  await page.locator("#s1-input").focus();
+  await settled(page, "results");
+  assert.deepEqual(await titles(page), ["Hat A"], "the list for hat, from what the panel held");
+  assert.equal(requests.filter((request) => request.q === "hat").length, 1, "without asking again");
+  assert.equal((await searchFor(page).textContent()).trim(), "View all results for hat", "and its option names hat");
+  await searchFor(page).click();
+  await page.waitForURL("**/search?q=hat");
+  await release("coat").catch(() => {});
+});
+
+test("the search-for option names what the field holds from the first letter typed, before the typing pause is over", async (t) => {
+  const { page } = await open(t, { replies: { shoe: { titles: ["Shoe A"] } } });
+  await type(page, "shoe");
+  await settled(page, "results");
+  const shown = await page.evaluate(() => {
+    const input = document.getElementById("s1-input");
+    input.value = "shoes";
+    input.dispatchEvent(new InputEvent("input", { bubbles: true, data: "s", inputType: "insertText" }));
+    return document.querySelector("#s1 [data-suggestion-term]").textContent;
+  });
+  assert.equal(shown, "shoes", "pressed at once, the option would send shoes");
+});

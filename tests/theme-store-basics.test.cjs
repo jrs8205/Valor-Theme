@@ -73,25 +73,84 @@ for (const [file, wrapper] of [
 
 // --- Review round 7 -------------------------------------------------------------
 
-test("the cart form holds the lines only: the summary, with its blocks, comes after it and names it", () => {
+// The cart form wraps the lines and the summary, as it did up to 2.3.0: what a
+// block puts in the summary (a cart attribute's field, a button) is the cart
+// form's with no script. Only when a block puts out a form of its own does
+// the cart form end before the summary: HTML allows no form inside a form.
+// The section is written once, with the form's two tags in either place.
+function cartForms() {
   const source = fs.readFileSync(path.join(root, "sections", "main-cart.liquid"), "utf8");
-  const markup = source.replace(/{%\s*schema\s*%}[\s\S]*?{%\s*endschema\s*%}/, "");
-  const form = markup.match(/<form\b[^>]*\bid="cart"[\s\S]*?<\/form>/);
-  assert.ok(form, "the cart form");
-  assert.match(form[0], /data-cart-form/);
-  assert.match(form[0], /<valor-cart-items/, "the lines are inside it");
-  assert.doesNotMatch(form[0], /section\.blocks/, "no block is rendered inside it");
-  assert.doesNotMatch(form[0], /<aside/, "nor the summary");
-  const after = markup.slice(form.index + form[0].length);
-  assert.match(after, /<aside[\s\S]*?data-cart-summary/, "the summary follows the form");
-  assert.match(after, /when 'custom_liquid'/, "with the Custom Liquid block");
-  assert.match(after, /name="checkout"[\s\S]{0,160}?form="cart"/, "Check out names the form");
+  const markup = source.replace(/{%\s*schema\s*%}[\s\S]*?{%\s*endschema\s*%}/, "").replace(/{%-?\s*comment\s*-?%}[\s\S]*?{%-?\s*endcomment\s*-?%}/g, "");
+  const at = (pattern, from = 0) => {
+    const found = markup.slice(from).search(pattern);
+    return found === -1 ? -1 : from + found;
+  };
+  return { markup, at };
+}
+
+test("the cart section looks through its blocks for a form of their own before it opens the cart form", () => {
+  const { markup, at } = cartForms();
+  const lookup = markup.slice(0, at(/<form\s/));
+  assert.match(lookup, /assign summary_has_form = false/);
+  assert.match(lookup, /for block in section\.blocks/);
+  assert.match(lookup, /when 'custom_liquid'\s+capture block_output\s+echo block\.settings\.custom_liquid\s+endcapture/, "a Custom Liquid block's output");
+  assert.match(lookup, /when '@app'\s+capture block_output\s+render block\s+endcapture/, "an app block's output");
+  assert.match(lookup, /assign block_output = block_output \| downcase/, "whatever the case of the tag");
+  assert.match(lookup, /if block_output contains '<form'\s+assign summary_has_form = true/);
+});
+
+test("with no form in a block the cart form wraps the lines and the summary; with one it ends before the summary", () => {
+  const { markup, at } = cartForms();
+  assert.equal((markup.match(/<form\s/g) || []).length, 2, "the form's opening tag, in either place");
+  assert.equal((markup.match(/<\/form>/g) || []).length, 2, "and its closing tag");
+  for (const tag of markup.match(/<form\s[^>]*>/g) || []) {
+    assert.match(tag, /\bid="cart"/);
+    assert.match(tag, /data-cart-form/);
+    assert.match(tag, /action="{{ routes\.cart_url }}"/);
+    assert.match(tag, /method="post"/);
+    assert.match(tag, /novalidate/);
+  }
+  const around = at(/{%-?\s*unless summary_has_form\s*-?%}\s*<form\s/);
+  const layout = at(/<div class="valor-cart__layout">/);
+  const linesOnly = at(/{%-?\s*if summary_has_form\s*-?%}\s*<form\s/);
+  const lines = at(/<valor-cart-items/);
+  const linesEnd = at(/{%-?\s*if summary_has_form\s*-?%}\s*<\/form>/);
+  const summary = at(/<aside/);
+  const summaryEnd = at(/<\/aside>/);
+  const aroundEnd = at(/{%-?\s*unless summary_has_form\s*-?%}\s*<\/form>/);
+  const order = [around, layout, linesOnly, lines, linesEnd, summary, summaryEnd, aroundEnd];
+  assert.ok(
+    order.every((place) => place !== -1),
+    `every part is there: ${order}`,
+  );
+  assert.deepEqual(
+    order,
+    [...order].sort((a, b) => a - b),
+    "in this order",
+  );
+  // Without the form around it, the lines' column is a plain element.
+  assert.match(
+    markup.slice(linesOnly, lines),
+    /{%-?\s*else\s*-?%}\s*<div class="valor-cart__items-column" data-cart-items-wrapper>/,
+  );
+  assert.match(markup.slice(lines, summary), /{%-?\s*else\s*-?%}\s*<\/div>\s*{%-?\s*endif\s*-?%}/);
+  const inSummary = markup.slice(summary, summaryEnd);
+  assert.match(inSummary, /when 'custom_liquid'/, "the blocks are in the summary");
+  assert.match(inSummary, /name="checkout"[\s\S]{0,160}?form="cart"/, "Check out names the form, wherever the form ends");
   assert.equal(
-    (after.match(/name="note"[\s\S]{0,40}?form="cart"/g) || []).length,
+    (inSummary.match(/name="note"[\s\S]{0,40}?form="cart"/g) || []).length,
     2,
     "and so does the note, both ways it is rendered",
   );
-  assert.equal((markup.match(/<form\b/g) || []).length, 1, "the section has no other form");
+});
+
+test("the cart's app block carries its id: it stays in place through a cart update", () => {
+  const { markup } = cartForms();
+  const block = markup.slice(markup.indexOf("valor-cart__blocks"), markup.indexOf("when 'discount_code'"));
+  assert.match(block, /when '@app'/);
+  assert.match(block, /class="valor-cart__block valor-cart__block--app"\s+data-cart-block="{{ block\.id }}"/);
+  assert.doesNotMatch(block, /data-cart-block-version/, "no fingerprint: its markup is the app's to update");
+  assert.match(block, /{%-?\s*render block\s*-?%}/);
 });
 
 test("the cart's Custom Liquid block carries its id and a fingerprint of its output", () => {

@@ -1157,3 +1157,54 @@ test("a footer with a top margin and its line turned off has no line, bar or no 
     assert.equal((await meetingLines(await open(browser, t, { body }))).footerLine, false);
   }
 });
+
+// --- Review round 8: a bar that is not drawn does not keep two lines apart ---------
+
+// Bars with items for one device only: on the other device they are not drawn
+// and take no room, so the sections on either side of them touch.
+const barsFor = (visibility, count, options = {}) =>
+  Array.from({ length: count }, (_, i) =>
+    barMarkup({ id: `between-${i + 1}`, items: [textItem(`between-${i + 1}`, "Between", { visibility })], ...options }),
+  ).join("");
+const gapAboveFooter = (page) =>
+  page.evaluate(
+    () => document.getElementById("footer").getBoundingClientRect().top - document.getElementById("bar").getBoundingClientRect().bottom,
+  );
+
+for (const count of [1, 3]) {
+  test(`a bar with a line below, ${count} desktop-only bar${count > 1 ? "s" : ""}, then the footer: on a phone the bar and the footer touch and share one line`, async (t) => {
+    const body = barMarkup({ items: item(), lineBelow: true }) + barsFor("desktop", count) + footerMarkup();
+    const phone = await open(browser, t, { width: 390, body });
+    assert.equal(Math.round(await gapAboveFooter(phone)), 0, "nothing is drawn between them");
+    const touching = await meetingLines(phone);
+    assert.equal(touching.footerLine, false, "the footer's own top line steps aside");
+    assert.notEqual(touching.bar.below[1], CLEAR_LINE, "the bar's line below is the one line");
+    const desktop = await meetingLines(await open(browser, t, { width: 1440, body }));
+    assert.equal(desktop.footerLine, true, "on a desktop the bars between are drawn, and the footer keeps its line");
+  });
+}
+
+test("a bar with a line below, a phone-only bar, then a bar with a line above: on a desktop the two that touch share one line", async (t) => {
+  const body =
+    barMarkup({ items: item(), lineBelow: true }) +
+    barsFor("phone", 1) +
+    barMarkup({ id: "bar-2", items: [textItem("b", "B")], lineAbove: true });
+  const desktop = await meetingLines(await open(browser, t, { width: 1440, body }));
+  assert.deepEqual(desktop.second.above, ["1px", CLEAR_LINE], "the lower bar's line above is not drawn");
+  assert.notEqual(desktop.bar.below[1], CLEAR_LINE);
+  const phone = await meetingLines(await open(browser, t, { width: 390, body }));
+  assert.notEqual(phone.second.above[1], CLEAR_LINE, "on a phone the bar between is drawn, and the lower bar keeps its line");
+});
+
+test("a bar that is not drawn hands no line of its own to the footer, whatever stands above it", async (t) => {
+  const body = barMarkup({ items: item() }) + barsFor("desktop", 1, { lineBelow: true }) + footerMarkup();
+  const phone = await meetingLines(await open(browser, t, { width: 390, body }));
+  assert.equal(phone.footerLine, true, "no line is drawn above the footer on a phone, so it keeps its own");
+});
+
+test("a bar that is drawn between two others keeps their lines apart", async (t) => {
+  const body = barMarkup({ items: item(), lineBelow: true }) + barsFor("phone", 1) + footerMarkup();
+  const phone = await meetingLines(await open(browser, t, { width: 390, body }));
+  assert.equal(phone.footerLine, true, "the bar between is drawn on a phone: the footer keeps its line");
+  assert.notEqual(phone.bar.below[1], CLEAR_LINE, "and the first bar its own");
+});

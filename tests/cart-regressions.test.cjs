@@ -41,8 +41,9 @@ const liquidProperties = (properties) =>
 // What Liquid's md5 filter gives the page: a fingerprint of a block's output.
 const fingerprint = (html) => `${html.length}-${[...html].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7)}`;
 
-// blocks: (cart) => [{ id, html }], the cart page's Custom Liquid blocks as
-// sections/main-cart.liquid prints them in the summary.
+// blocks: (cart) => [{ id, html, app }], the blocks of the cart page's summary
+// as sections/main-cart.liquid prints them: a Custom Liquid block with its id
+// and a fingerprint of its output, an app block (app: true) with its id only.
 function markup(cart, surface, blocks) {
   const rows = cart.items
     .map(
@@ -62,23 +63,28 @@ function markup(cart, surface, blocks) {
     <li data-discount-code="${d.code}"><button data-discount-remove data-discount-code="${d.code}">Remove</button></li>`,
     )
     .join("");
-  // Mirrors the real forms: the cart page wraps its lines in form#cart
-  // (whose only submit is Check out); the summary, with its blocks and the
-  // Check out button, comes after the form and names it. The drawer's
+  // Mirrors the real forms. The cart page's form#cart (whose own submit is
+  // Check out) wraps the lines and the summary, blocks and all. When a block
+  // puts out a form of its own, the cart form ends before the summary
+  // instead, and what belongs to it from out there names it. The drawer's
   // checkout form sits after the lines.
   const checkout = `<button type="submit" name="checkout" id="${surface}-checkout"${surface === "page" ? ' form="cart" data-cart-checkout' : ""}>Check out</button>`;
   const items = `<valor-cart-items><ul>${rows}</ul></valor-cart-items>`;
-  const summaryBlocks = (blocks ? blocks(cart) : [])
-    .map(
-      (block) =>
-        `<div class="valor-cart__block valor-cart__block--custom-liquid" data-cart-block="${block.id}" data-cart-block-version="${fingerprint(block.html)}">${block.html}</div>`,
+  const blockList = blocks ? blocks(cart) : [];
+  const summaryBlocks = blockList
+    .map((block) =>
+      block.app
+        ? `<div class="valor-cart__block valor-cart__block--app" data-cart-block="${block.id}">${block.html}</div>`
+        : `<div class="valor-cart__block valor-cart__block--custom-liquid" data-cart-block="${block.id}" data-cart-block-version="${fingerprint(block.html)}">${block.html}</div>`,
     )
     .join("");
+  const summary = `<aside data-cart-summary><div class="valor-cart__summary-inner"><div class="valor-cart__blocks">${summaryBlocks}</div>${checkout}</div></aside>`;
+  const ownForm = blockList.some((block) => block.html.toLowerCase().includes("<form"));
+  const pageBody = ownForm
+    ? `<div class="valor-cart__layout"><form id="cart" action="/cart" method="post" data-cart-form data-cart-items-wrapper>${items}</form>${summary}</div>`
+    : `<form id="cart" action="/cart" method="post" data-cart-form><div class="valor-cart__layout"><div data-cart-items-wrapper>${items}</div>${summary}</div></form>`;
   const body =
-    surface === "page"
-      ? `<form id="cart" action="/cart" method="post" data-cart-form>${items}</form>
-         <aside data-cart-summary><div class="valor-cart__blocks">${summaryBlocks}</div>${checkout}</aside>`
-      : `${items}<form id="ValorCartDrawerForm" action="/cart" method="post">${checkout}</form>`;
+    surface === "page" ? pageBody : `${items}<form id="ValorCartDrawerForm" action="/cart" method="post">${checkout}</form>`;
   const notice = surface === "page" ? "<div data-cart-notice><small></small></div>" : "";
   return `<valor-cart-${surface} id="${surface === "drawer" ? "ValorCartDrawer" : "CartPage"}"
       data-section-id="main-cart" data-cart-item-count="${cart.item_count}">
@@ -133,6 +139,18 @@ async function fixture(t, options = {}) {
       await route.fulfill({
         contentType: "text/javascript",
         body: fs.readFileSync(path.join(root, url.pathname), "utf8"),
+      });
+      return;
+    }
+    // options.serve: (path) => { body, status, contentType, delay }, a file
+    // that a block's own markup asks for (a script, say).
+    const served = options.serve && options.serve(url.pathname);
+    if (served) {
+      if (served.delay) await new Promise((resolve) => setTimeout(resolve, served.delay));
+      await route.fulfill({
+        status: served.status || 200,
+        contentType: served.contentType || "text/javascript",
+        body: served.body || "",
       });
       return;
     }
@@ -1361,4 +1379,312 @@ test("a named field in a block that has no form of its own goes with the cart fo
   await f.page.click("#page-checkout");
   assert.deepEqual(await owners(), ["cart", "Own", null, "cart"]);
   assert.equal(await f.page.evaluate(() => window.submits), 1, "and the cart form was sent");
+});
+
+// --- The cart summary's blocks through a cart update (review round 8) -------------
+
+const SCRIPT_END = "</scr" + "ipt>";
+const cartFormData = (page) =>
+  page.evaluate(() => Object.fromEntries(new FormData(document.getElementById("cart")).entries()));
+const framed = (page, id) =>
+  page.waitForFunction((id) => {
+    const frame = document.getElementById(id);
+    return !!(frame && frame.contentDocument && frame.contentDocument.getElementById("In"));
+  }, id);
+
+test("a block that changes with the cart keeps what the shopper put in the fields that are still there", async (t) => {
+  const f = await fixture(t, {
+    drawer: false,
+    drawerScript: false,
+    blocks: (cart) => [
+      {
+        id: "c1",
+        html:
+          `<p id="Count">${cart.item_count} in the cart</p>` +
+          '<input name="attributes[Gift message]" id="Gift">' +
+          '<textarea name="attributes[Card]" id="Card"></textarea>' +
+          '<input type="checkbox" name="attributes[Wrap]" id="Wrap" value="yes">' +
+          '<input type="radio" name="attributes[Bow]" id="BowRed" value="red" checked>' +
+          '<input type="radio" name="attributes[Bow]" id="BowBlue" value="blue">' +
+          '<select name="attributes[Paper]" id="Paper"><option value="plain">Plain</option><option value="dots">Dots</option></select>',
+      },
+    ],
+  });
+  await f.page.locator("#Gift").fill("Happy birthday");
+  await f.page.locator("#Card").fill("With love");
+  await f.page.locator("#Wrap").check();
+  await f.page.locator("#BowBlue").check();
+  await f.page.locator("#Paper").selectOption("dots");
+  const typed = {
+    "attributes[Gift message]": "Happy birthday",
+    "attributes[Card]": "With love",
+    "attributes[Wrap]": "yes",
+    "attributes[Bow]": "blue",
+    "attributes[Paper]": "dots",
+  };
+  assert.deepEqual(await cartFormData(f.page), typed, "what goes with the cart before the update");
+  await f.page.evaluate(() => document.querySelector("valor-cart-page").changeLine(1, 4));
+  await quantityShows(f.page, 1, "4");
+  assert.equal(await f.page.locator("#Count").textContent(), "6 in the cart", "the block was rendered again");
+  assert.deepEqual(await cartFormData(f.page), typed, "and the same goes with the cart after it");
+});
+
+test("a field whose own markup the cart update changed takes the new value; the one beside it keeps what was typed", async (t) => {
+  const f = await fixture(t, {
+    drawer: false,
+    drawerScript: false,
+    blocks: (cart) => [
+      {
+        id: "c1",
+        html: `<input name="attributes[Pieces]" id="Pieces" value="${cart.item_count}"><input name="attributes[Gift message]" id="Gift">`,
+      },
+    ],
+  });
+  await f.page.locator("#Pieces").fill("typed over");
+  await f.page.locator("#Gift").fill("Happy birthday");
+  await f.page.evaluate(() => document.querySelector("valor-cart-page").changeLine(1, 4));
+  await quantityShows(f.page, 1, "4");
+  assert.deepEqual(await cartFormData(f.page), {
+    "attributes[Pieces]": "6",
+    "attributes[Gift message]": "Happy birthday",
+  });
+});
+
+test("the field the shopper is typing in keeps the focus and the caret when its block is rendered again", async (t) => {
+  const f = await fixture(t, {
+    drawer: false,
+    drawerScript: false,
+    blocks: (cart) => [{ id: "c1", html: `<p>${cart.item_count}</p><input name="attributes[Gift message]" id="Gift">` }],
+  });
+  await f.page.locator("#Gift").pressSequentially("Happy birthday");
+  await f.page.evaluate(() => document.getElementById("Gift").setSelectionRange(5, 5));
+  await f.page.evaluate(() => document.querySelector("valor-cart-page").changeLine(2, 3));
+  await quantityShows(f.page, 2, "3");
+  assert.deepEqual(
+    await f.page.evaluate(() => [document.activeElement.id, document.activeElement.value, document.activeElement.selectionStart]),
+    ["Gift", "Happy birthday", 5],
+  );
+});
+
+for (const [name, own] of [
+  ["the cart form around the summary", ""],
+  ["the summary after the cart form", '<form action="/contact" id="Own"><input name="contact[email]"></form>'],
+]) {
+  for (const app of [false, true]) {
+    test(`${app ? "an app block" : "a Custom Liquid block whose output is the same"} is never taken out of the page by a cart update: a frame in it keeps its document (${name})`, async (t) => {
+      const f = await fixture(t, {
+        drawer: false,
+        drawerScript: false,
+        blocks: () => [
+          { id: "b1", app, html: `<iframe id="Frame" srcdoc="<input id='In'>"></iframe>${own}` },
+          { id: "b2", html: "<p>Another block</p>" },
+        ],
+      });
+      await framed(f.page, "Frame");
+      await f.page.evaluate(() => {
+        const frame = document.getElementById("Frame");
+        frame.contentWindow.mark = "the first document";
+        frame.contentDocument.getElementById("In").value = "typed in the frame";
+        window.removals = 0;
+        new MutationObserver((records) => {
+          records.forEach((record) =>
+            record.removedNodes.forEach((node) => {
+              if (node === frame || (node.contains && node.contains(frame))) window.removals += 1;
+            }),
+          );
+        }).observe(document.querySelector("valor-cart-page"), { childList: true, subtree: true });
+      });
+      await f.page.evaluate(() => document.querySelector("valor-cart-page").changeLine(1, 4));
+      await quantityShows(f.page, 1, "4");
+      assert.deepEqual(
+        await f.page.evaluate(() => {
+          const frame = document.getElementById("Frame");
+          return {
+            mark: frame.contentWindow.mark,
+            typed: frame.contentDocument.getElementById("In") && frame.contentDocument.getElementById("In").value,
+            removals: window.removals,
+            blocks: document.querySelectorAll("valor-cart-page [data-cart-block]").length,
+          };
+        }),
+        { mark: "the first document", typed: "typed in the frame", removals: 0, blocks: 2 },
+      );
+    });
+  }
+}
+
+test("an app block stays as it is through a cart update, with what its script did, as in Shopify's reference theme", async (t) => {
+  const f = await fixture(t, {
+    drawer: false,
+    drawerScript: false,
+    blocks: (cart) => [{ id: "a1", app: true, html: `<p id="AppCount">${cart.item_count} in the cart</p>${PROBE}` }],
+  });
+  await f.page.click("#Probe");
+  await f.page.evaluate(() => {
+    document.getElementById("Probe").dataset.mark = "the first one";
+  });
+  await f.page.evaluate(() => document.querySelector("valor-cart-page").changeLine(1, 4));
+  await quantityShows(f.page, 1, "4");
+  assert.equal(await f.page.locator("#Probe").getAttribute("data-mark"), "the first one", "the same button");
+  assert.equal(await f.page.locator("#AppCount").textContent(), "3 in the cart", "the app's markup is the app's to update");
+  await f.page.click("#Probe");
+  assert.deepEqual(await f.page.evaluate(() => [window.probeRuns, window.probeClicks]), [1, 2]);
+  assert.equal(await cartPage(f.page).locator(".valor-cart__block--app").count(), 1, "one block, not two");
+});
+
+test("a block that comes with a cart update has its scripts run; one that leaves with it is gone", async (t) => {
+  const f = await fixture(t, {
+    drawer: false,
+    drawerScript: false,
+    blocks: (cart) =>
+      cart.item_count > 3 ? [{ id: "a1", app: true, html: PROBE }] : [{ id: "c9", html: '<p id="Small">A small cart</p>' }],
+  });
+  assert.equal(await f.page.locator("#Probe").count(), 0);
+  await f.page.evaluate(() => document.querySelector("valor-cart-page").changeLine(1, 4));
+  await quantityShows(f.page, 1, "4");
+  await f.page.click("#Probe");
+  assert.deepEqual(await f.page.evaluate(() => [window.probeRuns, window.probeClicks]), [1, 1]);
+  assert.equal(await f.page.locator("#Small").count(), 0);
+});
+
+test("a submit button in a block that has no form of its own sends the cart form, as when the form wrapped the summary", async (t) => {
+  const f = await fixture(t, {
+    drawer: false,
+    drawerScript: false,
+    blocks: () => [
+      {
+        id: "a1",
+        app: true,
+        html: '<input name="attributes[Gift note]" id="Loose" value="For you"><button type="submit" name="checkout" id="AppCheckout">Buy now</button><button id="Plain">Plain</button>',
+      },
+      { id: "c1", html: '<form action="/contact" id="Own"><input name="contact[email]" id="Owned"><button id="OwnSubmit">Join</button></form>' },
+    ],
+  });
+  const owners = (ids) =>
+    f.page.evaluate(
+      (ids) =>
+        ids.map((id) => {
+          const control = document.getElementById(id);
+          return control ? (control.form ? control.form.id : null) : "absent";
+        }),
+      ids,
+    );
+  assert.deepEqual(await owners(["Loose", "AppCheckout", "Plain", "Owned", "OwnSubmit"]), ["cart", "cart", "cart", "Own", "Own"]);
+  await f.page.evaluate(() => {
+    window.sent = [];
+    document.addEventListener(
+      "submit",
+      (event) => window.sent.push([event.target.id, event.submitter && event.submitter.id, new FormData(event.target, event.submitter).get("attributes[Gift note]")]),
+      true,
+    );
+  });
+  await f.page.click("#AppCheckout");
+  assert.deepEqual(await f.page.evaluate(() => window.sent), [["cart", "AppCheckout", "For you"]]);
+  await f.page.evaluate(() => document.querySelector("valor-cart-page").changeLine(1, 2));
+  await quantityShows(f.page, 1, "2");
+  assert.deepEqual(await owners(["Loose", "AppCheckout", "Owned", "OwnSubmit"]), ["cart", "cart", "Own", "Own"], "the same after a cart update");
+  // A button that a block's script adds later is the cart form's by the time its click is acted on.
+  await f.page.evaluate(() => {
+    window.sent = [];
+    const late = document.createElement("button");
+    late.id = "LateSubmit";
+    late.textContent = "Buy";
+    document.querySelector(".valor-cart__block--app").appendChild(late);
+  });
+  await f.page.click("#LateSubmit");
+  assert.deepEqual(await f.page.evaluate(() => window.sent.map((entry) => entry.slice(0, 2))), [["cart", "LateSubmit"]]);
+});
+
+test("with no form of its own in any block the cart form wraps the summary: a block's fields and buttons are the cart form's with no attribute added", async (t) => {
+  const f = await fixture(t, {
+    drawer: false,
+    drawerScript: false,
+    blocks: () => [
+      { id: "c1", html: '<input name="attributes[Gift note]" id="Loose"><button type="submit" name="checkout" id="BlockCheckout">Buy now</button>' },
+    ],
+  });
+  assert.deepEqual(
+    await f.page.evaluate(() =>
+      ["Loose", "BlockCheckout"].map((id) => {
+        const control = document.getElementById(id);
+        return [control.form && control.form.id, control.hasAttribute("form"), !!control.closest("form#cart")];
+      }),
+    ),
+    [
+      ["cart", false, true],
+      ["cart", false, true],
+    ],
+  );
+});
+
+test("the scripts of a block that is rendered again run in the order they stand in: the library before the script that uses it", async (t) => {
+  const f = await fixture(t, {
+    drawer: false,
+    drawerScript: false,
+    serve: (pathname) =>
+      pathname === "/library.js"
+        ? { delay: 400, body: "window.Library = { loads: ((window.Library && window.Library.loads) || 0) + 1 };" }
+        : pathname === "/gone.js"
+          ? { status: 404, contentType: "text/plain", body: "Not found" }
+          : null,
+    blocks: (cart) => [
+      {
+        id: "c1",
+        html:
+          `<p>${cart.item_count}</p>` +
+          `<script type="application/json" id="Settings">{"greeting":"hello"}${SCRIPT_END}` +
+          `<script src="/gone.js">${SCRIPT_END}` +
+          `<script src="/library.js">${SCRIPT_END}` +
+          `<script>window.order = window.order || []; window.order.push([typeof window.Library, window.Library && window.Library.loads, JSON.parse(document.getElementById("Settings").textContent).greeting]);${SCRIPT_END}`,
+      },
+    ],
+  });
+  assert.deepEqual(await f.page.evaluate(() => window.order), [["object", 1, "hello"]], "as the browser runs them on a page load");
+  await f.page.evaluate(() => {
+    delete window.Library;
+    return document.querySelector("valor-cart-page").changeLine(1, 4);
+  });
+  await quantityShows(f.page, 1, "4");
+  await f.page.waitForFunction(() => window.order.length === 2);
+  assert.deepEqual(await f.page.evaluate(() => window.order[1]), ["object", 1, "hello"], "and the same after a cart update");
+});
+
+test("a script marked async in a block that is rendered again does not hold the scripts after it", async (t) => {
+  const f = await fixture(t, {
+    drawer: false,
+    drawerScript: false,
+    serve: (pathname) => (pathname === "/slow.js" ? { delay: 600, body: "window.order.push('slow');" } : null),
+    blocks: (cart) => [
+      {
+        id: "c1",
+        html: `<p>${cart.item_count}</p><script>window.order = window.order || [];${SCRIPT_END}<script async src="/slow.js">${SCRIPT_END}<script>window.order.push("inline");${SCRIPT_END}`,
+      },
+    ],
+  });
+  await f.page.waitForFunction(() => window.order.length === 2);
+  await f.page.evaluate(() => {
+    window.order = [];
+    return document.querySelector("valor-cart-page").changeLine(1, 4);
+  });
+  await quantityShows(f.page, 1, "4");
+  await f.page.waitForFunction(() => window.order.length === 2);
+  assert.deepEqual(await f.page.evaluate(() => window.order), ["inline", "slow"]);
+});
+
+test("a deferred script in a block that is rendered again runs after the scripts written into the block, as on a page load", async (t) => {
+  const f = await fixture(t, {
+    drawer: false,
+    drawerScript: false,
+    serve: (pathname) => (pathname === "/widget.js" ? { body: "window.order.push('widget with ' + window.widgetSettings);" } : null),
+    blocks: (cart) => [
+      {
+        id: "c1",
+        html: `<p>${cart.item_count}</p><script>window.order = window.order || [];${SCRIPT_END}<script defer src="/widget.js">${SCRIPT_END}<script>window.widgetSettings = "settings " + ${cart.item_count};${SCRIPT_END}`,
+      },
+    ],
+  });
+  await f.page.waitForFunction(() => window.order.length === 1);
+  await f.page.evaluate(() => document.querySelector("valor-cart-page").changeLine(1, 4));
+  await quantityShows(f.page, 1, "4");
+  await f.page.waitForFunction(() => window.order.length === 2);
+  assert.deepEqual(await f.page.evaluate(() => window.order), ["widget with settings 3", "widget with settings 6"]);
 });

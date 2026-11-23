@@ -655,20 +655,25 @@ test("footer bar: a line below merges with the line above of the section that fo
   const css = read("assets", "footer-bar.css");
   // Only a bar that is drawn at that width stands in for the line under it:
   // a bar with nothing for the device is hidden there (--no-desktop, --no-phone).
+  // The bar whose line stays is the one drawn last above the section: bars
+  // that are not drawn at that width take no room, and up to three of them in
+  // a row are looked past (review round 8).
   for (const hidden of ["no-desktop", "no-phone"]) {
     const bar = `\\.shopify-section:has\\(\\.valor-footer-bar--line-below:not\\(\\.valor-footer-bar--${hidden}\\)\\)`;
+    const notDrawn = `\\s*\\+ \\.shopify-section:has\\(\\.valor-footer-bar--${hidden}\\)`;
+    const above = `:is\\(\\s*${[0, 1, 2, 3].map((count) => bar + notDrawn.repeat(count)).join(",\\s*")}\\s*\\)`;
     assert.match(
       css,
       // A footer with a top margin stands apart from the bar and is left out.
       new RegExp(
-        `${bar}\\s*\\+ \\.shopify-section\\s*\\.valor-footer:not\\(\\.valor-footer--margin-top\\) \\{\\s*background-image: none;`,
+        `${above}\\s*\\+ \\.shopify-section\\s*\\.valor-footer:not\\(\\.valor-footer--margin-top\\) \\{\\s*background-image: none;`,
       ),
       hidden,
     );
     assert.match(
       css,
       new RegExp(
-        `${bar}\\s*\\+ \\.shopify-section\\s*\\.valor-footer-bar--line-above\\s*\\.valor-footer-bar__inner \\{\\s*border-block-start-color: transparent;`,
+        `${above}\\s*\\+ \\.shopify-section\\s*\\.valor-footer-bar--line-above\\s*\\.valor-footer-bar__inner \\{\\s*border-block-start-color: transparent;`,
       ),
       hidden,
     );
