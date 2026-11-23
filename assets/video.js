@@ -5,9 +5,12 @@
  * which never shipped `is=` elements — otherwise the play button would do
  * nothing there.
  *
- * Handles two play modes:
- *  1. Cover image visible → click play hides cover, reveals video, starts playback.
- *  2. No cover (Shopify-hosted video, play button on) → toggle button pauses/plays.
+ * With the section's play button on:
+ *  - A cover image, when there is one, carries the button that starts the
+ *    video: it hides the cover, reveals the video and starts playback.
+ *  - A Shopify-hosted video, which has no controls of its own, has the
+ *    section's play/pause button, with a cover or without. Behind a cover it
+ *    waits until the video was started.
  *
  * For YouTube and Vimeo iframes, click on the cover swaps the iframe src
  * with autoplay=1 so the video starts immediately (avoids needing the
@@ -16,9 +19,11 @@
  * A layer that opens over the page (the cart drawer, the menu drawer, the
  * search panel, a product popup, the image viewer: each says so on the
  * document before it opens) pauses a video the viewer started: left going,
- * it would be heard under the layer and could not be reached. A video that
- * plays by itself (play button off) is muted, and goes on.
+ * it would be heard under the layer and could not be reached. It is paused
+ * where it is, and the viewer goes on with the control the video has. A video
+ * that plays by itself (play button off) is muted, and goes on.
  */
+
 class ValorVideo extends HTMLElement {
   constructor() {
     super();
@@ -47,6 +52,16 @@ class ValorVideo extends HTMLElement {
     document.removeEventListener("valor:lightbox:open", this._handleLayerOpen);
   }
 
+  // The frame's mark, which its stylesheet reads, and the play/pause button's
+  // name: the button is named for what it does next.
+  setPlaying(playing) {
+    if (playing) this.setAttribute("data-playing", "true");
+    else this.removeAttribute("data-playing");
+    if (!this.toggleBtn) return;
+    const label = playing ? this.toggleBtn.dataset.labelPause : this.toggleBtn.dataset.labelPlay;
+    if (label) this.toggleBtn.setAttribute("aria-label", label);
+  }
+
   // Back to the cover, whose button starts the video (again).
   showCover() {
     if (!this.coverEl) return;
@@ -54,38 +69,9 @@ class ValorVideo extends HTMLElement {
     if (this.mediaEl) this.mediaEl.setAttribute("hidden", "");
   }
 
-  onLayerOpen() {
-    // The play button is off: the video plays by itself, muted.
-    if (this.dataset.showPlayButton !== "true") return;
-    const native = this.querySelector("video");
-    const iframe = this.querySelector("iframe");
-
-    if (native) {
-      if (native.paused) return;
-      native.pause();
-      this.removeAttribute("data-playing");
-      // A video with neither the browser's controls nor the play/pause button
-      // has only its cover's button to be started with: it goes on from where
-      // it was paused.
-      if (!native.controls && !this.toggleBtn) this.showCover();
-      return;
-    }
-    if (!iframe) return;
-
-    if (this.coverEl) {
-      // A YouTube or Vimeo player the viewer started from the cover. Without
-      // the provider's script it cannot be told apart whether it still plays,
-      // so the player goes back to what it was before the viewer started it,
-      // behind its cover: the video starts from its beginning next time.
-      if (!this.hasAttribute("data-playing")) return;
-      if (this._iframeSrc) iframe.src = this._iframeSrc;
-      this.removeAttribute("data-playing");
-      this.showCover();
-      return;
-    }
-    // No cover: the viewer starts and stops the video in the provider's own
-    // player. Both providers' players take a pause command as a message, with
-    // no script of theirs on the page; one that is not playing ignores it.
+  // A YouTube or Vimeo player takes a pause command as a message, with no
+  // script of the provider on the page; one that is not playing ignores it.
+  pauseProvider(iframe) {
     try {
       const url = new URL(iframe.src);
       let command = null;
@@ -97,7 +83,44 @@ class ValorVideo extends HTMLElement {
     }
   }
 
+  onLayerOpen() {
+    // The play button is off: the video plays by itself, muted.
+    if (this.dataset.showPlayButton !== "true") return;
+    const native = this.querySelector("video");
+    const iframe = this.querySelector("iframe");
+
+    if (native) {
+      if (native.paused) return;
+      native.pause();
+      this.setPlaying(false);
+      // The viewer goes on with the play/pause button or the browser's
+      // controls. Markup that has neither (a section rendered by an older
+      // version of the theme) has only its cover's button.
+      if (!native.controls && !this.toggleBtn) this.showCover();
+      return;
+    }
+    if (!iframe) return;
+
+    if (this.coverEl) {
+      // Behind its cover: the viewer has not started it.
+      if (!this.hasAttribute("data-playing")) return;
+      // Set going less than ten seconds ago: its player may not take a
+      // command yet, and would then start under the layer. It is put back as it was before
+      // the viewer started it, behind its cover; nothing of the video is lost.
+      const STARTING_MS = 10000;
+      if (Date.now() - (this._startedAt || 0) < STARTING_MS) {
+        if (this._iframeSrc) iframe.src = this._iframeSrc;
+        this.setPlaying(false);
+        this.showCover();
+        return;
+      }
+    }
+    // Paused where it is: the viewer goes on in the provider's own player.
+    this.pauseProvider(iframe);
+  }
+
   onPlayClick() {
+    const hadFocus = !!this.playBtn && document.activeElement === this.playBtn;
     // Hide cover, show media
     if (this.coverEl) this.coverEl.setAttribute("hidden", "");
     if (this.mediaEl) this.mediaEl.removeAttribute("hidden");
@@ -128,12 +151,16 @@ class ValorVideo extends HTMLElement {
           if (url.hostname.indexOf("vimeo") !== -1) url.searchParams.set("muted", "1");
         }
         iframe.src = url.toString();
+        this._startedAt = Date.now();
       } catch (e) {
         // If src isn't a valid URL for some reason, leave as-is
       }
     }
 
-    this.setAttribute("data-playing", "true");
+    this.setPlaying(true);
+    // The cover took the button that had the focus with it: the focus goes on
+    // to the play/pause button, where the keyboard can pause the video.
+    if (hadFocus && this.toggleBtn) this.toggleBtn.focus({ preventScroll: true });
   }
 
   onToggleClick() {
@@ -145,17 +172,17 @@ class ValorVideo extends HTMLElement {
       native
         .play()
         .then(() => {
-          this.setAttribute("data-playing", "true");
+          this.setPlaying(true);
         })
         .catch(() => {
           // Sound blocked — retry muted
           native.muted = true;
           native.play();
-          this.setAttribute("data-playing", "true");
+          this.setPlaying(true);
         });
     } else {
       native.pause();
-      this.removeAttribute("data-playing");
+      this.setPlaying(false);
     }
   }
 }

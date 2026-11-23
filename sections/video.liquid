@@ -280,17 +280,22 @@
           {%- endif -%}
         </div>
 
-        {%- if section.settings.show_play_button and use_cover == false and shopify_video != blank -%}
+        {%- if section.settings.show_play_button and shopify_video != blank -%}
           {%- comment -%}
-            Shopify-hosted video without a cover image: still allow toggling
-            play/pause via an overlay button (no autoplay). Hidden once the
-            video starts and reappears on pause.
+            A Shopify-hosted video has no controls of its own: this button
+            plays and pauses it (no autoplay). It fades out while the video
+            plays and is back on hover, on focus and on pause. With a cover
+            image it waits behind the cover, whose button starts the video;
+            from then on this one pauses it and starts it again. Its name
+            follows what it does next (assets/video.js).
           {%- endcomment -%}
           <button
             type="button"
             class="valor-video__play valor-video__play--overlay"
             data-video-toggle
-            aria-label="{{ 'video.play' | t | default: 'Play video' }}"
+            data-label-play="{{ 'video.play' | t }}"
+            data-label-pause="{{ 'video.pause' | t }}"
+            aria-label="{{ 'video.play' | t }}"
           >
             <svg
               class="valor-video__play-icon valor-video__play-icon--play"
@@ -424,12 +429,14 @@
             {%- endif -%}
           </div>
 
-          {%- if section.settings.show_play_button and use_mobile_cover == false and mobile_shopify_video != blank -%}
+          {%- if section.settings.show_play_button and mobile_shopify_video != blank -%}
             <button
               type="button"
               class="valor-video__play valor-video__play--overlay"
               data-video-toggle
-              aria-label="{{ 'video.play' | t | default: 'Play video' }}"
+              data-label-play="{{ 'video.play' | t }}"
+              data-label-pause="{{ 'video.pause' | t }}"
+              aria-label="{{ 'video.play' | t }}"
             >
               <svg
                 class="valor-video__play-icon valor-video__play-icon--play"
@@ -681,10 +688,14 @@
     outline-offset: 4px;
   }
 
-  /* Toggle button on a Shopify-hosted video (no cover) — fades when paused */
+  /* Play/pause button on a Shopify-hosted video — fades while it plays */
   .valor-video__play--overlay {
     background: rgba(0, 0, 0, 0.55);
     color: #fff;
+  }
+  /* While the cover is shown, the cover's own button starts the video. */
+  .valor-video__cover:not([hidden]) ~ .valor-video__play--overlay {
+    display: none;
   }
   .valor-video__play--overlay:hover {
     background: rgba(0, 0, 0, 0.75);
