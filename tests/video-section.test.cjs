@@ -26,6 +26,7 @@ after(async () => {
 // on), "youtube" or "vimeo" (the provider's player in a frame).
 // cover: a cover image with the play button on it. playButton: the section's
 // "Show play button"; off, the video plays by itself, muted.
+const toggleIcons = section.match(/<button\s[^>]*?\bdata-video-toggle\b[^>]*>([\s\S]*?)<\/button>/)[1];
 const SOURCES = {
   youtube: "https://www.youtube.com/embed/abc123?rel=0&modestbranding=1&playsinline=1&enablejsapi=1",
   vimeo: "https://player.vimeo.com/video/123456?dnt=1&playsinline=1",
@@ -46,7 +47,7 @@ function frame({ kind = "hosted", cover = true, playButton = true, mute = false 
   }
   const toggle =
     playButton && kind === "hosted"
-      ? '<button type="button" class="valor-video__play valor-video__play--overlay" data-video-toggle data-label-play="Play video" data-label-pause="Pause video" aria-label="Play video">Toggle</button>'
+      ? '<button type="button" class="valor-video__play valor-video__play--overlay" data-video-toggle data-label-play="Play video" data-label-pause="Pause video" aria-label="Play video">' + toggleIcons + '</button>'
       : "";
   return `<valor-video class="valor-video__frame valor-video__frame--desktop" data-show-play-button="${playButton}" data-loop="false" data-mute="${mute}" data-provider="${kind}">
     ${coverMarkup}
@@ -55,8 +56,37 @@ function frame({ kind = "hosted", cover = true, playButton = true, mute = false 
   </valor-video>`;
 }
 
+// The Windows media backend reads a real HTTP video, including byte ranges.
+async function clipPage(t) {
+  const clip = fs.readFileSync(path.join(__dirname, "short-video.mp4"));
+  const server = require("node:http").createServer((request, response) => {
+    if (request.url !== "/clip.mp4") {
+      response.writeHead(404).end();
+      return;
+    }
+    const range = /^bytes=(\d+)-(\d*)$/.exec(request.headers.range || "");
+    const start = range ? Number(range[1]) : 0;
+    const end = range && range[2] ? Math.min(Number(range[2]), clip.length - 1) : clip.length - 1;
+    if (start > end) {
+      response.writeHead(416, { "Content-Range": "bytes */" + clip.length }).end();
+      return;
+    }
+    response.setHeader("Content-Type", "video/mp4");
+    response.setHeader("Accept-Ranges", "bytes");
+    response.setHeader("Content-Length", end - start + 1);
+    if (range) response.setHeader("Content-Range", `bytes ${start}-${end}/${clip.length}`);
+    response.writeHead(range ? 206 : 200).end(clip.subarray(start, end + 1));
+  });
+  await new Promise((resolve, reject) => server.once("error", reject).listen(0, "127.0.0.1", resolve));
+  t.after(() => new Promise(resolve => {
+    server.close(resolve);
+    server.closeAllConnections();
+  }));
+  return "http://127.0.0.1:" + server.address().port + "/";
+}
+
 async function open(t, options) {
-  const page = await browser.newPage({ viewport: { width: 1000, height: 700 } });
+  const page = await browser.newPage({ viewport: { width: 1000, height: 700 }, hasTouch: !!options?.touch });
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   t.after(async () => {
@@ -67,10 +97,21 @@ async function open(t, options) {
   await page.route(/youtube\.com|vimeo\.com/, (route) =>
     route.fulfill({
       contentType: "text/html",
-      body: `<script>addEventListener("message", (event) => parent.postMessage({ player: location.host, heard: event.data, from: event.origin }, "*"));</script>`,
+      body: `<script>
+        window.position = 0;
+        addEventListener("message", (event) => {
+          const data = JSON.parse(event.data);
+          if (data.event === "listening" || data.method === "ping") {
+            if (window.playerReady) parent.postMessage(data.method ? {method:"ping"} : JSON.stringify({event:"onReady",id:data.id}), event.origin);
+            return;
+          }
+          parent.postMessage({ player: location.host, heard: event.data, from: event.origin }, event.origin);
+        });
+      </script>`,
     }),
   );
-  await page.route("http://valor.test/", (route) =>
+  const pageUrl = options?.realMedia ? await clipPage(t) : "http://valor.test/";
+  await page.route(pageUrl, (route) =>
     route.fulfill({
       contentType: "text/html",
       body: `<!doctype html><html><head><meta charset="utf-8"><style>${css}</style></head><body>
@@ -78,17 +119,23 @@ async function open(t, options) {
         // A media element as far as the section's script uses one: play() and
         // pause() move paused, and play() answers with a promise.
         window.__calls = [];
-        Object.defineProperty(HTMLMediaElement.prototype, "paused", { get() { return !this.__playing; } });
-        HTMLMediaElement.prototype.play = function () { window.__calls.push("play"); this.__playing = true; return Promise.resolve(); };
-        HTMLMediaElement.prototype.pause = function () { window.__calls.push("pause"); this.__playing = false; };
+        if (!${!!options?.realMedia}) {
+          Object.defineProperty(HTMLMediaElement.prototype, "paused", { get() { return !this.__playing; } });
+          HTMLMediaElement.prototype.play = function () { window.__calls.push("play"); this.__playing = true; return Promise.resolve(); };
+          HTMLMediaElement.prototype.pause = function () { window.__calls.push("pause"); this.__playing = false; };
+        }
         window.__heard = [];
-        addEventListener("message", (event) => { if (event.data && event.data.player) window.__heard.push(event.data); });
+        addEventListener("message", (event) => { if (event.data && event.data.player) window.__heard.push(event.data);
+          else if (event.source === document.querySelector("iframe")?.contentWindow) {
+            const data = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
+            if (data.event === "onReady" || data.method === "ping") window.playerAcknowledged = true;
+          } });
       </script>
       ${frame(options)}
       <script>${script}</script></body></html>`,
     }),
   );
-  await page.goto("http://valor.test/");
+  await page.goto(pageUrl);
   if (options && options.playButton === false && (options.kind || "hosted") !== "youtube" && options.kind !== "vimeo") {
     // What the autoplay attribute does on a real page.
     await page.evaluate(() => document.querySelector("video").play());
@@ -256,7 +303,7 @@ const PAUSE = {
 };
 
 for (const kind of ["youtube", "vimeo"]) {
-  test(`a ${kind} video the viewer started from its cover is paused where it is when a layer opens: its player stays, and is told to pause`, async (t) => {
+  test(`a ready player keeps its position and pauses immediately (${kind})`, async (t) => {
     const page = await open(t, { kind, cover: true });
     assert.equal((await look(page)).src, SOURCES[kind]);
     await page.click("[data-video-play]");
@@ -268,25 +315,36 @@ for (const kind of ["youtube", "vimeo"]) {
       document.querySelector("iframe").dataset.mark = "the viewer's player";
       window.__heard = [];
     });
-    await later(page, 60000);
+    const player = page.frames().find(frame => frame.url().includes("autoplay=1"));
+    await player.evaluate(() => { window.position = 42; window.playerReady = true; });
+    // Let a slow-to-listen player answer the next readiness handshake.
+    await page.waitForFunction(() => window.playerAcknowledged === true, null, { timeout: 4000 });
+
     await layerOpens(page);
-    await page.waitForFunction(() => window.__heard.length > 0);
+    await page.waitForFunction(() => window.__heard.length > 0, null, { timeout: 2000 });
     const messages = await heard(page);
     assert.equal(messages.length, 1);
     assert.deepEqual(JSON.parse(messages[0].heard), PAUSE[kind], "in the provider's own words");
     const after = await look(page);
     assert.deepEqual([after.cover, after.media, after.src], [false, true, started.src], "the player is not put back or loaded again");
     assert.equal(await page.locator("iframe").getAttribute("data-mark"), "the viewer's player");
+    assert.equal(await player.evaluate(() => window.position), 42);
     // The viewer goes on in the player; a layer that opens later pauses it again.
     await layerOpens(page);
     await page.waitForFunction(() => window.__heard.length === 2);
   });
 
-  test(`a ${kind} video set going a moment ago, whose player may not listen yet, goes back to its cover when a layer opens`, async (t) => {
+  test(`a player still loading after ten seconds returns to its cover before readiness (${kind})`, async (t) => {
     const page = await open(t, { kind, cover: true });
     await page.click("[data-video-play]");
     assert.match((await look(page)).src, /[?&]autoplay=1/);
-    await later(page, 3000);
+    await later(page, 60000);
+    await page.evaluate((kind) => {
+      const frame = document.querySelector("iframe");
+      const data = kind === "youtube" ? { event: "onReady" } : { event: "ready" };
+      window.dispatchEvent(new MessageEvent("message", { data, source: window, origin: new URL(frame.src).origin }));
+      window.dispatchEvent(new MessageEvent("message", { data, source: frame.contentWindow, origin: location.origin }));
+    }, kind);
     await layerOpens(page);
     const after = await look(page);
     assert.deepEqual(
@@ -310,7 +368,7 @@ for (const kind of ["youtube", "vimeo"]) {
     const page = await open(t, { kind, cover: false });
     await playerLoaded(page);
     await layerOpens(page);
-    await page.waitForFunction(() => window.__heard.length > 0);
+    await page.waitForFunction(() => window.__heard.length > 0, null, { timeout: 2000 });
     const messages = await heard(page);
     assert.equal(messages.length, 1);
     assert.equal(messages[0].from, "http://valor.test");
@@ -359,5 +417,153 @@ test("a hosted video has the play/pause button whenever the play button is on, w
     assert.match(button, /data-label-play="{{ 'video\.play' \| t }}"/);
     assert.match(button, /data-label-pause="{{ 'video\.pause' \| t }}"/);
     assert.match(button, /aria-label="{{ 'video\.play' \| t }}"/);
+  }
+});
+
+test("a pending native play interrupted by a layer never retries muted", async (t) => {
+  const page = await open(t, { kind: "hosted" });
+  await page.evaluate(() => {
+    const video = document.querySelector("video");
+    let rejectPlay;
+    video.play = () => {
+      window.__calls.push("play");
+      video.__playing = true;
+      return new Promise((_, reject) => (rejectPlay = reject));
+    };
+    video.pause = () => {
+      window.__calls.push("pause");
+      video.__playing = false;
+      rejectPlay(new DOMException("Interrupted", "AbortError"));
+    };
+    document.querySelector("[data-video-play]").click();
+    document.dispatchEvent(new CustomEvent("valor:overlay:open"));
+  });
+  const state = await look(page);
+  assert.deepEqual([state.calls, state.playing, state.button], [["play", "pause"], false, "Play video"]);
+});
+
+test("a hosted video that ends naturally offers Play and can be replayed", async (t) => {
+  const page = await open(t, { kind: "hosted", realMedia: true });
+  await page.locator("video").evaluate(el => el.src = "/clip.mp4");
+  await page.click("[data-video-play]");
+  await page.waitForFunction(() => document.querySelector("video").ended, null, { timeout: 5000 });
+  const state = await look(page);
+  assert.deepEqual([state.button, state.marked], ["Play video", null]);
+  assert.equal(await page.locator(".valor-video__play-icon--play").isVisible(), true);
+  assert.equal(await page.locator(".valor-video__play-icon--pause").isVisible(), false);
+  await page.locator("video").evaluate(el => el.addEventListener("playing", () => {
+    window.replayed = {
+      active: !el.paused && !el.ended && el.currentTime < el.duration,
+      pauseIcon: getComputedStyle(document.querySelector(".valor-video__play-icon--pause")).display !== "none",
+      label: document.querySelector("[data-video-toggle]").getAttribute("aria-label"),
+    };
+  }, { once: true }));
+  await page.getByRole("button", { name: "Play video", exact: true }).click();
+  await page.waitForFunction(() => !!window.replayed, null, { timeout: 5000 }).catch(async error => {
+    const state = await page.locator("video").evaluate(el => ({ paused: el.paused, ended: el.ended, time: el.currentTime, error: el.error?.code }));
+    throw new Error("No replay event: " + JSON.stringify(state), { cause: error });
+  });
+  assert.deepEqual(await page.evaluate(() => window.replayed), { active: true, pauseIcon: true, label: "Pause video" });
+  await page.waitForFunction(() => document.querySelector("video").ended, null, { timeout: 5000 });
+  assert.deepEqual(await page.locator("video").evaluate(el => [el.error?.code || 0, el.videoWidth > 0]), [0, true]);
+  assert.equal((await look(page)).button, "Play video");
+});
+
+for (const action of ["finish", "open a layer", "press pause", "remove the section"]) {
+  test(`a replay seek can finish or be cancelled: ${action}`, async (t) => {
+    const page = await open(t, { kind: "hosted", cover: false });
+    await page.locator("video").evaluate((video, action) => {
+      let ended = true;
+      let seeking = false;
+      Object.defineProperties(video, {
+        ended: { get: () => ended },
+        seeking: { get: () => seeking },
+        currentTime: { set(value) {
+          if (value !== 0) throw new Error("Expected a seek to the beginning");
+          seeking = true;
+          ended = false;
+        } },
+      });
+      video.play = async () => {
+        window.__calls.push(seeking ? "play during seek" : "play");
+        if (seeking) throw new DOMException("Seek interrupted play", "AbortError");
+        video.__playing = true;
+        video.dispatchEvent(new Event("playing"));
+      };
+      const host = video.closest("valor-video");
+      const toggle = host.querySelector("[data-video-toggle]");
+      toggle.click();
+      if (!seeking) throw new Error("Replay never sought to the beginning");
+      if (action === "open a layer") document.dispatchEvent(new CustomEvent("valor:overlay:open"));
+      if (action === "press pause") toggle.click();
+      if (action === "remove the section") host.remove();
+      seeking = false;
+      video.dispatchEvent(new Event("seeked"));
+    }, action);
+    const attempts = await page.evaluate(() => window.__calls.filter(call => call !== "pause"));
+    assert.deepEqual(attempts, action === "finish" ? ["play"] : []);
+    if (action !== "remove the section") {
+      const state = await look(page);
+      assert.deepEqual([state.playing, state.button], action === "finish" ? [true, "Pause video"] : [false, "Play video"]);
+      assert.equal(await page.locator(".valor-video__play-icon--pause").isVisible(), action === "finish");
+    }
+  });
+}
+
+test("a touch-only viewer can see and tap pause after starting from the cover", async (t) => {
+  const page = await open(t, { kind: "hosted", touch: true });
+  assert.equal(await page.evaluate(() => matchMedia("(hover: none)").matches), true);
+  await page.tap("[data-video-play]");
+  await page.locator("[data-video-toggle]").evaluate(el => { el.blur(); el.style.transition = "none"; });
+  assert.equal(await buttonShown(page), true);
+  await page.tap("[data-video-toggle]");
+  assert.equal((await look(page)).playing, false);
+});
+
+test("a native permission rejection retries muted once and a second refusal leaves Play available", async (t) => {
+  const page = await open(t, { kind: "hosted" });
+  await page.evaluate(() => {
+    const video = document.querySelector("video");
+    video.play = () => {
+      window.__calls.push(video.muted ? "muted" : "sound");
+      return Promise.reject(new DOMException("Blocked", "NotAllowedError"));
+    };
+    document.querySelector("[data-video-play]").click();
+  });
+  const state = await look(page);
+  assert.deepEqual([state.calls, state.button, state.marked], [["sound", "muted"], "Play video", null]);
+});
+
+test("a layer cancels the browser's pending native play before the video is ready", { timeout: 12000 }, async (t) => {
+  const page = await open(t, { kind: "hosted", realMedia: true });
+  const calls = await page.locator("video").evaluate(async (video) => {
+    const attempts = [];
+    const play = video.play.bind(video);
+    video.play = () => {
+      const request = play();
+      attempts.push(request.then(() => "played", e => e.name));
+      return request;
+    };
+    video.src = "/clip.mp4";
+    document.querySelector("[data-video-play]").click();
+    document.dispatchEvent(new CustomEvent("valor:overlay:open"));
+    await Promise.all(attempts);
+    return Promise.all(attempts);
+  });
+  const state = await look(page);
+  assert.deepEqual([calls, state.playing, state.button], [["AbortError"], false, "Play video"]);
+});
+
+test("native pause, play and ended events update the visible icon and accessible action", async (t) => {
+  const page = await open(t, { kind: "hosted" });
+  await page.click("[data-video-play]");
+  for (const [event, active] of [["pause", false], ["play", true], ["ended", false]]) {
+    await page.locator("video").evaluate((video, [event, active]) => {
+      video.__playing = active;
+      video.dispatchEvent(new Event(event));
+    }, [event, active]);
+    assert.equal((await look(page)).button, active ? "Pause video" : "Play video");
+    assert.equal(await page.locator(".valor-video__play-icon--play").isVisible(), !active);
+    assert.equal(await page.locator(".valor-video__play-icon--pause").isVisible(), active);
   }
 });

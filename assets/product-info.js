@@ -170,6 +170,8 @@ class ValorProductInfo extends HTMLElement {
     window.removeEventListener("scroll", this._handleStickyScroll);
     window.removeEventListener("resize", this._handleStickyScroll);
     if (this._stickyBuyObserver) this._stickyBuyObserver.disconnect();
+    if (this._blockFieldObserver) this._blockFieldObserver.disconnect();
+    this.removeEventListener("click", this._adoptBlockFields);
     if (this._stickyHideTimer) clearTimeout(this._stickyHideTimer);
     this._unbindPopups();
     this._initialized = false;
@@ -232,28 +234,37 @@ class ValorProductInfo extends HTMLElement {
      alone. The product page's form has always held the buy buttons only,
      and its blocks are left as they are. */
   _adoptBlockFields() {
-    if (this.classPrefix !== "valor-fp") return;
     const form = this.variantIdInput && this.variantIdInput.form;
     // The form's id attribute: form.id is its field named "id".
     const formId = form && form.getAttribute("id");
     if (!formId) return;
     const controls = ':is(input, select, textarea)[name], button, input:is([type="submit"], [type="image"])';
-    this.querySelectorAll(
-      ".valor-fp__custom-liquid :is(" + controls + "), .shopify-app-block :is(" + controls + ")",
-    ).forEach(function (control) {
-      if (!control.form && !control.hasAttribute("form")) control.setAttribute("form", formId);
-    });
+    const selector = ".valor-fp__custom-liquid :is(" + controls + "), .shopify-app-block :is(" + controls + ")";
+    for (const field of this._adoptedFields) {
+      if (field.getAttribute("form") !== formId) {
+        this._adoptedFields.delete(field);
+      } else if (!this.contains(field) || field.closest("form") || !field.matches(selector)) {
+        field.removeAttribute("form");
+        this._adoptedFields.delete(field);
+      }
+    }
+    for (const field of this.querySelectorAll(selector)) {
+      if (!field.form && !field.hasAttribute("form")) {
+        this._adoptedFields.add(field);
+        field.setAttribute("form", formId);
+      }
+    }
   }
 
   _bindBlockFields() {
+    const form = this.variantIdInput && this.variantIdInput.form;
+    if (this.classPrefix !== "valor-fp" || !form || form.classList.contains("valor-fp__blocks")) return;
+    this._adoptedFields = this._adoptedFields || new Set();
     this._adoptBlockFields();
-    // Before the product form is sent: a field or a button that a block's
-    // script added since the page was rendered goes with it too.
-    this.addEventListener("click", (event) => {
-      const target = event.target;
-      if (!target.closest) return;
-      if (target.closest('[type="submit"], .valor-fp__custom-liquid, .shopify-app-block')) this._adoptBlockFields();
-    });
+    this._blockFieldObserver = new MutationObserver(() => this._adoptBlockFields());
+    this._blockFieldObserver.observe(this, { subtree: true, childList: true, attributes: true, attributeFilter: ["name", "form"] });
+    // Also cover a script that inserts and clicks a button in the same task.
+    this.addEventListener("click", this._adoptBlockFields);
   }
 
   _bindStickyAddToCart() {

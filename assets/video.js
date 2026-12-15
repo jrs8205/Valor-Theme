@@ -30,6 +30,8 @@ class ValorVideo extends HTMLElement {
     this._handlePlayClick = this.onPlayClick.bind(this);
     this._handleToggleClick = this.onToggleClick.bind(this);
     this._handleLayerOpen = this.onLayerOpen.bind(this);
+    this._handleProviderMessage = this.onProviderMessage.bind(this);
+    this._syncNative = () => this.setPlaying(!this.native.paused && !this.native.ended);
   }
 
   connectedCallback() {
@@ -38,6 +40,13 @@ class ValorVideo extends HTMLElement {
     this.playBtn = this.querySelector("[data-video-play]");
     this.toggleBtn = this.querySelector("[data-video-toggle]");
     this.mute = this.dataset.mute === "true";
+    this.native = this.querySelector("video");
+    if (this.native && this.dataset.showPlayButton === "true") {
+      for (const event of ["play", "playing", "pause", "ended", "emptied"]) this.native.addEventListener(event, this._syncNative);
+      this._syncNative();
+    }
+    const iframe = this.querySelector("iframe");
+    if (iframe && this.coverEl?.hidden && this.hasAttribute("data-playing")) this.watchPlayer(iframe);
 
     if (this.playBtn) this.playBtn.addEventListener("click", this._handlePlayClick);
     if (this.toggleBtn) this.toggleBtn.addEventListener("click", this._handleToggleClick);
@@ -46,6 +55,11 @@ class ValorVideo extends HTMLElement {
   }
 
   disconnectedCallback() {
+    this.cancelNativePlay();
+    this.stopWatchingPlayer();
+    if (this.native) {
+      for (const event of ["play", "playing", "pause", "ended", "emptied"]) this.native.removeEventListener(event, this._syncNative);
+    }
     if (this.playBtn) this.playBtn.removeEventListener("click", this._handlePlayClick);
     if (this.toggleBtn) this.toggleBtn.removeEventListener("click", this._handleToggleClick);
     document.removeEventListener("valor:overlay:open", this._handleLayerOpen);
@@ -83,6 +97,92 @@ class ValorVideo extends HTMLElement {
     }
   }
 
+  // Every start gets its own frame. A delayed message from a previous
+  // navigation then has a different source window, even at the same origin.
+  watchPlayer(iframe) {
+    this.stopWatchingPlayer();
+    this._player = iframe;
+    const url = new URL(iframe.src);
+    this._playerOrigin = url.origin;
+    this._youtube = url.hostname === "www.youtube.com";
+    const message = this._youtube ? { event: "listening", id: 1, channel: "widget" } : { method: "ping" };
+    let delay = 200;
+    const probe = () => {
+      iframe.contentWindow?.postMessage(JSON.stringify(message), url.origin);
+      this._probeTimer = setTimeout(probe, delay);
+      delay = Math.min(delay * 2, 3000);
+    };
+    window.addEventListener("message", this._handleProviderMessage);
+    probe();
+  }
+
+  stopWatchingPlayer() {
+    clearTimeout(this._probeTimer);
+    window.removeEventListener("message", this._handleProviderMessage);
+    this._player = null;
+    this._playerReady = false;
+  }
+
+  onProviderMessage(event) {
+    if (!this._player || event.source !== this._player.contentWindow || event.origin !== this._playerOrigin) return;
+    let data = event.data;
+    if (typeof data === "string") {
+      try { data = JSON.parse(data); } catch { return; }
+    }
+    const ready = this._youtube ? data?.event === "onReady" : data?.event === "ready" || data?.method === "ping";
+    if (ready) {
+      this._playerReady = true;
+      clearTimeout(this._probeTimer);
+      window.removeEventListener("message", this._handleProviderMessage);
+    }
+  }
+
+  cancelNativePlay() {
+    this._playRequest?.abort();
+    this._playRequest = null;
+  }
+
+  playNative() {
+    this.cancelNativePlay();
+    const native = this.native;
+    const request = new AbortController();
+    this._playRequest = request;
+    if (native.ended) {
+      native.currentTime = 0;
+      if (native.seeking) {
+        // WebKit can abort play() while the seek back to the start is pending.
+        const options = { once: true, signal: request.signal };
+        native.addEventListener("seeked", () => this.startNativePlayback(native, request), options);
+        const cancel = () => this.cancelNativePlay();
+        native.addEventListener("emptied", cancel, options);
+        native.addEventListener("error", cancel, options);
+        return;
+      }
+    }
+    this.startNativePlayback(native, request);
+  }
+
+  async startNativePlayback(native, request) {
+    if (!this.mute) native.muted = false;
+    try {
+      try {
+        await native.play();
+      } catch (error) {
+        if (this._playRequest !== request || error.name !== "NotAllowedError" || native.muted) return;
+        native.muted = true;
+        await native.play();
+      }
+    } catch {
+      // A failed muted attempt leaves the play control available.
+    } finally {
+      if (this._playRequest === request) {
+        this.cancelNativePlay();
+        this._syncNative();
+        if (native.paused && !native.controls && !this.toggleBtn) this.showCover();
+      }
+    }
+  }
+
   onLayerOpen() {
     // The play button is off: the video plays by itself, muted.
     if (this.dataset.showPlayButton !== "true") return;
@@ -90,7 +190,8 @@ class ValorVideo extends HTMLElement {
     const iframe = this.querySelector("iframe");
 
     if (native) {
-      if (native.paused) return;
+      if (native.paused && !this._playRequest) return;
+      this.cancelNativePlay();
       native.pause();
       this.setPlaying(false);
       // The viewer goes on with the play/pause button or the browser's
@@ -104,11 +205,8 @@ class ValorVideo extends HTMLElement {
     if (this.coverEl) {
       // Behind its cover: the viewer has not started it.
       if (!this.hasAttribute("data-playing")) return;
-      // Set going less than ten seconds ago: its player may not take a
-      // command yet, and would then start under the layer. It is put back as it was before
-      // the viewer started it, behind its cover; nothing of the video is lost.
-      const STARTING_MS = 10000;
-      if (Date.now() - (this._startedAt || 0) < STARTING_MS) {
+      if (!this._playerReady) {
+        this.stopWatchingPlayer();
         if (this._iframeSrc) iframe.src = this._iframeSrc;
         this.setPlaying(false);
         this.showCover();
@@ -130,14 +228,7 @@ class ValorVideo extends HTMLElement {
     const iframe = this.querySelector("iframe");
 
     if (native) {
-      if (!this.mute) native.muted = false;
-      native.play().catch(() => {
-        // Autoplay with sound was blocked → fall back to muted
-        native.muted = true;
-        native.play().catch(() => {
-          /* user gesture required */
-        });
-      });
+      this.playNative();
     } else if (iframe) {
       // Add autoplay=1 (and mute=1 if needed) to the iframe URL to start playback
       try {
@@ -150,14 +241,16 @@ class ValorVideo extends HTMLElement {
           if (url.hostname.indexOf("youtube") !== -1) url.searchParams.set("mute", "1");
           if (url.hostname.indexOf("vimeo") !== -1) url.searchParams.set("muted", "1");
         }
-        iframe.src = url.toString();
-        this._startedAt = Date.now();
+        const player = iframe.cloneNode(false);
+        player.src = url.toString();
+        iframe.replaceWith(player);
+        this.setPlaying(true);
+        this.watchPlayer(player);
       } catch (e) {
         // If src isn't a valid URL for some reason, leave as-is
       }
     }
 
-    this.setPlaying(true);
     // The cover took the button that had the focus with it: the focus goes on
     // to the play/pause button, where the keyboard can pause the video.
     if (hadFocus && this.toggleBtn) this.toggleBtn.focus({ preventScroll: true });
@@ -167,20 +260,11 @@ class ValorVideo extends HTMLElement {
     const native = this.querySelector("video");
     if (!native) return;
 
-    if (native.paused) {
-      if (!this.mute) native.muted = false;
-      native
-        .play()
-        .then(() => {
-          this.setPlaying(true);
-        })
-        .catch(() => {
-          // Sound blocked — retry muted
-          native.muted = true;
-          native.play();
-          this.setPlaying(true);
-        });
+    if ((native.ended && !native.seeking) || (native.paused && !this._playRequest)) {
+      // An ended player can still have a pending play promise in WebKit.
+      this.playNative();
     } else {
+      this.cancelNativePlay();
       native.pause();
       this.setPlaying(false);
     }

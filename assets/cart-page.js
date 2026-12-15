@@ -510,7 +510,7 @@
      script to run (JSON, a template) is left as it is. */
   var RUNNABLE_SCRIPT = /^(?:|module|(?:text|application)\/(?:x-)?(?:java|ecma)script)$/i;
 
-  function runScripts(root) {
+  function runScripts(candidates) {
     var isModule = function (script) {
       return (script.getAttribute("type") || "").trim().toLowerCase() === "module";
     };
@@ -518,7 +518,7 @@
       if (script.hasAttribute("async")) return false;
       return isModule(script) || (script.hasAttribute("defer") && script.hasAttribute("src"));
     };
-    var scripts = Array.prototype.filter.call(root.querySelectorAll("script"), function (script) {
+    var scripts = candidates.filter(function (script) {
       return RUNNABLE_SCRIPT.test((script.getAttribute("type") || "").trim());
     });
     var waiting = scripts
@@ -539,13 +539,18 @@
       script.textContent = inert.textContent;
       // A script the browser will fetch and run tells when it is done, either
       // way. One it will not run (nomodule) tells nothing, and is not waited for.
-      var fetched = script.hasAttribute("src") && !script.hasAttribute("async") && !script.hasAttribute("nomodule");
-      if (fetched) {
+      // Dynamically inserted modules are async by default. Put modules and
+      // external deferred scripts in the browser's ordered execution queue:
+      // an inline module has imports to wait for but fires no load event.
+      if (isDeferred(script)) script.async = false;
+      var waitForLoad = script.hasAttribute("src") && !script.hasAttribute("async") &&
+        (isModule(script) || !script.hasAttribute("nomodule"));
+      if (waitForLoad) {
         script.addEventListener("load", next, { once: true });
         script.addEventListener("error", next, { once: true });
       }
       inert.replaceWith(script);
-      if (!fetched) next();
+      if (!waitForLoad) next();
     })();
   }
 
@@ -553,54 +558,99 @@
      Its fields are new elements. What the shopper had put in the old ones is
      carried over to the fields that are still there. */
 
-  /* The fields of a block the shopper fills in, each with a key that finds
-     the same field in the block's next rendering: what it is, its name (or
-     id), for a choice its value, and its place among the fields that share
-     all of that. A hidden field is its script's to fill, and that script
-     runs again. */
-  function blockFields(block) {
-    var seen = {};
-    var fields = [];
-    block.querySelectorAll("input, select, textarea").forEach(function (field) {
-      var type = field.type;
-      if (/^(?:hidden|file|submit|image|button|reset)$/.test(type)) return;
-      var name = field.getAttribute("name") || field.id;
-      if (!name) return;
-      var key = field.localName + "/" + type + "/" + name;
-      if (type === "checkbox" || type === "radio") key += "/" + field.value;
-      seen[key] = (seen[key] || 0) + 1;
-      fields.push({ field: field, key: key + "/" + seen[key] });
+  // Hidden input.value also changes its value attribute. Keep the initial
+  // server value of cart attributes separately, before a pickup widget runs.
+  var hiddenDefaults = new WeakMap();
+
+  function rememberHiddenDefaults(root) {
+    root.querySelectorAll('input[type="hidden"][name^="attributes["]').forEach(function (field) {
+      if (field.form && field.form.getAttribute("id") === "cart" && /^attributes\[.+\]$/.test(field.name) && !hiddenDefaults.has(field)) {
+        hiddenDefaults.set(field, field.value);
+      }
     });
-    return fields;
   }
 
-  /* given: what the field's markup made of it. now: what it holds. */
-  function fieldState(field) {
-    if (field.localName === "select") {
-      var chosen = [];
-      var given = [];
-      Array.prototype.forEach.call(field.options, function (option) {
-        if (option.selected) chosen.push(option.value);
-        if (option.defaultSelected) given.push(option.value);
+  // Only an unambiguous match in both renderings may carry shopper data.
+  // Line keys and form ids scope equal names; an explicit field id also
+  // distinguishes controls. A position in the list is never an identity.
+  function blockFields(block) {
+    var unique = new Map();
+    var anonymous = new Map();
+    var formKeys = new Map();
+    block.querySelectorAll("form:not([id]), form[id='']").forEach(function (form) {
+      var key = ["name", "action", "method", "enctype"].map(function (attribute) {
+        return form.getAttribute(attribute);
       });
-      // A list that marks no option shows its first one.
-      if (!given.length && !field.multiple && field.options.length) given.push(field.options[0].value);
-      return { given: given.join("\n"), now: chosen.join("\n"), chosen: chosen };
+      var signature = JSON.stringify(key);
+      anonymous.set(signature, anonymous.has(signature) ? null : form);
+      formKeys.set(form, signature);
+    });
+    block.querySelectorAll("input, select, textarea").forEach(function (field) {
+      var type = field.type;
+      if (/^(?:submit|image|button|reset)$/.test(type) || (!field.name && !field.id)) return;
+      if (type === "hidden" && !hiddenDefaults.has(field)) return;
+      var owner = field.form;
+      var formId = owner ? owner.getAttribute("id") : null;
+      if (owner && !formId) {
+        var signature = formKeys.get(owner);
+        if (anonymous.get(signature) !== owner) return;
+        formId = ["anonymous", signature];
+      } else if (!owner && field.hasAttribute("form")) {
+        return;
+      }
+      var row = field.closest("[data-line-key], [data-key]");
+      var lineKey = row && (row.getAttribute("data-line-key") || row.getAttribute("data-key"));
+      var choice = type === "checkbox" || type === "radio" ? field.value : null;
+      var key = JSON.stringify([formId, lineKey, field.id, field.name, type, choice]);
+      unique.set(key, unique.has(key) ? null : field);
+    });
+    return unique;
+  }
+
+  function radioDefault(field) {
+    if (!field.name) return field.defaultChecked ? field.value : null;
+    var controls = field.ownerDocument.getElementsByName(field.name);
+    var value = null;
+    for (var other of controls) {
+      if (other.type === "radio" && other.name === field.name && other.form === field.form && other.defaultChecked) {
+        value = other.value;
+      }
     }
-    if (field.type === "checkbox" || field.type === "radio") {
-      return { given: String(field.defaultChecked), now: String(field.checked), checked: field.checked };
+    return value;
+  }
+
+  function fieldState(field) {
+    if (field.type === "file") {
+      return { given: JSON.stringify([field.multiple, field.accept]), files: field.files };
     }
-    return { given: field.defaultValue, now: field.value };
+    if (field.type === "radio") {
+      return { given: radioDefault(field), checked: field.checked };
+    }
+    if (field.type === "checkbox") {
+      return { given: field.defaultChecked, checked: field.checked };
+    }
+    if (field.localName === "select") {
+      var options = Array.from(field.options);
+      var defaults = options.filter(function (option) { return option.defaultSelected; });
+      if (!defaults.length && !field.multiple) defaults = options.slice(0, 1);
+      return {
+        given: JSON.stringify(defaults.map(function (option) { return option.value; })),
+        chosen: Array.from(field.selectedOptions, function (option) { return option.value; }),
+      };
+    }
+    return { given: field.type === "hidden" ? hiddenDefaults.get(field) : field.defaultValue, now: field.value };
   }
 
   function rememberBlock(block, focused) {
-    var memory = { fields: {}, focusKey: null, focusId: null, selection: null };
-    blockFields(block).forEach(function (entry) {
-      memory.fields[entry.key] = fieldState(entry.field);
-      if (entry.field === focused) memory.focusKey = entry.key;
+    var memory = { fields: new Map(), focusKey: null, focusId: null, selection: null };
+    blockFields(block).forEach(function (field, key) {
+      if (!field) return;
+      memory.fields.set(key, fieldState(field));
+      if (field === focused) memory.focusKey = key;
     });
     if (focused && block.contains(focused)) {
-      memory.focusId = focused.id || null;
+      // An ambiguous field must not receive another line's caret either.
+      if (!focused.matches("input, select, textarea")) memory.focusId = focused.id || null;
       try {
         if (typeof focused.selectionStart === "number") {
           memory.selection = [focused.selectionStart, focused.selectionEnd, focused.selectionDirection];
@@ -612,24 +662,28 @@
     return memory;
   }
 
-  /* A field keeps what the shopper made of it when its markup is what it
-     was. When the cart update changed the field's own markup, the new markup
-     stands: the field says something else now. */
   function restoreBlock(block, memory) {
     var toFocus = null;
-    blockFields(block).forEach(function (entry) {
-      var field = entry.field;
-      var before = memory.fields[entry.key];
-      if (memory.focusKey === entry.key) toFocus = field;
-      if (!before || before.now === before.given) return;
-      if (fieldState(field).given !== before.given) return;
-      if (field.localName === "select") {
-        Array.prototype.forEach.call(field.options, function (option) {
-          option.selected = before.chosen.indexOf(option.value) !== -1;
-        });
-      } else if (field.type === "checkbox" || field.type === "radio") {
-        field.checked = before.checked;
-      } else {
+    blockFields(block).forEach(function (field, key) {
+      if (!field) return;
+      var before = memory.fields.get(key);
+      if (memory.focusKey === key) toFocus = field;
+      if (!before || fieldState(field).given !== before.given) return;
+      if (field.type === "file") {
+        if (before.files.length) field.files = before.files;
+      } else if (field.type === "radio") {
+        // Checking the surviving choice also unchecks its siblings. If it
+        // disappeared, the new group's default stays checked.
+        if (before.checked && before.given !== field.value) field.checked = true;
+      } else if (field.type === "checkbox") {
+        if (before.checked !== before.given) field.checked = before.checked;
+      } else if (field.localName === "select") {
+        if (JSON.stringify(before.chosen) === before.given) return;
+        var options = Array.from(field.options);
+        var available = new Set(options.map(function (option) { return option.value; }));
+        if (!before.chosen.every(function (value) { return available.has(value); })) return;
+        options.forEach(function (option) { option.selected = before.chosen.includes(option.value); });
+      } else if (before.now !== before.given) {
         field.value = before.now;
       }
     });
@@ -672,6 +726,7 @@
             this._bound = true;
           }
           this.adoptBlockFields();
+          rememberHiddenDefaults(this);
 
           if (!this._broadcastBound) {
             this._onExternalCartUpdate = this._onExternalCartUpdate.bind(this);
@@ -1292,6 +1347,7 @@
           };
           settle(this, fresh);
 
+          var changedBlocks = [];
           Array.prototype.filter.call(this.querySelectorAll("[data-cart-block]"), outermost).forEach(function (block) {
             if (kept.has(block)) return;
             var id = block.getAttribute("data-cart-block");
@@ -1302,12 +1358,17 @@
               if (focused && moved[id].contains(focused)) focused.focus({ preventScroll: true });
               return;
             }
-            var memory = remembered[id];
-            // Before its scripts run: they find the fields as the shopper left them.
-            if (memory) restoreBlock(block, memory);
-            runScripts(block);
+            changedBlocks.push(block);
           });
           this.adoptBlockFields();
+          var scripts = [];
+          changedBlocks.forEach(function (block) {
+            rememberHiddenDefaults(block);
+            var memory = remembered[block.getAttribute("data-cart-block")];
+            if (memory) restoreBlock(block, memory);
+            block.querySelectorAll("script").forEach(function (script) { scripts.push(script); });
+          });
+          runScripts(scripts);
 
           this.liveRegion = this.querySelector("[data-cart-live-region]");
           this.renderChangeErrors();

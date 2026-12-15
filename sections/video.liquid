@@ -713,11 +713,11 @@
     display: inline-block;
   }
   /* Auto-hide the toggle while playing; reappear on hover/focus */
-  .valor-video__frame[data-playing='true'] .valor-video__play--overlay {
-    opacity: 0;
-    transition: opacity 0.3s ease 1s;
-  }
   @media (hover: hover) {
+    .valor-video__frame[data-playing='true'] .valor-video__play--overlay {
+      opacity: 0;
+      transition: opacity 0.3s ease 1s;
+    }
     .valor-video__frame[data-playing='true']:hover .valor-video__play--overlay {
       opacity: 1;
       transition-delay: 0s;

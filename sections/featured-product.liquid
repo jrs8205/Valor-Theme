@@ -174,15 +174,24 @@
                   render block
                 endcapture
             endcase
-            assign block_output = block_output | downcase
-            if block_output contains '<form'
-              assign block_has_form = true
-              break
+            assign lower_output = block_output | downcase
+            if lower_output contains '<form'
+              capture has_form
+                render 'block-has-form', html: lower_output
+              endcapture
+              if has_form == 'true'
+                assign block_has_form = true
+                break
+              endif
             endif
           endfor
         -%}
         {%- if block_has_form -%}
           <div class="valor-fp__blocks">
+            {%- assign buy_block = section.blocks | where: 'type', 'buy_buttons' | first -%}
+            {%- unless buy_block -%}
+              <form id="{{ product_form_id }}" hidden><button type="submit" disabled></button></form>
+            {%- endunless -%}
             {%- for block in section.blocks -%}
               {%- if block.type == '@app' -%}
                 {%- render block -%}

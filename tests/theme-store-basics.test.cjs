@@ -95,8 +95,8 @@ test("the cart section looks through its blocks for a form of their own before i
   assert.match(lookup, /for block in section\.blocks/);
   assert.match(lookup, /when 'custom_liquid'\s+capture block_output\s+echo block\.settings\.custom_liquid\s+endcapture/, "a Custom Liquid block's output");
   assert.match(lookup, /when '@app'\s+capture block_output\s+render block\s+endcapture/, "an app block's output");
-  assert.match(lookup, /assign block_output = block_output \| downcase/, "whatever the case of the tag");
-  assert.match(lookup, /if block_output contains '<form'\s+assign summary_has_form = true/);
+  assert.match(lookup, /assign lower_output = block_output \| downcase/, "whatever the case of the tag");
+  assert.match(lookup, /render 'block-has-form', html: lower_output\s+endcapture\s+if has_form == 'true'\s+assign summary_has_form = true/);
 });
 
 test("with no form in a block the cart form wraps the lines and the summary; with one it ends before the summary", () => {

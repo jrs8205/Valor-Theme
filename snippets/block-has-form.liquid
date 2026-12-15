@@ -1,0 +1,132 @@
+{%- comment -%}
+  Returns "true" for a form start tag in a block's rendered HTML.
+  Ordinary text, comments, quoted attributes and inert content cannot own fields.
+  html: the lowercased output of a Custom Liquid or app block.
+{%- endcomment -%}
+{%- liquid
+  assign source = html
+  assign whitespace = '%09,%0a,%0c,%0d' | split: ','
+  for code in whitespace
+    assign char = code | url_decode
+    assign source = source | replace: char, ' '
+  endfor
+  assign parts = source | split: '<'
+  assign batches = parts.size | minus: 1 | divided_by: 50
+  assign in_tag = false
+  assign quote = ''
+  assign raw = ''
+  assign template_depth = 0
+  assign comment = false
+  assign found = false
+  for batch in (0..batches)
+    assign start = batch | times: 50
+    for part in parts limit: 50 offset: start
+      if start == 0 and forloop.first
+        continue
+      endif
+      if in_tag
+        assign part = part | prepend: '<'
+      else
+        assign prefix = part | slice: 0, 3
+        if raw == blank and prefix == '!--'
+          assign comment = true
+        endif
+        if comment
+          if part contains '-->'
+            assign comment = false
+          endif
+          continue
+        endif
+        if part == empty
+          continue
+        endif
+        assign token = part | split: '>' | first | split: ' ' | first
+        assign first_char = part | slice: 0
+        assign closing_tag = ''
+        if first_char == '/'
+          assign closing_tag = token | remove_first: '/' | split: '/' | first
+        endif
+        if raw != blank
+          unless closing_tag == raw
+            continue
+          endunless
+          assign raw = ''
+        endif
+        assign tag = token | split: '/' | first
+        unless 'abcdefghijklmnopqrstuvwxyz/!?' contains first_char
+          continue
+        endunless
+        if closing_tag == 'template' and template_depth > 0
+          assign template_depth = template_depth | minus: 1
+        elsif tag == 'template'
+          assign template_depth = template_depth | plus: 1
+        endif
+        if tag == 'form' and first_char == 'f' and template_depth == 0
+          assign form_tag = true
+        else
+          assign form_tag = false
+        endif
+        case tag
+          when 'script', 'style', 'textarea', 'title', 'xmp', 'iframe', 'noembed', 'noframes'
+            assign raw = tag
+        endcase
+        assign in_tag = true
+        assign value_state = 'attribute'
+      endif
+      # The uppercase separator cannot occur in the lowercased input.
+      assign tokens = part | replace: '"', 'TAG;"TAG;' | replace: "'", "TAG;'TAG;" | replace: '>', 'TAG;>TAG;' | replace: '=', 'TAG;=TAG;' | replace: ' ', 'TAG; TAG;' | split: 'TAG;'
+      assign groups = tokens.size | minus: 1 | divided_by: 50
+      for group in (0..groups)
+        assign offset = group | times: 50
+        for token in tokens limit: 50 offset: offset
+          if token == empty
+            continue
+          endif
+          if quote != ''
+            if token == quote
+              assign quote = ''
+              assign value_state = 'attribute'
+            endif
+            continue
+          endif
+          case token
+            when ' '
+              if value_state == 'unquoted'
+                assign value_state = 'attribute'
+              endif
+            when '='
+              if value_state == 'attribute'
+                assign value_state = 'before_value'
+              else
+                assign value_state = 'unquoted'
+              endif
+            when '"', "'"
+              if value_state == 'before_value'
+                assign quote = token
+              endif
+            when '>'
+              if form_tag
+                assign found = true
+              endif
+              assign in_tag = false
+              break
+            else
+              if value_state == 'before_value'
+                assign value_state = 'unquoted'
+              endif
+          endcase
+        endfor
+        unless in_tag
+          break
+        endunless
+      endfor
+      if found
+        break
+      endif
+    endfor
+    if found
+      echo 'true'
+      break
+    endif
+  endfor
+-%}

@@ -41,8 +41,8 @@ test("the Featured product section looks through its blocks for a form of their 
   assert.match(lookup, /for block in section\.blocks/);
   assert.match(lookup, /when 'custom_liquid'\s+capture block_output\s+echo block\.settings\.custom_liquid\s+endcapture/);
   assert.match(lookup, /when '@app'\s+capture block_output\s+render block\s+endcapture/);
-  assert.match(lookup, /assign block_output = block_output \| downcase/);
-  assert.match(lookup, /if block_output contains '<form'\s+assign block_has_form = true/);
+  assert.match(lookup, /assign lower_output = block_output \| downcase/);
+  assert.match(lookup, /render 'block-has-form', html: lower_output\s+endcapture\s+if has_form == 'true'\s+assign block_has_form = true/);
 });
 
 test("with no form in a block the product form wraps every block; with one it holds the buy buttons only", () => {
@@ -155,7 +155,7 @@ function content({ ownForm = false, custom = "", buy = true, id = "s1" } = {}) {
     `<form method="post" action="/cart/add" id="fp-form-${id}" accept-charset="UTF-8" class="${classes}" enctype="multipart/form-data" novalidate="novalidate">`;
   const inner = ownForm
     ? `<div class="valor-fp__blocks">${title}${price}${radios(` form="fp-form-${id}"`)}${quantity}${customBlock}${appBlock}${
-        buy ? `${formTag("valor-fp__form")}${idInput}${buyButtons}${errorBox}</form>` : ""
+        buy ? `${formTag("valor-fp__form")}${idInput}${buyButtons}${errorBox}</form>` : `<form id="fp-form-${id}" hidden><button type="submit" disabled></button></form>`
       }${description}</div>`
     : `${formTag("valor-fp__form valor-fp__blocks")}${idInput}${title}${price}${radios("")}${quantity}${customBlock}${appBlock}${buy ? buyButtons : ""}${description}${errorBox}</form>`;
   return `<div class="valor-fp"><div class="valor-fp__inner">
@@ -298,9 +298,10 @@ test("two sections with a form of their own in a block: choosing a size in one l
   );
 });
 
-test("a section with a form in a block and no buy buttons has no product form, and its script starts without one", async (t) => {
+test("a section without buy buttons groups the picker but has no add-to-cart control", async (t) => {
   const page = await open(t, content({ ownForm: true, buy: false, custom: '<input name="properties[Engraving]" id="Loose">' }));
-  assert.equal(await page.evaluate(() => document.getElementById("fp-form-s1")), null);
+  assert.equal(await page.locator("[data-add-button]").count(), 0);
+  assert.deepEqual(await owners(page, ["s1-opt-S"]), ["fp-form-s1"]);
   assert.deepEqual(await owners(page, ["Loose", "Owned"]), [null, "Own"]);
 });
 
@@ -316,4 +317,102 @@ test("the product page's blocks are left as they are: a field outside its buy bu
     </product-info></div>`,
   );
   assert.deepEqual(await owners(page, ["Loose"]), [null]);
+});
+
+const { Liquid } = require("liquidjs");
+const liquid = new Liquid({ root: path.join(root, "snippets"), extname: ".liquid" });
+// Shopify's documentation blocks produce no storefront output.
+liquid.registerTag("doc", {
+  parse(_tag, tokens) {
+    while (tokens.length) {
+      if (tokens.shift().name === "enddoc") return;
+    }
+    throw new Error("Unclosed Liquid documentation block");
+  },
+  render() { return ""; },
+});
+
+for (const [section, flag, name] of [
+  ["featured-product", "block_has_form", "properties[Engraving]"],
+  ["main-cart", "summary_has_form", "attributes[Gift]"],
+]) {
+  test(`block markup selects the right no-script form structure in ${section}`, async (t) => {
+    const source = read("sections", section + ".liquid").replaceAll("\r\n", "\n");
+    const start = source.lastIndexOf("{%- liquid", source.indexOf("assign " + flag + " = false"));
+    const cart = section === "main-cart";
+    const end = source.indexOf(cart ? "    {%- endif -%}\n  </div>\n</valor-cart-page>" : "</product-info>", start);
+    assert.ok(start >= 0 && end > start);
+    // Shopify supplies the product form tag. Keep its id and the section's
+    // real branching, block snippets, cart form and placement of the fields.
+    const markup = source.slice(start, end)
+      .replace(/{%-?\s*form 'product'[^%]*%}/g, '<form id="{{ product_form_id }}">')
+      .replace(/{%-?\s*endform\s*-?%}/g, "</form>");
+    const page = await browser.newPage({ javaScriptEnabled: false });
+    t.after(() => page.close());
+    for (const [prefix, split] of [
+      ["<form-field></form-field>", false],
+      ["<!-- before <form> -->", false],
+      [`<i title='a <form> here'>Hint</i><script>let tpl = "<form>";</script>`, false],
+      ["<textarea>&lt;form&gt; <form></textarea>", false],
+      ["<template><template></template><form></form></template>", false],
+      ["<b title=\"a > b <form>\">Gift</b>", false],
+      ["<b title = \n 'a > b <form>'>Gift</b>", false],
+      ["<script>x</scriptish><form></form></script>", false],
+      ["<img alt=valor's><form id='own'><input name='inside'></form>", true],
+      ["<script>x</script/><form id='own'><input name='inside'></form>", true],
+      ["<<form id='own'><input name='inside'></form>", true],
+      ["<img alt=x='s><form id='own'><input name='inside'></form>", true],
+      ["<span></span>".repeat(75) + "<form id='own'><input name='inside'></form>", true],
+      ["<!-- no <form> here --> <FoRm\n id='own'><input name='inside'></FORM>", true],
+    ]) {
+      await t.test(prefix, async () => {
+        const html = prefix + `<input name="${name}" value="gift">`;
+        const blocks = [{ type: "custom_liquid", settings: { custom_liquid: html } }];
+        if (!cart) blocks.push({ type: "buy_buttons", settings: {} });
+        const formId = cart ? "cart" : "fp-form-test";
+        const output = await liquid.parseAndRender(markup, { product_form_id: formId, section: { blocks }, cart: { items: [] } });
+        await page.setContent(output);
+        assert.deepEqual(await page.evaluate(([name, id]) => [
+          new FormData(document.getElementById(id)).get(name),
+          document.querySelector('[name="inside"]')?.form?.id || null,
+        ], [name, formId]), split ? [null, "own"] : ["gift", null], prefix);
+      });
+    }
+  });
+}
+
+test("a picker without buy buttons has a section owner beside the main product's unowned picker", async (t) => {
+  // Render the split structure's actual outer markup. For this picker-only
+  // section, substitute the picker block's two radio choices for its snippet.
+  const source = sectionMarkup().replaceAll("\r\n", "\n");
+  const start = source.indexOf('<div class="valor-fp__blocks">');
+  const end = source.indexOf("{%- else -%}\n          {%- form", start);
+  assert.ok(start >= 0 && end > start);
+  const structure = source.slice(start, end)
+    .replace(/{%-?\s*form 'product'[^%]*%}/g, '<form id="{{ product_form_id }}">')
+    .replace(/{%-?\s*endform\s*-?%}/g, "</form>")
+    .replace(/{%-?\s*render 'featured-product-block',[\s\S]*?%}/g,
+      `{% if block.type == 'variant_picker' %}<input form="{{ product_form_id }}" type="radio" name="options[Size]" value="M">{% endif %}`);
+  const body = await liquid.parseAndRender(structure, {
+    product_form_id: "fp-form-test", section: { blocks: [{ type: "variant_picker" }] },
+  });
+  const page = await open(t, '<input id="main" type="radio" name="options[Size]" value="S" checked>' + body);
+  await page.locator('[value="M"]').check();
+  assert.deepEqual(await page.evaluate(() => [
+    document.querySelector("#main").checked, document.querySelector('[value="M"]').form?.id,
+  ]), [true, "fp-form-test"]);
+});
+
+test("a field inserted after initialization submits with the featured product using Tab and Enter", async (t) => {
+  const page = await open(t, content({ ownForm: true }));
+  await page.evaluate(() => {
+    document.querySelector("#Custom").insertAdjacentHTML("afterbegin",
+      '<button id="before" type="button">Gift</button><input id="gift" name="properties[gift]" value="yes">');
+    document.querySelector("#before").focus();
+  });
+  await page.keyboard.press("Tab");
+  assert.equal(await page.evaluate(() => document.activeElement.id), "gift");
+  assert.deepEqual(await owners(page, ["gift"]), ["fp-form-s1"]);
+  await page.keyboard.press("Enter");
+  assert.equal(await page.evaluate(() => window.sent[0]?.[1]["properties[gift]"]), "yes");
 });

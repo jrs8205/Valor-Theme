@@ -197,10 +197,15 @@
                 render block
               endcapture
           endcase
-          assign block_output = block_output | downcase
-          if block_output contains '<form'
-            assign summary_has_form = true
-            break
+          assign lower_output = block_output | downcase
+          if lower_output contains '<form'
+            capture has_form
+              render 'block-has-form', html: lower_output
+            endcapture
+            if has_form == 'true'
+              assign summary_has_form = true
+              break
+            endif
           endif
         endfor
       -%}

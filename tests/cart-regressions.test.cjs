@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const playwright = require("playwright");
+const { Liquid } = require("liquidjs");
 
 // VALOR_BROWSER=webkit|firefox runs the same tests on another engine
 // (webkit = Safari's engine); chromium by default.
@@ -11,6 +12,7 @@ const engine = playwright[process.env.VALOR_BROWSER || "chromium"];
 // All storefront requests stay inside this fixture. No store credentials,
 // customer data, checkout or Shopify mutation endpoints are used.
 const root = path.resolve(__dirname, "..");
+const blockLiquid = new Liquid({ root: path.join(root, "snippets"), extname: ".liquid", cache: true });
 let browser;
 before(async () => {
   browser = await engine.launch({ headless: true });
@@ -79,7 +81,10 @@ function markup(cart, surface, blocks) {
     )
     .join("");
   const summary = `<aside data-cart-summary><div class="valor-cart__summary-inner"><div class="valor-cart__blocks">${summaryBlocks}</div>${checkout}</div></aside>`;
-  const ownForm = blockList.some((block) => block.html.toLowerCase().includes("<form"));
+  const ownForm = blockList.some((block) => {
+    const html = block.html.toLowerCase();
+    return html.includes("<form") && blockLiquid.renderFileSync("block-has-form", { html }) === "true";
+  });
   const pageBody = ownForm
     ? `<div class="valor-cart__layout"><form id="cart" action="/cart" method="post" data-cart-form data-cart-items-wrapper>${items}</form>${summary}</div>`
     : `<form id="cart" action="/cart" method="post" data-cart-form><div class="valor-cart__layout"><div data-cart-items-wrapper>${items}</div>${summary}</div></form>`;
@@ -1721,4 +1726,117 @@ test("when a cart update moves the summary out of the cart form (a block now has
   assert.equal(await summaryInForm(), true);
   await f.page.click("#Probe");
   assert.deepEqual(await f.page.evaluate(() => [window.probeRuns, window.probeClicks]), [1, 3]);
+});
+
+const updateCartBlock = async (page) => {
+  await page.evaluate(() => document.querySelector("valor-cart-page").changeLine(1, 4));
+  await quantityShows(page, 1, "4");
+};
+
+test("personalization follows its line and form when duplicate names change order or disappear", async (t) => {
+  const blocks = (cart) => [{
+    id: "engraving",
+    html: cart.items.map(({ key }) => `<label data-key="${key}"><input name="engraving"></label>`).join("") +
+      '<form id="other"><input name="engraving" value="separate"></form>',
+  }];
+  const f = await fixture(t, { drawer: false, drawerScript: false, items: ["A", "B"], blocks });
+  const values = () => f.page.evaluate(() => new FormData(document.getElementById("cart")).getAll("engraving"));
+  await f.page.locator('label[data-key="A"] input').fill("Alice");
+  await f.page.locator('label[data-key="B"] input').fill("Bob");
+  f.state.items.reverse();
+  await f.page.evaluate(() => document.querySelector("valor-cart-page").changeLine(1, 4));
+  await quantityShows(f.page, 2, "4");
+  assert.deepEqual(await values(), ["Bob", "Alice"]);
+  await f.page.evaluate(() => document.querySelector("valor-cart-page").changeLine(2, 0));
+  await f.page.waitForFunction(() => !document.querySelector('label[data-key="A"]'));
+  assert.deepEqual(await values(), ["Bob"]);
+});
+
+test("an ambiguous personalization field never inherits another line's entry", async (t) => {
+  const f = await fixture(t, { drawer: false, drawerScript: false, items: ["A", "B"],
+    blocks: cart => [{ id: "b", html: cart.items.map(() => '<input name="engraving">').join("") }] });
+  await f.page.locator('[name="engraving"]').first().fill("Alice");
+  await f.page.evaluate(() => document.querySelector("valor-cart-page").changeLine(1, 0));
+  await f.page.waitForFunction(() => document.querySelectorAll('[name="engraving"]').length === 1);
+  assert.equal(await f.page.locator('[name="engraving"]').inputValue(), "");
+});
+
+test("pickup hidden fields keep a shopper's selection while a changed server value wins", async (t) => {
+  const f = await fixture(t, { drawer: false, drawerScript: false, blocks: cart => [{ id: "pickup",
+    html: `<input id="Pickup" type="hidden" name="attributes[Pickup]" value="">
+      <input id="Zone" type="hidden" name="attributes[Zone]" value="${cart.item_count}">
+      <button type="button" onclick="Pickup.value='123'; Zone.value='shopper'">Choose pickup</button>` }] });
+  await f.page.getByText("Choose pickup").click();
+  await updateCartBlock(f.page);
+  assert.deepEqual(await cartFormData(f.page), { "attributes[Pickup]": "123", "attributes[Zone]": "6" });
+});
+
+test("a file selected in the block's upload form is still submitted after a cart update", async (t) => {
+  const f = await fixture(t, { drawer: false, drawerScript: false, blocks: cart => [{ id: "upload",
+    html: `<form action="/upload"><input name="art" type="file"></form><p>${cart.item_count}</p>` }] });
+  await f.page.locator('[name="art"]').setInputFiles({ name: "art.txt", mimeType: "text/plain", buffer: Buffer.from("chosen") });
+  await updateCartBlock(f.page);
+  assert.deepEqual(await f.page.evaluate(async () => {
+    const file = new FormData(document.querySelector('form[action="/upload"]')).get("art");
+    return [file.name, await file.text()];
+  }), ["art.txt", "chosen"]);
+});
+
+test("a changed radio group default wins even when the shopper's radio comes last", async (t) => {
+  const f = await fixture(t, { drawer: false, drawerScript: false, blocks: cart => [{ id: "radios",
+    html: ["A","C","B"].map(v => `<input type="radio" name="wrap" value="${v}"${v === (cart.item_count === 3 ? "A" : "C") ? " checked" : ""}>`).join("") }] });
+  await f.page.locator('[value="B"]').check();
+  await updateCartBlock(f.page);
+  assert.equal((await cartFormData(f.page)).wrap, "C");
+});
+
+test("a choice removed from a select leaves the new server selection intact", async (t) => {
+  const f = await fixture(t, { drawer: false, drawerScript: false, blocks: cart => [{ id: "choice",
+    html: `<select name="wrap"><option>A</option><option selected>C</option>${cart.item_count === 3 ? "<option>B</option>" : ""}</select>` }] });
+  await f.page.selectOption("select", "B");
+  await updateCartBlock(f.page);
+  assert.equal((await cartFormData(f.page)).wrap, "C");
+});
+
+test("a changed block's inline script can bind to its field's cart form immediately", async (t) => {
+  const f = await fixture(t, { drawer: false, drawerScript: false, blocks: cart => [{ id: "script",
+    html: `<form id="own"></form><input name="wrap" id="wrap">${cart.item_count === 3 ? "" :
+      "<script>wrap.form?.addEventListener('submit', () => window.owner = wrap.form.id);" + SCRIPT_END}` }] });
+  await updateCartBlock(f.page);
+  await f.page.locator("[data-cart-checkout]").click();
+  assert.equal(await f.page.evaluate(() => window.owner), "cart");
+});
+
+test("two changed cart blocks run their scripts together in page order", async (t) => {
+  const f = await fixture(t, { drawer: false, drawerScript: false,
+    serve: p => p === "/dependency.js" ? { delay: 250, body: "window.order.push('library')" } : null,
+    blocks: cart => [
+      { id: "a", html: cart.item_count === 3 ? "" : `<script>window.order=[];${SCRIPT_END}<script src="/dependency.js">${SCRIPT_END}` },
+      { id: "b", html: cart.item_count === 3 ? "" : `<script>window.order.push('consumer');${SCRIPT_END}` },
+    ] });
+  await updateCartBlock(f.page);
+  await f.page.waitForFunction(() => window.order?.length === 2, null, { timeout: 5000 });
+  assert.deepEqual(await f.page.evaluate(() => window.order), ["library", "consumer"]);
+});
+
+test("a cart block waits for an inline module's slow import before the next module", async (t) => {
+  const f = await fixture(t, { drawer: false, drawerScript: false,
+    serve: p => p === "/slow-module.js" ? { delay: 350, body: "export default 'first'" } :
+      p === "/second-module.js" ? { body: "window.order.push('second')" } : null,
+    blocks: cart => [{ id: "a", html: cart.item_count === 3 ? "" :
+      `<script>window.order=[];${SCRIPT_END}<script type="module">import word from '/slow-module.js'; window.order.push(word);${SCRIPT_END}<script type="module" src="/second-module.js">${SCRIPT_END}` }] });
+  await updateCartBlock(f.page);
+  await f.page.waitForFunction(() => window.order?.length === 2, null, { timeout: 5000 });
+  assert.deepEqual(await f.page.evaluate(() => window.order), ["first", "second"]);
+});
+
+test("a personalization field whose form owner changes keeps the new owner's value", async (t) => {
+  const f = await fixture(t, {
+    drawer: false, drawerScript: false,
+    blocks: cart => [{ id: "form", html:
+      `<form id="${cart.item_count === 3 ? "first" : "second"}"><input name="engraving" id="engraving"></form>` }],
+  });
+  await f.page.locator("#engraving").fill("Alice");
+  await updateCartBlock(f.page);
+  assert.equal(await f.page.evaluate(() => new FormData(document.getElementById("second")).get("engraving")), "");
 });
