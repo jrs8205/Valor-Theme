@@ -6,8 +6,8 @@
 {% enddoc %}
 
 <div
-  class="valor-text {{ block.settings.text_style }}"
-  style="--text-align: {{ block.settings.alignment }}"
+  class="valor-text {% if block.settings.text_style == 'valor-text--title' %}valor-text--title{% else %}valor-text--normal{% endif %} valor-text--{{ block.settings.alignment }}"
+  style="{% render 'text-size', name: 'block-text', desktop: block.settings.text_px, mobile: block.settings.text_px_mobile %}"
   {{ block.shopify_attributes }}
 >
   {{ block.settings.text }}
@@ -15,17 +15,35 @@
 
 {% stylesheet %}
   .valor-text {
-    text-align: var(--text-align);
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    font-size: var(--valor-block-text-size-mobile, 2rem);
+  }
+  .valor-text--left {
+    text-align: start;
+  }
+  .valor-text--center {
+    text-align: center;
+  }
+  .valor-text--right {
+    text-align: end;
+  }
+  @media (min-width: 750px) {
+    .valor-text {
+      font-size: var(--valor-block-text-size, 2rem);
+    }
   }
   .valor-text--title {
     font-family: var(--font-heading--family);
     font-style: var(--font-heading--style);
-    font-size: 2rem;
     font-weight: var(--font-heading--weight);
     letter-spacing: 0;
   }
-  .valor-text--subtitle {
-    font-size: 1.5rem;
+  .valor-text--normal {
+    font-family: var(--font-body--family);
+    font-style: var(--font-body--style);
+    font-weight: var(--font-body--weight);
   }
 {% endstylesheet %}
 
@@ -34,19 +52,49 @@
   "name": "t:general.text",
   "settings": [
     {
+      "type": "header",
+      "content": "t:labels.text"
+    },
+    {
       "type": "text",
       "id": "text",
       "label": "t:labels.text",
       "default": "Text"
     },
     {
+      "type": "range",
+      "id": "text_px",
+      "label": "t:labels.text_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "text_px_mobile",
+      "label": "t:labels.text_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 32
+    },
+    {
       "type": "select",
       "id": "text_style",
       "label": "t:labels.text_style",
+      "info": "Changing the font keeps both text sizes.",
       "options": [
-        { "value": "valor-text--title", "label": "t:options.text_style.title" },
-        { "value": "valor-text--subtitle", "label": "t:options.text_style.subtitle" },
-        { "value": "valor-text--normal", "label": "t:options.text_style.normal" }
+        {
+          "value": "valor-text--title",
+          "label": "t:options.text_style.title"
+        },
+        {
+          "value": "valor-text--normal",
+          "label": "t:options.text_style.normal"
+        }
       ],
       "default": "valor-text--title"
     },
@@ -57,6 +105,10 @@
       "default": "left"
     }
   ],
-  "presets": [{ "name": "t:general.text" }]
+  "presets": [
+    {
+      "name": "t:general.text"
+    }
+  ]
 }
 {% endschema %}

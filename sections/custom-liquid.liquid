@@ -3,7 +3,10 @@
     class="color-{{ section.settings.color_scheme }} valor-custom-liquid valor-custom-liquid--{{ section.settings.container_width }}"
     style="--valor-section-padding-top: {{ section.settings.padding_top }}px; --valor-section-padding-bottom: {{ section.settings.padding_bottom }}px;"
   >
-    <div class="valor-custom-liquid__inner">
+    <div
+      class="valor-custom-liquid__inner valor-custom-liquid__inner--{{ section.settings.text_alignment }}"
+      style="{% render 'text-size', name: 'custom-liquid-text', desktop: section.settings.text_px, mobile: section.settings.text_px_mobile %}"
+    >
       {{ section.settings.custom_liquid }}
     </div>
   </section>
@@ -18,10 +21,25 @@
   }
 
   .valor-custom-liquid__inner {
+    font-size: var(--valor-custom-liquid-text-size-mobile, 1rem);
     width: 100%;
     max-width: var(--page-width, 75rem);
     margin: 0 auto;
     padding: 0 max(var(--page-margin, 20px), 1rem);
+  }
+  .valor-custom-liquid__inner--left {
+    text-align: start;
+  }
+  .valor-custom-liquid__inner--center {
+    text-align: center;
+  }
+  .valor-custom-liquid__inner--right {
+    text-align: end;
+  }
+  @media (min-width: 750px) {
+    .valor-custom-liquid__inner {
+      font-size: var(--valor-custom-liquid-text-size, 1rem);
+    }
   }
 
   .valor-custom-liquid--narrow .valor-custom-liquid__inner {
@@ -44,16 +62,72 @@
   "class": "valor-section-custom-liquid",
   "settings": [
     {
+      "type": "header",
+      "content": "t:general.colors"
+    },
+    {
       "type": "color_scheme",
       "id": "color_scheme",
       "label": "t:labels.color_scheme",
       "default": "scheme-1"
     },
     {
+      "type": "header",
+      "content": "t:labels.text"
+    },
+    {
       "type": "liquid",
       "id": "custom_liquid",
       "label": "t:sections.custom_liquid.settings.custom_liquid.label",
       "info": "t:sections.custom_liquid.settings.custom_liquid.info"
+    },
+    {
+      "type": "range",
+      "id": "text_px",
+      "label": "t:labels.text_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "text_px_mobile",
+      "label": "t:labels.text_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "t:labels.text_alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        },
+        {
+          "value": "right",
+          "label": "t:options.alignment.right"
+        }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "paragraph",
+      "content": "Text size and alignment apply to content that inherits them. Styles in your code take precedence."
+    },
+    {
+      "type": "header",
+      "content": "t:general.layout"
     },
     {
       "type": "select",
@@ -77,7 +151,7 @@
     },
     {
       "type": "header",
-      "content": "t:sections.custom_liquid.settings.spacing"
+      "content": "Spacing"
     },
     {
       "type": "range",

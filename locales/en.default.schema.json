@@ -165,7 +165,7 @@
     "page_width": "Page width",
     "page_width_info": "The widest the page content gets on large screens. Full width fills the screen, keeping the page margins.",
     "show_payment_icons": "Show payment icons",
-    "text_style": "Text style",
+    "text_style": "Font",
     "text": "Text",
     "localization_header": "Localization",
     "enable_country_selector": "Show country/region selector",
@@ -199,7 +199,27 @@
     "mobile_gallery_indicator": "Mobile gallery indicator",
     "mobile_gallery_indicator_info": "Choose between the current image counter or a swipe progress line below product images on mobile.",
     "progress_line": "Progress line",
-    "arrow_size": "Arrow size"
+    "arrow_size": "Arrow size",
+    "caption": "Caption",
+    "caption_px": "Caption size (desktop)",
+    "caption_px_mobile": "Caption size (mobile)",
+    "heading_alignment": "Heading alignment",
+    "desktop_heading_alignment": "Heading alignment (desktop)",
+    "mobile_heading_alignment": "Heading alignment (mobile)",
+    "same_as_text": "Same as text",
+    "text_alignment": "Text alignment",
+    "desktop_text_alignment": "Text alignment (desktop)",
+    "mobile_text_alignment": "Text alignment (mobile)",
+    "button": "Button",
+    "button_1": "Button 1",
+    "button_2": "Button 2",
+    "show_button": "Show button",
+    "button_px": "Button size (desktop)",
+    "button_px_mobile": "Button size (mobile)",
+    "button_label": "Label",
+    "button_link": "Link",
+    "button_style": "Style",
+    "email_field": "Email field"
   },
   "options": {
     "alignment": {
@@ -223,8 +243,7 @@
     },
     "text_style": {
       "title": "Heading",
-      "subtitle": "Subtitle",
-      "normal": "Normal text"
+      "normal": "Body"
     }
   },
   "sections": {

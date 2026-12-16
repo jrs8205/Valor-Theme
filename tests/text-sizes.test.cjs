@@ -10,6 +10,7 @@ const {
   markup,
   screen,
   sections,
+  themeBlocks,
 } = require("./section-render.cjs");
 
 let browser;
@@ -34,6 +35,23 @@ const picker = (root, closed) => ({
   selector_list: [14, root + " :is(.valor-localization__link, .valor-localization__filter-input)"],
 });
 const inventory = {
+  "rich-text.heading": { heading: [32, ".valor-rich-text__heading", 25] },
+  "rich-text.caption": { caption: [14, ".valor-rich-text__caption"] },
+  "rich-text.text": { text: [16, ".valor-rich-text__text p"] },
+  "rich-text.buttons": {
+    button_1: [15, ".valor-rich-text__buttons a[href='#shop']"],
+    button_2: [15, ".valor-rich-text__buttons a[href='#story']"],
+  },
+  "image-with-text.heading": { heading: [32, ".valor-iwt__heading", 25] },
+  "image-with-text.caption": { caption: [14, ".valor-iwt__caption"] },
+  "image-with-text.text": { text: [16, ".valor-iwt__text p"] },
+  "image-with-text.button": { button: [15, ".valor-iwt__button-wrap a"] },
+  "newsletter.heading": { heading: [32, ".valor-newsletter__heading", 25] },
+  "newsletter.paragraph": { text: [16, ".valor-newsletter__text p"] },
+  "newsletter.email_form": { field: [15, ".valor-newsletter__input"], button: [14, ".valor-newsletter__button"] },
+  "custom-liquid": { text: [16, ".valor-custom-liquid__inner p"] },
+  "blocks/text": { text: [32, ".valor-text"] },
+  "blocks/group": {},
   "collection-list": {
     heading: [32, ".valor-collection-heading__title", 25],
     view_all: [15, ".valor-collection-heading__action > span:first-child"],
@@ -125,7 +143,9 @@ const mobileOnly = new Set(["buttons.back_to_top"]);
 const owners = { buttons: themeSettings };
 for (const [name, section] of Object.entries(schemas)) {
   owners[name] = section.settings;
-  for (const block of section.blocks || []) owners[name + "." + block.type] = block.settings;
+  for (const block of section.blocks || []) {
+    if (!block.type.startsWith("@")) owners[name + "." + block.type] = block.settings || [];
+  }
 }
 function ranges(owner) {
   const result = [];
@@ -184,8 +204,10 @@ test("no old scales, checkbox or size reads and release metadata moves together"
 test("every font-size in finished components is bound or explicitly accounted for", () => {
   const files = [
     ...sections.map((n) => "sections/" + n + ".liquid"),
+    ...themeBlocks.map((n) => n + ".liquid"),
     "snippets/locale-picker.liquid",
     "snippets/collection-heading.liquid",
+    "snippets/section-copy.liquid",
     "snippets/header-menu-promo.liquid",
     "snippets/back-to-top.liquid",
     "assets/back-to-top.css",
@@ -198,18 +220,24 @@ test("every font-size in finished components is bound or explicitly accounted fo
     for (const [, selector, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
       for (const [, value] of body.matchAll(/font-size:\s*([^;}]+)/g)) {
         if (/var\(--valor-[\w-]+-size(?:-mobile)?,/.test(value)) continue;
-        exceptions.push([selector.trim().split(/\s+/).at(-1), value.trim()]);
+        exceptions.push([file, selector.trim(), value.trim()]);
       }
     }
   }
   assert.deepEqual(
     exceptions.sort(),
     [
-      [".valor-cart-count", "0.6875rem"],
-      [".valor-featured-collection__view-all", "0.9375rem"], // Cart recommendations still own this link.
-      [".valor-search-modal__input", "1.125rem"],
-      [".valor-localization__currency", "calc(13em / 14)"],
-      [".valor-footer__newsletter-message", "max(0.5rem, calc(13em / 15))"],
+      ["sections/header.liquid", ".valor-cart-count", "0.6875rem"],
+      ["assets/featured-collection.css", ".valor-featured-collection__view-all", "0.9375rem"], // Cart recommendations still own this link.
+      ["sections/header.liquid", ".valor-search-modal__input", "1.125rem"],
+      ["snippets/locale-picker.liquid", ".valor-localization__currency", "calc(13em / 14)"],
+      ["sections/footer.liquid", ".valor-footer__newsletter-message", "max(0.5rem, calc(13em / 15))"],
+      ["sections/newsletter.liquid", ".valor-newsletter__message", "max(0.5rem, calc(13em / 15))"],
+      ...["1.75em", "1.5em", "1.25em", "1.125em", "1em", "0.9375em", "2.25em", "1.875em", "1.5em"].map((size, i) => [
+        "snippets/section-copy.liquid",
+        ".rte.valor-sized-copy h" + ((i % 6) + 1),
+        size,
+      ]),
     ].sort(),
   );
 });
@@ -239,6 +267,7 @@ async function measure(page, html, target) {
             !e.closest(target) &&
             !e.closest(".visually-hidden,.valor-back-to-top__action,[aria-hidden=true]") &&
             !(target.includes("newsletter-input") && e.matches(".valor-footer__newsletter-message")) &&
+            !(target.includes("newsletter__input") && e.matches(".valor-newsletter__message")) &&
             (e.matches("input") || [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())),
         )
         .map((e) => [e.className.baseVal || e.className, e.textContent.trim().slice(0, 20), size(e)]);
@@ -247,7 +276,7 @@ async function measure(page, html, target) {
     { html, target },
   );
 }
-for (const name of [...sections, "buttons"]) {
+for (const name of [...sections, ...themeBlocks, "buttons"]) {
   const cases = Object.keys(inventory).filter((key) => key.split(".")[0] === name);
   if (!cases.some((k) => ranges(k).length)) continue;
   test(name + ": each range changes visible text at its own breakpoint and nothing unrelated", async (t) => {
@@ -255,11 +284,22 @@ for (const name of [...sections, "buttons"]) {
     for (const width of name === "header" ? [1440, 800, 390] : [1440, 390]) {
       await page.setViewportSize({ width, height: 900 });
       const section = model(name);
-      const base = markup(name, section);
+      const withControl = ["rich-text", "image-with-text", "newsletter", "custom-liquid", ...themeBlocks].includes(
+        name,
+      );
+      const render = () => {
+        const html = markup(name, section);
+        if (!withControl) return html;
+        const other = model(name);
+        other.id = "control";
+        return '<div id="subject">' + html + "</div>" + markup(name, other);
+      };
+      const base = render();
       for (const owner of cases) {
         const type = owner.split(".")[1];
         const settings = type ? section.blocks.find((b) => b.type === type).settings : section.settings;
-        for (const { id, value, target, role } of ranges(owner)) {
+        for (const { id, value, target: selector, role } of ranges(owner)) {
+          const target = withControl ? "#subject " + selector : selector;
           const mobile = id.endsWith("_mobile");
           if (name === "header" && owner === name) {
             if (desktopOnly.has(role) && width < 990) continue;
@@ -270,7 +310,7 @@ for (const name of [...sections, "buttons"]) {
           const before = await measure(page, base, target);
           assert.ok(before.sizes.length, label + " needs a visible target");
           settings[id] = 37;
-          const after = await measure(page, markup(name, section), target);
+          const after = await measure(page, render(), target);
           settings[id] = value;
           if (mobile === width < 750) {
             assert.ok(
@@ -282,6 +322,11 @@ for (const name of [...sections, "buttons"]) {
               before.sizes.map(() => 37),
               label,
             );
+            if (withControl) {
+              delete settings[id];
+              assert.deepEqual(await measure(page, render(), target), before, label + " rem fallback");
+              settings[id] = value;
+            }
           } else assert.deepEqual(after.sizes, before.sizes, label + " crossed breakpoint");
           assert.deepEqual(after.unrelated, before.unrelated, label + " leaked");
         }

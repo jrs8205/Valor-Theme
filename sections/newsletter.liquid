@@ -10,31 +10,27 @@
     <div class="valor-newsletter__content">
       {%- for block in section.blocks -%}
         {%- case block.type -%}
-          {%- when 'heading' -%}
-            <h2
-              class="valor-newsletter__heading valor-heading valor-heading--{{ block.settings.heading_size }}"
+          {%- when 'heading', 'paragraph' -%}
+            {%- render 'section-copy', block: block, prefix: 'valor-newsletter' -%}
+          {%- when 'email_form' -%}
+            {%- assign submit_label = 'newsletter.button_label' | t -%}
+            <div
+              class="valor-newsletter__form-wrap"
+              style="{% render 'text-size', name: 'newsletter-field', desktop: block.settings.field_px, mobile: block.settings.field_px_mobile %}{% render 'text-size', name: 'newsletter-button', desktop: block.settings.button_px, mobile: block.settings.button_px_mobile %}"
               {{ block.shopify_attributes }}
             >
-              {{ block.settings.heading }}
-            </h2>
-          {%- when 'paragraph' -%}
-            <div class="valor-newsletter__text rte" {{ block.shopify_attributes }}>
-              {{ block.settings.text }}
-            </div>
-          {%- when 'email_form' -%}
-            <div class="valor-newsletter__form-wrap" {{ block.shopify_attributes }}>
               {%- form 'customer', id: 'ContactFooter', class: 'valor-newsletter__form' -%}
                 <input type="hidden" name="contact[tags]" value="newsletter">
                 <div class="valor-newsletter__field">
                   <label for="NewsletterForm--{{ section.id }}" class="visually-hidden">
-                    {{- 'newsletter.label' | t -}}
+                    {{- 'newsletter.label' | t | escape -}}
                   </label>
                   <input
                     id="NewsletterForm--{{ section.id }}"
                     type="email"
                     name="contact[email]"
                     class="valor-newsletter__input"
-                    value="{{ form.email }}"
+                    value="{{ form.email | escape }}"
                     aria-required="true"
                     autocorrect="off"
                     autocapitalize="off"
@@ -46,16 +42,15 @@
                     {% elsif form.posted_successfully? %}
                       aria-describedby="ContactFooter-{{ section.id }}-success"
                     {% endif %}
-                    placeholder="{{ 'newsletter.label' | t }}"
+                    placeholder="{{ 'newsletter.label' | t | escape }}"
                     required
                   >
                   <button
                     type="submit"
                     class="valor-newsletter__button"
                     name="commit"
-                    aria-label="{{ 'newsletter.button_label' | t }}"
                   >
-                    {{- 'newsletter.button_label' | t -}}
+                    {{- block.settings.button_text | strip | default: submit_label | escape -}}
                   </button>
                 </div>
                 {%- if form.errors -%}
@@ -116,17 +111,9 @@
     text-align: start;
     align-items: stretch;
   }
-
-  .valor-newsletter__text {
-    font-size: 1rem;
-    line-height: 1.6;
-    color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
-  }
-  .valor-newsletter__text > *:first-child {
-    margin-top: 0;
-  }
-  .valor-newsletter__text > *:last-child {
-    margin-bottom: 0;
+  .valor-newsletter--align-right .valor-newsletter__content {
+    text-align: end;
+    align-items: stretch;
   }
 
   .valor-newsletter__form-wrap {
@@ -138,6 +125,7 @@
   }
 
   .valor-newsletter__form {
+    font-size: var(--valor-newsletter-field-size-mobile, 0.9375rem);
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
@@ -145,11 +133,19 @@
   }
   .valor-newsletter__field {
     display: flex;
+    flex-wrap: wrap;
     gap: 0.5rem;
     width: 100%;
   }
+  .valor-newsletter--align-center .valor-newsletter__field {
+    justify-content: center;
+  }
+  .valor-newsletter--align-right .valor-newsletter__field {
+    justify-content: flex-end;
+  }
   .valor-newsletter__input {
-    flex: 1 1 auto;
+    flex: 1 1 8em;
+    max-width: 100%;
     min-width: 0;
     padding: 0.75rem 0.875rem;
     background: transparent;
@@ -157,21 +153,25 @@
     border: 1px solid var(--valor-border-strong);
     border-radius: var(--style-border-radius-inputs, 4px);
     font: inherit;
-    font-size: 0.9375rem;
   }
   .valor-newsletter__input:focus {
     outline: none;
     border-color: var(--color-foreground);
   }
   .valor-newsletter__button {
-    flex: 0 0 auto;
-    padding: 0 1.25rem;
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 2.75rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    padding: max(0px, (1em - 0.875rem) * 0.4) 1.25rem;
     background: var(--color-button-bg, var(--color-foreground));
     color: var(--color-button-text, var(--color-background));
     border: var(--style-button-border-width, 1.5px) solid var(--color-button-border, var(--color-foreground));
     border-radius: var(--style-border-radius-buttons, var(--style-border-radius-inputs, 4px));
     font: inherit;
-    font-size: 0.875rem;
+    font-size: var(--valor-newsletter-button-size-mobile, 0.875rem);
     font-weight: var(--font-body--weight-bold);
     cursor: pointer;
     text-transform: uppercase;
@@ -192,7 +192,16 @@
   .valor-newsletter__message {
     display: block;
     margin: 0;
-    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
+    font-size: max(0.5rem, calc(13em / 15));
+  }
+  @media (min-width: 750px) {
+    .valor-newsletter__form {
+      font-size: var(--valor-newsletter-field-size, 0.9375rem);
+    }
+    .valor-newsletter__button {
+      font-size: var(--valor-newsletter-button-size, 0.875rem);
+    }
   }
   .valor-newsletter__message--error {
     color: var(--valor-color-error);
@@ -208,6 +217,10 @@
   "tag": "section",
   "class": "valor-section-newsletter",
   "settings": [
+    {
+      "type": "header",
+      "content": "t:general.colors"
+    },
     {
       "type": "color_scheme",
       "id": "color_scheme",
@@ -231,18 +244,36 @@
       "label": "t:labels.button_border"
     },
     {
-      "type": "paragraph",
-      "content": "Each subscriber automatically becomes a customer profile."
+      "type": "header",
+      "content": "t:labels.text"
     },
     {
       "type": "select",
       "id": "content_alignment",
-      "label": "Content alignment",
+      "label": "t:labels.text_alignment",
       "options": [
-        { "value": "center", "label": "Center" },
-        { "value": "left", "label": "Left" }
+        {
+          "value": "left",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        },
+        {
+          "value": "right",
+          "label": "t:options.alignment.right"
+        }
       ],
       "default": "center"
+    },
+    {
+      "type": "paragraph",
+      "content": "Aligns the text, email form and feedback. Headings follow this alignment unless you choose another in the heading block."
+    },
+    {
+      "type": "header",
+      "content": "t:general.layout"
     },
     {
       "type": "checkbox",
@@ -282,21 +313,58 @@
       "limit": 1,
       "settings": [
         {
+          "type": "header",
+          "content": "t:labels.heading"
+        },
+        {
           "type": "inline_richtext",
           "id": "heading",
           "label": "Heading",
           "default": "Subscribe to our emails"
         },
         {
+          "type": "range",
+          "id": "heading_px",
+          "label": "t:labels.heading_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 32
+        },
+        {
+          "type": "range",
+          "id": "heading_px_mobile",
+          "label": "t:labels.heading_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 25
+        },
+        {
           "type": "select",
-          "id": "heading_size",
-          "label": "Heading size",
+          "id": "heading_alignment",
+          "label": "t:labels.heading_alignment",
           "options": [
-            { "value": "small", "label": "Small" },
-            { "value": "medium", "label": "Medium" },
-            { "value": "large", "label": "Large" }
+            {
+              "value": "text",
+              "label": "t:labels.same_as_text"
+            },
+            {
+              "value": "left",
+              "label": "t:options.alignment.left"
+            },
+            {
+              "value": "center",
+              "label": "t:options.alignment.center"
+            },
+            {
+              "value": "right",
+              "label": "t:options.alignment.right"
+            }
           ],
-          "default": "medium"
+          "default": "text"
         }
       ]
     },
@@ -306,23 +374,117 @@
       "limit": 1,
       "settings": [
         {
+          "type": "header",
+          "content": "t:labels.text"
+        },
+        {
           "type": "richtext",
           "id": "text",
-          "label": "Subheading",
+          "label": "t:labels.text",
           "default": "<p>Be the first to know about new collections and exclusive offers.</p>"
+        },
+        {
+          "type": "range",
+          "id": "text_px",
+          "label": "t:labels.text_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 16
+        },
+        {
+          "type": "range",
+          "id": "text_px_mobile",
+          "label": "t:labels.text_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 16
         }
       ]
     },
     {
       "type": "email_form",
       "name": "Email form",
-      "limit": 1
+      "limit": 1,
+      "settings": [
+        {
+          "type": "header",
+          "content": "t:labels.email_field"
+        },
+        {
+          "type": "range",
+          "id": "field_px",
+          "label": "t:labels.newsletter_field_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15
+        },
+        {
+          "type": "range",
+          "id": "field_px_mobile",
+          "label": "t:labels.newsletter_field_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15
+        },
+        {
+          "type": "paragraph",
+          "content": "Each subscriber automatically becomes a customer profile."
+        },
+        {
+          "type": "header",
+          "content": "t:labels.button"
+        },
+        {
+          "type": "text",
+          "id": "button_text",
+          "label": "t:labels.button_label",
+          "info": "t:labels.translated_text_info"
+        },
+        {
+          "type": "range",
+          "id": "button_px",
+          "label": "t:labels.newsletter_button_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14
+        },
+        {
+          "type": "range",
+          "id": "button_px_mobile",
+          "label": "t:labels.newsletter_button_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14
+        }
+      ]
     }
   ],
   "presets": [
     {
       "name": "Newsletter",
-      "blocks": [{ "type": "heading" }, { "type": "paragraph" }, { "type": "email_form" }]
+      "blocks": [
+        {
+          "type": "heading"
+        },
+        {
+          "type": "paragraph"
+        },
+        {
+          "type": "email_form"
+        }
+      ]
     }
   ]
 }

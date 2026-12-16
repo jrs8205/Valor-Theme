@@ -1,5 +1,5 @@
 {% doc %}
-  Renders a group of blocks with configurable layout direction, gap and
+  Renders a group of blocks with configurable layout direction, padding and
   alignment.
 
   All settings apply to only one dimension to reduce configuration complexity.
@@ -25,16 +25,22 @@
 {% stylesheet %}
   .valor-group {
     display: flex;
-    flex-wrap: nowrap;
-    overflow: hidden;
+    min-width: 0;
     width: 100%;
   }
 
   .valor-group--horizontal {
     flex-direction: row;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    padding: 0 var(--padding);
+    /* Leave room for a large glyph, even in a padded, nested row. */
+    padding-inline: min(var(--padding), max(0px, 50% - 4rem));
+  }
+
+  .valor-group > * {
+    min-width: 0;
+    max-width: 100%;
   }
 
   .valor-group--vertical {
@@ -47,16 +53,30 @@
 {% schema %}
 {
   "name": "t:general.group",
-  "blocks": [{ "type": "@theme" }],
+  "blocks": [
+    {
+      "type": "@theme"
+    }
+  ],
   "settings": [
+    {
+      "type": "header",
+      "content": "t:general.layout"
+    },
     {
       "type": "select",
       "id": "layout_direction",
       "label": "t:labels.layout_direction",
       "default": "valor-group--vertical",
       "options": [
-        { "value": "valor-group--horizontal", "label": "t:options.direction.horizontal" },
-        { "value": "valor-group--vertical", "label": "t:options.direction.vertical" }
+        {
+          "value": "valor-group--horizontal",
+          "label": "t:options.direction.horizontal"
+        },
+        {
+          "value": "valor-group--vertical",
+          "label": "t:options.direction.vertical"
+        }
       ]
     },
     {
@@ -66,9 +86,18 @@
       "label": "t:labels.alignment",
       "default": "flex-start",
       "options": [
-        { "value": "flex-start", "label": "t:options.alignment.left" },
-        { "value": "center", "label": "t:options.alignment.center" },
-        { "value": "flex-end", "label": "t:options.alignment.right" }
+        {
+          "value": "flex-start",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        },
+        {
+          "value": "flex-end",
+          "label": "t:options.alignment.right"
+        }
       ]
     },
     {

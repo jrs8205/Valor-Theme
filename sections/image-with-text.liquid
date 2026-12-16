@@ -42,29 +42,20 @@
     <div class="valor-iwt__content valor-iwt__content--pos-{{ desktop_position }} valor-iwt__content--align-{{ desktop_alignment }} valor-iwt__content--mobile-{{ mobile_alignment }}">
       {%- for block in section.blocks -%}
         {%- case block.type -%}
-          {%- when 'heading' -%}
-            <h2
-              class="valor-iwt__heading valor-heading valor-heading--{{ block.settings.heading_size }}"
-              {{ block.shopify_attributes }}
-            >
-              {{ block.settings.heading }}
-            </h2>
-          {%- when 'caption' -%}
-            <div
-              class="valor-iwt__caption valor-iwt__caption--{{ block.settings.text_size }}"
-              {{ block.shopify_attributes }}
-            >
-              {{ block.settings.caption | escape }}
-            </div>
-          {%- when 'text' -%}
-            <div class="valor-iwt__text rte" {{ block.shopify_attributes }}>
-              {{ block.settings.text }}
-            </div>
+          {%- when 'heading', 'caption', 'text' -%}
+            {%- render 'section-copy', block: block, prefix: 'valor-iwt' -%}
           {%- when 'button' -%}
-            {%- if block.settings.button_label != blank and block.settings.button_link != blank -%}
-              <div class="valor-iwt__button-wrap" {{ block.shopify_attributes }}>
+            {%- if block.settings.show_button
+              and block.settings.button_label != blank
+              and block.settings.button_link != blank
+            -%}
+              <div
+                class="valor-iwt__button-wrap"
+                style="{% render 'text-size', name: 'iwt-button', desktop: block.settings.button_px, mobile: block.settings.button_px_mobile %}"
+                {{ block.shopify_attributes }}
+              >
                 <a
-                  href="{{ block.settings.button_link }}"
+                  href="{{ block.settings.button_link | escape }}"
                   class="valor-button valor-button--{{ block.settings.button_style }}"
                 >
                   {{ block.settings.button_label | escape }}
@@ -96,6 +87,9 @@
 
   /* Media */
   .valor-iwt__media {
+    /* A tall copy column must not stretch the image ratio beyond its track. */
+    min-width: 0;
+    max-width: 100%;
     overflow: hidden;
     background-color: color-mix(in srgb, var(--color-foreground) 4%, transparent);
   }
@@ -162,41 +156,32 @@
     align-items: flex-end;
   }
 
-  .valor-iwt__caption {
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: color-mix(in srgb, var(--color-foreground) 80%, transparent);
-    font-weight: 500;
-  }
-  .valor-iwt__caption--small {
-    font-size: 0.75rem;
-  }
-  .valor-iwt__caption--medium {
-    font-size: 0.875rem;
-  }
-  .valor-iwt__caption--large {
-    font-size: 1rem;
-  }
-
-  .valor-iwt__text {
-    font-size: 1rem;
-    line-height: 1.6;
-    color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
-  }
-  .valor-iwt__text > *:first-child {
-    margin-top: 0;
-  }
-  .valor-iwt__text > *:last-child {
-    margin-bottom: 0;
-  }
-
   .valor-iwt__button-wrap {
+    display: flex;
+    max-width: 100%;
+    font-size: var(--valor-iwt-button-size-mobile, 0.9375rem);
     margin-top: 0.5rem;
+  }
+  .valor-iwt__button-wrap .valor-button {
+    font-size: var(--valor-iwt-button-size-mobile, 0.9375rem);
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+  .valor-iwt__button-wrap .valor-button--link {
+    text-decoration-thickness: 0.1em;
+  }
+  .valor-iwt__button-wrap .valor-button--link:hover {
+    text-decoration-thickness: calc(2.5em / 15);
   }
 
   /* Desktop layout — side by side. The media-width settings explicitly
      target the media column so they work the same regardless of order. */
   @media (min-width: 750px) {
+    .valor-iwt__button-wrap,
+    .valor-iwt__button-wrap .valor-button {
+      font-size: var(--valor-iwt-button-size, 0.9375rem);
+    }
     .valor-iwt__inner {
       grid-template-columns: 1fr 1fr;
       gap: clamp(2rem, 5vw, 5rem);
@@ -224,7 +209,7 @@
   }
 
   /* Mobile alignment override */
-  @media (max-width: 749px) {
+  @media not all and (min-width: 750px) {
     .valor-iwt__content--mobile-left {
       text-align: start;
       align-items: flex-start;
@@ -247,6 +232,10 @@
   "class": "valor-section-image-with-text",
   "settings": [
     {
+      "type": "header",
+      "content": "t:general.colors"
+    },
+    {
       "type": "color_scheme",
       "id": "color_scheme",
       "label": "t:labels.color_scheme",
@@ -267,6 +256,10 @@
       "type": "color",
       "id": "button_border_color",
       "label": "t:labels.button_border"
+    },
+    {
+      "type": "header",
+      "content": "Image"
     },
     {
       "type": "image_picker",
@@ -298,10 +291,6 @@
       "default": "medium"
     },
     {
-      "type": "header",
-      "content": "Layout"
-    },
-    {
       "type": "select",
       "id": "desktop_image_width",
       "label": "Desktop image width",
@@ -322,6 +311,58 @@
       "default": "medium"
     },
     {
+      "type": "header",
+      "content": "t:labels.text"
+    },
+    {
+      "type": "select",
+      "id": "desktop_content_alignment",
+      "label": "t:labels.desktop_text_alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        },
+        {
+          "value": "right",
+          "label": "t:options.alignment.right"
+        }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "select",
+      "id": "mobile_content_alignment",
+      "label": "t:labels.mobile_text_alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        },
+        {
+          "value": "right",
+          "label": "t:options.alignment.right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "paragraph",
+      "content": "Aligns the caption, text and buttons. Headings follow this alignment unless you choose another in the heading block."
+    },
+    {
+      "type": "header",
+      "content": "t:general.layout"
+    },
+    {
       "type": "select",
       "id": "layout",
       "label": "Layout",
@@ -336,10 +377,6 @@
         }
       ],
       "default": "image_first"
-    },
-    {
-      "type": "header",
-      "content": "Content"
     },
     {
       "type": "select",
@@ -360,46 +397,6 @@
         }
       ],
       "default": "middle"
-    },
-    {
-      "type": "select",
-      "id": "desktop_content_alignment",
-      "label": "Alignment",
-      "options": [
-        {
-          "value": "left",
-          "label": "Left"
-        },
-        {
-          "value": "center",
-          "label": "Center"
-        },
-        {
-          "value": "right",
-          "label": "Right"
-        }
-      ],
-      "default": "left"
-    },
-    {
-      "type": "header",
-      "content": "Mobile layout"
-    },
-    {
-      "type": "select",
-      "id": "mobile_content_alignment",
-      "label": "Alignment",
-      "options": [
-        {
-          "value": "left",
-          "label": "Left"
-        },
-        {
-          "value": "center",
-          "label": "Center"
-        }
-      ],
-      "default": "center"
     },
     {
       "type": "header",
@@ -433,30 +430,82 @@
       "limit": 1,
       "settings": [
         {
+          "type": "header",
+          "content": "t:labels.heading"
+        },
+        {
           "type": "inline_richtext",
           "id": "heading",
           "label": "Heading",
           "default": "Image with text"
         },
         {
+          "type": "range",
+          "id": "heading_px",
+          "label": "t:labels.heading_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 32
+        },
+        {
+          "type": "range",
+          "id": "heading_px_mobile",
+          "label": "t:labels.heading_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 25
+        },
+        {
           "type": "select",
-          "id": "heading_size",
-          "label": "Heading size",
+          "id": "desktop_heading_alignment",
+          "label": "t:labels.desktop_heading_alignment",
           "options": [
             {
-              "value": "small",
-              "label": "Small"
+              "value": "text",
+              "label": "t:labels.same_as_text"
             },
             {
-              "value": "medium",
-              "label": "Medium"
+              "value": "left",
+              "label": "t:options.alignment.left"
             },
             {
-              "value": "large",
-              "label": "Large"
+              "value": "center",
+              "label": "t:options.alignment.center"
+            },
+            {
+              "value": "right",
+              "label": "t:options.alignment.right"
             }
           ],
-          "default": "medium"
+          "default": "text"
+        },
+        {
+          "type": "select",
+          "id": "mobile_heading_alignment",
+          "label": "t:labels.mobile_heading_alignment",
+          "options": [
+            {
+              "value": "text",
+              "label": "t:labels.same_as_text"
+            },
+            {
+              "value": "left",
+              "label": "t:options.alignment.left"
+            },
+            {
+              "value": "center",
+              "label": "t:options.alignment.center"
+            },
+            {
+              "value": "right",
+              "label": "t:options.alignment.right"
+            }
+          ],
+          "default": "text"
         }
       ]
     },
@@ -466,30 +515,34 @@
       "limit": 1,
       "settings": [
         {
+          "type": "header",
+          "content": "t:labels.caption"
+        },
+        {
           "type": "text",
           "id": "caption",
           "label": "Caption",
           "default": "Add a tagline"
         },
         {
-          "type": "select",
-          "id": "text_size",
-          "label": "Caption size",
-          "options": [
-            {
-              "value": "small",
-              "label": "Small"
-            },
-            {
-              "value": "medium",
-              "label": "Medium"
-            },
-            {
-              "value": "large",
-              "label": "Large"
-            }
-          ],
-          "default": "medium"
+          "type": "range",
+          "id": "caption_px",
+          "label": "t:labels.caption_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14
+        },
+        {
+          "type": "range",
+          "id": "caption_px_mobile",
+          "label": "t:labels.caption_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14
         }
       ]
     },
@@ -499,10 +552,34 @@
       "limit": 1,
       "settings": [
         {
+          "type": "header",
+          "content": "t:labels.text"
+        },
+        {
           "type": "richtext",
           "id": "text",
-          "label": "Text",
+          "label": "t:labels.text",
           "default": "<p>Pair text with an image to focus on your chosen product, collection, or blog post.</p>"
+        },
+        {
+          "type": "range",
+          "id": "text_px",
+          "label": "t:labels.text_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 16
+        },
+        {
+          "type": "range",
+          "id": "text_px_mobile",
+          "label": "t:labels.text_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 16
         }
       ]
     },
@@ -512,25 +589,69 @@
       "limit": 1,
       "settings": [
         {
+          "type": "header",
+          "content": "t:labels.button"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_button",
+          "label": "t:labels.show_button",
+          "default": true
+        },
+        {
           "type": "text",
           "id": "button_label",
-          "label": "Label"
+          "label": "t:labels.button_label",
+          "visible_if": "{{ block.settings.show_button }}"
+        },
+        {
+          "type": "range",
+          "id": "button_px",
+          "label": "t:labels.button_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "visible_if": "{{ block.settings.show_button }}"
+        },
+        {
+          "type": "range",
+          "id": "button_px_mobile",
+          "label": "t:labels.button_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "visible_if": "{{ block.settings.show_button }}"
         },
         {
           "type": "url",
           "id": "button_link",
-          "label": "Link"
+          "label": "t:labels.button_link",
+          "visible_if": "{{ block.settings.show_button }}"
         },
         {
           "type": "select",
           "id": "button_style",
-          "label": "Button style",
+          "label": "t:labels.button_style",
           "options": [
-            { "value": "primary", "label": "Solid" },
-            { "value": "secondary", "label": "Outline" },
-            { "value": "link", "label": "Text link" }
+            {
+              "value": "primary",
+              "label": "Solid"
+            },
+            {
+              "value": "secondary",
+              "label": "Outline"
+            },
+            {
+              "value": "link",
+              "label": "Text link"
+            }
           ],
-          "default": "primary"
+          "default": "primary",
+          "visible_if": "{{ block.settings.show_button }}"
         }
       ]
     }

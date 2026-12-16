@@ -40,6 +40,14 @@ test("both collection schemas replace heading_size, keep saved styles and group 
     );
     assert.equal(field("view_all_style").default, "secondary");
     assert.equal(field("show_view_all").default, name === featured);
+    if (name === list) {
+      const start = options.indexOf(field("card_title_px"));
+      assert.equal(options[start - 1].content, "Collection title");
+      assert.deepEqual(
+        options.slice(start, start + 3).map((s) => s.id),
+        ["card_title_px", "card_title_px_mobile", "card_title_alignment"],
+      );
+    }
     let group;
     for (const s of options) {
       if (s.type === "header") group = s.content;

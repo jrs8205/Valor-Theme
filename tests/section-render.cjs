@@ -13,11 +13,18 @@ const sections = [
   "separator",
   "collection-list",
   "featured-collection",
+  "rich-text",
+  "image-with-text",
+  "newsletter",
+  "custom-liquid",
 ];
+const themeBlocks = ["blocks/text", "blocks/group"];
 const schemas = Object.fromEntries(sections.map((name) => [name, schemaOf("sections/" + name + ".liquid")]));
+for (const name of themeBlocks) schemas[name] = schemaOf(name + ".liquid");
 const groups = JSON.parse(read("config/settings_schema.json"));
 const themeSettings = groups.flatMap((group) => group.settings || []);
-const defaults = (settings) => Object.fromEntries(settings.filter((s) => s.id).map((s) => [s.id, s.default ?? ""]));
+const defaults = (settings = []) =>
+  Object.fromEntries(settings.filter((s) => s.id).map((s) => [s.id, s.default ?? ""]));
 const locales = JSON.parse(read("locales/en.default.json"));
 const countries = Array.from({ length: 10 }, (_, i) => ({
   name: "Country " + i,
@@ -102,8 +109,9 @@ function source(s) {
       .replace(/{%-?\s*form [^%]+%}/g, (tag) =>
         tag.includes("localization")
           ? '<form id="{{ form_id }}" class="valor-localization__form">'
-          : '<form class="valor-footer__newsletter-form">',
+          : '<form class="' + tag.match(/class: '([^']+)'/)[1] + '">',
       )
+      .replace(/{%-?\s*content_for 'blocks'\s*-?%}/g, "{{ children }}")
       .replace(/{%-?\s*endform\s*-?%}/g, "</form>")
       .replace(/{%-?\s*(end)?style\s*-?%}/g, (_, end) => (end ? "</style>" : "<style>"))
       // Local blank drops compare unequal to blank when assigned to a variable.
@@ -129,7 +137,6 @@ const globals = {
   },
   cart: { item_count: 1 },
   request: { page_type: "index", locale: { iso_code: "en" } },
-  form: { "posted_successfully?": true },
 };
 const settings = {
   ...defaults(themeSettings),
@@ -175,6 +182,27 @@ function render(file, ctx = {}) {
 
 function model(name) {
   const blockSets = {
+    "rich-text": [
+      ["heading"],
+      ["caption"],
+      ["text"],
+      [
+        "buttons",
+        {
+          button_label: "Shop the collection",
+          button_link: "#shop",
+          button_label_2: "Read our story",
+          button_link_2: "#story",
+        },
+      ],
+    ],
+    "image-with-text": [
+      ["caption"],
+      ["heading"],
+      ["text"],
+      ["button", { button_label: "Shop the collection", button_link: "#shop" }],
+    ],
+    newsletter: [["heading"], ["paragraph"], ["email_form"]],
     "announcement-bar": [
       ["announcement", { text: "One", link: "#one" }],
       ["announcement", { text: "Two" }],
@@ -207,6 +235,9 @@ function model(name) {
   };
   if (name === "buttons") return { settings: { ...settings }, blocks: [] };
   const schema = schemas[name];
+  if (themeBlocks.includes(name)) return { type: name, settings: defaults(schema.settings), blocks: [] };
+  if (name === "custom-liquid")
+    return { id: name, settings: { ...defaults(schema.settings), custom_liquid: "<p>Plain copy</p>" }, blocks: [] };
   if (name === "collection-list") {
     return { id: name, settings: { ...defaults(schema.settings), show_view_all: true }, blocks: collectionBlocks(3) };
   }
@@ -240,8 +271,18 @@ function ordinaryHeader(count, logoPosition) {
   return header;
 }
 
+function renderBlock(block) {
+  const children = block.blocks.map(renderBlock).join("");
+  return render(block.type + ".liquid", { block, children });
+}
+
 function markup(name, section = model(name), extra = {}) {
-  Object.assign(globals, { settings, translations: {}, customer: null, collections }, extra);
+  Object.assign(
+    globals,
+    { settings, translations: {}, customer: null, collections, form: { "posted_successfully?": true } },
+    extra,
+  );
+  if (themeBlocks.includes(name)) return renderBlock(section);
   if (name === "buttons") {
     globals.settings = section.settings;
     return render("snippets/back-to-top.liquid");
@@ -261,8 +302,10 @@ const css = [
   read("assets/critical.css"),
   read("assets/back-to-top.css"),
   ...sections.map((name) => stylesheetOf("sections/" + name + ".liquid")),
+  ...themeBlocks.map((name) => stylesheetOf(name + ".liquid")),
   stylesheetOf("snippets/locale-picker.liquid"),
   stylesheetOf("snippets/collection-heading.liquid"),
+  stylesheetOf("snippets/section-copy.liquid"),
   read("assets/footer-bar.css"),
   read("assets/product-card.css"),
   read("assets/featured-collection.css"),
@@ -294,4 +337,6 @@ module.exports = {
   css,
   settings,
   collectionBlocks,
+  themeBlocks,
+  sampleImage,
 };
