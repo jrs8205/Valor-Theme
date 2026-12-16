@@ -8,21 +8,16 @@
   style="--valor-section-padding-top: {{ section.settings.padding_top }}px; --valor-section-padding-bottom: {{ section.settings.padding_bottom }}px;"
 >
   <div class="valor-testimonials__inner">
-    {%- if section.settings.caption != blank or section.settings.heading != blank -%}
-      <header class="valor-testimonials__header">
-        {%- if section.settings.caption != blank -%}
-          <div class="valor-testimonials__caption">{{ section.settings.caption | escape }}</div>
-        {%- endif -%}
-        {%- if section.settings.heading != blank -%}
-          <h2 class="valor-testimonials__heading valor-heading valor-heading--{{ section.settings.heading_size }}">
-            {{ section.settings.heading }}
-          </h2>
-        {%- endif -%}
-      </header>
-    {%- endif -%}
+    {%- render 'section-intro',
+      prefix: 'valor-testimonials',
+      options: section.settings,
+      heading: section.settings.heading,
+      title_class: 'heading'
+    -%}
 
     {%- if section.blocks.size > 0 -%}
       <div
+        style="{% render 'text-size', name: 'testimonial-quote', desktop: section.settings.quote_px, mobile: section.settings.quote_px_mobile %}{% render 'text-size', name: 'testimonial-author', desktop: section.settings.author_px, mobile: section.settings.author_px_mobile %}{% render 'text-size', name: 'testimonial-role', desktop: section.settings.role_px, mobile: section.settings.role_px_mobile %}"
         class="valor-testimonials__grid valor-testimonials__grid--cols-{{ columns_desktop }}{% if section.settings.swipe_on_mobile %} valor-testimonials__grid--swipe-mobile{% endif %}"
       >
         {%- for block in section.blocks -%}
@@ -30,7 +25,8 @@
             {%- if section.settings.show_stars and block.settings.rating > 0 -%}
               <div
                 class="valor-testimonial__stars"
-                aria-label="{{ 'product.rating' | t: rating: block.settings.rating, scale: 5 }}"
+                role="img"
+                aria-label="{{ 'product.rating' | t: rating: block.settings.rating, scale: 5 | escape }}"
               >
                 {%- for i in (1..5) -%}
                   <span
@@ -83,57 +79,52 @@
   /* Header */
   .valor-testimonials__header {
     margin-bottom: 2.5rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-  .valor-testimonials--align-left .valor-testimonials__header {
-    text-align: start;
-    align-items: flex-start;
-  }
-  .valor-testimonials--align-center .valor-testimonials__header {
-    text-align: center;
-    align-items: center;
-  }
-
-  .valor-testimonials__caption {
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    font-size: 0.8125rem;
-    font-weight: 500;
-    color: color-mix(in srgb, var(--color-foreground) 80%, transparent);
   }
 
   /* Grid */
   .valor-testimonials__grid {
+    --columns: 1;
+    --gap: clamp(1rem, 2.5vw, 2rem);
+    --inset: clamp(1.25rem, 3vw, 1.75rem);
+    --quote: var(--valor-testimonial-quote-size-mobile, 0.9375rem);
+    --byline: max(
+      var(--valor-testimonial-author-size-mobile, 0.875rem),
+      var(--valor-testimonial-role-size-mobile, 0.8125rem)
+    );
+    --quote-width: 1.1;
+    --minimum: calc(2 * var(--inset) + max(88px, var(--quote-width) * var(--quote), 1.1 * var(--byline)));
+    --track: calc((100% + var(--gap)) / var(--columns) - var(--gap));
     display: grid;
-    gap: clamp(1rem, 2.5vw, 2rem);
+    gap: var(--gap);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(var(--minimum), var(--track))), 1fr));
   }
-  .valor-testimonials__grid--cols-1 {
-    grid-template-columns: 1fr;
+  .valor-testimonials__grid:has(.valor-testimonial__quote :is(h1, h2, ol, ul)) {
+    --quote-width: 2.1;
   }
   .valor-testimonials__grid--cols-1 .valor-testimonial {
     max-width: 42rem;
     margin: 0 auto;
   }
-  .valor-testimonials__grid--cols-2 {
-    grid-template-columns: repeat(2, 1fr);
+  @media (min-width: 750px) {
+    .valor-testimonials__grid {
+      --columns: 2;
+      --quote: var(--valor-testimonial-quote-size, 0.9375rem);
+      --byline: max(var(--valor-testimonial-author-size, 0.875rem), var(--valor-testimonial-role-size, 0.8125rem));
+    }
+    .valor-testimonials__grid--cols-1 {
+      --columns: 1;
+    }
   }
-  .valor-testimonials__grid--cols-3 {
-    grid-template-columns: repeat(3, 1fr);
-  }
-  .valor-testimonials__grid--cols-4 {
-    grid-template-columns: repeat(4, 1fr);
-  }
-
-  @media (max-width: 989px) {
-    .valor-testimonials__grid--cols-3,
+  @media (min-width: 990px) {
+    .valor-testimonials__grid--cols-3 {
+      --columns: 3;
+    }
     .valor-testimonials__grid--cols-4 {
-      grid-template-columns: repeat(2, 1fr);
+      --columns: 4;
     }
   }
 
-  @media (max-width: 749px) {
+  @media not all and (min-width: 750px) {
     /* When swipe-on-mobile is enabled, escape the theme's centered content
        column so the carousel can run edge-to-edge on the left. The header
        and grid stay inside the section, but the section itself spans the
@@ -161,8 +152,8 @@
       margin-inline-end: calc(-1 * clamp(1rem, 4vw, 3rem));
       padding-inline-start: 0;
       padding-inline-end: clamp(1rem, 4vw, 3rem);
-      scroll-padding-left: 0;
-      scroll-padding-right: clamp(1rem, 4vw, 3rem);
+      scroll-padding-inline-start: 0;
+      scroll-padding-inline-end: clamp(1rem, 4vw, 3rem);
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
       -ms-overflow-style: none;
@@ -171,7 +162,7 @@
       display: none;
     }
     .valor-testimonials__grid--swipe-mobile > * {
-      flex: 0 0 80%;
+      flex: 0 0 min(100%, max(80%, var(--minimum)));
       scroll-snap-align: start;
     }
   }
@@ -180,15 +171,42 @@
   .valor-testimonial {
     background-color: color-mix(in srgb, var(--color-foreground) 4%, transparent);
     border-radius: var(--style-border-radius-inputs, 6px);
-    padding: clamp(1.25rem, 3vw, 1.75rem);
+    padding: var(--inset);
+    min-width: 0;
+    overflow-wrap: anywhere;
     margin: 0;
     display: flex;
     flex-direction: column;
     gap: 1rem;
   }
+  /* At the single-column limit a scrollbar can leave less than one
+     wide letter for a 2em heading. Give back only the inset it needs. */
+  .valor-testimonial:has(.valor-testimonial__quote h1) {
+    padding-inline: clamp(0.25rem, 50% - var(--quote), var(--inset));
+  }
   .valor-testimonials--align-center .valor-testimonial {
     text-align: center;
     align-items: center;
+  }
+
+  .valor-testimonials--align-left .valor-testimonial {
+    text-align: start;
+    align-items: flex-start;
+  }
+  .valor-testimonials--align-right .valor-testimonial {
+    text-align: end;
+    align-items: flex-end;
+  }
+  .valor-testimonial__quote,
+  .valor-testimonial__attribution {
+    max-width: 100%;
+  }
+  .valor-testimonial__quote :is(p, h1, h2, h3, h4, h5, h6) {
+    overflow-wrap: anywhere;
+  }
+  :is(.valor-testimonials--align-center, .valor-testimonials--align-right) .valor-testimonial__quote :is(ul, ol) {
+    padding-inline-start: 0;
+    list-style-position: inside;
   }
 
   /* Stars */
@@ -213,7 +231,7 @@
 
   .valor-testimonial__quote {
     margin: 0;
-    font-size: 0.9375rem;
+    font-size: var(--valor-testimonial-quote-size-mobile, 0.9375rem);
     line-height: 1.6;
     color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
   }
@@ -225,13 +243,24 @@
     margin-top: auto;
   }
   .valor-testimonial__author {
-    font-size: 0.875rem;
+    font-size: var(--valor-testimonial-author-size-mobile, 0.875rem);
     font-weight: var(--font-body--weight-bold);
     color: var(--color-foreground);
   }
   .valor-testimonial__role {
-    font-size: 0.8125rem;
+    font-size: var(--valor-testimonial-role-size-mobile, 0.8125rem);
     color: color-mix(in srgb, var(--color-foreground) 80%, transparent);
+  }
+  @media (min-width: 750px) {
+    .valor-testimonial__quote {
+      font-size: var(--valor-testimonial-quote-size, 0.9375rem);
+    }
+    .valor-testimonial__author {
+      font-size: var(--valor-testimonial-author-size, 0.875rem);
+    }
+    .valor-testimonial__role {
+      font-size: var(--valor-testimonial-role-size, 0.8125rem);
+    }
   }
 {% endstylesheet %}
 
@@ -242,15 +271,18 @@
   "class": "valor-section-testimonials",
   "settings": [
     {
+      "type": "header",
+      "content": "t:general.colors"
+    },
+    {
       "type": "color_scheme",
       "id": "color_scheme",
       "label": "t:labels.color_scheme",
       "default": "scheme-1"
     },
     {
-      "type": "text",
-      "id": "caption",
-      "label": "Caption"
+      "type": "header",
+      "content": "t:labels.heading"
     },
     {
       "type": "inline_richtext",
@@ -259,25 +291,122 @@
       "default": "What our customers say"
     },
     {
+      "type": "range",
+      "id": "heading_px",
+      "label": "t:labels.heading_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "heading_px_mobile",
+      "label": "t:labels.heading_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 25
+    },
+    {
       "type": "select",
-      "id": "heading_size",
-      "label": "Heading size",
+      "id": "heading_alignment",
+      "label": "t:labels.heading_alignment",
       "options": [
-        { "value": "small", "label": "Small" },
-        { "value": "medium", "label": "Medium" },
-        { "value": "large", "label": "Large" }
+        {
+          "value": "text",
+          "label": "t:labels.same_as_text"
+        },
+        {
+          "value": "left",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        },
+        {
+          "value": "right",
+          "label": "t:options.alignment.right"
+        }
       ],
-      "default": "medium"
+      "default": "text"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.caption"
+    },
+    {
+      "type": "text",
+      "id": "caption",
+      "label": "Caption"
+    },
+    {
+      "type": "range",
+      "id": "caption_px",
+      "label": "t:labels.caption_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 13
+    },
+    {
+      "type": "range",
+      "id": "caption_px_mobile",
+      "label": "t:labels.caption_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 13
+    },
+    {
+      "type": "header",
+      "content": "t:labels.quote"
+    },
+    {
+      "type": "range",
+      "id": "quote_px",
+      "label": "t:labels.quote_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "quote_px_mobile",
+      "label": "t:labels.quote_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 15
     },
     {
       "type": "select",
       "id": "content_alignment",
-      "label": "Content alignment",
+      "label": "t:labels.text_alignment",
       "options": [
-        { "value": "left", "label": "Left" },
-        { "value": "center", "label": "Center" }
+        {
+          "value": "left",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        },
+        {
+          "value": "right",
+          "label": "t:options.alignment.right"
+        }
       ],
-      "default": "center"
+      "default": "center",
+      "info": "Aligns the caption, stars, quote and attribution. The heading can follow this setting."
     },
     {
       "type": "checkbox",
@@ -287,7 +416,55 @@
     },
     {
       "type": "header",
-      "content": "Layout"
+      "content": "t:labels.author"
+    },
+    {
+      "type": "range",
+      "id": "author_px",
+      "label": "t:labels.author_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "author_px_mobile",
+      "label": "t:labels.author_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "header",
+      "content": "t:labels.role"
+    },
+    {
+      "type": "range",
+      "id": "role_px",
+      "label": "t:labels.role_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 13
+    },
+    {
+      "type": "range",
+      "id": "role_px_mobile",
+      "label": "t:labels.role_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 13
+    },
+    {
+      "type": "header",
+      "content": "t:general.layout"
     },
     {
       "type": "range",
@@ -335,22 +512,14 @@
       "name": "Testimonial",
       "settings": [
         {
+          "type": "header",
+          "content": "t:labels.quote"
+        },
+        {
           "type": "richtext",
           "id": "quote",
           "label": "Quote",
           "default": "<p>Add a customer review here. Share what people love about your product or service.</p>"
-        },
-        {
-          "type": "text",
-          "id": "author",
-          "label": "Author",
-          "default": "Customer name"
-        },
-        {
-          "type": "text",
-          "id": "role",
-          "label": "Role / location",
-          "default": "Verified buyer"
         },
         {
           "type": "range",
@@ -360,7 +529,28 @@
           "max": 5,
           "step": 1,
           "default": 5,
-          "info": "Set to 0 to hide stars on this card."
+          "info": "Set to 0 to hide stars on this card.",
+          "visible_if": "{{ section.settings.show_stars }}"
+        },
+        {
+          "type": "header",
+          "content": "t:labels.author"
+        },
+        {
+          "type": "text",
+          "id": "author",
+          "label": "Author",
+          "default": "Customer name"
+        },
+        {
+          "type": "header",
+          "content": "t:labels.role"
+        },
+        {
+          "type": "text",
+          "id": "role",
+          "label": "t:labels.role",
+          "default": "Verified buyer"
         }
       ]
     }
@@ -368,7 +558,17 @@
   "presets": [
     {
       "name": "Testimonials",
-      "blocks": [{ "type": "testimonial" }, { "type": "testimonial" }, { "type": "testimonial" }]
+      "blocks": [
+        {
+          "type": "testimonial"
+        },
+        {
+          "type": "testimonial"
+        },
+        {
+          "type": "testimonial"
+        }
+      ]
     }
   ]
 }

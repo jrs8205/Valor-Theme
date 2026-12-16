@@ -38,10 +38,12 @@
         class="valor-button valor-button--{{ options.view_all_style }} valor-collection-heading__action valor-collection-heading__align-{{ action_align }}"
         style="{% render 'text-size', name: 'collection-view-all', desktop: options.view_all_px, mobile: options.view_all_px_mobile %}"
       >
-        <span>{{ options.view_all_text | strip | default: label | escape }}</span>
-        {%- if options.show_view_all_arrow -%}
-          <span class="valor-icon-flip-rtl" aria-hidden="true">→</span>
-        {%- endif -%}
+        {%- assign action_text = options.view_all_text | strip | default: label -%}
+        {%- render 'action-label',
+          text: action_text,
+          arrow: options.show_view_all_arrow,
+          underline: options.view_all_style
+        -%}
       </a>
     {%- endif -%}
   </div>
@@ -76,27 +78,22 @@
   }
   .valor-collection-heading .valor-collection-heading__action {
     max-width: 100%;
-    gap: 0.25em;
     font-size: var(--valor-collection-view-all-size-mobile, 0.9375rem);
   }
-  /* At the narrowest widths keep room for a wide letter beside the arrow. */
+  /* At the narrowest widths allow a wide letter, arrow and button
+     padding to use the outer gutters. Keep the chosen alignment. */
   .valor-collection-heading__action:not(.valor-button--link):has(.valor-icon-flip-rtl) {
     padding-inline: clamp(0.25rem, 50% - 1.15em, 1.75rem);
   }
-  .valor-collection-heading__action > span:first-child {
-    min-width: 0;
-  }
-  .valor-collection-heading__action .valor-icon-flip-rtl {
-    flex: none;
-  }
   .valor-collection-heading .valor-button--link {
-    text-decoration-thickness: 0.1em;
-    text-underline-offset: 0.25em;
-  }
-  .valor-collection-heading .valor-button--link:hover {
-    text-decoration-thickness: calc(2.5em / 15);
+    text-decoration: none;
   }
   @media not all and (min-width: 750px) {
+    .valor-collection-heading .valor-collection-heading__action:has(.valor-icon-flip-rtl) {
+      --extra: clamp(0px, 1.2em - 50%, 1rem);
+      max-width: calc(100% + 2 * var(--extra));
+      margin-inline: calc(-1 * var(--extra));
+    }
     .valor-collection-heading--action-only,
     .valor-collection-heading:not(.valor-collection-heading--mobile) .valor-collection-heading__action {
       display: none;

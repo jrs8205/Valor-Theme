@@ -1,0 +1,65 @@
+{%- comment -%}
+  Rich column and disclosure content. Preserve the 2.4.0 heading sizes
+  at the field's default, then scale all six levels with that field.
+{%- endcomment -%}
+<div class="rte valor-prose {{ copy_class }} valor-prose--{{ alignment }}">{{- copy -}}</div>
+
+{% stylesheet %}
+  .rte.valor-prose {
+    --prose-base: 16;
+    overflow-wrap: anywhere;
+    max-width: 100%;
+  }
+  .rte.valor-prose :is(h1, h2, h3, h4, h5, h6, p) {
+    overflow-wrap: anywhere;
+  }
+  .valor-prose--left {
+    text-align: start;
+  }
+  /* At very large sizes leave room for a wide glyph beside the marker. */
+  .valor-prose--left :is(ul, ol) {
+    padding-inline-start: clamp(1em, 100% - 1em, 1.5em);
+  }
+  .valor-prose--center {
+    text-align: center;
+  }
+  .valor-prose--right {
+    text-align: end;
+  }
+  .valor-prose:is(.valor-prose--center, .valor-prose--right) :is(ul, ol) {
+    padding-inline-start: 0;
+    list-style-position: inside;
+  }
+  .rte.valor-prose.valor-icon-column__text {
+    --prose-base: 15;
+  }
+  .rte.valor-prose h1 {
+    font-size: calc(28em / var(--prose-base));
+  }
+  .rte.valor-prose h2 {
+    font-size: calc(24em / var(--prose-base));
+  }
+  .rte.valor-prose h3 {
+    font-size: calc(20em / var(--prose-base));
+  }
+  .rte.valor-prose h4 {
+    font-size: calc(18em / var(--prose-base));
+  }
+  .rte.valor-prose h5 {
+    font-size: calc(16em / var(--prose-base));
+  }
+  .rte.valor-prose h6 {
+    font-size: calc(15em / var(--prose-base));
+  }
+  @media (min-width: 750px) {
+    .rte.valor-prose h1 {
+      font-size: calc(36em / var(--prose-base));
+    }
+    .rte.valor-prose h2 {
+      font-size: calc(30em / var(--prose-base));
+    }
+    .rte.valor-prose h3 {
+      font-size: calc(24em / var(--prose-base));
+    }
+  }
+{% endstylesheet %}

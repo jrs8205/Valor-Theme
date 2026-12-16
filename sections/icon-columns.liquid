@@ -2,6 +2,10 @@
   assign columns_desktop = section.settings.columns_desktop
   assign columns_mobile = section.settings.columns_mobile
   assign column_alignment = section.settings.column_alignment
+  assign title_alignment = section.settings.column_heading_alignment
+  if title_alignment == 'text' or title_alignment == blank
+    assign title_alignment = column_alignment
+  endif
 -%}
 
 <section
@@ -9,16 +13,16 @@
   style="--valor-section-padding-top: {{ section.settings.padding_top }}px; --valor-section-padding-bottom: {{ section.settings.padding_bottom }}px;"
 >
   <div class="valor-icon-columns__inner">
-    {%- if section.settings.title != blank -%}
-      <header class="valor-icon-columns__header valor-icon-columns__header--align-{{ section.settings.heading_alignment }}">
-        <h2 class="valor-icon-columns__title valor-heading valor-heading--{{ section.settings.heading_size }}">
-          {{ section.settings.title }}
-        </h2>
-      </header>
-    {%- endif -%}
+    {%- render 'section-intro',
+      prefix: 'valor-icon-columns',
+      options: section.settings,
+      heading: section.settings.title,
+      title_class: 'title'
+    -%}
 
     {%- if section.blocks.size > 0 -%}
       <div
+        style="{% render 'text-size', name: 'icon-column-heading', desktop: section.settings.column_heading_px, mobile: section.settings.column_heading_px_mobile %}{% render 'text-size', name: 'icon-column-text', desktop: section.settings.column_text_px, mobile: section.settings.column_text_px_mobile %}{% render 'text-size', name: 'icon-link', desktop: section.settings.link_px, mobile: section.settings.link_px_mobile %}"
         class="valor-icon-columns__grid valor-icon-columns__grid--cols-{{ columns_desktop }} valor-icon-columns__grid--mobile-{{ columns_mobile }} valor-icon-columns__grid--align-{{ column_alignment }}{% if section.settings.swipe_on_mobile %} valor-icon-columns__grid--swipe-mobile{% endif %}"
       >
         {%- for block in section.blocks -%}
@@ -58,15 +62,24 @@
             {%- endif -%}
 
             {%- if block.settings.title != blank -%}
-              <h3 class="valor-icon-column__title">{{ block.settings.title | escape }}</h3>
+              <h3 class="valor-icon-column__title valor-icon-column__title--{{ title_alignment }}">
+                {{ block.settings.title }}
+              </h3>
             {%- endif -%}
             {%- if block.settings.text != blank -%}
-              <div class="valor-icon-column__text rte">{{ block.settings.text }}</div>
+              {%- render 'section-prose',
+                copy: block.settings.text,
+                copy_class: 'valor-icon-column__text',
+                alignment: column_alignment
+              -%}
             {%- endif -%}
-            {%- if block.settings.link_label != blank and block.settings.link != blank -%}
-              <a href="{{ block.settings.link }}" class="valor-icon-column__link">
-                {{ block.settings.link_label | escape }}
-                <span aria-hidden="true">→</span>
+            {%- if block.settings.show_link and block.settings.link_label != blank and block.settings.link != blank -%}
+              <a href="{{ block.settings.link | escape }}" class="valor-icon-column__link">
+                {%- render 'action-label',
+                  text: block.settings.link_label,
+                  arrow: section.settings.show_link_arrow,
+                  underline: 'link'
+                -%}
               </a>
             {%- endif -%}
           </div>
@@ -92,56 +105,59 @@
 
   .valor-icon-columns__header {
     margin-bottom: 2.5rem;
-    /* Default alignment was center; now controlled by --align-* modifier.
-       Falls back to center if neither modifier is present. */
-    text-align: center;
-  }
-  .valor-icon-columns__header--align-left {
-    text-align: start;
-  }
-  .valor-icon-columns__header--align-center {
-    text-align: center;
-  }
-  .valor-icon-columns__header--align-right {
-    text-align: end;
   }
 
+  /* Keep the selected count until a wide glyph, marker or arrow
+     would no longer fit. Swipe has the same minimum. */
   .valor-icon-columns__grid {
+    --columns: 2;
+    --gap: clamp(1.5rem, 3vw, 2.5rem);
+    --title: var(--valor-icon-column-heading-size-mobile, 1rem);
+    --copy: var(--valor-icon-column-text-size-mobile, 0.9375rem);
+    --link: var(--valor-icon-link-size-mobile, 0.875rem);
+    --copy-width: 1.1;
+    --link-width: 1.1;
+    --link-inset: clamp(-1rem, (100% - var(--link-width) * var(--link)) / 2, 0px);
+    --minimum: max(96px, 1.1 * var(--title), var(--copy-width) * var(--copy), var(--link-width) * var(--link));
+    --track: calc((100% + var(--gap)) / var(--columns) - var(--gap));
     display: grid;
-    gap: clamp(1.5rem, 3vw, 2.5rem);
+    /* A single column can use the side gutters for a wide letter and arrow. */
+    margin-inline: var(--link-inset);
+    gap: var(--gap);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(var(--minimum), var(--track))), 1fr));
   }
-  .valor-icon-columns__grid--cols-2 {
-    grid-template-columns: repeat(2, 1fr);
+  .valor-icon-columns__grid:has(.valor-icon-column__link .valor-icon-flip-rtl) {
+    --link-width: 2.4;
   }
-  .valor-icon-columns__grid--cols-3 {
-    grid-template-columns: repeat(3, 1fr);
+  .valor-icon-columns__grid:has(.valor-icon-column__text :is(h1, h2, h3, ul, ol)) {
+    --copy-width: 2.6;
   }
-  .valor-icon-columns__grid--cols-4 {
-    grid-template-columns: repeat(4, 1fr);
+  @media (min-width: 750px) {
+    .valor-icon-columns__grid {
+      --columns: 3;
+      --title: var(--valor-icon-column-heading-size, 1rem);
+      --copy: var(--valor-icon-column-text-size, 0.9375rem);
+      --link: var(--valor-icon-link-size, 0.875rem);
+    }
+    .valor-icon-columns__grid--cols-2 {
+      --columns: 2;
+    }
   }
-  .valor-icon-columns__grid--cols-5 {
-    grid-template-columns: repeat(5, 1fr);
-  }
-  .valor-icon-columns__grid--cols-6 {
-    grid-template-columns: repeat(6, 1fr);
-  }
-
-  @media (max-width: 989px) {
-    .valor-icon-columns__grid--cols-4,
-    .valor-icon-columns__grid--cols-5,
+  @media (min-width: 990px) {
+    .valor-icon-columns__grid--cols-4 {
+      --columns: 4;
+    }
+    .valor-icon-columns__grid--cols-5 {
+      --columns: 5;
+    }
     .valor-icon-columns__grid--cols-6 {
-      grid-template-columns: repeat(3, 1fr);
+      --columns: 6;
     }
   }
-
-  @media (max-width: 749px) {
+  @media not all and (min-width: 750px) {
     .valor-icon-columns__grid--mobile-1 {
-      grid-template-columns: 1fr;
+      --columns: 1;
     }
-    .valor-icon-columns__grid--mobile-2 {
-      grid-template-columns: repeat(2, 1fr);
-    }
-
     .valor-icon-columns__grid--swipe-mobile {
       grid-template-columns: none;
       display: flex;
@@ -149,7 +165,7 @@
       scroll-snap-type: x mandatory;
       gap: 1rem;
       margin: 0 calc(-1 * clamp(1rem, 4vw, 3rem));
-      padding: 0 clamp(1rem, 4vw, 3rem);
+      padding: 0 calc(clamp(1rem, 4vw, 3rem) + var(--link-inset));
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
       -ms-overflow-style: none;
@@ -158,13 +174,15 @@
       display: none;
     }
     .valor-icon-columns__grid--swipe-mobile > * {
-      flex: 0 0 70%;
+      flex: 0 0 min(100%, max(70%, var(--minimum)));
       scroll-snap-align: start;
     }
   }
 
   /* Column item */
   .valor-icon-column {
+    min-width: 0;
+    overflow-wrap: anywhere;
     display: flex;
     flex-direction: column;
     gap: 0.625rem;
@@ -176,6 +194,20 @@
   .valor-icon-columns__grid--align-left .valor-icon-column {
     align-items: flex-start;
     text-align: start;
+  }
+
+  .valor-icon-columns__grid--align-right .valor-icon-column {
+    align-items: flex-end;
+    text-align: end;
+  }
+  .valor-icon-column__title--left {
+    text-align: start;
+  }
+  .valor-icon-column__title--center {
+    text-align: center;
+  }
+  .valor-icon-column__title--right {
+    text-align: end;
   }
 
   .valor-icon-column__image {
@@ -205,14 +237,16 @@
 
   .valor-icon-column__title {
     margin: 0;
-    font-size: 1rem;
+    width: 100%;
+    overflow-wrap: anywhere;
+    font-size: var(--valor-icon-column-heading-size-mobile, 1rem);
     font-family: var(--font-heading--family);
     font-style: var(--font-heading--style);
     font-weight: var(--font-heading--weight);
     line-height: 1.3;
   }
   .valor-icon-column__text {
-    font-size: 0.9375rem;
+    font-size: var(--valor-icon-column-text-size-mobile, 0.9375rem);
     line-height: 1.55;
     color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
   }
@@ -225,19 +259,25 @@
 
   .valor-icon-column__link {
     color: var(--color-foreground);
-    font-size: 0.875rem;
+    font-size: var(--valor-icon-link-size-mobile, 0.875rem);
     font-weight: 500;
-    text-decoration: none;
-    border-bottom: 1px solid currentColor;
-    padding-bottom: 1px;
-    align-self: flex-start;
+    max-width: 100%;
     transition: opacity 0.15s ease;
+    text-decoration: none;
   }
   .valor-icon-column__link:hover {
     opacity: 0.7;
   }
-  .valor-icon-columns__grid--align-center .valor-icon-column__link {
-    align-self: center;
+  @media (min-width: 750px) {
+    .valor-icon-column__title {
+      font-size: var(--valor-icon-column-heading-size, 1rem);
+    }
+    .valor-icon-column__text {
+      font-size: var(--valor-icon-column-text-size, 0.9375rem);
+    }
+    .valor-icon-column__link {
+      font-size: var(--valor-icon-link-size, 0.875rem);
+    }
   }
 {% endstylesheet %}
 
@@ -248,41 +288,18 @@
   "class": "valor-section-icon-columns",
   "settings": [
     {
+      "type": "header",
+      "content": "t:general.colors"
+    },
+    {
       "type": "color_scheme",
       "id": "color_scheme",
       "label": "t:labels.color_scheme",
       "default": "scheme-1"
     },
     {
-      "type": "inline_richtext",
-      "id": "title",
-      "label": "Heading"
-    },
-    {
-      "type": "select",
-      "id": "heading_size",
-      "label": "Heading size",
-      "options": [
-        { "value": "small", "label": "Small" },
-        { "value": "medium", "label": "Medium" },
-        { "value": "large", "label": "Large" }
-      ],
-      "default": "medium"
-    },
-    {
-      "type": "select",
-      "id": "heading_alignment",
-      "label": "Heading alignment",
-      "options": [
-        { "value": "left", "label": "Left" },
-        { "value": "center", "label": "Center" },
-        { "value": "right", "label": "Right" }
-      ],
-      "default": "center"
-    },
-    {
       "type": "header",
-      "content": "Layout"
+      "content": "Image"
     },
     {
       "type": "range",
@@ -295,6 +312,182 @@
       "default": 48
     },
     {
+      "type": "header",
+      "content": "t:labels.heading"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "title",
+      "label": "Heading"
+    },
+    {
+      "type": "range",
+      "id": "heading_px",
+      "label": "t:labels.heading_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "heading_px_mobile",
+      "label": "t:labels.heading_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 25
+    },
+    {
+      "type": "select",
+      "id": "heading_alignment",
+      "label": "t:labels.heading_alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        },
+        {
+          "value": "right",
+          "label": "t:options.alignment.right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.column_heading"
+    },
+    {
+      "type": "range",
+      "id": "column_heading_px",
+      "label": "t:labels.column_heading_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "column_heading_px_mobile",
+      "label": "t:labels.column_heading_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "select",
+      "id": "column_heading_alignment",
+      "label": "t:labels.heading_alignment",
+      "options": [
+        {
+          "value": "text",
+          "label": "t:labels.same_as_text"
+        },
+        {
+          "value": "left",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        },
+        {
+          "value": "right",
+          "label": "t:options.alignment.right"
+        }
+      ],
+      "default": "text"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.column_text"
+    },
+    {
+      "type": "range",
+      "id": "column_text_px",
+      "label": "t:labels.column_text_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "column_text_px_mobile",
+      "label": "t:labels.column_text_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "select",
+      "id": "column_alignment",
+      "label": "t:labels.text_alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        },
+        {
+          "value": "right",
+          "label": "t:options.alignment.right"
+        }
+      ],
+      "default": "center",
+      "info": "Aligns the icon, text and link. Column headings can follow this setting."
+    },
+    {
+      "type": "header",
+      "content": "t:labels.link"
+    },
+    {
+      "type": "range",
+      "id": "link_px",
+      "label": "t:labels.link_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "link_px_mobile",
+      "label": "t:labels.link_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "checkbox",
+      "id": "show_link_arrow",
+      "label": "t:labels.show_arrow",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "t:general.layout"
+    },
+    {
       "type": "range",
       "id": "columns_desktop",
       "label": "Columns on desktop",
@@ -304,34 +497,27 @@
       "default": 4
     },
     {
-      "type": "select",
-      "id": "column_alignment",
-      "label": "Column alignment",
-      "options": [
-        { "value": "left", "label": "Left" },
-        { "value": "center", "label": "Center" }
-      ],
-      "default": "center"
-    },
-    {
-      "type": "header",
-      "content": "Mobile layout"
+      "type": "checkbox",
+      "id": "swipe_on_mobile",
+      "label": "Enable swipe on mobile",
+      "default": false
     },
     {
       "type": "select",
       "id": "columns_mobile",
       "label": "Columns on mobile",
       "options": [
-        { "value": "1", "label": "1 column" },
-        { "value": "2", "label": "2 columns" }
+        {
+          "value": "1",
+          "label": "1 column"
+        },
+        {
+          "value": "2",
+          "label": "2 columns"
+        }
       ],
-      "default": "2"
-    },
-    {
-      "type": "checkbox",
-      "id": "swipe_on_mobile",
-      "label": "Enable swipe on mobile",
-      "default": false
+      "default": "2",
+      "visible_if": "{{ section.settings.swipe_on_mobile == false }}"
     },
     {
       "type": "header",
@@ -364,63 +550,158 @@
       "name": "Column",
       "settings": [
         {
+          "type": "header",
+          "content": "Image"
+        },
+        {
           "type": "select",
           "id": "icon",
           "label": "Icon",
           "options": [
-            { "value": "none", "label": "None" },
-            { "value": "truck", "label": "Truck" },
-            { "value": "package", "label": "Package" },
-            { "value": "globe", "label": "Globe" },
-            { "value": "airplane", "label": "Airplane" },
-            { "value": "home", "label": "Home" },
-            { "value": "lock", "label": "Lock" },
-            { "value": "shield-check", "label": "Shield (check)" },
-            { "value": "check-circle", "label": "Check circle" },
-            { "value": "award", "label": "Award" },
-            { "value": "star", "label": "Star" },
-            { "value": "sparkles", "label": "Sparkles" },
-            { "value": "credit-card", "label": "Credit card" },
-            { "value": "cash", "label": "Cash" },
-            { "value": "tag", "label": "Tag" },
-            { "value": "receipt", "label": "Receipt" },
-            { "value": "heart", "label": "Heart" },
-            { "value": "chat", "label": "Chat" },
-            { "value": "phone", "label": "Phone" },
-            { "value": "question-circle", "label": "Question" },
-            { "value": "information-circle", "label": "Information" },
-            { "value": "leaf", "label": "Leaf" },
-            { "value": "recycle", "label": "Recycle" },
-            { "value": "fire", "label": "Fire" },
-            { "value": "medal", "label": "Medal" },
-            { "value": "ruler", "label": "Ruler" },
-            { "value": "scale", "label": "Scale" },
-            { "value": "gift", "label": "Gift" },
-            { "value": "clock", "label": "Clock" },
-            { "value": "lightning", "label": "Lightning" },
-            { "value": "target", "label": "Target" }
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "truck",
+              "label": "Truck"
+            },
+            {
+              "value": "package",
+              "label": "Package"
+            },
+            {
+              "value": "globe",
+              "label": "Globe"
+            },
+            {
+              "value": "airplane",
+              "label": "Airplane"
+            },
+            {
+              "value": "home",
+              "label": "Home"
+            },
+            {
+              "value": "lock",
+              "label": "Lock"
+            },
+            {
+              "value": "shield-check",
+              "label": "Shield (check)"
+            },
+            {
+              "value": "check-circle",
+              "label": "Check circle"
+            },
+            {
+              "value": "award",
+              "label": "Award"
+            },
+            {
+              "value": "star",
+              "label": "Star"
+            },
+            {
+              "value": "sparkles",
+              "label": "Sparkles"
+            },
+            {
+              "value": "credit-card",
+              "label": "Credit card"
+            },
+            {
+              "value": "cash",
+              "label": "Cash"
+            },
+            {
+              "value": "tag",
+              "label": "Tag"
+            },
+            {
+              "value": "receipt",
+              "label": "Receipt"
+            },
+            {
+              "value": "heart",
+              "label": "Heart"
+            },
+            {
+              "value": "chat",
+              "label": "Chat"
+            },
+            {
+              "value": "phone",
+              "label": "Phone"
+            },
+            {
+              "value": "question-circle",
+              "label": "Question"
+            },
+            {
+              "value": "information-circle",
+              "label": "Information"
+            },
+            {
+              "value": "leaf",
+              "label": "Leaf"
+            },
+            {
+              "value": "recycle",
+              "label": "Recycle"
+            },
+            {
+              "value": "fire",
+              "label": "Fire"
+            },
+            {
+              "value": "medal",
+              "label": "Medal"
+            },
+            {
+              "value": "ruler",
+              "label": "Ruler"
+            },
+            {
+              "value": "scale",
+              "label": "Scale"
+            },
+            {
+              "value": "gift",
+              "label": "Gift"
+            },
+            {
+              "value": "clock",
+              "label": "Clock"
+            },
+            {
+              "value": "lightning",
+              "label": "Lightning"
+            },
+            {
+              "value": "target",
+              "label": "Target"
+            }
           ],
           "default": "truck"
-        },
-        {
-          "type": "header",
-          "content": "Or use a custom image or SVG code"
         },
         {
           "type": "image_picker",
           "id": "image",
           "label": "Custom image",
-          "info": "Used only when no built-in icon is selected."
+          "info": "Used only when no built-in icon is selected.",
+          "visible_if": "{{ block.settings.icon == 'none' }}"
         },
         {
           "type": "html",
           "id": "icon_svg",
           "label": "Custom SVG code",
-          "info": "Paste raw <svg>…</svg>. Used only if no icon and no image."
+          "info": "Paste raw <svg>…</svg>. Used only if no icon and no image.",
+          "visible_if": "{{ block.settings.icon == 'none' and block.settings.image == blank }}"
         },
         {
           "type": "header",
-          "content": "Content"
+          "content": "t:labels.column_heading"
         },
         {
           "type": "inline_richtext",
@@ -429,20 +710,36 @@
           "default": "Column title"
         },
         {
+          "type": "header",
+          "content": "t:labels.column_text"
+        },
+        {
           "type": "richtext",
           "id": "text",
           "label": "Text",
           "default": "<p>Pair this column with an icon to highlight a feature.</p>"
         },
         {
+          "type": "header",
+          "content": "t:labels.link"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_link",
+          "label": "t:labels.show_link",
+          "default": true
+        },
+        {
           "type": "text",
           "id": "link_label",
-          "label": "Link label"
+          "label": "Link label",
+          "visible_if": "{{ block.settings.show_link }}"
         },
         {
           "type": "url",
           "id": "link",
-          "label": "Link"
+          "label": "Link",
+          "visible_if": "{{ block.settings.show_link }}"
         }
       ]
     }
@@ -453,19 +750,35 @@
       "blocks": [
         {
           "type": "column",
-          "settings": { "icon": "truck", "title": "Free shipping", "text": "<p>On orders over €50.</p>" }
+          "settings": {
+            "icon": "truck",
+            "title": "Free shipping",
+            "text": "<p>On orders over €50.</p>"
+          }
         },
         {
           "type": "column",
-          "settings": { "icon": "lock", "title": "Secure payment", "text": "<p>Encrypted checkout.</p>" }
+          "settings": {
+            "icon": "lock",
+            "title": "Secure payment",
+            "text": "<p>Encrypted checkout.</p>"
+          }
         },
         {
           "type": "column",
-          "settings": { "icon": "package", "title": "Easy returns", "text": "<p>30-day return policy.</p>" }
+          "settings": {
+            "icon": "package",
+            "title": "Easy returns",
+            "text": "<p>30-day return policy.</p>"
+          }
         },
         {
           "type": "column",
-          "settings": { "icon": "chat", "title": "Friendly support", "text": "<p>We're here to help.</p>" }
+          "settings": {
+            "icon": "chat",
+            "title": "Friendly support",
+            "text": "<p>We're here to help.</p>"
+          }
         }
       ]
     }

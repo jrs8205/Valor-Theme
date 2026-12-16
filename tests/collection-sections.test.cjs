@@ -12,7 +12,7 @@ const card = ".valor-collection-list-card";
 const positions = ["left", "center", "right"];
 let browser;
 before(async () => {
-  browser = await engine.launch();
+  browser = await engine.launch({ ignoreDefaultArgs: ["--hide-scrollbars"] });
 });
 after(async () => {
   await Promise.race([browser?.close(), new Promise((resolve) => setTimeout(resolve, 5000).unref())]);
@@ -177,13 +177,13 @@ test("labels escape once, card captions name their link, only optional arrows mi
         const arrows = await page
           .locator('.valor-icon-flip-rtl[aria-hidden="true"]:visible')
           .evaluateAll((nodes) =>
-            nodes.map((e) => [e.textContent.trim(), getComputedStyle(e).transform, getComputedStyle(e).flexShrink]),
+            nodes.map((e) => [e.textContent.trim(), getComputedStyle(e).transform, getComputedStyle(e).display]),
           );
         assert.equal(arrows.length, name === list ? 4 : 1);
-        for (const [glyph, matrix, shrink] of arrows) {
+        for (const [glyph, matrix, display] of arrows) {
           assert.equal(glyph, "→");
           assert.match(matrix, /^matrix\(-1,/);
-          assert.equal(shrink, "0");
+          assert.notEqual(display, "none");
         }
       }
     }
@@ -310,6 +310,78 @@ test("ordinary names keep whole words where five portrait cards first fit", asyn
   }
 });
 
+test("wrapped arrows follow the final word on centered column links, Shop now and both View all actions", async (t) => {
+  const page = await open(t);
+  for (const dir of ["ltr", "rtl"])
+    for (const style of ["link", "primary", "secondary"]) {
+      const label = dir === "ltr" ? "Read more about delivery" : "קראו עוד על המשלוח";
+      const html = ["icon-columns", list, featured]
+        .map((name) => {
+          const s = model(name);
+          Object.assign(s.settings, {
+            title: "",
+            swipe_on_mobile: false,
+            card_text_alignment: "center",
+            column_alignment: "center",
+            view_all_alignment: "center",
+            view_all_style: style,
+            show_link_arrow: true,
+            show_shop_now_arrow: true,
+            show_view_all_arrow: true,
+            shop_now_text: label,
+            view_all_text: [label, label, label].join(" "),
+          });
+          if (name === "icon-columns") s.blocks[0].settings.link_label = label;
+          return markup(name, s);
+        })
+        .join("");
+      for (const width of [390, 800]) {
+        await screen(page, width, html);
+        const results = await page.evaluate((dir) => {
+          document.documentElement.dir = dir;
+          const rows = [
+            document.querySelector(".valor-icon-column__link"),
+            document.querySelector(".valor-collection-list-card__cta"),
+            ...[...document.querySelectorAll(".valor-collection-heading__action")].filter(
+              (e) => e.getClientRects().length,
+            ),
+          ];
+          return rows.map((link) => {
+            const arrow = link.querySelector("[aria-hidden=true]");
+            const range = document.createRange();
+            range.selectNodeContents(link.querySelector(".valor-action-label__text").firstChild);
+            const lines = [...range.getClientRects()].map((r) => ({ left: r.left, right: r.right, y: r.top }));
+            range.selectNodeContents(arrow);
+            const a = range.getBoundingClientRect(),
+              last = lines.at(-1),
+              box = link.getBoundingClientRect();
+            const gap = dir === "ltr" ? a.left - last.right : last.left - a.right;
+            last.left = Math.min(a.left, last.left);
+            last.right = Math.max(a.right, last.right);
+            return {
+              link: link.className,
+              lines: lines.length,
+              gap,
+              expected: parseFloat(getComputedStyle(link).fontSize) * 0.25,
+              dy: a.top - last.y,
+              centers: lines.map((l) => (l.left + l.right - box.left - box.right) / 2),
+            };
+          });
+        }, dir);
+        assert.equal(results.length, 4);
+        for (const r of results) {
+          const msg = JSON.stringify({ dir, width, style, r });
+          assert.ok(Math.abs(r.dy) < 1 && Math.abs(r.gap - r.expected) < 1, msg);
+          assert.ok(
+            r.centers.every((c) => Math.abs(c) < 1),
+            msg,
+          );
+          if (dir === "ltr" && width === 390) assert.ok(r.lines > 1, msg);
+        }
+      }
+    }
+});
+
 test("wrapped labels keep a proportional arrow gap, underline and centered action", async (t) => {
   const page = await open(t);
   const s = model(list);
@@ -328,13 +400,19 @@ test("wrapped labels keep a proportional arrow gap, underline and centered actio
         const rect = (x) => x.getBoundingClientRect();
         const a = rect(e),
           b = rect(e.parentElement),
-          label = rect(e.firstElementChild),
-          arrow = rect(e.lastElementChild);
-        const css = getComputedStyle(e);
+          arrow = e.querySelector("[aria-hidden=true]");
+        const css = getComputedStyle(e.querySelector(".valor-action-label__text"));
+        const range = document.createRange();
+        range.selectNodeContents(arrow);
+        const y = range.getBoundingClientRect().y;
+        range.selectNodeContents(e.querySelector(".valor-action-label__text").firstChild);
+        const last = [...range.getClientRects()].at(-1);
         return {
           offset: (a.left + a.right - b.left - b.right) / 2,
-          gap: arrow.left - label.right,
-          center: (arrow.top + arrow.bottom - label.top - label.bottom) / 2,
+          gap: rect(arrow).left - last.right,
+          center: y - last.top,
+          outerDecoration: getComputedStyle(e).textDecorationLine,
+          labelDecoration: css.textDecorationLine,
           thickness: parseFloat(css.textDecorationThickness),
           offsetY: parseFloat(css.textUnderlineOffset),
           height: b.height,
@@ -346,6 +424,8 @@ test("wrapped labels keep a proportional arrow gap, underline and centered actio
         msg,
       );
       assert.ok(Math.abs(result.thickness - px * 0.1) < 0.1 && Math.abs(result.offsetY - px * 0.25) < 0.1, msg);
+      assert.equal(result.outerDecoration, "none");
+      assert.equal(result.labelDecoration, "underline");
       if (px === 8) assert.ok(result.height < 26, msg);
       if (px === 108) assert.ok(result.height > px * 2, msg);
     }
@@ -355,7 +435,7 @@ test("8, 40 and 108 px fit with unbroken words, five columns, landscape and swip
   const page = await open(t);
   const s = model(list);
   s.blocks = collectionBlocks(5);
-  const word = "WWWWinterAccessories";
+  const word = "WWWWinterAccessoriesW";
   s.blocks[0].settings.collection.title = word;
   Object.assign(s.settings, {
     image_ratio: "landscape",
@@ -368,7 +448,7 @@ test("8, 40 and 108 px fit with unbroken words, five columns, landscape and swip
     show_view_all_arrow: true,
     mobile_card_width: 50,
   });
-  for (const width of [320, 390, 750, 990, 1440])
+  for (const width of [300, 320, 390, 750, 990, 1440])
     for (const px of [8, 40, 108])
       for (const swipe of width < 750 ? [true, false] : [false]) {
         s.settings.swipe_on_mobile = swipe;
@@ -385,6 +465,15 @@ test("8, 40 and 108 px fit with unbroken words, five columns, landscape and swip
             )
               bad.push("missing targets");
             if (document.documentElement.scrollWidth > innerWidth) bad.push("page");
+            for (const arrow of document.querySelectorAll(".valor-action-label__arrow")) {
+              if (!arrow.getClientRects().length) continue;
+              const range = document.createRange();
+              range.selectNodeContents(arrow.previousElementSibling.firstChild);
+              const last = [...range.getClientRects()].at(-1);
+              range.selectNodeContents(arrow);
+              const tip = range.getBoundingClientRect();
+              if (Math.abs(tip.y - last.y) > 1) bad.push(["orphan", arrow.parentElement.parentElement.className]);
+            }
             for (const e of document.querySelectorAll(
               [
                 card,

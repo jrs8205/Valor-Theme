@@ -17,6 +17,11 @@ const sections = [
   "image-with-text",
   "newsletter",
   "custom-liquid",
+  "icon-columns",
+  "testimonials",
+  "logo-list",
+  "marquee",
+  "collapsible-content",
 ];
 const themeBlocks = ["blocks/text", "blocks/group"];
 const schemas = Object.fromEntries(sections.map((name) => [name, schemaOf("sections/" + name + ".liquid")]));
@@ -172,7 +177,8 @@ liquid.registerFilter("image_url", (image) => image?.src ?? image);
 liquid.registerFilter("placeholder_svg_tag", (_, cls) => '<svg class="' + cls + '" aria-hidden="true"></svg>');
 liquid.registerFilter("t", (key, ...args) => {
   const text = globals.translations[key] ?? key.split(".").reduce((n, k) => n?.[k], locales) ?? key;
-  return String(text).replace(/\{\{\s*title\s*\}\}/g, () => Object.fromEntries(args.filter(Array.isArray)).title);
+  const values = Object.fromEntries(args.filter(Array.isArray));
+  return String(text).replace(/\{\{\s*(\w+)\s*\}\}/g, (match, id) => values[id] ?? match);
 });
 const templates = new Map();
 function render(file, ctx = {}) {
@@ -235,6 +241,33 @@ function model(name) {
   };
   if (name === "buttons") return { settings: { ...settings }, blocks: [] };
   const schema = schemas[name];
+  if (["icon-columns", "testimonials", "logo-list", "marquee", "collapsible-content"].includes(name)) {
+    const blocks = schema.presets[0].blocks.map(({ type, settings }, i) => ({
+      type,
+      id: "b" + i,
+      settings: { ...defaults(schema.blocks[0].settings), ...settings },
+    }));
+    const section = { id: name, settings: defaults(schema.settings), blocks };
+    if ("caption" in section.settings) section.settings.caption = "Discover more";
+    if (name === "icon-columns") {
+      section.settings.title = "Why shop with us";
+      for (const b of blocks) Object.assign(b.settings, { link_label: "Delivery details", link: "#" + b.id });
+    }
+    if (name === "logo-list")
+      blocks.forEach((b, i) =>
+        Object.assign(b.settings, {
+          image: { ...sampleImage(i), alt: "Brand " + i },
+          link: "#" + b.id,
+        }),
+      );
+    if (name === "marquee") blocks[0].settings.link = "#delivery";
+    if (name === "collapsible-content") {
+      for (const b of blocks) b.settings.row_content = "<p>Delivery in two days.</p>";
+      blocks[0].settings.icon = "truck";
+      Object.assign(blocks[1].settings, { row_content: "", page: { content: "<p>Returns within thirty days.</p>" } });
+    }
+    return section;
+  }
   if (themeBlocks.includes(name)) return { type: name, settings: defaults(schema.settings), blocks: [] };
   if (name === "custom-liquid")
     return { id: name, settings: { ...defaults(schema.settings), custom_liquid: "<p>Plain copy</p>" }, blocks: [] };
@@ -305,7 +338,10 @@ const css = [
   ...themeBlocks.map((name) => stylesheetOf(name + ".liquid")),
   stylesheetOf("snippets/locale-picker.liquid"),
   stylesheetOf("snippets/collection-heading.liquid"),
+  stylesheetOf("snippets/action-label.liquid"),
   stylesheetOf("snippets/section-copy.liquid"),
+  stylesheetOf("snippets/section-intro.liquid"),
+  stylesheetOf("snippets/section-prose.liquid"),
   read("assets/footer-bar.css"),
   read("assets/product-card.css"),
   read("assets/featured-collection.css"),

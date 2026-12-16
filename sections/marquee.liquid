@@ -1,47 +1,62 @@
 {%- liquid
   assign speed = section.settings.scroll_speed
-  assign font_size = section.settings.font_size
-  assign separator = section.settings.separator
+  assign separator = section.settings.separator | strip
 -%}
 
+<script src="{{ 'marquee.js' | asset_url }}" defer="defer"></script>
+
 <section
-  class="color-{{ section.settings.color_scheme }} valor-marquee valor-marquee--size-{{ font_size }}"
-  style="--valor-section-padding-top: {{ section.settings.padding_top }}px; --valor-section-padding-bottom: {{ section.settings.padding_bottom }}px; --valor-marquee-duration: {{ speed }}s;"
+  class="color-{{ section.settings.color_scheme }} valor-marquee"
+  style="--valor-section-padding-top: {{ section.settings.padding_top }}px; --valor-section-padding-bottom: {{ section.settings.padding_bottom }}px; --valor-marquee-duration: {{ speed }}s;{% render 'text-size', name: 'marquee-text', desktop: section.settings.text_px, mobile: section.settings.text_px_mobile %}{% render 'text-size', name: 'marquee-separator', desktop: section.settings.separator_px, mobile: section.settings.separator_px_mobile %}"
 >
-  <div class="valor-marquee__viewport" aria-label="{{ 'sections.marquee.aria_label' | t | default: 'Announcement' }}">
-    {%- comment -%} Render the track twice for seamless loop {%- endcomment -%}
-    {%- for i in (1..2) -%}
-      <ul
-        class="valor-marquee__track"
-        {% if i == 2 %}
-          aria-hidden="true"
-        {% endif %}
-      >
-        {%- for block in section.blocks -%}
-          <li
-            class="valor-marquee__item"
-            {% if i == 1 %}
-              {{- block.shopify_attributes -}}
-            {% endif %}
-          >
-            {%- if block.settings.icon != 'none' and block.settings.icon != blank -%}
-              <span class="valor-marquee__icon" aria-hidden="true">
-                {%- render 'icon-library', icon: block.settings.icon, size: 22 -%}
-              </span>
+  <valor-marquee
+    class="valor-marquee__viewport"
+    role="region"
+    tabindex="0"
+    aria-label="{{ 'sections.marquee.aria_label' | t | default: 'Announcement' }}"
+  >
+    <div class="valor-marquee__belt">
+      {%- for i in (1..2) -%}
+        <ul
+          class="valor-marquee__track"
+          {% if i == 2 %}
+            aria-hidden="true"
+          {% endif %}
+        >
+          {%- for block in section.blocks -%}
+            <li
+              class="valor-marquee__item"
+              {% if i == 1 %}
+                {{- block.shopify_attributes -}}
+              {% endif %}
+            >
+              {%- if block.settings.icon != 'none' and block.settings.icon != blank -%}
+                <span class="valor-marquee__icon" aria-hidden="true">
+                  {%- render 'icon-library', icon: block.settings.icon, size: 22 -%}
+                </span>
+              {%- endif -%}
+              {%- if block.settings.link != blank -%}
+                <a
+                  href="{{ block.settings.link | escape }}"
+                  {% if i == 2 %}
+                    tabindex="-1"
+                  {% endif %}
+                  class="valor-marquee__link"
+                >
+                  {{- block.settings.text | escape -}}
+                </a>
+              {%- else -%}
+                <span class="valor-marquee__text">{{ block.settings.text | escape }}</span>
+              {%- endif -%}
+            </li>
+            {%- if separator != blank -%}
+              <li class="valor-marquee__sep" aria-hidden="true">{{ separator | escape }}</li>
             {%- endif -%}
-            {%- if block.settings.link != blank -%}
-              <a href="{{ block.settings.link }}" class="valor-marquee__link">{{ block.settings.text | escape }}</a>
-            {%- else -%}
-              <span class="valor-marquee__text">{{ block.settings.text | escape }}</span>
-            {%- endif -%}
-          </li>
-          {%- unless forloop.last and i == 2 -%}
-            <li class="valor-marquee__sep" aria-hidden="true">{{ separator | escape }}</li>
-          {%- endunless -%}
-        {%- endfor -%}
-      </ul>
-    {%- endfor -%}
-  </div>
+          {%- endfor -%}
+        </ul>
+      {%- endfor -%}
+    </div>
+  </valor-marquee>
 </section>
 
 {% stylesheet %}
@@ -57,14 +72,20 @@
 
   .valor-marquee__viewport {
     display: flex;
-    gap: 2.5rem;
     width: 100%;
-    overflow: hidden;
-    /* Mask edges for smooth fade-in/fade-out */
-    -webkit-mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
-    mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
+    overflow-x: auto;
+    /* Keep native scrolling for the stationary list without changing
+       the line height when the moving list takes over. */
+    scrollbar-width: none;
   }
-
+  .valor-marquee__viewport::-webkit-scrollbar {
+    display: none;
+  }
+  .valor-marquee__belt {
+    position: relative;
+    flex: none;
+    width: max-content;
+  }
   .valor-marquee__track {
     list-style: none;
     margin: 0;
@@ -72,35 +93,79 @@
     display: flex;
     align-items: center;
     gap: 2.5rem;
-    flex: 0 0 auto;
-    animation: valor-marquee-scroll var(--valor-marquee-duration, 30s) linear infinite;
+  }
+  .valor-marquee__track[aria-hidden] {
+    display: none;
+  }
+  /* The last separator completes the loop only while moving. Retain
+     its line height for a single item with a larger separator. */
+  .valor-marquee__viewport:not([data-moving]) .valor-marquee__sep:last-child {
+    visibility: hidden;
+    width: 0;
+    overflow: hidden;
+    margin-inline-start: -2.5rem;
   }
 
+  /* All copies move as one. The final separator and gap complete the
+     pitch of one track, including on the last frame before the seam. */
+  .valor-marquee__viewport[data-moving] {
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
+    mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
+  }
+  .valor-marquee__viewport[data-moving] .valor-marquee__belt {
+    animation: valor-marquee-scroll var(--valor-marquee-duration, 30s) linear infinite;
+  }
+  .valor-marquee__viewport[data-moving] .valor-marquee__track {
+    padding-inline-end: 2.5rem;
+  }
+  .valor-marquee__viewport[data-moving] .valor-marquee__track[aria-hidden] {
+    display: flex;
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: calc(100% * var(--copy, 1));
+    width: 100%;
+  }
+  .valor-marquee__viewport:dir(rtl) {
+    --travel: 100%;
+  }
   @keyframes valor-marquee-scroll {
     from {
       transform: translateX(0);
     }
     to {
-      transform: translateX(calc(-100% - 2.5rem));
+      transform: translateX(var(--travel, -100%));
     }
   }
-
-  .valor-marquee:hover .valor-marquee__track {
+  .valor-marquee:hover .valor-marquee__viewport[data-moving] .valor-marquee__belt {
     animation-play-state: paused;
   }
 
   .valor-marquee__item {
     display: inline-flex;
     align-items: center;
-    gap: 0.625rem;
-    white-space: nowrap;
+    gap: calc(10em / 15);
+    font-size: var(--valor-marquee-text-size-mobile, 0.9375rem);
     font-weight: 500;
     letter-spacing: 0.02em;
   }
-
+  .valor-marquee__item,
   .valor-marquee__sep {
+    flex: none;
+    white-space: nowrap;
+  }
+  .valor-marquee__sep {
+    font-size: var(--valor-marquee-separator-size-mobile, 0.9375rem);
     opacity: 0.5;
     font-weight: 300;
+  }
+  @media (min-width: 750px) {
+    .valor-marquee__item {
+      font-size: var(--valor-marquee-text-size, 0.9375rem);
+    }
+    .valor-marquee__sep {
+      font-size: var(--valor-marquee-separator-size, 0.9375rem);
+    }
   }
 
   .valor-marquee__link {
@@ -116,33 +181,14 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 22px;
-    height: 22px;
+    flex: none;
+    width: calc(22em / 15);
+    aspect-ratio: 1;
   }
   .valor-marquee__icon svg {
     width: 100%;
     height: 100%;
     display: block;
-  }
-
-  /* Sizes */
-  .valor-marquee--size-small {
-    font-size: 0.8125rem;
-  }
-  .valor-marquee--size-medium {
-    font-size: 0.9375rem;
-  }
-  .valor-marquee--size-large {
-    font-size: 1.125rem;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .valor-marquee__track {
-      animation: none;
-    }
-    .valor-marquee__viewport {
-      overflow-x: auto;
-    }
   }
 {% endstylesheet %}
 
@@ -153,27 +199,74 @@
   "class": "valor-section-marquee",
   "settings": [
     {
+      "type": "header",
+      "content": "t:general.colors"
+    },
+    {
       "type": "color_scheme",
       "id": "color_scheme",
       "label": "t:labels.color_scheme",
       "default": "scheme-1"
     },
     {
-      "type": "select",
-      "id": "font_size",
-      "label": "Text size",
-      "options": [
-        { "value": "small", "label": "Small" },
-        { "value": "medium", "label": "Medium" },
-        { "value": "large", "label": "Large" }
-      ],
-      "default": "medium"
+      "type": "header",
+      "content": "t:labels.text"
+    },
+    {
+      "type": "range",
+      "id": "text_px",
+      "label": "t:labels.text_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "text_px_mobile",
+      "label": "t:labels.text_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "header",
+      "content": "t:labels.separator"
     },
     {
       "type": "text",
       "id": "separator",
       "label": "Separator between items",
       "default": "—"
+    },
+    {
+      "type": "range",
+      "id": "separator_px",
+      "label": "t:labels.separator_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 15,
+      "visible_if": "{{ section.settings.separator != blank }}"
+    },
+    {
+      "type": "range",
+      "id": "separator_px_mobile",
+      "label": "t:labels.separator_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 15,
+      "visible_if": "{{ section.settings.separator != blank }}"
+    },
+    {
+      "type": "header",
+      "content": "t:general.layout"
     },
     {
       "type": "range",
@@ -217,49 +310,154 @@
       "name": "Item",
       "settings": [
         {
-          "type": "text",
-          "id": "text",
-          "label": "Text",
-          "default": "Free shipping on orders over €50"
+          "type": "header",
+          "content": "Image"
         },
         {
           "type": "select",
           "id": "icon",
           "label": "Icon",
           "options": [
-            { "value": "none", "label": "None" },
-            { "value": "truck", "label": "Truck" },
-            { "value": "package", "label": "Package" },
-            { "value": "globe", "label": "Globe" },
-            { "value": "airplane", "label": "Airplane" },
-            { "value": "home", "label": "Home" },
-            { "value": "lock", "label": "Lock" },
-            { "value": "shield-check", "label": "Shield (check)" },
-            { "value": "check-circle", "label": "Check circle" },
-            { "value": "award", "label": "Award" },
-            { "value": "star", "label": "Star" },
-            { "value": "sparkles", "label": "Sparkles" },
-            { "value": "credit-card", "label": "Credit card" },
-            { "value": "cash", "label": "Cash" },
-            { "value": "tag", "label": "Tag" },
-            { "value": "receipt", "label": "Receipt" },
-            { "value": "heart", "label": "Heart" },
-            { "value": "chat", "label": "Chat" },
-            { "value": "phone", "label": "Phone" },
-            { "value": "question-circle", "label": "Question" },
-            { "value": "information-circle", "label": "Information" },
-            { "value": "leaf", "label": "Leaf" },
-            { "value": "recycle", "label": "Recycle" },
-            { "value": "fire", "label": "Fire" },
-            { "value": "medal", "label": "Medal" },
-            { "value": "ruler", "label": "Ruler" },
-            { "value": "scale", "label": "Scale" },
-            { "value": "gift", "label": "Gift" },
-            { "value": "clock", "label": "Clock" },
-            { "value": "lightning", "label": "Lightning" },
-            { "value": "target", "label": "Target" }
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "truck",
+              "label": "Truck"
+            },
+            {
+              "value": "package",
+              "label": "Package"
+            },
+            {
+              "value": "globe",
+              "label": "Globe"
+            },
+            {
+              "value": "airplane",
+              "label": "Airplane"
+            },
+            {
+              "value": "home",
+              "label": "Home"
+            },
+            {
+              "value": "lock",
+              "label": "Lock"
+            },
+            {
+              "value": "shield-check",
+              "label": "Shield (check)"
+            },
+            {
+              "value": "check-circle",
+              "label": "Check circle"
+            },
+            {
+              "value": "award",
+              "label": "Award"
+            },
+            {
+              "value": "star",
+              "label": "Star"
+            },
+            {
+              "value": "sparkles",
+              "label": "Sparkles"
+            },
+            {
+              "value": "credit-card",
+              "label": "Credit card"
+            },
+            {
+              "value": "cash",
+              "label": "Cash"
+            },
+            {
+              "value": "tag",
+              "label": "Tag"
+            },
+            {
+              "value": "receipt",
+              "label": "Receipt"
+            },
+            {
+              "value": "heart",
+              "label": "Heart"
+            },
+            {
+              "value": "chat",
+              "label": "Chat"
+            },
+            {
+              "value": "phone",
+              "label": "Phone"
+            },
+            {
+              "value": "question-circle",
+              "label": "Question"
+            },
+            {
+              "value": "information-circle",
+              "label": "Information"
+            },
+            {
+              "value": "leaf",
+              "label": "Leaf"
+            },
+            {
+              "value": "recycle",
+              "label": "Recycle"
+            },
+            {
+              "value": "fire",
+              "label": "Fire"
+            },
+            {
+              "value": "medal",
+              "label": "Medal"
+            },
+            {
+              "value": "ruler",
+              "label": "Ruler"
+            },
+            {
+              "value": "scale",
+              "label": "Scale"
+            },
+            {
+              "value": "gift",
+              "label": "Gift"
+            },
+            {
+              "value": "clock",
+              "label": "Clock"
+            },
+            {
+              "value": "lightning",
+              "label": "Lightning"
+            },
+            {
+              "value": "target",
+              "label": "Target"
+            }
           ],
           "default": "none"
+        },
+        {
+          "type": "header",
+          "content": "t:labels.text"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "Free shipping on orders over €50"
+        },
+        {
+          "type": "header",
+          "content": "t:labels.link"
         },
         {
           "type": "url",
@@ -273,11 +471,41 @@
     {
       "name": "Marquee",
       "blocks": [
-        { "type": "item", "settings": { "icon": "truck", "text": "Free shipping over €50" } },
-        { "type": "item", "settings": { "icon": "lock", "text": "Secure checkout" } },
-        { "type": "item", "settings": { "icon": "package", "text": "30-day returns" } },
-        { "type": "item", "settings": { "icon": "globe", "text": "Worldwide delivery" } },
-        { "type": "item", "settings": { "icon": "sparkles", "text": "Premium quality" } }
+        {
+          "type": "item",
+          "settings": {
+            "icon": "truck",
+            "text": "Free shipping over €50"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "icon": "lock",
+            "text": "Secure checkout"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "icon": "package",
+            "text": "30-day returns"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "icon": "globe",
+            "text": "Worldwide delivery"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "icon": "sparkles",
+            "text": "Premium quality"
+          }
+        }
       ]
     }
   ]

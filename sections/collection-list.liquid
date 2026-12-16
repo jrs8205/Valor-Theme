@@ -58,10 +58,11 @@
             </h3>
             {%- if collection != blank and section.settings.show_shop_now -%}
               <span class="valor-collection-list-card__cta valor-collection-list-card__align-{{ section.settings.card_text_alignment }}">
-                <span>{{ shop_now_label | escape }}</span>
-                {%- if section.settings.show_shop_now_arrow -%}
-                  <span class="valor-icon-flip-rtl" aria-hidden="true">→</span>
-                {%- endif -%}
+                {%- render 'action-label',
+                  text: shop_now_label,
+                  arrow: section.settings.show_shop_now_arrow,
+                  underline: 'hover'
+                -%}
               </span>
             {%- endif -%}
           </div>
@@ -104,6 +105,8 @@
     --list-min: calc(2 * var(--list-padding) + max(1.1 * var(--list-title), var(--list-caption-width)));
     --list-track: calc((100% + var(--list-gap)) / var(--list-columns) - var(--list-gap));
     display: grid;
+    /* Use the outer gutters if even one caption needs more room. */
+    margin-inline: clamp(-1rem, (100% - var(--list-caption-width)) / 2, 0px);
     gap: var(--list-gap);
     grid-template-columns: repeat(auto-fill, minmax(min(100%, max(var(--list-min), var(--list-track))), 1fr));
   }
@@ -268,23 +271,9 @@
     line-height: 1.2;
   }
   .valor-collection-list-card__cta {
-    display: flex;
-    align-items: center;
-    gap: 0.25em;
     max-width: 100%;
     font-size: var(--valor-collection-list-shop-now-size-mobile, 0.875rem);
     opacity: 0.9;
-  }
-  .valor-collection-list-card__cta > span:first-child {
-    min-width: 0;
-  }
-  .valor-collection-list-card__cta .valor-icon-flip-rtl {
-    flex: none;
-  }
-  .valor-collection-list-card:hover .valor-collection-list-card__cta > span:first-child {
-    text-decoration: underline;
-    text-decoration-thickness: 0.1em;
-    text-underline-offset: 0.25em;
   }
   @media (min-width: 750px) {
     .valor-collection-list-card__title {

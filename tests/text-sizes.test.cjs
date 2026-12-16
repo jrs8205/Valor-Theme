@@ -35,6 +35,27 @@ const picker = (root, closed) => ({
   selector_list: [14, root + " :is(.valor-localization__link, .valor-localization__filter-input)"],
 });
 const inventory = {
+  "icon-columns": {
+    heading: [32, ".valor-icon-columns__title", 25],
+    column_heading: [16, ".valor-icon-column__title"],
+    column_text: [15, ".valor-icon-column__text p"],
+    link: [14, ".valor-icon-column__link"],
+  },
+  testimonials: {
+    heading: [32, ".valor-testimonials__heading", 25],
+    caption: [13, ".valor-testimonials__caption"],
+    quote: [15, ".valor-testimonial__quote p"],
+    author: [14, ".valor-testimonial__author"],
+    role: [13, ".valor-testimonial__role"],
+  },
+  "logo-list": { heading: [24, ".valor-logo-list__heading", 18], caption: [13, ".valor-logo-list__caption"] },
+  marquee: { text: [15, ":is(.valor-marquee__text,.valor-marquee__link)"], separator: [15, ".valor-marquee__sep"] },
+  "collapsible-content": {
+    heading: [32, ".valor-collapsible__title", 25],
+    caption: [13, ".valor-collapsible__caption"],
+    row_heading: [16, ".valor-collapsible-row__heading"],
+    row_content: [16, ".valor-collapsible-row__content p"],
+  },
   "rich-text.heading": { heading: [32, ".valor-rich-text__heading", 25] },
   "rich-text.caption": { caption: [14, ".valor-rich-text__caption"] },
   "rich-text.text": { text: [16, ".valor-rich-text__text p"] },
@@ -207,7 +228,10 @@ test("every font-size in finished components is bound or explicitly accounted fo
     ...themeBlocks.map((n) => n + ".liquid"),
     "snippets/locale-picker.liquid",
     "snippets/collection-heading.liquid",
+    "snippets/action-label.liquid",
     "snippets/section-copy.liquid",
+    "snippets/section-intro.liquid",
+    "snippets/section-prose.liquid",
     "snippets/header-menu-promo.liquid",
     "snippets/back-to-top.liquid",
     "assets/back-to-top.css",
@@ -233,6 +257,11 @@ test("every font-size in finished components is bound or explicitly accounted fo
       ["snippets/locale-picker.liquid", ".valor-localization__currency", "calc(13em / 14)"],
       ["sections/footer.liquid", ".valor-footer__newsletter-message", "max(0.5rem, calc(13em / 15))"],
       ["sections/newsletter.liquid", ".valor-newsletter__message", "max(0.5rem, calc(13em / 15))"],
+      ...[28, 24, 20, 18, 16, 15, 36, 30, 24].map((size, i) => [
+        "snippets/section-prose.liquid",
+        ".rte.valor-prose h" + ((i % 6) + 1),
+        "calc(" + size + "em / var(--prose-base))",
+      ]),
       ...["1.75em", "1.5em", "1.25em", "1.125em", "1em", "0.9375em", "2.25em", "1.875em", "1.5em"].map((size, i) => [
         "snippets/section-copy.liquid",
         ".rte.valor-sized-copy h" + ((i % 6) + 1),
@@ -250,6 +279,7 @@ async function measure(page, html, target) {
       document.body.innerHTML = html;
       const all = (s) => [...document.querySelectorAll(s)];
       all("details").forEach((e) => (e.open = true));
+      all("valor-marquee").forEach((e) => e.setAttribute("data-moving", ""));
       all("[data-locale-filter], .valor-back-to-top, #MobileDrawer").forEach((e) => (e.hidden = false));
       all(".valor-header__submenu, .valor-header__mega").forEach((e) => (e.style.display = "block"));
       all(".valor-footer__block--foldable,.valor-announcement-bar__item").forEach((e) =>
@@ -265,7 +295,8 @@ async function measure(page, html, target) {
           (e) =>
             visible(e) &&
             !e.closest(target) &&
-            !e.closest(".visually-hidden,.valor-back-to-top__action,[aria-hidden=true]") &&
+            (!e.closest(".visually-hidden,.valor-back-to-top__action,[aria-hidden=true]") ||
+              e.closest(".valor-marquee__track")) &&
             !(target.includes("newsletter-input") && e.matches(".valor-footer__newsletter-message")) &&
             !(target.includes("newsletter__input") && e.matches(".valor-newsletter__message")) &&
             (e.matches("input") || [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())),
@@ -284,9 +315,18 @@ for (const name of [...sections, ...themeBlocks, "buttons"]) {
     for (const width of name === "header" ? [1440, 800, 390] : [1440, 390]) {
       await page.setViewportSize({ width, height: 900 });
       const section = model(name);
-      const withControl = ["rich-text", "image-with-text", "newsletter", "custom-liquid", ...themeBlocks].includes(
-        name,
-      );
+      const withControl = [
+        "rich-text",
+        "image-with-text",
+        "newsletter",
+        "custom-liquid",
+        "icon-columns",
+        "testimonials",
+        "logo-list",
+        "marquee",
+        "collapsible-content",
+        ...themeBlocks,
+      ].includes(name);
       const render = () => {
         const html = markup(name, section);
         if (!withControl) return html;
@@ -342,6 +382,7 @@ test("line controls have consistent ranges, colors and the selected length defau
     "header.mega_menu": { promo: 1 },
     footer: { top: "full", bottom: "page", fold: 1, selector: 1 },
     "footer-bar": { top: "page", bottom: "page", selector: 1 },
+    "collapsible-content": { row: 1 },
   })) {
     const get = (id) => owners[owner].find((s) => s.id === id);
     for (const [key, d] of Object.entries(lines)) {

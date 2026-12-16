@@ -18,18 +18,12 @@
   style="--valor-section-padding-top: {{ section.settings.padding_top }}px; --valor-section-padding-bottom: {{ section.settings.padding_bottom }}px;"
 >
   <div class="valor-collapsible__inner">
-    {%- if section.settings.caption != blank or section.settings.heading != blank -%}
-      <header class="valor-collapsible__header">
-        {%- if section.settings.caption != blank -%}
-          <div class="valor-collapsible__caption">{{ section.settings.caption | escape }}</div>
-        {%- endif -%}
-        {%- if section.settings.heading != blank -%}
-          <h2 class="valor-collapsible__title valor-heading valor-heading--{{ section.settings.heading_size }}">
-            {{ section.settings.heading }}
-          </h2>
-        {%- endif -%}
-      </header>
-    {%- endif -%}
+    {%- render 'section-intro',
+      prefix: 'valor-collapsible',
+      options: section.settings,
+      heading: section.settings.heading,
+      title_class: 'title'
+    -%}
 
     <div class="valor-collapsible__body">
       {%- if has_image -%}
@@ -50,7 +44,10 @@
         </div>
       {%- endif -%}
 
-      <div class="valor-collapsible__rows">
+      <div
+        class="valor-collapsible__rows valor-collapsible__rows--{{ section.settings.row_heading_alignment }}"
+        style="{% render 'text-size', name: 'collapsible-row-heading', desktop: section.settings.row_heading_px, mobile: section.settings.row_heading_px_mobile %}{% render 'text-size', name: 'collapsible-row-content', desktop: section.settings.row_content_px, mobile: section.settings.row_content_px_mobile %}{% render 'divider-line', name: 'collapsible-row', width: section.settings.row_line_width, color: section.settings.row_line_color %}"
+      >
         {%- for block in section.blocks -%}
           {%- liquid
             assign is_open = false
@@ -93,7 +90,11 @@
               </span>
             </summary>
             <div class="valor-collapsible-row__content">
-              <div class="rte">{{ row_content }}</div>
+              {%- render 'section-prose',
+                copy: row_content,
+                copy_class: 'valor-collapsible-row__copy',
+                alignment: section.settings.row_content_alignment
+              -%}
             </div>
           </details>
         {%- endfor -%}
@@ -119,40 +120,17 @@
   /* Header */
   .valor-collapsible__header {
     margin-bottom: 2rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-  .valor-collapsible--align-left .valor-collapsible__header {
-    text-align: start;
-    align-items: flex-start;
-  }
-  .valor-collapsible--align-center .valor-collapsible__header {
-    text-align: center;
-    align-items: center;
-  }
-  .valor-collapsible--align-right .valor-collapsible__header {
-    text-align: end;
-    align-items: flex-end;
-  }
-
-  .valor-collapsible__caption {
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    font-size: 0.8125rem;
-    font-weight: 500;
-    color: color-mix(in srgb, var(--color-foreground) 80%, transparent);
   }
 
   /* Body — single column by default, side-by-side when image present on desktop */
   .valor-collapsible__body {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 2rem;
   }
   @media (min-width: 750px) {
     .valor-collapsible--has-image .valor-collapsible__body {
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: clamp(2rem, 4vw, 4rem);
       align-items: start;
     }
@@ -185,14 +163,18 @@
 
   /* Rows */
   .valor-collapsible__rows {
+    container: disclosure / inline-size;
+    font-size: var(--valor-collapsible-row-heading-size-mobile, 1rem);
+    --row-rule: var(--valor-collapsible-row-width, 1px) solid
+      var(--valor-collapsible-row-color, var(--valor-border-strong));
     display: flex;
     flex-direction: column;
   }
   .valor-collapsible-row {
-    border-top: 1px solid var(--valor-border-strong);
+    border-top: var(--row-rule);
   }
   .valor-collapsible-row:last-child {
-    border-bottom: 1px solid var(--valor-border-strong);
+    border-bottom: var(--row-rule);
   }
 
   .valor-collapsible-row__summary {
@@ -200,9 +182,9 @@
     cursor: pointer;
     display: flex;
     align-items: center;
-    gap: 0.875rem;
+    gap: 0.875em;
+    text-align: start;
     padding: 1.125rem 0;
-    font-size: 1rem;
     font-weight: 500;
     color: var(--color-foreground);
     user-select: none;
@@ -216,8 +198,8 @@
   }
 
   .valor-collapsible-row__icon {
-    width: 22px;
-    height: 22px;
+    width: 1.375em;
+    height: 1.375em;
     flex: 0 0 auto;
     color: var(--color-foreground);
     display: flex;
@@ -230,13 +212,15 @@
   }
 
   .valor-collapsible-row__heading {
-    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
     line-height: 1.4;
   }
 
   .valor-collapsible-row__chevron {
-    width: 18px;
-    height: 18px;
+    width: 1.125em;
+    height: 1.125em;
+    margin-inline-start: auto;
     flex: 0 0 auto;
     color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
     transition: transform 0.25s ease;
@@ -250,10 +234,75 @@
     transform: rotate(180deg);
   }
 
+  .valor-collapsible__rows--right .valor-collapsible-row__summary {
+    justify-content: flex-end;
+    text-align: end;
+  }
+  .valor-collapsible__rows--right .valor-collapsible-row__chevron {
+    margin-inline-start: 0;
+  }
+
+  /* Equal side tracks center the words, even without a leading icon. */
+  .valor-collapsible__rows--center .valor-collapsible-row__summary {
+    display: grid;
+    grid-template-columns: minmax(1.375em, 1fr) minmax(0, max-content) minmax(1.375em, 1fr);
+    text-align: center;
+  }
+  .valor-collapsible__rows--center .valor-collapsible-row__heading {
+    grid-column: 2;
+  }
+  .valor-collapsible__rows--center .valor-collapsible-row__icon {
+    justify-self: end;
+  }
+
+  /* When the controls and a wide letter cannot share a line, place
+     the controls above the label, keeping one native summary. */
+  @container disclosure (width < 5.6em) {
+    .valor-collapsible__rows .valor-collapsible-row__summary {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.25em 0;
+    }
+    .valor-collapsible__rows .valor-collapsible-row__icon {
+      justify-self: start;
+      width: min(1.375em, 100%);
+      height: auto;
+      aspect-ratio: 1;
+    }
+    .valor-collapsible__rows .valor-collapsible-row__chevron {
+      grid-area: 1/2;
+      justify-self: end;
+      width: min(1.125em, 100%);
+      height: auto;
+      aspect-ratio: 1;
+    }
+    .valor-collapsible__rows .valor-collapsible-row__heading {
+      grid-area: 2/1/3/-1;
+    }
+  }
+
+  .valor-collapsible-row__content,
+  .valor-collapsible-row__copy.rte {
+    font-size: var(--valor-collapsible-row-content-size-mobile, 1rem);
+    line-height: 1.65;
+  }
+  @media (min-width: 750px) {
+    .valor-collapsible__rows {
+      font-size: var(--valor-collapsible-row-heading-size, 1rem);
+    }
+    .valor-collapsible-row__content,
+    .valor-collapsible-row__copy.rte {
+      font-size: var(--valor-collapsible-row-content-size, 1rem);
+    }
+  }
+  @media (forced-colors: active) {
+    .valor-collapsible__rows {
+      --valor-collapsible-row-color: CanvasText !important;
+    }
+  }
+
   .valor-collapsible-row__content {
     padding: 0 0 1.25rem;
-    font-size: 0.9375rem;
-    line-height: 1.6;
     color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
   }
   .valor-collapsible-row__content > .rte > *:first-child {
@@ -277,53 +326,18 @@
   "class": "valor-section-collapsible",
   "settings": [
     {
+      "type": "header",
+      "content": "t:general.colors"
+    },
+    {
       "type": "color_scheme",
       "id": "color_scheme",
       "label": "t:labels.color_scheme",
       "default": "scheme-1"
     },
     {
-      "type": "text",
-      "id": "caption",
-      "label": "Caption"
-    },
-    {
-      "type": "inline_richtext",
-      "id": "heading",
-      "label": "Heading",
-      "default": "Collapsible content"
-    },
-    {
-      "type": "select",
-      "id": "heading_size",
-      "label": "Heading size",
-      "options": [
-        { "value": "small", "label": "Small" },
-        { "value": "medium", "label": "Medium" },
-        { "value": "large", "label": "Large" }
-      ],
-      "default": "medium"
-    },
-    {
-      "type": "select",
-      "id": "heading_alignment",
-      "label": "Heading alignment",
-      "options": [
-        { "value": "left", "label": "Left" },
-        { "value": "center", "label": "Center" },
-        { "value": "right", "label": "Right" }
-      ],
-      "default": "center"
-    },
-    {
-      "type": "checkbox",
-      "id": "open_first",
-      "label": "Open first row by default",
-      "default": false
-    },
-    {
       "type": "header",
-      "content": "Optional image"
+      "content": "Image"
     },
     {
       "type": "image_picker",
@@ -336,21 +350,261 @@
       "id": "image_ratio",
       "label": "Image ratio",
       "options": [
-        { "value": "adapt", "label": "Adapt to image" },
-        { "value": "small", "label": "Small (4:3)" },
-        { "value": "large", "label": "Large (4:5)" }
+        {
+          "value": "adapt",
+          "label": "Adapt to image"
+        },
+        {
+          "value": "small",
+          "label": "Small (4:3)"
+        },
+        {
+          "value": "large",
+          "label": "Large (4:5)"
+        }
       ],
-      "default": "adapt"
+      "default": "adapt",
+      "visible_if": "{{ section.settings.image != blank }}"
     },
     {
       "type": "select",
       "id": "desktop_layout",
       "label": "Desktop image position",
       "options": [
-        { "value": "image_first", "label": "Image left" },
-        { "value": "image_second", "label": "Image right" }
+        {
+          "value": "image_first",
+          "label": "Image left"
+        },
+        {
+          "value": "image_second",
+          "label": "Image right"
+        }
       ],
-      "default": "image_first"
+      "default": "image_first",
+      "visible_if": "{{ section.settings.image != blank }}"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.heading"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Collapsible content"
+    },
+    {
+      "type": "range",
+      "id": "heading_px",
+      "label": "t:labels.heading_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "heading_px_mobile",
+      "label": "t:labels.heading_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 25
+    },
+    {
+      "type": "select",
+      "id": "heading_alignment",
+      "label": "t:labels.heading_alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        },
+        {
+          "value": "right",
+          "label": "t:options.alignment.right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.caption"
+    },
+    {
+      "type": "text",
+      "id": "caption",
+      "label": "Caption"
+    },
+    {
+      "type": "range",
+      "id": "caption_px",
+      "label": "t:labels.caption_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 13
+    },
+    {
+      "type": "range",
+      "id": "caption_px_mobile",
+      "label": "t:labels.caption_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 13
+    },
+    {
+      "type": "select",
+      "id": "caption_alignment",
+      "label": "t:labels.caption_alignment",
+      "options": [
+        {
+          "value": "heading",
+          "label": "t:labels.same_as_heading"
+        },
+        {
+          "value": "left",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        },
+        {
+          "value": "right",
+          "label": "t:options.alignment.right"
+        }
+      ],
+      "default": "heading"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.row_heading"
+    },
+    {
+      "type": "range",
+      "id": "row_heading_px",
+      "label": "t:labels.row_heading_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "row_heading_px_mobile",
+      "label": "t:labels.row_heading_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "select",
+      "id": "row_heading_alignment",
+      "label": "t:labels.heading_alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        },
+        {
+          "value": "right",
+          "label": "t:options.alignment.right"
+        }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.row_content"
+    },
+    {
+      "type": "range",
+      "id": "row_content_px",
+      "label": "t:labels.row_content_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "row_content_px_mobile",
+      "label": "t:labels.row_content_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "select",
+      "id": "row_content_alignment",
+      "label": "t:labels.text_alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        },
+        {
+          "value": "right",
+          "label": "t:options.alignment.right"
+        }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.row_dividers"
+    },
+    {
+      "type": "range",
+      "id": "row_line_width",
+      "label": "t:labels.line_width",
+      "info": "t:labels.line_width_info",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "default": 1
+    },
+    {
+      "type": "color",
+      "id": "row_line_color",
+      "label": "t:labels.line_color",
+      "info": "t:labels.line_color_info",
+      "visible_if": "{{ section.settings.row_line_width > 0 }}"
+    },
+    {
+      "type": "header",
+      "content": "t:general.layout"
+    },
+    {
+      "type": "checkbox",
+      "id": "open_first",
+      "label": "Open first row by default",
+      "default": false
     },
     {
       "type": "header",
@@ -383,49 +637,154 @@
       "name": "Collapsible row",
       "settings": [
         {
-          "type": "text",
-          "id": "heading",
-          "label": "Heading",
-          "default": "Collapsible row"
+          "type": "header",
+          "content": "Image"
         },
         {
           "type": "select",
           "id": "icon",
           "label": "Icon",
           "options": [
-            { "value": "none", "label": "None" },
-            { "value": "truck", "label": "Truck" },
-            { "value": "package", "label": "Package" },
-            { "value": "globe", "label": "Globe" },
-            { "value": "airplane", "label": "Airplane" },
-            { "value": "home", "label": "Home" },
-            { "value": "lock", "label": "Lock" },
-            { "value": "shield-check", "label": "Shield (check)" },
-            { "value": "check-circle", "label": "Check circle" },
-            { "value": "award", "label": "Award" },
-            { "value": "star", "label": "Star" },
-            { "value": "sparkles", "label": "Sparkles" },
-            { "value": "credit-card", "label": "Credit card" },
-            { "value": "cash", "label": "Cash" },
-            { "value": "tag", "label": "Tag" },
-            { "value": "receipt", "label": "Receipt" },
-            { "value": "heart", "label": "Heart" },
-            { "value": "chat", "label": "Chat" },
-            { "value": "phone", "label": "Phone" },
-            { "value": "question-circle", "label": "Question" },
-            { "value": "information-circle", "label": "Information" },
-            { "value": "leaf", "label": "Leaf" },
-            { "value": "recycle", "label": "Recycle" },
-            { "value": "fire", "label": "Fire" },
-            { "value": "medal", "label": "Medal" },
-            { "value": "ruler", "label": "Ruler" },
-            { "value": "scale", "label": "Scale" },
-            { "value": "gift", "label": "Gift" },
-            { "value": "clock", "label": "Clock" },
-            { "value": "lightning", "label": "Lightning" },
-            { "value": "target", "label": "Target" }
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "truck",
+              "label": "Truck"
+            },
+            {
+              "value": "package",
+              "label": "Package"
+            },
+            {
+              "value": "globe",
+              "label": "Globe"
+            },
+            {
+              "value": "airplane",
+              "label": "Airplane"
+            },
+            {
+              "value": "home",
+              "label": "Home"
+            },
+            {
+              "value": "lock",
+              "label": "Lock"
+            },
+            {
+              "value": "shield-check",
+              "label": "Shield (check)"
+            },
+            {
+              "value": "check-circle",
+              "label": "Check circle"
+            },
+            {
+              "value": "award",
+              "label": "Award"
+            },
+            {
+              "value": "star",
+              "label": "Star"
+            },
+            {
+              "value": "sparkles",
+              "label": "Sparkles"
+            },
+            {
+              "value": "credit-card",
+              "label": "Credit card"
+            },
+            {
+              "value": "cash",
+              "label": "Cash"
+            },
+            {
+              "value": "tag",
+              "label": "Tag"
+            },
+            {
+              "value": "receipt",
+              "label": "Receipt"
+            },
+            {
+              "value": "heart",
+              "label": "Heart"
+            },
+            {
+              "value": "chat",
+              "label": "Chat"
+            },
+            {
+              "value": "phone",
+              "label": "Phone"
+            },
+            {
+              "value": "question-circle",
+              "label": "Question"
+            },
+            {
+              "value": "information-circle",
+              "label": "Information"
+            },
+            {
+              "value": "leaf",
+              "label": "Leaf"
+            },
+            {
+              "value": "recycle",
+              "label": "Recycle"
+            },
+            {
+              "value": "fire",
+              "label": "Fire"
+            },
+            {
+              "value": "medal",
+              "label": "Medal"
+            },
+            {
+              "value": "ruler",
+              "label": "Ruler"
+            },
+            {
+              "value": "scale",
+              "label": "Scale"
+            },
+            {
+              "value": "gift",
+              "label": "Gift"
+            },
+            {
+              "value": "clock",
+              "label": "Clock"
+            },
+            {
+              "value": "lightning",
+              "label": "Lightning"
+            },
+            {
+              "value": "target",
+              "label": "Target"
+            }
           ],
           "default": "none"
+        },
+        {
+          "type": "header",
+          "content": "t:labels.row_heading"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Collapsible row"
+        },
+        {
+          "type": "header",
+          "content": "t:labels.row_content"
         },
         {
           "type": "richtext",
@@ -445,10 +804,30 @@
     {
       "name": "Collapsible content",
       "blocks": [
-        { "type": "collapsible_row", "settings": { "heading": "Shipping and delivery" } },
-        { "type": "collapsible_row", "settings": { "heading": "Returns and exchanges" } },
-        { "type": "collapsible_row", "settings": { "heading": "Materials and care" } },
-        { "type": "collapsible_row", "settings": { "heading": "Contact us" } }
+        {
+          "type": "collapsible_row",
+          "settings": {
+            "heading": "Shipping and delivery"
+          }
+        },
+        {
+          "type": "collapsible_row",
+          "settings": {
+            "heading": "Returns and exchanges"
+          }
+        },
+        {
+          "type": "collapsible_row",
+          "settings": {
+            "heading": "Materials and care"
+          }
+        },
+        {
+          "type": "collapsible_row",
+          "settings": {
+            "heading": "Contact us"
+          }
+        }
       ]
     }
   ]

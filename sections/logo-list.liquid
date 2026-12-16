@@ -8,18 +8,12 @@
   style="--valor-section-padding-top: {{ section.settings.padding_top }}px; --valor-section-padding-bottom: {{ section.settings.padding_bottom }}px;"
 >
   <div class="valor-logo-list__inner">
-    {%- if section.settings.caption != blank or section.settings.heading != blank -%}
-      <header class="valor-logo-list__header">
-        {%- if section.settings.caption != blank -%}
-          <div class="valor-logo-list__caption">{{ section.settings.caption | escape }}</div>
-        {%- endif -%}
-        {%- if section.settings.heading != blank -%}
-          <h2 class="valor-logo-list__heading valor-heading valor-heading--{{ section.settings.heading_size }}">
-            {{ section.settings.heading }}
-          </h2>
-        {%- endif -%}
-      </header>
-    {%- endif -%}
+    {%- render 'section-intro',
+      prefix: 'valor-logo-list',
+      options: section.settings,
+      heading: section.settings.heading,
+      title_class: 'heading'
+    -%}
 
     {%- if section.blocks.size > 0 -%}
       <div
@@ -39,7 +33,7 @@
           <{{ logo_tag }}
             class="valor-logo-list__item{% if block.settings.image == blank %} valor-logo-list__item--placeholder{% endif %}"
             {% if block.settings.link != blank %}
-              href="{{ block.settings.link }}"
+              href="{{ block.settings.link | escape }}"
             {% endif %}
             {{ block.shopify_attributes }}
           >
@@ -90,29 +84,6 @@
   /* Header */
   .valor-logo-list__header {
     margin-bottom: 2rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-  .valor-logo-list--align-left .valor-logo-list__header {
-    text-align: start;
-    align-items: flex-start;
-  }
-  .valor-logo-list--align-center .valor-logo-list__header {
-    text-align: center;
-    align-items: center;
-  }
-  .valor-logo-list--align-right .valor-logo-list__header {
-    text-align: end;
-    align-items: flex-end;
-  }
-
-  .valor-logo-list__caption {
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    font-size: 0.8125rem;
-    font-weight: 500;
-    color: color-mix(in srgb, var(--color-foreground) 80%, transparent);
   }
 
   /* Grid */
@@ -135,14 +106,14 @@
     grid-template-columns: repeat(6, 1fr);
   }
 
-  @media (max-width: 989px) {
+  @media not all and (min-width: 990px) {
     .valor-logo-list__grid--cols-5,
     .valor-logo-list__grid--cols-6 {
       grid-template-columns: repeat(4, 1fr);
     }
   }
 
-  @media (max-width: 749px) {
+  @media not all and (min-width: 750px) {
     .valor-logo-list__grid {
       grid-template-columns: repeat(3, 1fr);
       gap: 1.25rem;
@@ -214,56 +185,18 @@
   "class": "valor-section-logo-list",
   "settings": [
     {
+      "type": "header",
+      "content": "t:general.colors"
+    },
+    {
       "type": "color_scheme",
       "id": "color_scheme",
       "label": "t:labels.color_scheme",
       "default": "scheme-1"
     },
     {
-      "type": "text",
-      "id": "caption",
-      "label": "Caption"
-    },
-    {
-      "type": "inline_richtext",
-      "id": "heading",
-      "label": "Heading",
-      "default": "As featured in"
-    },
-    {
-      "type": "select",
-      "id": "heading_size",
-      "label": "Heading size",
-      "options": [
-        { "value": "small", "label": "Small" },
-        { "value": "medium", "label": "Medium" },
-        { "value": "large", "label": "Large" }
-      ],
-      "default": "small"
-    },
-    {
-      "type": "select",
-      "id": "heading_alignment",
-      "label": "Heading alignment",
-      "options": [
-        { "value": "left", "label": "Left" },
-        { "value": "center", "label": "Center" },
-        { "value": "right", "label": "Right" }
-      ],
-      "default": "center"
-    },
-    {
       "type": "header",
-      "content": "Layout"
-    },
-    {
-      "type": "range",
-      "id": "columns_desktop",
-      "label": "Logos per row (desktop)",
-      "min": 3,
-      "max": 6,
-      "step": 1,
-      "default": 5
+      "content": "Image"
     },
     {
       "type": "range",
@@ -281,6 +214,122 @@
       "label": "Use grayscale style",
       "default": true,
       "info": "Logos appear in grayscale and color on hover. Premium look for press/feature lists."
+    },
+    {
+      "type": "header",
+      "content": "t:labels.heading"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "As featured in"
+    },
+    {
+      "type": "range",
+      "id": "heading_px",
+      "label": "t:labels.heading_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "heading_px_mobile",
+      "label": "t:labels.heading_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "select",
+      "id": "heading_alignment",
+      "label": "t:labels.heading_alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        },
+        {
+          "value": "right",
+          "label": "t:options.alignment.right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.caption"
+    },
+    {
+      "type": "text",
+      "id": "caption",
+      "label": "Caption"
+    },
+    {
+      "type": "range",
+      "id": "caption_px",
+      "label": "t:labels.caption_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 13
+    },
+    {
+      "type": "range",
+      "id": "caption_px_mobile",
+      "label": "t:labels.caption_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 13
+    },
+    {
+      "type": "select",
+      "id": "caption_alignment",
+      "label": "t:labels.caption_alignment",
+      "options": [
+        {
+          "value": "heading",
+          "label": "t:labels.same_as_heading"
+        },
+        {
+          "value": "left",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        },
+        {
+          "value": "right",
+          "label": "t:options.alignment.right"
+        }
+      ],
+      "default": "heading"
+    },
+    {
+      "type": "header",
+      "content": "t:general.layout"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "label": "Logos per row (desktop)",
+      "min": 3,
+      "max": 6,
+      "step": 1,
+      "default": 5
     },
     {
       "type": "header",
@@ -313,10 +362,18 @@
       "name": "Logo",
       "settings": [
         {
+          "type": "header",
+          "content": "Image"
+        },
+        {
           "type": "image_picker",
           "id": "image",
           "label": "Logo image",
           "info": ".png or .svg with a transparent background recommended."
+        },
+        {
+          "type": "header",
+          "content": "t:labels.link"
         },
         {
           "type": "url",
@@ -329,7 +386,23 @@
   "presets": [
     {
       "name": "Logo list",
-      "blocks": [{ "type": "logo" }, { "type": "logo" }, { "type": "logo" }, { "type": "logo" }, { "type": "logo" }]
+      "blocks": [
+        {
+          "type": "logo"
+        },
+        {
+          "type": "logo"
+        },
+        {
+          "type": "logo"
+        },
+        {
+          "type": "logo"
+        },
+        {
+          "type": "logo"
+        }
+      ]
     }
   ]
 }
