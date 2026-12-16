@@ -1,0 +1,21 @@
+{%- comment -%}
+  Print declarations in a style attribute or scoped rule. Use a constant
+  name for each divider, width (px, including 0), optional color and length.
+  {% render 'divider-line', name: 'footer-top', width: section.settings.top_line_width, color: section.settings.top_line_color, length: section.settings.top_line_length %}
+  Read --valor-footer-top-width, -color and -length with schema fallbacks.
+  Leave color unset to follow the local scheme. Lists only need width and
+  color. Resolve lengths against the whole section. For Content set
+  --valor-line-content on the caller to its inner width after side padding.
+{%- endcomment -%}
+{%- if width != blank -%}
+  --valor-{{ name }}-width:{{ width }}px;
+{%- endif -%}
+{%- assign normalized = color | downcase | strip | remove: ' ' -%}
+{%- if color != blank and normalized != 'transparent' and normalized != 'rgba(0,0,0,0)' -%}
+  --valor-{{ name }}-color:{{ color }};
+{%- endif -%}
+{%- case length -%}
+  {%- when 'content' -%}--valor-{{ name }}-length:var(--valor-line-content);
+  {%- when 'page' -%}--valor-{{ name }}-length:var(--content-width);
+  {%- when 'full' -%}--valor-{{ name }}-length:100%;
+{%- endcase -%}

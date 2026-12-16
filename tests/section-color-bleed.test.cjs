@@ -131,7 +131,7 @@ test("the paint stays in the section's own row: the sections above and below kee
   assert.equal(await pixel(spaced, 1, Math.round(top) - 10), WHITE);
 });
 
-test("the footer keeps its top line across the content width, and its row is painted", async (t) => {
+test("the footer draws its top line across the screen, and its row is painted", async (t) => {
   const footerCss = read("sections", "footer.liquid").match(/{%\s*stylesheet\s*%}([\s\S]*?){%\s*endstylesheet\s*%}/)[1];
   const page = await browser.newPage({ viewport: { width: 1440, height: 600 } });
   t.after(() => page.close());
@@ -142,11 +142,11 @@ test("the footer keeps its top line across the content width, and its row is pai
     ${criticalCss}${footerCss} body { margin: 0; background: #ffffff; }
   </style></head><body>
     <div class="shopify-section"><div class="color-scheme-1" style="height: 100px">Page</div></div>
-    <div class="shopify-section"><div class="color-scheme-3 valor-footer" style="--valor-footer-margin-top: 30px;"><p style="margin: 0; padding: 40px 0">Footer</p></div></div>
+    <div class="shopify-section"><div class="color-scheme-3 valor-footer" style="--valor-footer-margin-top: 30px;"><div class="valor-divider valor-footer__top-line" aria-hidden="true"></div><p style="margin: 0; padding: 40px 0">Footer</p></div></div>
   </body></html>`);
   const box = await page.$eval(".valor-footer", (el) => el.getBoundingClientRect());
   assert.equal(
-    await page.$eval(".valor-footer", (el) => getComputedStyle(el).borderTopWidth),
+    await page.$eval(".valor-footer__top-line", (el) => getComputedStyle(el).height),
     "1px",
     "the line keeps its 1px place",
   );
@@ -155,7 +155,7 @@ test("the footer keeps its top line across the content width, and its row is pai
     "rgb(200, 0, 0)",
     "the line is drawn over the content width",
   );
-  assert.equal(await pixel(page, Math.round(box.left) - 5, Math.round(box.top)), DARK, "not into the side margins");
+  assert.equal(await pixel(page, 1, Math.round(box.top)), "rgb(200, 0, 0)", "into the side margins");
   assert.equal(await pixel(page, 1, Math.round(box.top) + 20), DARK, "the row reaches the screen edge");
   assert.equal(await pixel(page, 1, Math.round(box.top) - 10), WHITE, "the margin above the footer is not painted");
 });

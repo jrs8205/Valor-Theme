@@ -32,6 +32,7 @@ const releasedCss = [...released.matchAll(/{%\s*stylesheet\s*%}([\s\S]*?){%\s*en
    only its own class). */
 const releasedMarkup = () =>
   F.footerMarkup()
+    .replace(/<div class="valor-divider [^"]+" aria-hidden="true"><\/div>/g, "")
     .replace('<div class="color-scheme-1 valor-footer"', '<footer class="color-scheme-1 valor-footer"')
     .replace(/<\/div><\/div>$/, "</footer></div>")
     .replace(

@@ -7,10 +7,13 @@
   -%}
 
   <section
-    class="color-{{ section.settings.color_scheme }} valor-announcement-bar valor-full-width{% if section.settings.show_separator %} valor-announcement-bar--separator{% endif %}"
+    class="color-{{ section.settings.color_scheme }} valor-announcement-bar valor-full-width{% if section.settings.bottom_line_width > 0 %} valor-announcement-bar--separator{% endif %}"
     role="region"
     aria-label="{{ 'sections.announcement_bar.aria_label' | t }}"
     style="
+      {% render 'text-size', name: 'announcement-text', desktop: section.settings.text_px, mobile: section.settings.text_px_mobile %}
+      --valor-announcement-alignment: {{ section.settings.text_alignment | replace: 'left', 'start' | replace: 'right', 'end' }};
+      {% render 'divider-line', name: 'announcement-bottom', width: section.settings.bottom_line_width, color: section.settings.bottom_line_color %}
       {%- if section.settings.background_color != 'rgba(0,0,0,0)' and section.settings.background_color != blank -%}
         --announcement-bg: {{ section.settings.background_color }};
       {%- endif -%}
@@ -94,7 +97,7 @@
     color: var(--announcement-fg, inherit);
   }
   .valor-announcement-bar--separator {
-    border-bottom: 1px solid var(--valor-border-default);
+    border-bottom: var(--valor-announcement-bottom-width, 0px) solid var(--valor-announcement-bottom-color, var(--valor-border-default));
   }
   .valor-announcement-bar__inner {
     display: flex;
@@ -115,7 +118,9 @@
     opacity: 0;
     transition: opacity 300ms ease-in-out;
     pointer-events: none;
-    text-align: center;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    text-align: var(--valor-announcement-alignment, center);
   }
   .valor-announcement-bar__item--active {
     opacity: 1;
@@ -129,7 +134,7 @@
     text-decoration: underline;
   }
   .valor-announcement-bar__text {
-    font-size: 0.875rem;
+    max-width: 100%;
     display: inline-block;
   }
   .valor-announcement-bar__arrow {
@@ -170,7 +175,7 @@
     );
     background-size: 100% 200%;
     background-position: 0 100%;
-    border-bottom-color: rgba(255, 255, 255, 0.22);
+    border-bottom-color: var(--valor-announcement-bottom-color, rgba(255, 255, 255, 0.22));
     transform: translateY(0);
     opacity: 1;
     visibility: visible;
@@ -187,11 +192,11 @@
      uses the same ICIW-style background-position slide as the header so both
      surfaces change state together. */
   @supports selector(body:has(*)) {
-    body:has(
+    body:has(:where(
         #MainContent
           > .shopify-section:first-child
           .valor-transparent-header-trigger[data-transparent-header-behavior='always']
-      )
+      ))
       .valor-announcement-bar {
       position: fixed;
       top: 0;
@@ -218,11 +223,11 @@
     }
 
     html.valor-transparent-header-ready
-      body:has(
+      body:has(:where(
         #MainContent
           > .shopify-section:first-child
           .valor-transparent-header-trigger[data-transparent-header-behavior='always']
-      )
+      ))
       .valor-announcement-bar {
       transition:
         transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
@@ -233,13 +238,13 @@
         visibility 0s linear 0s;
     }
 
-    body:has(
+    body:has(:where(
         #MainContent
           > .shopify-section:first-child
           .valor-transparent-header-trigger[data-transparent-header-behavior='always']
-      )
+      ))
       .valor-announcement-bar--separator {
-      border-bottom-color: rgba(255, 255, 255, 0.22);
+      border-bottom-color: var(--valor-announcement-bottom-color, rgba(255, 255, 255, 0.22));
     }
 
     body:has(.valor-section-header.valor-section-header--transparent-solid) .valor-announcement-bar {
@@ -287,6 +292,17 @@
       transition: none;
     }
   }
+
+  .valor-announcement-bar__text {
+    font-size: var(--valor-announcement-text-size-mobile, 0.875rem);
+  }
+
+  @media (min-width: 750px) {
+    .valor-announcement-bar__text {
+      font-size: var(--valor-announcement-text-size, 0.875rem);
+    }
+  }
+
 {% endstylesheet %}
 
 <script>
@@ -341,6 +357,8 @@
       var height = bar ? Math.ceil(bar.getBoundingClientRect().height) : 0;
       document.documentElement.style.setProperty('--valor-announcement-height', height + 'px');
     }
+    var bar = document.querySelector('.valor-announcement-bar');
+    if (bar && window.ResizeObserver) new ResizeObserver(updateAnnouncementHeight).observe(bar);
     updateAnnouncementHeight();
     window.addEventListener('resize', updateAnnouncementHeight);
     document.addEventListener('shopify:section:load', updateAnnouncementHeight);
@@ -372,14 +390,65 @@
       "info": "Leave empty to inherit page text color"
     },
     {
-      "type": "checkbox",
-      "id": "show_separator",
-      "label": "Show separator line below bar",
-      "default": false
+      "type": "header",
+      "content": "t:labels.text_sizes"
+    },
+    {
+      "type": "range",
+      "id": "text_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.text_px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "text_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.text_px_mobile",
+      "default": 14
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "Text alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.divider_bottom_divider_line_below"
+    },
+    {
+      "type": "range",
+      "id": "bottom_line_width",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "default": 0,
+      "label": "t:labels.line_width",
+      "info": "t:labels.line_width_info"
+    },
+    {
+      "type": "color",
+      "id": "bottom_line_color",
+      "label": "t:labels.line_color",
+      "info": "t:labels.line_color_info",
+      "visible_if": "{{ section.settings.bottom_line_width > 0 }}"
     },
     {
       "type": "paragraph",
-      "content": "When a home page hero section uses the transparent header, the announcement bar automatically becomes transparent and fixed above the header. The separator line stays subtle in transparent mode and returns to the normal divider color when the header becomes solid."
+      "content": "With a transparent header, an empty color uses a subtle white line over the banner."
     },
     {
       "type": "header",

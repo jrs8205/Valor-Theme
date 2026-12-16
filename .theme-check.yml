@@ -6,6 +6,11 @@ ignore:
   - dist/**
   - .git/**
 
+# Valor 3 lets merchants size each text on desktop and mobile. The paired
+# ranges deliberately exceed the advisory 40-setting limit in large sections.
+ExcessiveSettingsCount:
+  enabled: false
+
 # Policy templates expose the `policy` object at runtime, but Theme Check
 # does not infer that context from the section file.
 UndefinedObject:

@@ -157,7 +157,7 @@ valor-product-card {
   margin: 0 0 0.375rem;
   font-family: var(--font-heading--family);
   font-style: var(--font-heading--style);
-  font-size: calc(var(--font-heading-scale, 1) * 0.9375rem);
+  font-size: 0.9375rem;
   font-weight: var(--font-heading--weight);
   line-height: 1.4;
   /* The whole title shows, however long. Room for two lines is kept so that

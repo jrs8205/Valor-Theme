@@ -1,0 +1,14 @@
+{%- comment -%}
+  Print declarations inside a style attribute. Supply a constant, role-specific
+  name and the desktop and/or mobile pixel ranges. Example:
+  {% render 'text-size', name: 'footer-text', desktop: section.settings.text_px, mobile: section.settings.text_px_mobile %}
+  Read --valor-footer-text-size-mobile below 750px and --valor-footer-text-size
+  from 750px, with the respective schema defaults as rem fallbacks. An omitted
+  range emits nothing. Keep browser text preferences by using rem throughout.
+{%- endcomment -%}
+{%- if desktop != blank -%}
+  --valor-{{ name }}-size:{{ desktop | divided_by: 16.0 }}rem;
+{%- endif -%}
+{%- if mobile != blank -%}
+  --valor-{{ name }}-size-mobile:{{ mobile | divided_by: 16.0 }}rem;
+{%- endif -%}

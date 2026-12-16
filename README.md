@@ -16,7 +16,7 @@ accessories, and other visual product brands.
 
 ## Current Version
 
-The current release is `2.4.0`.
+The current release is `3.0.0`.
 
 Download the release ZIP from
 [GitHub Releases](https://github.com/jrs8205/Valor-Theme/releases/latest) or

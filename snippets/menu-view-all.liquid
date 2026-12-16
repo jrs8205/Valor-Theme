@@ -1,0 +1,9 @@
+{%- comment -%}Shared by the dropdown, mega menu and drawer. Pass the parent link and section options.{%- endcomment -%}
+{%- if options.view_all_text != blank -%}
+  {{- options.view_all_text | replace: '[title]', link.title | escape -}}
+{%- else -%}
+  {{- 'header.view_all' | t: title: link.title -}}
+{%- endif -%}
+{%- if options.show_view_all_arrow -%}
+  <span class="valor-link-arrow valor-icon-flip-rtl" aria-hidden="true">→</span>
+{%- endif -%}

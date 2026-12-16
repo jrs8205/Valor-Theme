@@ -11,6 +11,10 @@
   assign block_settings = block.settings
   assign promo_product = block_settings.promo_product
   assign promo_collection = block_settings.promo_collection
+  assign show_label = false
+  if block_settings.show_promo_link and block_settings.promo_link_label != blank and block_settings.promo_link != blank
+    assign show_label = true
+  endif
   assign has_feature = false
   assign has_product = false
   assign has_collection = false
@@ -29,6 +33,19 @@
 {%- if has_feature or has_product or has_collection -%}
   <div
     class="valor-header-promo {{ class }}"
+    style="
+      {% render 'text-size', name: 'promo-badge', desktop: block.settings.promo_badge_px, mobile: block.settings.promo_badge_px_mobile %}
+      {% render 'text-size', name: 'promo-heading', desktop: block.settings.promo_heading_px, mobile: block.settings.promo_heading_px_mobile %}
+      {% render 'text-size', name: 'promo-text', desktop: block.settings.promo_text_px, mobile: block.settings.promo_text_px_mobile %}
+      {% render 'text-size', name: 'promo-link', desktop: block.settings.promo_link_px, mobile: block.settings.promo_link_px_mobile %}
+      {% render 'text-size', name: 'product-label', desktop: block.settings.product_label_px, mobile: block.settings.product_label_px_mobile %}
+      {% render 'text-size', name: 'product-title', desktop: block.settings.product_title_px, mobile: block.settings.product_title_px_mobile %}
+      {% render 'text-size', name: 'product-price', desktop: block.settings.product_price_px, mobile: block.settings.product_price_px_mobile %}
+      {% render 'text-size', name: 'collection-label', desktop: block.settings.collection_label_px, mobile: block.settings.collection_label_px_mobile %}
+      {% render 'text-size', name: 'collection-title', desktop: block.settings.collection_title_px, mobile: block.settings.collection_title_px_mobile %}
+      --valor-promo-alignment: {{ block.settings.promo_alignment | replace: 'left', 'start' | replace: 'right', 'end' }};
+      {% render 'divider-line', name: 'promo', width: block.settings.promo_line_width, color: block.settings.promo_line_color %}
+    "
     {% if include_attributes %}
       {{ block.shopify_attributes }}
     {% endif %}
@@ -45,6 +62,9 @@
           value would leave it out of the tag.
         {%- endcomment -%}
         {%- assign promo_image_alt = block_settings.promo_image.alt | default: '' -%}
+        {%- if promo_image_alt == blank and block_settings.promo_link != blank and show_label == false and block_settings.promo_heading == blank and block_settings.promo_badge == blank and block_settings.promo_text == blank -%}
+          {%- assign promo_image_alt = block_settings.promo_link_label | default: block_settings.promo_link -%}
+        {%- endif -%}
         {{
           block_settings.promo_image
           | image_url: width: 700
@@ -66,8 +86,13 @@
         {%- if block_settings.promo_text != blank -%}
           <div class="valor-header-promo__text rte">{{ block_settings.promo_text }}</div>
         {%- endif -%}
-        {%- if block_settings.promo_link_label != blank and block_settings.promo_link != blank -%}
-          <span class="valor-header-promo__link-label">{{ block_settings.promo_link_label | escape }}</span>
+        {%- if show_label -%}
+          <span class="valor-header-promo__link-label">
+            {{- block_settings.promo_link_label | escape -}}
+            {%- if block_settings.show_promo_arrow -%}
+              <span class="valor-link-arrow valor-icon-flip-rtl" aria-hidden="true">→</span>
+            {%- endif -%}
+          </span>
         {%- endif -%}
       </div>
       {%- if block_settings.promo_link != blank -%}
@@ -78,7 +103,7 @@
     {%- endif -%}
 
     {%- if has_product -%}
-      <a href="{{ promo_product.url }}" class="valor-header-promo__resource">
+      <a href="{{ promo_product.url }}" class="valor-header-promo__resource" data-resource="product">
         {%- if promo_product.featured_media != blank -%}
           {{
             promo_product.featured_media
@@ -92,7 +117,10 @@
           }}
         {%- endif -%}
         <span class="valor-header-promo__resource-copy">
-          <span class="valor-header-promo__resource-kicker">{{ 'header.featured_product' | t }}</span>
+          {%- if block_settings.show_product_label -%}
+            {%- assign default_label = 'header.featured_product' | t -%}
+            <span class="valor-header-promo__resource-kicker">{{ block_settings.product_label_text | default: default_label | escape }}</span>
+          {%- endif -%}
           <span class="valor-header-promo__resource-title">{{ promo_product.title | escape }}</span>
           <span class="valor-header-promo__resource-price">{{ promo_product.price | money }}</span>
         </span>
@@ -100,7 +128,7 @@
     {%- endif -%}
 
     {%- if has_collection -%}
-      <a href="{{ promo_collection.url }}" class="valor-header-promo__resource">
+      <a href="{{ promo_collection.url }}" class="valor-header-promo__resource" data-resource="collection">
         {%- assign collection_image = promo_collection.image | default: promo_collection.featured_image -%}
         {%- if collection_image != blank -%}
           {{
@@ -115,7 +143,10 @@
           }}
         {%- endif -%}
         <span class="valor-header-promo__resource-copy">
-          <span class="valor-header-promo__resource-kicker">{{ 'header.featured_collection' | t }}</span>
+          {%- if block_settings.show_collection_label -%}
+            {%- assign default_label = 'header.featured_collection' | t -%}
+            <span class="valor-header-promo__resource-kicker">{{ block_settings.collection_label_text | default: default_label | escape }}</span>
+          {%- endif -%}
           <span class="valor-header-promo__resource-title">{{ promo_collection.title | escape }}</span>
         </span>
       </a>

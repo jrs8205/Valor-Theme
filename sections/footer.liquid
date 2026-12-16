@@ -50,6 +50,10 @@
   if section.settings.show_copyright or show_policies or show_legal
     assign show_copyright_row = true
   endif
+  assign show_top = false
+  if section.blocks.size > 0 or section.settings.newsletter_enable or section.settings.enable_follow_on_shop or section.settings.show_social
+    assign show_top = true
+  endif
   assign show_bottom = false
   if show_copyright_row or show_country or show_language or show_payment
     assign show_bottom = true
@@ -57,14 +61,37 @@
 -%}
 
 <div
-  class="color-{{ section.settings.color_scheme }} valor-footer{% if section.settings.heading_style == 'uppercase' %} valor-footer--headings-uppercase{% endif %}{% if section.settings.mobile_columns == 'all' %} valor-footer--fold-all{% endif %}{% unless section.settings.show_top_line %} valor-footer--no-top-line{% endunless %}{% if section.settings.margin_top != 0 %} valor-footer--margin-top{% endif %}"
-  style="--valor-footer-padding-top: {{ section.settings.padding_top }}px; --valor-footer-padding-bottom: {{ section.settings.padding_bottom }}px; --valor-footer-margin-top: {{ section.settings.margin_top }}px; --valor-footer-social-size: {{ social_icon_scale }};{% render 'button-colors', background: section.settings.button_background_color, text: section.settings.button_text_color, border: section.settings.button_border_color %}"
+  class="color-{{ section.settings.color_scheme }} valor-footer{% if show_top == false and section.settings.padding_top == 0 %} valor-footer--joined{% endif %}{% if section.settings.heading_style == 'uppercase' %} valor-footer--headings-uppercase{% endif %}{% if section.settings.mobile_columns == 'all' %} valor-footer--fold-all{% endif %}{% if section.settings.margin_top != 0 %} valor-footer--margin-top{% endif %}"
+  style="
+    {% render 'button-colors', background: section.settings.button_background_color, text: section.settings.button_text_color, border: section.settings.button_border_color %}
+    {% render 'text-size', name: 'footer-heading', desktop: section.settings.heading_px, mobile: section.settings.heading_px_mobile %}
+    {% render 'text-size', name: 'footer-menu-link', desktop: section.settings.menu_link_px, mobile: section.settings.menu_link_px_mobile %}
+    {% render 'text-size', name: 'footer-text', desktop: section.settings.text_px, mobile: section.settings.text_px_mobile %}
+    {% render 'text-size', name: 'footer-newsletter-heading', desktop: section.settings.newsletter_heading_px, mobile: section.settings.newsletter_heading_px_mobile %}
+    {% render 'text-size', name: 'footer-newsletter-field', desktop: section.settings.newsletter_field_px, mobile: section.settings.newsletter_field_px_mobile %}
+    {% render 'text-size', name: 'footer-newsletter-button', desktop: section.settings.newsletter_button_px, mobile: section.settings.newsletter_button_px_mobile %}
+    {% render 'text-size', name: 'footer-social-heading', desktop: section.settings.social_heading_px, mobile: section.settings.social_heading_px_mobile %}
+    {% render 'text-size', name: 'footer-copyright', desktop: section.settings.copyright_px, mobile: section.settings.copyright_px_mobile %}
+    {% render 'text-size', name: 'footer-policy', desktop: section.settings.policy_px, mobile: section.settings.policy_px_mobile %}
+    {% render 'text-size', name: 'footer-legal-link', desktop: section.settings.legal_link_px, mobile: section.settings.legal_link_px_mobile %}
+    {% render 'text-size', name: 'selector', desktop: section.settings.selector_px, mobile: section.settings.selector_px_mobile %}
+    {% render 'text-size', name: 'selector-list', desktop: section.settings.selector_list_px, mobile: section.settings.selector_list_px_mobile %}
+    --valor-footer-heading-alignment: {{ section.settings.heading_alignment | replace: 'left', 'start' | replace: 'right', 'end' }};
+    --valor-footer-content-alignment: {{ section.settings.content_alignment | replace: 'left', 'start' | replace: 'right', 'end' }};
+    --valor-footer-newsletter-alignment: {{ section.settings.newsletter_alignment | replace: 'left', 'start' | replace: 'right', 'end' }};
+    --valor-footer-newsletter-heading-alignment: {{ section.settings.newsletter_heading_alignment | replace: 'left', 'start' | replace: 'right', 'end' }};
+    --valor-footer-social-alignment: {{ section.settings.social_alignment | replace: 'left', 'start' | replace: 'right', 'end' }};
+    --valor-footer-social-heading-alignment: {{ section.settings.social_heading_alignment | replace: 'left', 'start' | replace: 'right', 'end' }};
+    --valor-footer-bottom-alignment: {{ section.settings.bottom_alignment | replace: 'left', 'start' | replace: 'right', 'end' }};
+    {% render 'divider-line', name: 'footer-top', width: section.settings.top_line_width, color: section.settings.top_line_color, length: section.settings.top_line_length %}
+    {% render 'divider-line', name: 'footer-bottom', width: section.settings.bottom_line_width, color: section.settings.bottom_line_color, length: section.settings.bottom_line_length %}
+    {% render 'divider-line', name: 'selector', width: section.settings.selector_line_width, color: section.settings.selector_line_color %}
+    {% render 'divider-line', name: 'footer-fold', width: section.settings.fold_line_width, color: section.settings.fold_line_color %}
+    {%- if section.settings.top_line_width > 0 -%}--valor-footer-joined-height: 0px;{%- endif -%}
+    --valor-footer-padding-top: {{ section.settings.padding_top }}px; --valor-footer-padding-bottom: {{ section.settings.padding_bottom }}px; --valor-footer-margin-top: {{ section.settings.margin_top }}px; --valor-footer-social-size: {{ social_icon_scale }};"
 >
-  {%- if section.blocks.size > 0
-    or section.settings.newsletter_enable
-    or section.settings.enable_follow_on_shop
-    or section.settings.show_social
-  -%}
+  <div class="valor-divider valor-footer__top-line" aria-hidden="true"></div>
+  {%- if show_top -%}
     <div class="valor-footer__top">
       {%- if section.blocks.size > 0 -%}
         <div class="valor-footer__blocks valor-footer__blocks--cols-{{ section.blocks.size | at_most: 4 }}">
@@ -191,7 +218,10 @@
                   {%- if block.settings.heading != blank -%}
                     <h3 class="valor-footer__block-heading">{{- block.settings.heading -}}</h3>
                   {%- endif -%}
-                  <div class="valor-footer__brand">
+                  <div class="valor-footer__brand"
+                    style="{% render 'text-size', name: 'footer-brand-headline', desktop: block.settings.brand_headline_px, mobile: block.settings.brand_headline_px_mobile %}
+                           {% render 'text-size', name: 'footer-brand-description', desktop: block.settings.brand_description_px, mobile: block.settings.brand_description_px_mobile %}"
+                  >
                     {%- if settings.brand_image != blank -%}
                       {%- assign brand_image_height = settings.brand_image_width
                         | divided_by: settings.brand_image.aspect_ratio
@@ -254,7 +284,7 @@
         or section.settings.enable_follow_on_shop
         or section.settings.show_social
       -%}
-        <div class="valor-footer__newsletter-side">
+        <div class="valor-footer__newsletter-side{% if section.settings.newsletter_alignment != 'center' or section.settings.newsletter_heading_alignment != 'center' or section.settings.social_alignment != 'center' or section.settings.social_heading_alignment != 'center' %} valor-footer__newsletter-side--wide{% endif %}">
           {%- if section.settings.newsletter_enable -%}
             {%- if section.settings.newsletter_heading != blank -%}
               <h3 class="valor-footer__block-heading">{{ section.settings.newsletter_heading }}</h3>
@@ -291,9 +321,9 @@
                   class="valor-button valor-button--primary valor-footer__newsletter-button"
                   name="commit"
                   id="Subscribe"
-                  aria-label="{{ 'newsletter.button_label' | t }}"
                 >
-                  {{- 'newsletter.button_label' | t -}}
+                  {%- assign signup_label = 'newsletter.button_label' | t -%}
+                  {{- section.settings.newsletter_button_text | default: signup_label | escape -}}
                 </button>
               </div>
               {%- if form.errors -%}
@@ -337,13 +367,18 @@
 
   {%- if show_bottom -%}
     <div class="valor-footer__bottom">
+      <div class="valor-divider valor-footer__bottom-line" aria-hidden="true"></div>
       <div class="valor-footer__bottom-row">
+        {%- assign footer_picker_position = 'valor-localization--align-up valor-localization--sheet' -%}
+        {%- unless section.settings.bottom_alignment == 'right' -%}
+          {%- assign footer_picker_position = footer_picker_position | append: ' valor-localization--align-left' -%}
+        {%- endunless -%}
         <div class="valor-footer__localization">
           {%- if section.settings.enable_country_selector and localization.available_countries.size > 1 -%}
             {%- render 'locale-picker',
               kind: 'country',
               position: 'FooterCountry',
-              modifiers: 'valor-localization--align-left valor-localization--align-up'
+              modifiers: footer_picker_position
             -%}
           {%- endif -%}
 
@@ -351,7 +386,7 @@
             {%- render 'locale-picker',
               kind: 'language',
               position: 'FooterLanguage',
-              modifiers: 'valor-localization--align-left valor-localization--align-up'
+              modifiers: footer_picker_position
             -%}
           {%- endif -%}
         </div>
@@ -405,28 +440,29 @@
 {% stylesheet %}
   .valor-footer {
     margin-top: var(--valor-footer-margin-top, 0);
-    padding-top: var(--valor-footer-padding-top, 36px);
+    --valor-line-content: calc(var(--content-width) - 2 * clamp(1rem, 4vw, 3rem));
+    overflow-wrap: anywhere;
     padding-bottom: var(--valor-footer-padding-bottom, 36px);
     background-color: var(--color-background);
     color: var(--color-foreground);
-    border-top: 1px solid var(--valor-border-default);
-    /* The row's edge-to-edge paint (critical.css) is a border image, which
-       takes over drawing borders: the top line is painted as a 1px
-       background layer in the border's place instead, across the same
-       width as before. */
-    background-image: linear-gradient(var(--valor-border-default), var(--valor-border-default));
-    background-size: 100% 1px;
-    background-position: top;
-    background-origin: border-box;
-    background-repeat: no-repeat;
   }
-  /* "Divider line above" turned off. The line is the background layer
-     above; the border stays, so nothing moves. A footer bar with a line
-     below does the same for the footer that follows it, when no top margin
-     (.valor-footer--margin-top) keeps the two lines apart
-     (assets/footer-bar.css). */
-  .valor-footer--no-top-line {
-    background-image: none;
+  .valor-footer__top-line {
+    --valor-line-height: var(--valor-merged-top, var(--valor-footer-top-width, 1px));
+    --valor-line-color: var(--valor-footer-top-color, var(--valor-border-default));
+    --valor-line-length: var(--valor-footer-top-length, 100%);
+  }
+  .valor-footer__bottom-line {
+    --valor-line-height: var(--valor-footer-bottom-width, 1px);
+    --valor-line-color: var(--valor-footer-bottom-color, var(--valor-border-default));
+    --valor-line-length: var(--valor-footer-bottom-length, var(--content-width));
+  }
+  .valor-footer__top-line {
+    margin-bottom: var(--valor-footer-padding-top, 36px);
+  }
+  /* A footer with just the lower area and no top padding has one seam.
+     The top line (or the preceding bar) already covers it. */
+  .valor-footer--joined .valor-footer__bottom-line {
+    --valor-line-height: var(--valor-merged-top, var(--valor-footer-joined-height, var(--valor-footer-bottom-width, 1px)));
   }
 
   /* TOP: blocks + newsletter (newsletter centered below blocks) */
@@ -469,7 +505,6 @@
 
   .valor-footer__block-heading {
     margin: 0 0 1rem;
-    font-size: calc(var(--font-heading-scale, 1) * var(--font-size-body-md));
     font-family: var(--font-heading--family);
     font-style: var(--font-heading--style);
     font-weight: var(--font-heading--weight);
@@ -479,7 +514,6 @@
   /* The heading of a menu column, and of any column that folds on phones. */
   .valor-footer__heading {
     margin: 0;
-    font-size: calc(var(--font-heading-scale, 1) * var(--font-size-body-md));
     font-family: var(--font-heading--family);
     font-style: var(--font-heading--style);
     font-weight: var(--font-heading--weight);
@@ -489,8 +523,8 @@
   /* Plus / minus icon (drawn with CSS) */
   .valor-footer__heading-toggle {
     position: relative;
-    width: 1rem;
-    height: 1rem;
+    width: 1.067em;
+    height: 1.067em;
     flex: 0 0 auto;
   }
   .valor-footer__heading-toggle::before,
@@ -530,7 +564,7 @@
      links cannot be reached with the keyboard or read out. */
   @media (max-width: 749px) {
     .valor-footer__block--foldable {
-      border-bottom: 1px solid var(--valor-border-strong);
+      border-bottom: var(--valor-footer-fold-width, 1px) solid var(--valor-footer-fold-color, var(--valor-border-strong));
     }
     .valor-footer__block--foldable .valor-footer__heading-text {
       display: none;
@@ -538,6 +572,7 @@
     .valor-footer__heading-button {
       display: flex;
       justify-content: space-between;
+      column-gap: 0.5em;
       align-items: center;
       width: 100%;
       margin: 0;
@@ -547,7 +582,7 @@
       color: inherit;
       font: inherit;
       letter-spacing: inherit;
-      text-align: start;
+      text-align: inherit;
       cursor: pointer;
       user-select: none;
     }
@@ -607,13 +642,10 @@
     }
   }
 
-  /* Small uppercase column headings (section setting), on desktops: the
-     heading font at the heading scale, at the theme's smallest text size.
-     The headings of the email signup and of the social icons below the
-     columns keep the theme's style. */
+  /* Uppercase applies only to desktop columns. The signup and social
+     headings below the columns keep the theme's style. */
   @media (min-width: 750px) {
     .valor-footer--headings-uppercase .valor-footer__blocks :is(.valor-footer__heading, .valor-footer__block-heading) {
-      font-size: calc(var(--font-heading-scale, 1) * var(--font-size-body-2xs));
       text-transform: uppercase;
       letter-spacing: 0.08em;
     }
@@ -622,6 +654,8 @@
   /* Menu */
   .valor-footer__menu {
     list-style: none;
+    /* Preserve the original 24px row at the default link size of 15px. */
+    line-height: 1.6;
     margin: 0;
     padding: 0;
     display: flex;
@@ -631,7 +665,6 @@
   .valor-footer__menu-link {
     color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
     text-decoration: none;
-    font-size: var(--font-size-body-md);
     transition: color 0.12s ease;
   }
   .valor-footer__menu-link:hover,
@@ -641,7 +674,6 @@
 
   /* Text block */
   .valor-footer__text {
-    font-size: var(--font-size-body-md);
     color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
     line-height: 1.5;
   }
@@ -666,13 +698,11 @@
   }
   .valor-footer__brand-heading {
     margin: 0;
-    font-size: calc(var(--font-heading-scale, 1) * var(--font-size-body-base));
     font-family: var(--font-heading--family);
     font-style: var(--font-heading--style);
     font-weight: var(--font-heading--weight);
   }
   .valor-footer__brand-description {
-    font-size: var(--font-size-body-md);
     color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
     line-height: 1.5;
   }
@@ -681,6 +711,9 @@
   }
 
   /* Image block */
+  .valor-footer__image--left {
+    text-align: start;
+  }
   .valor-footer__image--center {
     text-align: center;
   }
@@ -700,12 +733,15 @@
   .valor-footer__newsletter-side {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    text-align: center;
+    align-items: var(--valor-footer-newsletter-alignment, center);
+    text-align: var(--valor-footer-newsletter-alignment, center);
     gap: 1.25rem;
     width: 100%;
+    align-self: center;
     max-width: 32rem;
-    margin: 0 auto;
+  }
+  .valor-footer__newsletter-side--wide {
+    max-width: none;
   }
   .valor-footer__newsletter-form {
     display: flex;
@@ -715,18 +751,20 @@
   }
   .valor-footer__newsletter-field {
     display: flex;
+    justify-content: var(--valor-footer-newsletter-alignment, center);
+    flex-wrap: wrap;
     gap: 0.5rem;
     width: 100%;
   }
   .valor-footer__newsletter-input {
-    flex: 1 1 auto;
+    flex: 1 1 8em;
+    max-width: 100%;
     padding: 0.625rem 0.75rem;
     background: transparent;
     color: var(--color-foreground);
     border: 1px solid var(--valor-border-strong);
     border-radius: var(--style-border-radius-inputs, 4px);
     font: inherit;
-    font-size: var(--font-size-body-md);
     min-width: 0;
   }
   .valor-footer__newsletter-input:focus {
@@ -736,13 +774,16 @@
   /* The button is the theme's shared button (valor-button, critical.css);
      only its size inside the field is its own. */
   .valor-footer__newsletter-field .valor-footer__newsletter-button {
-    flex: 0 0 auto;
-    padding: 0 1rem;
+    flex: 0 1 auto;
+    max-width: 100%;
+    min-height: 2.75rem;
+    white-space: normal;
+    padding: max(0px, (1em - 0.9375rem) * 0.4) 1rem;
   }
   .valor-footer__newsletter-message {
     display: block;
     margin: 0;
-    font-size: var(--font-size-body-xs);
+    font-size: max(0.5rem, calc(13em / 15));
   }
   .valor-footer__newsletter-message--error {
     color: var(--valor-color-error);
@@ -763,8 +804,13 @@
   .valor-footer__social-group {
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: var(--valor-footer-social-alignment, center);
+    align-self: var(--valor-footer-social-alignment, center);
+    max-width: 100%;
     gap: 0.4rem;
+  }
+  .valor-footer__social-group:has(.valor-footer__block-heading) {
+    width: 100%;
   }
   .valor-footer__social-group .valor-footer__block-heading {
     margin: 0;
@@ -787,9 +833,8 @@
     gap: 0.25rem;
   }
 
-  /* In a column of its own the icons start where the column starts. */
   .valor-social-icons.valor-footer__social--column {
-    justify-content: flex-start;
+    justify-content: var(--valor-footer-content-alignment, start);
   }
 
   .valor-social-icons__link {
@@ -835,15 +880,18 @@
     width: 100%;
     max-width: var(--page-width, 75rem);
     margin: 0 auto;
-    padding: 1.25rem clamp(1rem, 4vw, 3rem) 1.25rem;
-    border-top: 1px solid var(--valor-border-default);
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
+    padding: 0 clamp(1rem, 4vw, 3rem) 1.25rem;
+    text-align: var(--valor-footer-bottom-alignment, center);
+  }
+  .valor-footer__bottom-line {
+    margin-bottom: 1.25rem;
   }
   @media (min-width: 750px) {
     .valor-footer__bottom {
-      padding: 1.5rem clamp(1rem, 4vw, 3rem) 0;
+      padding-bottom: 0;
+    }
+    .valor-footer__bottom-line {
+      margin-bottom: 1.5rem;
     }
   }
   /* Bottom row stacks localization above payment icons in a single
@@ -853,7 +901,7 @@
   .valor-footer__bottom-row {
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: var(--valor-footer-bottom-alignment, center);
     gap: 1rem;
   }
   @media (min-width: 750px) {
@@ -863,10 +911,20 @@
   }
 
   .valor-footer__localization {
+    max-width: 100%;
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem;
-    justify-content: center;
+    justify-content: var(--valor-footer-bottom-alignment, center);
+    /* Keep the original 16px line-box font at the 14px selector default.
+       Below that, shrink it in proportion so the summary can set the height. */
+    --valor-footer-row-size: min(1rem, var(--valor-selector-size-mobile, 0.875rem) * 16 / 14);
+    font-size: var(--valor-footer-row-size, 1rem);
+  }
+  @media (min-width: 750px) {
+    .valor-footer__localization {
+      --valor-footer-row-size: min(1rem, var(--valor-selector-size, 0.875rem) * 16 / 14);
+    }
   }
 
   /* Payment icons */
@@ -878,7 +936,7 @@
     flex-wrap: wrap;
     gap: 0.375rem;
     align-items: center;
-    justify-content: center;
+    justify-content: var(--valor-footer-bottom-alignment, center);
   }
   .valor-footer__payment-item {
     display: flex;
@@ -895,12 +953,12 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: center;
+    justify-content: var(--valor-footer-bottom-alignment, center);
     gap: 0.75rem;
-    font-size: var(--font-size-body-xs);
+    margin-top: 1rem;
     line-height: 1.5;
     color: color-mix(in srgb, var(--color-foreground) 80%, transparent);
-    text-align: center;
+    text-align: inherit;
   }
   .valor-footer__copyright a {
     color: inherit;
@@ -911,7 +969,6 @@
     text-decoration: underline;
   }
   .valor-footer__legal-guarantee {
-    font-size: inherit;
     color: inherit;
   }
   .valor-footer__legal-guarantee:hover {
@@ -924,9 +981,126 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem;
-    justify-content: center;
+    justify-content: var(--valor-footer-bottom-alignment, center);
     line-height: inherit;
   }
+
+  .valor-footer :is(p, h3) {
+    overflow-wrap: anywhere;
+  }
+  .valor-footer__block {
+    min-width: 0;
+    text-align: var(--valor-footer-content-alignment, start);
+  }
+  .valor-footer__blocks :is(.valor-footer__heading, .valor-footer__block-heading, .valor-footer__brand-heading) {
+    text-align: var(--valor-footer-heading-alignment, start);
+  }
+  .valor-footer__heading-button > span:first-child:not(.valor-footer__heading-toggle) {
+    flex: 1;
+    min-width: 0;
+  }
+  .valor-footer__brand-image {
+    width: 100%;
+    align-self: var(--valor-footer-content-alignment, start);
+  }
+  .valor-footer__brand .valor-social-icons {
+    justify-content: var(--valor-footer-content-alignment, start);
+  }
+  .valor-footer__newsletter-side > .valor-footer__block-heading {
+    width: 100%;
+    text-align: var(--valor-footer-newsletter-heading-alignment, center);
+  }
+  .valor-footer__newsletter-form, .valor-footer__follow-on-shop {
+    max-width: min(100%, 32rem);
+  }
+  .valor-footer__social-group .valor-footer__block-heading {
+    width: 100%;
+    text-align: var(--valor-footer-social-heading-alignment, center);
+  }
+  .valor-footer__social-group .valor-social-icons {
+    justify-content: var(--valor-footer-social-alignment, center);
+  }
+
+  :is(.valor-footer__heading, .valor-footer__block-heading) {
+    font-size: var(--valor-footer-heading-size-mobile, 0.9375rem);
+  }
+  .valor-footer__menu {
+    font-size: var(--valor-footer-menu-link-size-mobile, 0.9375rem);
+  }
+  .valor-footer__text,
+  .valor-footer__text.rte :is(h1, h2, h3, h4, h5, h6) {
+    font-size: var(--valor-footer-text-size-mobile, 0.9375rem);
+  }
+  .valor-footer__newsletter-side > .valor-footer__block-heading {
+    font-size: var(--valor-footer-newsletter-heading-size-mobile, 0.9375rem);
+  }
+  .valor-footer__newsletter-form {
+    font-size: var(--valor-footer-newsletter-field-size-mobile, 0.9375rem);
+  }
+  .valor-footer__newsletter-field .valor-footer__newsletter-button {
+    font-size: var(--valor-footer-newsletter-button-size-mobile, 0.9375rem);
+  }
+  .valor-footer__social-group .valor-footer__block-heading {
+    font-size: var(--valor-footer-social-heading-size-mobile, 0.9375rem);
+  }
+  .valor-footer__copyright-text {
+    font-size: var(--valor-footer-copyright-size-mobile, 0.8125rem);
+  }
+  .valor-footer__policies {
+    font-size: var(--valor-footer-policy-size-mobile, 0.8125rem);
+  }
+  .valor-footer__legal-guarantee {
+    font-size: var(--valor-footer-legal-link-size-mobile, 0.8125rem);
+  }
+  .valor-footer__brand-heading {
+    font-size: var(--valor-footer-brand-headline-size-mobile, 1rem);
+  }
+  .valor-footer__brand-description,
+  .valor-footer__brand-description.rte :is(h1, h2, h3, h4, h5, h6) {
+    font-size: var(--valor-footer-brand-description-size-mobile, 0.9375rem);
+  }
+
+  @media (min-width: 750px) {
+    :is(.valor-footer__heading, .valor-footer__block-heading) {
+      font-size: var(--valor-footer-heading-size, 0.9375rem);
+    }
+    .valor-footer__menu {
+      font-size: var(--valor-footer-menu-link-size, 0.9375rem);
+    }
+    .valor-footer__text,
+    .valor-footer__text.rte :is(h1, h2, h3, h4, h5, h6) {
+      font-size: var(--valor-footer-text-size, 0.9375rem);
+    }
+    .valor-footer__newsletter-side > .valor-footer__block-heading {
+      font-size: var(--valor-footer-newsletter-heading-size, 0.9375rem);
+    }
+    .valor-footer__newsletter-form {
+      font-size: var(--valor-footer-newsletter-field-size, 0.9375rem);
+    }
+    .valor-footer__newsletter-field .valor-footer__newsletter-button {
+      font-size: var(--valor-footer-newsletter-button-size, 0.9375rem);
+    }
+    .valor-footer__social-group .valor-footer__block-heading {
+      font-size: var(--valor-footer-social-heading-size, 0.9375rem);
+    }
+    .valor-footer__copyright-text {
+      font-size: var(--valor-footer-copyright-size, 0.8125rem);
+    }
+    .valor-footer__policies {
+      font-size: var(--valor-footer-policy-size, 0.8125rem);
+    }
+    .valor-footer__legal-guarantee {
+      font-size: var(--valor-footer-legal-link-size, 0.8125rem);
+    }
+    .valor-footer__brand-heading {
+      font-size: var(--valor-footer-brand-headline-size, 1rem);
+    }
+    .valor-footer__brand-description,
+    .valor-footer__brand-description.rte :is(h1, h2, h3, h4, h5, h6) {
+      font-size: var(--valor-footer-brand-description-size, 0.9375rem);
+    }
+  }
+
 {% endstylesheet %}
 
 <script>
@@ -995,6 +1169,11 @@
        buttons. A control that is hidden with the focus on it would leave the
        focus on nothing. */
     var FOLDABLE = '.valor-footer__block--foldable';
+    if (document.fonts) {
+      document.fonts.addEventListener('loadingdone', function () {
+        document.querySelectorAll(FOLDABLE + '.is-active').forEach(setPanelHeight);
+      });
+    }
     var focused = null; // the control a new layout took the focus from
 
     function shows(element) {
@@ -1117,6 +1296,50 @@
           "id": "show_social",
           "default": true,
           "label": "Show social media icons"
+        },
+        {
+          "type": "header",
+          "content": "t:labels.text_sizes"
+        },
+        {
+          "type": "range",
+          "id": "brand_headline_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "label": "t:labels.brand_headline_px",
+          "default": 16
+        },
+        {
+          "type": "range",
+          "id": "brand_headline_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "label": "t:labels.brand_headline_px_mobile",
+          "default": 16
+        },
+        {
+          "type": "range",
+          "id": "brand_description_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "label": "t:labels.brand_description_px",
+          "default": 15
+        },
+        {
+          "type": "range",
+          "id": "brand_description_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "label": "t:labels.brand_description_px_mobile",
+          "default": 15
         }
       ]
     },
@@ -1219,7 +1442,7 @@
       "type": "select",
       "id": "heading_style",
       "label": "Column heading style",
-      "info": "Small uppercase applies on desktop.",
+      "info": "On desktop, Small uppercase changes case and letter spacing only.",
       "options": [
         { "value": "theme", "label": "Theme heading" },
         { "value": "uppercase", "label": "Small uppercase" }
@@ -1240,6 +1463,92 @@
     },
     {
       "type": "header",
+      "content": "t:labels.text_sizes"
+    },
+    {
+      "type": "range",
+      "id": "heading_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.heading_px",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "heading_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.heading_px_mobile",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "menu_link_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.menu_link_px",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "menu_link_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.menu_link_px_mobile",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "text_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.text_px",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "text_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.text_px_mobile",
+      "default": 15
+    },
+    {
+      "type": "select",
+      "id": "heading_alignment",
+      "label": "Heading alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "select",
+      "id": "content_alignment",
+      "label": "Content alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "header",
       "content": "Email signup"
     },
     {
@@ -1252,7 +1561,107 @@
       "type": "inline_richtext",
       "id": "newsletter_heading",
       "default": "Subscribe to our emails",
-      "label": "Heading"
+      "label": "Heading",
+      "visible_if": "{{ section.settings.newsletter_enable }}"
+    },
+    {
+      "type": "range",
+      "id": "newsletter_heading_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.newsletter_heading_px",
+      "default": 15,
+      "visible_if": "{{ section.settings.newsletter_enable and section.settings.newsletter_heading != blank }}"
+    },
+    {
+      "type": "range",
+      "id": "newsletter_heading_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.newsletter_heading_px_mobile",
+      "default": 15,
+      "visible_if": "{{ section.settings.newsletter_enable and section.settings.newsletter_heading != blank }}"
+    },
+    {
+      "type": "select",
+      "id": "newsletter_heading_alignment",
+      "label": "Signup heading alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "center",
+      "visible_if": "{{ section.settings.newsletter_enable and section.settings.newsletter_heading != blank }}"
+    },
+    {
+      "type": "range",
+      "id": "newsletter_field_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.newsletter_field_px",
+      "default": 15,
+      "visible_if": "{{ section.settings.newsletter_enable }}",
+      "info": "The placeholder follows this size. Form messages scale with the field at 13/15 of its size."
+    },
+    {
+      "type": "range",
+      "id": "newsletter_field_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.newsletter_field_px_mobile",
+      "default": 15,
+      "visible_if": "{{ section.settings.newsletter_enable }}",
+      "info": "The placeholder follows this size. Form messages scale with the field at 13/15 of its size."
+    },
+    {
+      "type": "text",
+      "id": "newsletter_button_text",
+      "label": "Button text",
+      "info": "Leave empty to use the translated theme text.",
+      "visible_if": "{{ section.settings.newsletter_enable }}"
+    },
+    {
+      "type": "range",
+      "id": "newsletter_button_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.newsletter_button_px",
+      "default": 15,
+      "visible_if": "{{ section.settings.newsletter_enable }}"
+    },
+    {
+      "type": "range",
+      "id": "newsletter_button_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.newsletter_button_px_mobile",
+      "default": 15,
+      "visible_if": "{{ section.settings.newsletter_enable }}"
+    },
+    {
+      "type": "select",
+      "id": "newsletter_alignment",
+      "label": "Signup area alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "center",
+      "visible_if": "{{ section.settings.newsletter_enable or section.settings.enable_follow_on_shop }}"
     },
     {
       "type": "header",
@@ -1276,7 +1685,54 @@
       "type": "text",
       "id": "social_heading",
       "label": "Social heading",
-      "info": "Optional. Shown above icons in the newsletter area."
+      "info": "Optional. Shown above icons in the newsletter area.",
+      "visible_if": "{{ section.settings.show_social }}"
+    },
+    {
+      "type": "range",
+      "id": "social_heading_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.social_heading_px",
+      "default": 15,
+      "visible_if": "{{ section.settings.show_social and section.settings.social_heading != blank }}"
+    },
+    {
+      "type": "range",
+      "id": "social_heading_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.social_heading_px_mobile",
+      "default": 15,
+      "visible_if": "{{ section.settings.show_social and section.settings.social_heading != blank }}"
+    },
+    {
+      "type": "select",
+      "id": "social_heading_alignment",
+      "label": "Social heading alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "center",
+      "visible_if": "{{ section.settings.show_social and section.settings.social_heading != blank }}"
+    },
+    {
+      "type": "select",
+      "id": "social_alignment",
+      "label": "Social icons alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "center",
+      "visible_if": "{{ section.settings.show_social }}"
     },
     {
       "type": "select",
@@ -1304,6 +1760,50 @@
       "info": "Manage languages in Languages settings."
     },
     {
+      "type": "range",
+      "id": "selector_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.selector_px",
+      "default": 14,
+      "visible_if": "{{ section.settings.enable_country_selector or section.settings.enable_language_selector }}"
+    },
+    {
+      "type": "range",
+      "id": "selector_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.selector_px_mobile",
+      "default": 14,
+      "visible_if": "{{ section.settings.enable_country_selector or section.settings.enable_language_selector }}"
+    },
+    {
+      "type": "range",
+      "id": "selector_list_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.selector_list_px",
+      "default": 14,
+      "visible_if": "{{ section.settings.enable_country_selector or section.settings.enable_language_selector }}"
+    },
+    {
+      "type": "range",
+      "id": "selector_list_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.selector_list_px_mobile",
+      "default": 14,
+      "visible_if": "{{ section.settings.enable_country_selector or section.settings.enable_language_selector }}"
+    },
+    {
       "type": "checkbox",
       "id": "payment_enable",
       "default": true,
@@ -1329,15 +1829,197 @@
       "info": "Optional. Replaces the default line. [year] shows the current year and [shop_name] the name of the store."
     },
     {
-      "type": "header",
-      "content": "Divider line"
+      "type": "range",
+      "id": "copyright_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.copyright_px",
+      "default": 13,
+      "visible_if": "{{ section.settings.show_copyright }}"
     },
     {
-      "type": "checkbox",
-      "id": "show_top_line",
-      "label": "Divider line above",
-      "info": "A footer bar shown directly above the footer with its own divider line below replaces this line, so the two never show on top of each other. With a top margin between them, both lines show.",
-      "default": true
+      "type": "range",
+      "id": "copyright_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.copyright_px_mobile",
+      "default": 13,
+      "visible_if": "{{ section.settings.show_copyright }}"
+    },
+    {
+      "type": "range",
+      "id": "policy_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.policy_px",
+      "default": 13,
+      "visible_if": "{{ section.settings.show_policy }}"
+    },
+    {
+      "type": "range",
+      "id": "policy_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.policy_px_mobile",
+      "default": 13,
+      "visible_if": "{{ section.settings.show_policy }}"
+    },
+    {
+      "type": "range",
+      "id": "legal_link_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.legal_link_px",
+      "default": 13,
+      "visible_if": "{{ settings.legal_guarantee_show_in_footer }}"
+    },
+    {
+      "type": "range",
+      "id": "legal_link_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.legal_link_px_mobile",
+      "default": 13,
+      "visible_if": "{{ settings.legal_guarantee_show_in_footer }}"
+    },
+    {
+      "type": "select",
+      "id": "bottom_alignment",
+      "label": "Bottom area alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.divider_top_divider_line_above"
+    },
+    {
+      "type": "range",
+      "id": "top_line_width",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "default": 1,
+      "label": "t:labels.line_width",
+      "info": "Set to 0 to remove the line. A footer bar’s bottom line replaces it when the two meet."
+    },
+    {
+      "type": "color",
+      "id": "top_line_color",
+      "label": "t:labels.line_color",
+      "info": "t:labels.line_color_info",
+      "visible_if": "{{ section.settings.top_line_width > 0 }}"
+    },
+    {
+      "type": "select",
+      "id": "top_line_length",
+      "label": "t:labels.line_length",
+      "options": [
+        { "value": "content", "label": "t:labels.line_content" },
+        { "value": "page", "label": "t:labels.line_page" },
+        { "value": "full", "label": "t:labels.line_full" }
+      ],
+      "default": "full",
+      "visible_if": "{{ section.settings.top_line_width > 0 }}"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.divider_bottom_above_bottom_area"
+    },
+    {
+      "type": "range",
+      "id": "bottom_line_width",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "default": 1,
+      "label": "t:labels.line_width",
+      "info": "t:labels.line_width_info"
+    },
+    {
+      "type": "color",
+      "id": "bottom_line_color",
+      "label": "t:labels.line_color",
+      "info": "t:labels.line_color_info",
+      "visible_if": "{{ section.settings.bottom_line_width > 0 }}"
+    },
+    {
+      "type": "select",
+      "id": "bottom_line_length",
+      "label": "t:labels.line_length",
+      "options": [
+        { "value": "content", "label": "t:labels.line_content" },
+        { "value": "page", "label": "t:labels.line_page" },
+        { "value": "full", "label": "t:labels.line_full" }
+      ],
+      "default": "page",
+      "visible_if": "{{ section.settings.bottom_line_width > 0 }}"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.divider_fold_folding_columns",
+      "visible_if": "{{ section.settings.mobile_columns != 'none' }}"
+    },
+    {
+      "type": "range",
+      "id": "fold_line_width",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "default": 1,
+      "label": "t:labels.line_width",
+      "info": "t:labels.line_width_info",
+      "visible_if": "{{ section.settings.mobile_columns != 'none' }}"
+    },
+    {
+      "type": "color",
+      "id": "fold_line_color",
+      "label": "t:labels.line_color",
+      "info": "t:labels.line_color_info",
+      "visible_if": "{{ section.settings.mobile_columns != 'none' and section.settings.fold_line_width > 0 }}"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.divider_selector_country_list_dividers",
+      "visible_if": "{{ section.settings.enable_country_selector }}"
+    },
+    {
+      "type": "range",
+      "id": "selector_line_width",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "default": 1,
+      "label": "t:labels.line_width",
+      "info": "t:labels.line_width_info",
+      "visible_if": "{{ section.settings.enable_country_selector }}"
+    },
+    {
+      "type": "color",
+      "id": "selector_line_color",
+      "label": "t:labels.line_color",
+      "info": "t:labels.line_color_info",
+      "visible_if": "{{ section.settings.enable_country_selector and section.settings.selector_line_width > 0 }}"
     },
     {
       "type": "header",

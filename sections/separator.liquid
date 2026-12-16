@@ -12,13 +12,14 @@
   style="
     --valor-section-padding-top: {{ section.settings.padding_top }}px;
     --valor-section-padding-bottom: {{ section.settings.padding_bottom }}px;
-    --valor-separator-thickness: {{ line_thickness }}px;
+    {% render 'divider-line', name: 'separator', width: line_thickness, color: line_color %}
     --valor-separator-style: {{ line_style }};
     --valor-separator-custom-width: {{ custom_width }}%;
-    {%- if line_color != blank -%}--valor-separator-color: {{ line_color }};{%- endif -%}
   "
 >
-  <div class="valor-separator__line" role="separator" aria-orientation="horizontal"></div>
+  {%- if line_thickness > 0 -%}
+    <div class="valor-separator__line" role="separator" aria-orientation="horizontal"></div>
+  {%- endif -%}
 </section>
 
 {% stylesheet %}
@@ -44,7 +45,7 @@
 
   /* The line itself. Width depends on the mode below. */
   .valor-separator__line {
-    border-top: var(--valor-separator-thickness, 1px) var(--valor-separator-style, solid)
+    border-top: var(--valor-separator-width, 1px) var(--valor-separator-style, solid)
       var(--valor-separator-color, currentColor);
     /* Border-only — no box height. The padding on .valor-separator gives
        the section its visible height. */
@@ -68,7 +69,7 @@
      isn't enough room for two lines plus a gap. Force a 3px floor when the
      style is double so a 1–2px setting still renders something visible. */
   .valor-separator--style-double .valor-separator__line {
-    border-top-width: max(3px, var(--valor-separator-thickness, 1px));
+    border-top-width: max(3px, var(--valor-separator-width, 1px));
   }
 {% endstylesheet %}
 
@@ -104,12 +105,12 @@
       "type": "range",
       "id": "line_thickness",
       "label": "Line thickness",
-      "min": 1,
+      "min": 0,
       "max": 10,
       "step": 1,
       "unit": "px",
       "default": 1,
-      "info": "For 'Double' style, 3px or more renders best."
+      "info": "0 leaves the padding only. Double uses at least 3 px when visible."
     },
     {
       "type": "header",
@@ -120,8 +121,8 @@
       "id": "width_mode",
       "label": "Width",
       "options": [
-        { "value": "container", "label": "Container width" },
-        { "value": "full", "label": "Full viewport width" },
+        { "value": "container", "label": "t:labels.line_page" },
+        { "value": "full", "label": "t:labels.line_full" },
         { "value": "custom", "label": "Custom" }
       ],
       "default": "container"
@@ -135,7 +136,8 @@
       "step": 5,
       "unit": "%",
       "default": 50,
-      "info": "Used only when Width is set to Custom. Percentage of the container width."
+      "visible_if": "{{ section.settings.width_mode == 'custom' }}",
+      "info": "Percentage of the page column."
     },
     {
       "type": "select",
@@ -147,7 +149,7 @@
         { "value": "right", "label": "Right" }
       ],
       "default": "center",
-      "info": "Has no effect when Width is set to Full viewport width."
+      "visible_if": "{{ section.settings.width_mode == 'custom' }}"
     },
     {
       "type": "header",

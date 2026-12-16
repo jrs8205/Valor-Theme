@@ -165,12 +165,11 @@ test("a bar with nothing for this device takes no room", async (t) => {
 test("the lines above and below follow their settings and span the bar", async (t) => {
   const read = (page) =>
     page.$eval(".valor-footer-bar__inner", (el) => {
-      const cs = getComputedStyle(el);
       const r = el.getBoundingClientRect();
       return {
-        top: cs.borderTopWidth,
-        bottom: cs.borderBottomWidth,
-        colour: cs.borderTopColor,
+        top: getComputedStyle(el.previousElementSibling).height,
+        bottom: getComputedStyle(el.nextElementSibling).height,
+        colour: getComputedStyle(el.previousElementSibling, "::before").backgroundColor,
         left: r.left,
         right: r.right,
       };
@@ -184,7 +183,7 @@ test("the lines above and below follow their settings and span the bar", async (
     ["1px", "1px", "rgb(187, 187, 187)"],
     "the theme's default border colour",
   );
-  assert.deepEqual([s.left, s.right], [140, 1300], "across the page column, like the footer's own top line");
+  assert.deepEqual([s.left, s.right], [140, 1300], "across the page column, like the footer's lower divider");
   page = await open(browser, t, {
     body: barMarkup({ items: [textItem("a", "A")], lineAbove: false, lineBelow: false }),
   });
@@ -264,18 +263,18 @@ test("the colour scheme paints the row from edge to edge, and the text takes the
   assert.match(colour, /245, 244, 242|oklab|color\(/, `the scheme's text colour, softened: ${colour}`);
 });
 
-test("the text size setting uses the theme's size tokens", async (t) => {
-  const size = async (textSize) => {
+test("menu and text have independent sizes", async (t) => {
+  const size = async (style) => {
     const page = await open(browser, t, {
-      body: barMarkup({ textSize, items: [menuItem("m", LINKS), textItem("x", "Text")] }),
+      body: barMarkup({ items: [menuItem("m", LINKS), textItem("x", "Text", {style})] }),
     });
     return page.evaluate(() => [
       getComputedStyle(document.querySelector("#m a")).fontSize,
       getComputedStyle(document.querySelector("#x p")).fontSize,
     ]);
   };
-  assert.deepEqual(await size("small"), ["13px", "13px"]);
-  assert.deepEqual(await size("normal"), ["15px", "15px"]);
+  assert.deepEqual(await size(""), ["13px", "13px"]);
+  assert.deepEqual(await size("--valor-bar-text-size:0.9375rem;"), ["13px", "15px"]);
 });
 
 test("padding and row gap come from the section's settings", async (t) => {
@@ -324,11 +323,14 @@ const logoItem = (id, { size = "theme", width = 150, image = true, ...options } 
     : `<a href="/" class="valor-footer-bar__logo valor-footer-bar__logo--text">Valor Demo Store</a>`,
   ...options,
 });
-const imageBox = (page) =>
-  page.$eval(".valor-footer-bar__logo-image", (img) => {
+const imageBox = async (page) => {
+  // The lazy logo can still have a zero-sized box on the first frame.
+  await page.waitForFunction(() => document.querySelector(".valor-footer-bar__logo-image").naturalWidth > 0);
+  return page.$eval(".valor-footer-bar__logo-image", (img) => {
     const r = img.getBoundingClientRect();
     return [Math.round(r.width * 10) / 10, Math.round(r.height * 10) / 10];
   });
+};
 
 test("the logo takes the theme's logo height: the desktop height from 990px, the phone height below, as in the header", async (t) => {
   for (const [width, expected] of [
@@ -357,7 +359,7 @@ test("a custom logo width replaces the theme's height and never exceeds the bar"
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
 });
 
-test("without a logo the shop name shows in the heading font at the heading scale", async (t) => {
+test("without a logo the shop name shows in the heading font at its own size", async (t) => {
   const read = (page) =>
     page.$eval(".valor-footer-bar__logo--text", (el) => {
       const cs = getComputedStyle(el);
@@ -366,7 +368,7 @@ test("without a logo the shop name shows in the heading font at the heading scal
   let page = await open(browser, t, { body: barMarkup({ items: [logoItem("logo", { image: false })] }) });
   assert.deepEqual(await read(page), ["Georgia, serif", "18px", "none"]);
   page = await open(browser, t, {
-    variables: "--font-heading-scale: 1.5;",
+    variables: "--valor-bar-logo-size: 1.6875rem;",
     body: barMarkup({ items: [logoItem("logo", { image: false })] }),
   });
   assert.equal((await read(page))[1], "27px");
@@ -464,9 +466,11 @@ const countryItem = (
       <h2 class="visually-hidden" id="FooterBarCountry-${id}Label">Country/region</h2>
       <details class="valor-localization__disclosure">
         <summary class="valor-localization__select" aria-describedby="FooterBarCountry-${id}Label">
-          ${label ? `<span class="valor-localization__label">${label}</span>` : ""}
-          ${flag ? `<img class="valor-localization__flag" src="${FLAG}" alt="" width="20" height="15" loading="lazy">` : ""}
-          <span class="name">${name}${currency ? ` (${money})` : ""}</span>
+          <span class="valor-localization__value">
+            ${label ? `<span class="valor-localization__label">${label}</span>` : ""}
+            ${flag ? `<img class="valor-localization__flag" src="${FLAG}" alt="" width="20" height="15" loading="lazy">` : ""}
+            <span class="name">${name}${currency ? ` (${money})` : ""}</span>
+          </span>
           ${arrow ? '<span class="valor-localization__chevron" aria-hidden="true"><svg viewBox="0 0 10 6" width="10" height="6"></svg></span>' : ""}
         </summary>
         <div class="valor-localization__panel valor-localization__panel--country">
@@ -717,6 +721,16 @@ test("a long country name with a label and a flag wraps inside a 320px screen", 
     return { left: r.left, right: r.right, scroll: document.documentElement.scrollWidth, inner: innerWidth };
   });
   assert.ok(s.left >= 0 && s.right <= 320 && s.scroll <= s.inner, JSON.stringify(s));
+  const bounds = await page.locator("#c .valor-localization__select").evaluate((summary) => {
+    summary.style.setProperty("--valor-selector-size-mobile", "6.75rem");
+    const arrow = summary.querySelector(".valor-localization__chevron").getBoundingClientRect();
+    const text = summary.querySelector(".name").getBoundingClientRect();
+    return {
+      fits: summary.scrollWidth <= summary.clientWidth + 1,
+      beside: arrow.left >= text.right && arrow.right <= innerWidth,
+    };
+  });
+  assert.deepEqual(bounds, { fits: true, beside: true });
 });
 
 test("links that wrap keep enough room between their lines to be tapped", async (t) => {
@@ -933,11 +947,12 @@ const meetingLines = (page) =>
     const inner = (id) => {
       const el = document.querySelector(`#${id} .valor-footer-bar__inner`);
       if (!el) return null;
-      const cs = getComputedStyle(el);
-      return { above: [cs.borderTopWidth, cs.borderTopColor], below: [cs.borderBottomWidth, cs.borderBottomColor] };
+      const line = node => [getComputedStyle(node).height, getComputedStyle(node, "::before").backgroundColor];
+      return { above: line(el.previousElementSibling), below: line(el.nextElementSibling) };
     };
     return {
-      footerLine: footer ? getComputedStyle(footer).backgroundImage !== "none" : null,
+      footerLine: footer ? footer.querySelector(".valor-footer__top-line").getBoundingClientRect().height > 0 : null,
+      footerHeight: footer ? footer.getBoundingClientRect().height : null,
       footerTop: footer ? Math.round(footer.getBoundingClientRect().top * 100) / 100 : null,
       bar: inner("bar"),
       second: inner("bar-2"),
@@ -961,8 +976,8 @@ test("a bar with a line below, directly above the footer: one line, the bar's; n
   assert.equal(without.footerLine, true, "without the bar's line the footer keeps its own");
   assert.equal(
     withLine.footerTop,
-    without.footerTop,
-    "the footer stands where it stood: a line takes no room of its own",
+    without.footerTop + 1,
+    "the bar gains exactly the pixel the footer gives up",
   );
 });
 
@@ -979,12 +994,12 @@ test("two bars: the second's line above steps aside when the first has a line be
   const two = (lineBelow) =>
     barMarkup({ items: item(), lineBelow }) + barMarkup({ id: "bar-2", items: [textItem("b", "B")], lineAbove: true });
   const meeting = await meetingLines(await open(browser, t, { body: two(true) }));
-  assert.deepEqual(meeting.second.above, ["1px", CLEAR_LINE], "still 1px tall, so nothing shifts, but not drawn");
+  assert.equal(meeting.second.above[0], "0px", "the losing line takes no room");
   assert.notEqual(meeting.bar.below[1], CLEAR_LINE);
   const apart = await meetingLines(await open(browser, t, { body: two(false) }));
   assert.equal(apart.second.above[0], "1px");
   assert.notEqual(apart.second.above[1], CLEAR_LINE, "with no line below on the first bar the second draws its own");
-  assert.equal(meeting.secondTop, apart.secondTop, "the second bar stands where it stood");
+  assert.equal(meeting.secondTop, apart.secondTop + 1, "the second bar gives up a pixel");
 });
 
 test("a bar, the footer and a bar: only the lines that would meet are merged", async (t) => {
@@ -1011,7 +1026,7 @@ test("the footer's own top line can be turned off, with or without a bar above i
   const on = await meetingLines(await open(browser, t, { body: footerMarkup() }));
   assert.equal(on.footerLine, true, "on by default, as it always was");
   const off = await meetingLines(await open(browser, t, { body: footerMarkup({ topLine: false }) }));
-  assert.equal(off.footerTop, on.footerTop, "turning the line off moves nothing");
+  assert.equal(off.footerHeight, on.footerHeight - 1, "zero thickness gives the pixel back to the page");
 });
 
 test("a bar on another colour scheme above the footer: still one line", async (t) => {
@@ -1108,7 +1123,7 @@ for (const [name, visibility, hiddenAt, shownAt] of [
     const hidden = await meetingLines(await open(browser, t, { width: hiddenAt, body }));
     assert.notEqual(hidden.second.above[1], CLEAR_LINE, `${hiddenAt}px`);
     const shown = await meetingLines(await open(browser, t, { width: shownAt, body }));
-    assert.equal(shown.second.above[1], CLEAR_LINE, `${shownAt}px`);
+    assert.equal(shown.second.above[0], "0px", `${shownAt}px`);
   });
 }
 
@@ -1190,7 +1205,7 @@ test("a bar with a line below, a phone-only bar, then a bar with a line above: o
     barsFor("phone", 1) +
     barMarkup({ id: "bar-2", items: [textItem("b", "B")], lineAbove: true });
   const desktop = await meetingLines(await open(browser, t, { width: 1440, body }));
-  assert.deepEqual(desktop.second.above, ["1px", CLEAR_LINE], "the lower bar's line above is not drawn");
+  assert.equal(desktop.second.above[0], "0px", "the lower bar's line above is not drawn");
   assert.notEqual(desktop.bar.below[1], CLEAR_LINE);
   const phone = await meetingLines(await open(browser, t, { width: 390, body }));
   assert.notEqual(phone.second.above[1], CLEAR_LINE, "on a phone the bar between is drawn, and the lower bar keeps its line");

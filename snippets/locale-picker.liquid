@@ -6,7 +6,7 @@
   Escape, on a press outside and when focus leaves; arrow keys; the country
   filter.
 
-  Styles: the valor-localization classes in sections/header.liquid, and
+  Styles: the shared rules below and
   assets/footer-bar.css for a picker in a footer bar.
 
   Accepts:
@@ -58,23 +58,25 @@
     <details class="valor-localization__disclosure">
       <summary class="valor-localization__select" aria-describedby="{{ label_id }}">
         {%- if kind == 'country' -%}
-          {%- if label != blank -%}
-            <span class="valor-localization__label">{{ label | escape }}</span>
-          {%- endif -%}
-          {%- if show_flag -%}
-            {{
-              localization.country
-              | image_url: width: 32
-              | image_tag: class: 'valor-localization__flag', alt: '', width: 20, height: 15, loading: 'lazy'
-            }}
-          {%- endif -%}
-          <span>
-            {{- localization.country.name -}}
-            {%- if picker_show_currency %}
-              ({{ localization.country.currency.iso_code }}
-              {{ localization.country.currency.symbol -}}
-              )
+          <span class="valor-localization__value">
+            {%- if label != blank -%}
+              <span class="valor-localization__label">{{ label | escape }}</span>
             {%- endif -%}
+            {%- if show_flag -%}
+              {{
+                localization.country
+                | image_url: width: 32
+                | image_tag: class: 'valor-localization__flag', alt: '', width: 20, height: 15, loading: 'lazy'
+              }}
+            {%- endif -%}
+            <span>
+              {{- localization.country.name -}}
+              {%- if picker_show_currency %}
+                ({{ localization.country.currency.iso_code }}
+                {{ localization.country.currency.symbol -}}
+                )
+              {%- endif -%}
+            </span>
           </span>
         {%- else -%}
           <span>{{ localization.language.endonym_name | capitalize }}</span>
@@ -219,3 +221,290 @@
     </details>
   {%- endform -%}
 </valor-locale-picker>
+
+{% stylesheet %}
+  .valor-localization {
+    position: relative;
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .valor-localization__form {
+    margin: 0;
+  }
+  .valor-localization__disclosure {
+    position: relative;
+  }
+  .valor-localization__select {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    background: transparent;
+    border: 0;
+    padding: 0.25rem 0;
+    margin: 0;
+    color: var(--color-foreground);
+    font: inherit;
+    line-height: 1.2;
+    cursor: pointer;
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    /* It is a <summary>: no disclosure marker. */
+    list-style: none;
+  }
+  .valor-localization__select::-webkit-details-marker {
+    display: none;
+  }
+  .valor-localization__select:focus {
+    outline: none;
+  }
+  .valor-localization__select:focus-visible {
+    outline: 2px solid var(--color-foreground);
+    outline-offset: 2px;
+  }
+  /* The label, flag and country can wrap together. The arrow remains
+     beside the entire value, even when it occupies several lines. */
+  .valor-localization__value {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: inherit;
+    gap: inherit;
+  }
+  .valor-localization__chevron {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    transition: transform 200ms ease;
+  }
+  .valor-localization__chevron svg {
+    width: 1em;
+    height: 1em;
+  }
+  .valor-localization__disclosure[open] .valor-localization__chevron {
+    transform: rotate(180deg);
+  }
+  /* The country's flag, where a caller asks for it: sized by the text. */
+  .valor-localization__flag {
+    display: block;
+    flex: 0 0 auto;
+    width: 1.25em;
+    max-width: 100%;
+    height: auto;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .valor-localization__chevron {
+      transition: none;
+    }
+  }
+
+  .valor-localization__panel {
+    position: absolute;
+    top: calc(100% + 0.75rem);
+    inset-inline-end: 0;
+    z-index: 20;
+    min-width: min(14rem, 90vw);
+    max-height: 65vh;
+    text-align: start;
+    max-width: 90vw;
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    border: 1px solid var(--valor-border-strong);
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--color-foreground) 8%, transparent);
+  }
+  /* The country filter stays above the scrolling list. Language panels
+     have no inner scroll area and scroll as a whole. */
+  .valor-localization__panel--country {
+    display: flex;
+    flex-direction: column;
+  }
+  .valor-localization__panel--language {
+    overflow-y: auto;
+  }
+  /* Modifier: dropdown opens to the right (used in footer where selector sits on the left). */
+  .valor-localization--align-left .valor-localization__panel {
+    inset-inline-end: auto;
+    inset-inline-start: 0;
+  }
+  /* Modifier: dropdown opens upwards (used in footer where space below is limited). */
+  .valor-localization--align-up .valor-localization__panel {
+    top: auto;
+    bottom: calc(100% + 0.75rem);
+  }
+  /* Mobile: when localization sits in the footer (uses both align-left + align-up modifiers),
+     show the panel as a full-width bottom-anchored sheet so long country/language names fit
+     and the panel doesn't push the page horizontally. A footer bar's selector asks for the
+     sheet by name (--sheet), since on a desktop its list may open to either side. */
+  @media (max-width: 749px) {
+    .valor-localization--align-left.valor-localization--align-up .valor-localization__panel,
+    .valor-localization--sheet .valor-localization__panel {
+      position: fixed;
+      left: 1rem;
+      right: 1rem;
+      bottom: 1rem;
+      top: auto;
+      max-width: none;
+      width: auto;
+      max-height: 70vh;
+      border-radius: 0.5rem;
+      box-shadow: 0 8px 32px color-mix(in srgb, var(--color-foreground) 18%, transparent);
+    }
+  }
+
+  .valor-localization__filter {
+    flex-shrink: 0;
+    position: relative;
+    padding: 0.75rem;
+    border-bottom: var(--valor-selector-width, 1px) solid var(--valor-selector-color, var(--valor-border-default));
+  }
+  .valor-localization__filter-input {
+    width: 100%;
+    padding-block: 0.5rem;
+    padding-inline: 0.75rem 2rem;
+    background: transparent;
+    color: var(--color-foreground);
+    border: 1px solid var(--valor-border-strong);
+    border-radius: var(--style-border-radius-inputs);
+    font: inherit;
+  }
+  .valor-localization__filter-input:focus {
+    outline: none;
+    border-color: var(--color-foreground);
+  }
+  .valor-localization__filter-reset {
+    position: absolute;
+    top: 50%;
+    inset-inline-end: 1rem;
+    transform: translateY(-50%);
+    background: transparent;
+    border: 0;
+    padding: 0.25rem;
+    cursor: pointer;
+    color: var(--color-foreground);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .valor-localization__filter-reset svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .valor-localization__list-wrapper {
+    max-height: 24rem;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .valor-localization__list {
+    list-style: none;
+    margin: 0;
+    padding: 0.5rem 0;
+  }
+  .valor-localization__list--popular {
+    border-bottom: var(--valor-selector-width, 1px) solid var(--valor-selector-color, color-mix(in srgb, var(--color-foreground) 10%, transparent));
+    margin-bottom: 0.5rem;
+    padding-bottom: 0.75rem;
+  }
+  .valor-localization__item {
+    display: block;
+  }
+  /* An option is a submit button of the localization form. */
+  .valor-localization__link {
+    display: flex;
+    flex-wrap: wrap;
+    overflow-wrap: anywhere;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    margin: 0;
+    padding: 0.5rem 1rem;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--color-foreground);
+    font-family: inherit;
+    font-weight: inherit;
+    line-height: 1.3;
+    letter-spacing: inherit;
+    text-align: start;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .valor-localization__link:hover,
+  .valor-localization__link:focus-visible {
+    background-color: color-mix(in srgb, var(--color-foreground) 6%, transparent);
+    outline: none;
+  }
+  .valor-localization__link[aria-current='true'] {
+    font-weight: var(--font-body--weight-bold);
+  }
+  .valor-localization__check {
+    flex: 0 0 1.143em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .valor-localization__check svg {
+    width: 1.143em;
+    height: 1.143em;
+  }
+  .valor-localization__check--hidden {
+    visibility: hidden;
+  }
+  .valor-localization__country-name {
+    flex: 1 1 auto;
+  }
+  .valor-localization__currency {
+    max-width: 100%;
+    color: color-mix(in srgb, var(--color-foreground) 80%, transparent);
+    font-size: calc(13em / 14);
+  }
+
+  /* Mobile drawer variant: panel inline (not absolute) */
+  .valor-localization--drawer {
+    width: 100%;
+  }
+  .valor-localization--drawer .valor-localization__select {
+    width: 100%;
+    justify-content: space-between;
+    padding: 0.875rem 0;
+    border-bottom: var(--valor-drawer-row-width, 1px) solid var(--valor-drawer-row-color, var(--valor-border-strong));
+  }
+  .valor-localization--drawer .valor-localization__panel {
+    position: static;
+    max-height: none;
+    box-shadow: none;
+    border: 0;
+    border-bottom: var(--valor-drawer-row-width, 1px) solid var(--valor-drawer-row-color, var(--valor-border-strong));
+    min-width: 0;
+    max-width: 100%;
+  }
+  .valor-localization--drawer .valor-localization__list-wrapper {
+    max-height: 16rem;
+  }
+
+  .valor-localization__select {
+    font-size: var(--valor-selector-size-mobile, 0.875rem);
+  }
+  .valor-localization--drawer .valor-localization__select {
+    font-size: var(--valor-selector-size-mobile, 1rem);
+  }
+  .valor-localization__link, .valor-localization__filter-input {
+    font-size: var(--valor-selector-list-size-mobile, 0.875rem);
+  }
+
+  @media (min-width: 750px) {
+    .valor-localization__select {
+      font-size: var(--valor-selector-size, 0.875rem);
+    }
+    .valor-localization--drawer .valor-localization__select {
+      font-size: var(--valor-selector-size, 1rem);
+    }
+    .valor-localization__link, .valor-localization__filter-input {
+      font-size: var(--valor-selector-list-size, 0.875rem);
+    }
+  }
+{% endstylesheet %}

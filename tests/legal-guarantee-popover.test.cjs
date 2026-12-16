@@ -51,7 +51,7 @@ function markup({ dir = "ltr", script = true, scale = 1, srcset = false } = {}) 
     ? `<script>${fs.readFileSync(path.join(root, "assets", "legal-guarantee.js"), "utf8")}</script>`
     : "";
   return `<!doctype html><html dir="${dir}"><head><meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1"><style>:root { --font-body-scale: ${scale}; }${css}</style></head><body>
+    <meta name="viewport" content="width=device-width,initial-scale=1"><style>:root { font-size: ${scale * 100}%; }${css}</style></head><body>
     <button type="button" id="open-notice" popovertarget="ValorLegalGuaranteeNotice">Your legal guarantee rights</button>
     <div id="ValorLegalGuaranteeNotice" class="valor-legal-popover" popover role="dialog" aria-labelledby="NoticeTitle">
       <div class="valor-legal-popover__header">

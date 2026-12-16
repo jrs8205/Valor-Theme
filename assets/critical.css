@@ -6,14 +6,8 @@
   margin: 0;
 }
 
-/* Set the root font-size from the body-scale setting. Because rem values
-   resolve relative to <html>, anchoring the scale here makes every rem
-   measurement in the theme scale together — fonts, paddings, line-heights,
-   the lot. Without this, only the body element's own 1rem font-size would
-   scale, and every section that hard-codes its font-size in rem would stay
-   at a fixed pixel value. */
 html {
-  font-size: calc(var(--font-body-scale, 1) * 100%);
+  font-size: 100%;
 }
 
 body {
@@ -152,9 +146,8 @@ body {
    it, however narrow the content.
    Paint only: border image outsets never move anything, add a scrollbar or
    clip anything, and margins stay unpainted. A border image takes over
-   drawing the box's borders, which only the footer's top line used (drawn
-   in footer.liquid instead); full-width roots are left alone (the
-   announcement bar keeps its separator), and the cart drawer is an
+   drawing the box's borders. Dividers have their own layer. Full-width
+   roots keep their own borders, and the cart drawer is an
    overlay, not a row. A root that paints another colour (the marquee uses
    the scheme's text colour) sets --valor-section-paint to it. */
 .shopify-section > [class*="color-"]:not(.valor-cart-drawer):not(.valor-full-width) {
@@ -166,6 +159,46 @@ body {
   border-image-width: 0 100vw;
   border-image-outset: 0 100vw;
   border-image-repeat: stretch;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  clip: rect(0 0 0 0);
+  word-wrap: normal !important;
+}
+.hidden {
+  display: none !important;
+}
+
+/* A static slot reserves exactly the line height. The positioned section
+   supplies the side edges for the paint, including across border-image
+   outsets. Auto block insets keep it in flow at the slot's vertical position. */
+.valor-divider {
+  height: var(--valor-line-height);
+}
+.valor-divider::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  margin-inline: auto;
+  width: var(--valor-line-length);
+  height: inherit;
+  background-color: var(--valor-line-color, var(--valor-border-default));
+  pointer-events: none;
+}
+@media (forced-colors: active) {
+  .valor-divider::before,
+  .valor-section-header::after {
+    forced-color-adjust: none;
+    --valor-line-color: CanvasText;
+    --valor-header-border-color: CanvasText;
+  }
 }
 
 /* Keep focused elements and anchor targets clear of the sticky header
@@ -372,22 +405,22 @@ html {
   margin: 1.6em 0 0.75em;
 }
 .rte h1 {
-  font-size: calc(var(--font-heading-scale, 1) * clamp(1.75rem, 3.5vw, 2.25rem));
+  font-size: clamp(1.75rem, 3.5vw, 2.25rem);
 }
 .rte h2 {
-  font-size: calc(var(--font-heading-scale, 1) * clamp(1.5rem, 3vw, 1.875rem));
+  font-size: clamp(1.5rem, 3vw, 1.875rem);
 }
 .rte h3 {
-  font-size: calc(var(--font-heading-scale, 1) * clamp(1.25rem, 2.5vw, 1.5rem));
+  font-size: clamp(1.25rem, 2.5vw, 1.5rem);
 }
 .rte h4 {
-  font-size: calc(var(--font-heading-scale, 1) * 1.125rem);
+  font-size: 1.125rem;
 }
 .rte h5 {
-  font-size: calc(var(--font-heading-scale, 1) * 1rem);
+  font-size: 1rem;
 }
 .rte h6 {
-  font-size: calc(var(--font-heading-scale, 1) * 0.9375rem);
+  font-size: 0.9375rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }

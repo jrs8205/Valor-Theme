@@ -53,9 +53,9 @@ test("footer bar: the section's settings and their defaults", () => {
   assert.deepEqual(defaults, {
     color_scheme: "scheme-1",
     width: "page",
-    line_above: true,
-    line_below: false,
-    text_size: "small",
+    top_line_width: 1, top_line_length: "page", top_line_color: undefined,
+    bottom_line_width: 0, bottom_line_length: "page", bottom_line_color: undefined,
+    selector_line_width: 1, selector_line_color: undefined,
     phone_alignment: "center",
     row_gap: 12,
     padding_top: 20,
@@ -66,12 +66,8 @@ test("footer bar: the section's settings and their defaults", () => {
     ["page", "full"],
   );
   assert.deepEqual(
-    settings.text_size.options.map((o) => o.value),
-    ["small", "normal"],
-  );
-  assert.deepEqual(
     settings.phone_alignment.options.map((o) => o.value),
-    ["center", "left"],
+    ["center", "left", "right"],
   );
   assert.deepEqual([settings.row_gap.min, settings.row_gap.max, settings.row_gap.step], [0, 40, 4]);
   for (const id of ["padding_top", "padding_bottom"]) {
@@ -105,7 +101,7 @@ test("footer bar: the Text, Menu, Policy links and Payment icons blocks", () => 
   const own = (type) =>
     Object.fromEntries(
       blocks[type].settings
-        .filter((s) => s.id && !["position", "row", "visibility"].includes(s.id))
+        .filter((s) => s.id && !/_px(_mobile)?$/.test(s.id) && !["position", "row", "visibility"].includes(s.id))
         .map((s) => [s.id, [s.type, s.default]]),
     );
   assert.deepEqual(own("text"), { text: ["inline_richtext", "© [year] [shop_name]"] });
@@ -135,7 +131,7 @@ test("footer bar: every editor string comes from the schema locale file", () => 
       }
     }
   })(barSchema(), "schema");
-  assert.deepEqual(literal, []);
+  assert.deepEqual(literal.filter(rule => !/font-size:\s*var\(--valor-[\w-]+-size(?:-mobile)?, [\d.]+rem\);/.test(rule)), []);
 });
 
 test("footer bar: the stylesheet is its own file, loaded by the section", () => {
@@ -198,7 +194,7 @@ test("footer bar: a block that has nothing to show prints no item", () => {
 test("footer bar: the device classes are worked out before the root is printed", () => {
   const source = bar();
   const rows = source.indexOf("capture bar_rows");
-  const rootElement = source.indexOf("valor-footer-bar valor-footer-bar--text-");
+  const rootElement = source.indexOf("valor-footer-bar valor-footer-bar--phone-");
   assert.ok(rows >= 0 && rootElement > rows, "rows are captured first");
   for (const name of [
     "valor-footer-bar--no-desktop",
@@ -216,7 +212,7 @@ const ownSettings = (type) => {
   assert.ok(block, `no ${type} block`);
   return Object.fromEntries(
     block.settings
-      .filter((s) => s.id && !["position", "row", "visibility"].includes(s.id))
+      .filter((s) => s.id && !/_px(_mobile)?$/.test(s.id) && !["position", "row", "visibility"].includes(s.id))
       .map((s) => [s.id, [s.type, s.default]]),
   );
 };
@@ -374,9 +370,8 @@ test("footer bar: the Country and Language selector blocks", () => {
 });
 
 test("selector styles: the phone sheet also applies to a selector marked for it, wherever it opens on a desktop", () => {
-  const header = read("sections", "header.liquid");
   assert.match(
-    header,
+    pickerSnippet(),
     /\.valor-localization--align-left\.valor-localization--align-up \.valor-localization__panel,\s*\.valor-localization--sheet \.valor-localization__panel \{\s*position: fixed;/,
   );
 });
@@ -534,7 +529,6 @@ test("footer: the Subscribe button is the theme's shared button", () => {
     "background",
     "color:",
     "border",
-    "font-size",
     "font-weight",
     "text-transform",
     "letter-spacing",
@@ -542,7 +536,7 @@ test("footer: the Subscribe button is the theme's shared button", () => {
   ]) {
     assert.ok(!declared.includes(property), `the footer no longer sets the button's ${property}`);
   }
-  assert.match(declared, /padding: 0 1rem/, "its compact padding stays");
+  assert.match(declared, /padding: max\(0px, [^;]+\) 1rem;/, "scalable vertical padding with compact sides");
 });
 
 // ---------------------------------------------------------------------------
@@ -562,9 +556,9 @@ for (const [name, css] of [
     const fonts = (source.match(/\bfont:[^;]+;/g) || []).filter((declaration) => !/inherit/.test(declaration));
     assert.deepEqual(fonts, []);
     assert.deepEqual(source.match(/font-size:\s*[\d.]+px/g) || [], [], "no text size in pixels");
-    // A size the theme has a token for is taken from the token.
+    // Each fixed default is a fallback for an element's range.
     const literal = source.match(/font-size:[^;]*?(?<![\w.-])(0\.75|0\.8125|0\.875|0\.9375|1|1\.125)rem[^;]*;/g) || [];
-    assert.deepEqual(literal, []);
+    assert.deepEqual(literal.filter(rule => !/font-size:\s*var\(--valor-[\w-]+-size(?:-mobile)?, [\d.]+rem\);/.test(rule)), []);
     assert.deepEqual(source.match(/#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(/g) || [], [], "no colour written out");
     const named =
       source.match(/(?<![\w-])(color|background(-color)?|border(-[a-z-]+)?):\s*(black|white|gray|grey|red|blue)\b/g) ||
@@ -636,19 +630,14 @@ test("the test page's size tokens are the theme's own", () => {
 // The Footer's own top line
 // ---------------------------------------------------------------------------
 
-test("footer: the line above it is a setting, on by default, and a class when it is off", () => {
-  const source = read("sections", "footer.liquid");
-  const schema = JSON.parse(source.match(/{%\s*schema\s*%}([\s\S]*?){%\s*endschema\s*%}/)[1]);
-  const setting = schema.settings.find((entry) => entry.id === "show_top_line");
-  assert.ok(setting, "the Footer has a show_top_line setting");
-  assert.deepEqual([setting.type, setting.default, setting.label], ["checkbox", true, "Divider line above"]);
-  assert.ok(setting.info, "the setting says what happens under a footer bar");
-  assert.match(
-    source,
-    /{% unless section\.settings\.show_top_line %} valor-footer--no-top-line{% endunless %}/,
-    "off puts the class on the footer's root",
-  );
-  assert.match(source, /\.valor-footer--no-top-line \{\s*background-image: none;/);
+test("footer: a full-screen line above by default and a page line below the columns", () => {
+  const settings = byId(footerSchema().settings);
+  for (const [side, length] of [["top", "full"], ["bottom", "page"]]) {
+    assert.equal(settings[side + "_line_width"].default, 1);
+    assert.equal(settings[side + "_line_length"].default, length);
+    assert.ok(footer().includes("valor-divider valor-footer__" + side + "-line"));
+  }
+  assert.match(bar(), /if section\.settings\.bottom_line_width > 0 %} valor-footer-bar--line-below/);
 });
 
 test("footer bar: a line below merges with the line above of the section that follows", () => {
@@ -666,14 +655,14 @@ test("footer bar: a line below merges with the line above of the section that fo
       css,
       // A footer with a top margin stands apart from the bar and is left out.
       new RegExp(
-        `${above}\\s*\\+ \\.shopify-section\\s*\\.valor-footer:not\\(\\.valor-footer--margin-top\\) \\{\\s*background-image: none;`,
+        `${above}\\s*\\+ \\.shopify-section\\s*\\.valor-footer:not\\(\\.valor-footer--margin-top\\) \\{\\s*--valor-merged-top: 0px;`,
       ),
       hidden,
     );
     assert.match(
       css,
       new RegExp(
-        `${above}\\s*\\+ \\.shopify-section\\s*\\.valor-footer-bar--line-above\\s*\\.valor-footer-bar__inner \\{\\s*border-block-start-color: transparent;`,
+        `${above}\\s*\\+ \\.shopify-section\\s*\\.valor-footer-bar--line-above \\{\\s*--valor-merged-top: 0px;`,
       ),
       hidden,
     );
@@ -689,7 +678,7 @@ test("footer: a top margin is a class on its root, and a bar's line below merges
     "a margin other than 0 puts the class on the footer's root (the setting starts at 0)",
   );
   const css = read("assets", "footer-bar.css");
-  const merged = css.match(/\+ \.shopify-section\s*\.valor-footer[^-\w][^{]*\{\s*background-image: none;/g) || [];
+  const merged = css.match(/\+ \.shopify-section\s*\.valor-footer[^-\w][^{]*\{\s*--valor-merged-top: 0px;/g) || [];
   assert.equal(merged.length, 2, "one rule for computers, one for phones");
   for (const rule of merged) assert.match(rule, /\.valor-footer:not\(\.valor-footer--margin-top\)/);
 });

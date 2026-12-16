@@ -1,20 +1,49 @@
-{%- comment -%}
-  Bottom border settings on the section wrapper, so both the header's own
-  border and the divider the pinned transparent header draws on the wrapper
-  (::after) follow them.
-{%- endcomment -%}
+{%- liquid
+  assign show_country_selector = false
+  assign show_language_selector = false
+  if section.settings.enable_country_selector and localization.available_countries.size > 1
+    assign show_country_selector = true
+  endif
+  if section.settings.enable_language_selector and localization.available_languages.size > 1
+    assign show_language_selector = true
+  endif
+  assign large_type = false
+  if section.settings.menu_link_px > 24 and section.settings.menu != blank
+    assign large_type = true
+  elsif section.settings.logo_px > 40 and settings.logo == blank
+    assign large_type = true
+  elsif show_country_selector or show_language_selector
+    if section.settings.selector_px > 24
+      assign large_type = true
+    endif
+  endif
+-%}
+{%- assign login_label = 'header.log_in' | t -%}
+{%- assign account_label = 'header.account' | t -%}
+{%- comment -%}One divider on the full wrapper in both normal and pinned states.{%- endcomment -%}
 {%- style -%}
   #shopify-section-{{ section.id }} {
-    --header-border-width: {{ section.settings.border_width }}px;
-    {%- if section.settings.border_color != blank %}
-      --header-border-color: {{ section.settings.border_color }};
-    {%- endif %}
+    {% render 'divider-line', name: 'header-border', width: section.settings.border_width, color: section.settings.border_color, length: section.settings.bottom_line_length %}
+    {% render 'divider-line', name: 'drawer-header', width: section.settings.drawer_header_line_width, color: section.settings.drawer_header_line_color %}
+    {% render 'divider-line', name: 'drawer-row', width: section.settings.drawer_row_line_width, color: section.settings.drawer_row_line_color %}
+    {% render 'divider-line', name: 'dropdown-view-all', width: section.settings.dropdown_view_all_line_width, color: section.settings.dropdown_view_all_line_color %}
+    {% render 'divider-line', name: 'selector', width: section.settings.selector_line_width, color: section.settings.selector_line_color %}
   }
 {%- endstyle -%}
 <valor-sticky-header data-sticky-type="{{ section.settings.sticky_header_type | default: 'always' }}">
   <header
-    class="color-{{ section.settings.color_scheme }} valor-header valor-header--logo-{{ section.settings.logo_position }}{% if section.settings.show_desktop_menu_button %} valor-header--desktop-menu-button{% endif %}{% if settings.transparent_logo != blank %} valor-header--has-transparent-logo{% endif %}"
-    style="--header-logo-height: {{ settings.logo_height }}px; --header-logo-height-mobile: {{ settings.logo_height_mobile | default: 32 }}px;"
+    class="color-{{ section.settings.color_scheme }} valor-header{% if large_type %} valor-header--large-type{% endif %} valor-header--logo-{{ section.settings.logo_position }}{% if section.settings.show_desktop_menu_button %} valor-header--desktop-menu-button{% endif %}{% if settings.transparent_logo != blank %} valor-header--has-transparent-logo{% endif %}"
+    style="
+      {% render 'text-size', name: 'header-logo', desktop: section.settings.logo_px, mobile: section.settings.logo_px_mobile %}
+      {% render 'text-size', name: 'header-menu-link', desktop: section.settings.menu_link_px %}
+      {% render 'text-size', name: 'header-dropdown-link', desktop: section.settings.dropdown_link_px %}
+      {% render 'text-size', name: 'header-dropdown-third', desktop: section.settings.dropdown_third_px %}
+      {% render 'text-size', name: 'header-mega-heading', desktop: section.settings.mega_heading_px %}
+      {% render 'text-size', name: 'header-mega-link', desktop: section.settings.mega_link_px %}
+      {% render 'text-size', name: 'header-view-all', desktop: section.settings.view_all_px %}
+      {% render 'text-size', name: 'selector', desktop: section.settings.selector_px %}
+      {% render 'text-size', name: 'selector-list', desktop: section.settings.selector_list_px %}
+      --header-logo-height: {{ settings.logo_height }}px; --header-logo-height-mobile: {{ settings.logo_height_mobile | default: 32 }}px;"
   >
     <button
       type="button"
@@ -139,7 +168,7 @@
                       <div class="valor-header__mega-links">
                         {%- if section.settings.show_menu_view_all -%}
                           <a href="{{ link.url }}" class="valor-header__mega-view-all">
-                            {{ 'header.view_all' | t: title: link.title }}
+                            {% render 'menu-view-all', link: link, options: section.settings %}
                           </a>
                         {%- endif -%}
                         <ul class="valor-header__mega-list">
@@ -173,7 +202,7 @@
                 <ul class="valor-header__submenu">
                   {%- if section.settings.show_menu_view_all -%}
                     <li class="valor-header__submenu-view-all">
-                      <a href="{{ link.url }}">{{ 'header.view_all' | t: title: link.title }}</a>
+                      <a href="{{ link.url }}">{% render 'menu-view-all', link: link, options: section.settings %}</a>
                     </li>
                   {%- endif -%}
                   {% for child in link.links %}
@@ -201,17 +230,6 @@
     </nav>
 
     <div class="valor-header__icons">
-      {%- liquid
-        assign show_country_selector = false
-        assign show_language_selector = false
-        if section.settings.enable_country_selector and localization.available_countries.size > 1
-          assign show_country_selector = true
-        endif
-        if section.settings.enable_language_selector and localization.available_languages.size > 1
-          assign show_language_selector = true
-        endif
-      -%}
-
       {%- if show_country_selector or show_language_selector -%}
         <div class="valor-header__localization">
           {%- if show_country_selector -%}
@@ -242,7 +260,7 @@
           {%- else -%}
             <span slot="signed-out-avatar" class="valor-header__account-icon">
               {{- 'icon-account.svg' | inline_asset_content -}}
-              <span class="visually-hidden">{{ 'header.log_in' | t }}</span>
+              <span class="visually-hidden">{{ section.settings.log_in_text | default: login_label | escape }}</span>
             </span>
           {%- endif -%}
         </shopify-account>
@@ -269,6 +287,16 @@
 
 <div
   id="MobileDrawer"
+  style="
+    {% render 'text-size', name: 'drawer-title', desktop: section.settings.drawer_title_px, mobile: section.settings.drawer_title_px_mobile %}
+    {% render 'text-size', name: 'drawer-first', desktop: section.settings.drawer_first_px, mobile: section.settings.drawer_first_px_mobile %}
+    {% render 'text-size', name: 'drawer-second', desktop: section.settings.drawer_second_px, mobile: section.settings.drawer_second_px_mobile %}
+    {% render 'text-size', name: 'drawer-third', desktop: section.settings.drawer_third_px, mobile: section.settings.drawer_third_px_mobile %}
+    {% render 'text-size', name: 'drawer-view-all', desktop: section.settings.drawer_view_all_px, mobile: section.settings.drawer_view_all_px_mobile %}
+    {% render 'text-size', name: 'drawer-account', desktop: section.settings.drawer_account_px, mobile: section.settings.drawer_account_px_mobile %}
+    {% render 'text-size', name: 'selector', desktop: section.settings.drawer_selector_px, mobile: section.settings.drawer_selector_px_mobile %}
+    {% render 'text-size', name: 'selector-list', desktop: section.settings.drawer_selector_list_px, mobile: section.settings.drawer_selector_list_px_mobile %}
+  "
   class="valor-mobile-drawer"
   role="dialog"
   aria-modal="true"
@@ -355,7 +383,7 @@
             </summary>
             <div class="valor-mobile-drawer__sublist">
               {%- if section.settings.show_menu_view_all -%}
-                <a href="{{ link.url }}">{{ 'header.view_all' | t: title: link.title }}</a>
+                <a class="valor-mobile-drawer__view-all" href="{{ link.url }}">{% render 'menu-view-all', link: link, options: section.settings %}</a>
               {%- endif -%}
               {%- if mega_menu_links.size > 0 -%}
                 {% for child in mega_menu_links %}
@@ -403,16 +431,16 @@
         </div>
       {%- endif -%}
 
-      {% if shop.customer_accounts_enabled %}
+      {% if shop.customer_accounts_enabled and section.settings.show_drawer_account %}
         <a href="{{ routes.account_url }}" class="valor-mobile-drawer__account">
           <span class="valor-mobile-drawer__account-icon">
             {{ 'icon-account.svg' | inline_asset_content }}
           </span>
           <span>
             {%- if customer -%}
-              {{ 'header.account' | t }}
+              {{ section.settings.account_text | default: account_label | escape }}
             {%- else -%}
-              {{ 'header.log_in' | t }}
+              {{ section.settings.log_in_text | default: login_label | escape }}
             {%- endif -%}
           </span>
         </a>
@@ -480,10 +508,10 @@
     column-gap: 1rem;
     /* Default (center): menu on left, logo centered, icons right */
     grid-template-areas: 'navigation heading icons';
-    grid-template-columns: 1fr auto 1fr;
+    grid-template-columns: minmax(0, 1fr) fit-content(40%) minmax(0, 1fr);
     /* Bottom border: thickness and colour are header settings (0 removes the
        line; no colour follows the colour scheme). */
-    border-bottom: var(--header-border-width, 1px) solid var(--header-border-color, var(--valor-border-default));
+    border-bottom: var(--valor-header-border-width, 1px) solid transparent;
     /* Smooth color transitions so transparent and solid state changes
        (top of banner, scrolled, drawer-open) blend instead of snapping. */
     transition:
@@ -574,14 +602,9 @@
     font-family: var(--font-heading--family);
     font-style: var(--font-heading--style);
     font-weight: var(--font-heading--weight-bold);
-    font-size: calc(var(--font-heading-scale, 1) * 1.5rem);
     letter-spacing: 0.02em;
   }
-  @media (min-width: 750px) {
-    .valor-header__logo-text {
-      font-size: calc(var(--font-heading-scale, 1) * 1.75rem);
-    }
-  }
+
   .valor-header .valor-header__menu {
     grid-area: navigation;
     display: flex;
@@ -591,6 +614,9 @@
   }
   .valor-header .valor-header__icons {
     grid-area: icons;
+    min-width: 0;
+    flex-wrap: wrap;
+    justify-content: flex-end;
     display: flex;
     gap: 1rem;
     align-items: center;
@@ -611,6 +637,8 @@
   /* Desktop menu: list reset */
   .valor-header__menu-list {
     display: flex;
+    flex-wrap: wrap;
+    min-width: 0;
     gap: 1rem;
     list-style: none;
     padding: 0;
@@ -632,8 +660,8 @@
     transition: transform 200ms ease;
   }
   .valor-header__menu-chevron svg {
-    width: 0.875rem;
-    height: 0.875rem;
+    width: 0.875em;
+    height: 0.875em;
   }
   .valor-header__menu-item:hover .valor-header__menu-chevron,
   .valor-header__menu-item:focus-within .valor-header__menu-chevron {
@@ -720,10 +748,9 @@
   .valor-header__submenu .valor-header__submenu-sublist a {
     padding-block: 0.3rem;
     padding-inline-start: 1.75rem;
-    font-size: 0.9375rem;
   }
   .valor-header__submenu-view-all {
-    border-bottom: 1px solid color-mix(in srgb, var(--color-foreground) 8%, transparent);
+    border-bottom: var(--valor-dropdown-view-all-width, 1px) solid var(--valor-dropdown-view-all-color, color-mix(in srgb, var(--color-foreground) 8%, transparent));
     margin-bottom: 0.25rem;
     padding-bottom: 0.25rem;
   }
@@ -773,7 +800,7 @@
     margin-bottom: 1.25rem;
     justify-content: flex-start;
     font-weight: var(--font-body--weight-bold);
-    border-bottom: 1px solid currentColor;
+    border-bottom: 0.067em solid currentColor;
   }
   .valor-header__mega-list,
   .valor-header__mega-sublist {
@@ -803,11 +830,6 @@
     display: grid;
     gap: 0.45rem;
   }
-  /* The third level keeps the colour scheme's text colour as it is, like the
-     plain submenu's: the smaller size tells the level. */
-  .valor-header__mega-sublist a {
-    font-size: 0.9375rem;
-  }
   .valor-header__menu-item--mega:hover .valor-header__mega,
   .valor-header__menu-item--mega:focus-within .valor-header__mega {
     display: block;
@@ -823,7 +845,8 @@
     min-width: 0;
     display: grid;
     color: var(--color-foreground);
-    text-align: start;
+    text-align: var(--valor-promo-alignment, start);
+    text-decoration: none;
     justify-content: stretch;
   }
   .valor-header-promo__feature {
@@ -841,7 +864,6 @@
   }
   .valor-header-promo__badge,
   .valor-header-promo__resource-kicker {
-    font-size: 0.72rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: color-mix(in srgb, var(--color-foreground) 66%, transparent);
@@ -849,28 +871,26 @@
   .valor-header-promo__heading {
     font-family: var(--font-heading--family);
     font-weight: var(--font-heading--weight-bold);
-    font-size: calc(var(--font-heading-scale, 1) * 1.1rem);
     line-height: 1.2;
   }
   .valor-header-promo__text {
-    font-size: 0.9rem;
     color: color-mix(in srgb, var(--color-foreground) 78%, transparent);
   }
   .valor-header-promo__text p {
     margin: 0;
   }
   .valor-header-promo__link-label {
+    justify-self: var(--valor-promo-alignment, start);
     width: fit-content;
     margin-top: 0.25rem;
-    font-size: 0.9rem;
-    border-bottom: 1px solid currentColor;
+    border-bottom: 0.067em solid currentColor;
   }
   .valor-header-promo__resource {
-    grid-template-columns: 4.75rem minmax(0, 1fr);
+    grid-template-columns: 4.75rem minmax(0, max-content);
     align-items: center;
     gap: 0.8rem;
     padding-top: 0.9rem;
-    border-top: 1px solid color-mix(in srgb, var(--color-foreground) 10%, transparent);
+    border-top: var(--valor-promo-width, 1px) solid var(--valor-promo-color, color-mix(in srgb, var(--color-foreground) 10%, transparent));
   }
   .valor-header-promo__resource-image {
     width: 4.75rem;
@@ -894,7 +914,9 @@
     display: grid;
     justify-content: stretch;
   }
-  .valor-header .valor-header-promo__resource {
+  .valor-header .valor-header-promo__resource,
+  .valor-mobile-drawer__promo .valor-header-promo__resource {
+    justify-content: var(--valor-promo-alignment, start);
     align-items: center;
   }
 
@@ -939,7 +961,8 @@
   @media (min-width: 990px) {
     .valor-header--logo-left {
       grid-template-areas: 'heading navigation icons';
-      grid-template-columns: auto auto 1fr;
+      /* Give the controls their natural width before wrapping the menu. */
+      grid-template-columns: fit-content(35%) minmax(0, 1fr) fit-content(60%);
       column-gap: 2rem;
     }
     .valor-header--logo-left .valor-header__title {
@@ -1091,13 +1114,15 @@
 
   /* Drawer's own header row — same vertical rhythm as the page header. */
   .valor-mobile-drawer__header {
+    max-height: 45vh;
+    overflow-y: auto;
     display: grid;
     grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem;
     align-items: center;
     flex-shrink: 0;
     min-height: 4.5rem;
     padding: 0 clamp(1rem, 4vw, 1.5rem);
-    border-bottom: 1px solid var(--valor-border-default);
+    border-bottom: var(--valor-drawer-header-width, 1px) solid var(--valor-drawer-header-color, var(--valor-border-default));
   }
   .valor-mobile-drawer__header::before {
     content: '';
@@ -1123,7 +1148,6 @@
     font-family: var(--font-heading--family);
     font-style: var(--font-heading--style);
     font-weight: var(--font-heading--weight-bold);
-    font-size: 1.25rem;
     letter-spacing: 0.02em;
     line-height: 1;
   }
@@ -1209,21 +1233,19 @@
     color: inherit;
     text-decoration: none;
     padding: 1rem 0;
-    font-size: 1.125rem;
-    border-bottom: 1px solid var(--valor-border-strong);
+    border-bottom: var(--valor-drawer-row-width, 1px) solid var(--valor-drawer-row-color, var(--valor-border-strong));
   }
 
   /* Drawer submenu via <details>/<summary> */
   .valor-mobile-drawer__group {
     border: 0;
-    border-bottom: 1px solid var(--valor-border-strong);
+    border-bottom: var(--valor-drawer-row-width, 1px) solid var(--valor-drawer-row-color, var(--valor-border-strong));
   }
   .valor-mobile-drawer__summary {
     display: flex;
     justify-content: space-between;
     align-items: center;
     padding: 1rem 0;
-    font-size: 1.125rem;
     cursor: pointer;
     list-style: none;
   }
@@ -1237,8 +1259,8 @@
     transition: transform 0.2s ease;
   }
   .valor-mobile-drawer__chevron svg {
-    width: 1.25rem;
-    height: 1.25rem;
+    width: 1.111em;
+    height: 1.111em;
   }
   .valor-mobile-drawer__group[open] .valor-mobile-drawer__chevron {
     transform: rotate(180deg);
@@ -1248,12 +1270,12 @@
     flex-direction: column;
     padding-bottom: 0.5rem;
   }
-  .valor-mobile-drawer__sublist a {
+  .valor-mobile-drawer__sublist > a,
+  .valor-mobile-drawer__third a {
     color: inherit;
     text-decoration: none;
     padding-block: 0.75rem;
     padding-inline: 1rem 0;
-    font-size: 1rem;
   }
   /* Third menu level: under its parent link, one step further in. */
   .valor-mobile-drawer__third {
@@ -1263,24 +1285,22 @@
   .valor-mobile-drawer__sublist .valor-mobile-drawer__third a {
     padding-block: 0.5rem;
     padding-inline: 2rem 0;
-    font-size: 0.9375rem;
   }
   .valor-mobile-drawer__promo {
     margin-block: 0.75rem 1rem;
     margin-inline: 1rem 0;
     padding-top: 0.9rem;
-    border-top: 1px solid color-mix(in srgb, var(--color-foreground) 10%, transparent);
+    border-top: var(--valor-promo-width, 1px) solid var(--valor-promo-color, color-mix(in srgb, var(--color-foreground) 10%, transparent));
   }
-  .valor-mobile-drawer__sublist .valor-mobile-drawer__promo .valor-header-promo__feature,
-  .valor-mobile-drawer__sublist .valor-mobile-drawer__promo .valor-header-promo__resource {
-    padding: 0;
-    font-size: inherit;
+  .valor-mobile-drawer__promo .valor-header-promo__resource:first-child {
+    border-top: 0;
+    padding-top: 0;
   }
   .valor-mobile-drawer__promo .valor-header-promo__image {
     aspect-ratio: 16 / 10;
   }
   .valor-mobile-drawer__promo .valor-header-promo__resource {
-    grid-template-columns: 4rem minmax(0, 1fr);
+    grid-template-columns: 4rem minmax(0, max-content);
   }
   .valor-mobile-drawer__promo .valor-header-promo__resource-image {
     width: 4rem;
@@ -1301,18 +1321,17 @@
     color: inherit;
     text-decoration: none;
     padding: 0.75rem 0;
-    font-size: 1.125rem;
   }
   .valor-mobile-drawer__account-icon {
-    flex: 0 0 1.5rem;
-    height: 1.5rem;
+    flex: 0 0 1.333em;
+    height: 1.333em;
     display: flex;
     align-items: center;
     justify-content: center;
   }
   .valor-mobile-drawer__account-icon svg {
-    width: 1.5rem;
-    height: 1.5rem;
+    width: 1.333em;
+    height: 1.333em;
   }
   /* Drawer social row reuses snippets/social-icons.liquid. The footer
      styles the shared .valor-social-icons* classes too, so the drawer rules
@@ -1353,265 +1372,16 @@
     display: block;
   }
 
-  /* ===== Utilities ===== */
-  .visually-hidden {
-    position: absolute !important;
-    overflow: hidden;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    border: 0;
-    clip: rect(0 0 0 0);
-    word-wrap: normal !important;
-  }
-  .hidden {
-    display: none !important;
-  }
-
   /* ===== Localization (country + language selectors) ===== */
   .valor-header__localization {
     display: flex;
+    /* Let names wrap beside the controls. Keep a fallback line when even
+       the shortest possible text cannot fit, for example at high zoom. */
+    flex: 1 1 min-content;
+    min-width: 0;
     align-items: center;
     gap: 1rem;
   }
-  .valor-localization {
-    position: relative;
-    display: block;
-  }
-  .valor-localization__form {
-    margin: 0;
-  }
-  .valor-localization__disclosure {
-    position: relative;
-  }
-  .valor-localization__select {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.375rem;
-    background: transparent;
-    border: 0;
-    padding: 0.25rem 0;
-    margin: 0;
-    color: var(--color-foreground);
-    font: inherit;
-    font-size: 0.875rem;
-    line-height: 1.2;
-    cursor: pointer;
-    white-space: nowrap;
-    /* It is a <summary>: no disclosure marker. */
-    list-style: none;
-  }
-  .valor-localization__select::-webkit-details-marker {
-    display: none;
-  }
-  .valor-localization__select:focus {
-    outline: none;
-  }
-  .valor-localization__select:focus-visible {
-    outline: 2px solid var(--color-foreground);
-    outline-offset: 2px;
-  }
-  .valor-localization__chevron {
-    display: inline-flex;
-    align-items: center;
-    transition: transform 200ms ease;
-  }
-  .valor-localization__chevron svg {
-    width: 0.875rem;
-    height: 0.875rem;
-  }
-  .valor-localization__disclosure[open] .valor-localization__chevron {
-    transform: rotate(180deg);
-  }
-  /* The country's flag, where a caller asks for it: sized by the text. */
-  .valor-localization__flag {
-    display: block;
-    flex: 0 0 auto;
-    width: 1.25em;
-    height: auto;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .valor-localization__chevron {
-      transition: none;
-    }
-  }
-
-  .valor-localization__panel {
-    position: absolute;
-    top: calc(100% + 0.75rem);
-    inset-inline-end: 0;
-    z-index: 20;
-    min-width: 14rem;
-    max-width: 90vw;
-    background-color: var(--color-background);
-    color: var(--color-foreground);
-    border: 1px solid var(--valor-border-strong);
-    box-shadow: 0 4px 12px color-mix(in srgb, var(--color-foreground) 8%, transparent);
-  }
-  /* Modifier: dropdown opens to the right (used in footer where selector sits on the left). */
-  .valor-localization--align-left .valor-localization__panel {
-    inset-inline-end: auto;
-    inset-inline-start: 0;
-  }
-  /* Modifier: dropdown opens upwards (used in footer where space below is limited). */
-  .valor-localization--align-up .valor-localization__panel {
-    top: auto;
-    bottom: calc(100% + 0.75rem);
-  }
-  /* Mobile: when localization sits in the footer (uses both align-left + align-up modifiers),
-     show the panel as a full-width bottom-anchored sheet so long country/language names fit
-     and the panel doesn't push the page horizontally. A footer bar's selector asks for the
-     sheet by name (--sheet), since on a desktop its list may open to either side. */
-  @media (max-width: 749px) {
-    .valor-localization--align-left.valor-localization--align-up .valor-localization__panel,
-    .valor-localization--sheet .valor-localization__panel {
-      position: fixed;
-      left: 1rem;
-      right: 1rem;
-      bottom: 1rem;
-      top: auto;
-      max-width: none;
-      width: auto;
-      max-height: 70vh;
-      overflow-y: auto;
-      border-radius: 0.5rem;
-      box-shadow: 0 8px 32px color-mix(in srgb, var(--color-foreground) 18%, transparent);
-    }
-  }
-
-  .valor-localization__filter {
-    position: relative;
-    padding: 0.75rem;
-    border-bottom: 1px solid var(--valor-border-default);
-  }
-  .valor-localization__filter-input {
-    width: 100%;
-    padding-block: 0.5rem;
-    padding-inline: 0.75rem 2rem;
-    background: transparent;
-    color: var(--color-foreground);
-    border: 1px solid var(--valor-border-strong);
-    border-radius: var(--style-border-radius-inputs);
-    font: inherit;
-    font-size: 0.875rem;
-  }
-  .valor-localization__filter-input:focus {
-    outline: none;
-    border-color: var(--color-foreground);
-  }
-  .valor-localization__filter-reset {
-    position: absolute;
-    top: 50%;
-    inset-inline-end: 1rem;
-    transform: translateY(-50%);
-    background: transparent;
-    border: 0;
-    padding: 0.25rem;
-    cursor: pointer;
-    color: var(--color-foreground);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .valor-localization__filter-reset svg {
-    width: 1rem;
-    height: 1rem;
-  }
-
-  .valor-localization__list-wrapper {
-    max-height: 24rem;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-  }
-  .valor-localization__list {
-    list-style: none;
-    margin: 0;
-    padding: 0.5rem 0;
-  }
-  .valor-localization__list--popular {
-    border-bottom: 1px solid color-mix(in srgb, var(--color-foreground) 10%, transparent);
-    margin-bottom: 0.5rem;
-    padding-bottom: 0.75rem;
-  }
-  .valor-localization__item {
-    display: block;
-  }
-  /* An option is a submit button of the localization form. */
-  .valor-localization__link {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    width: 100%;
-    margin: 0;
-    padding: 0.5rem 1rem;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    color: var(--color-foreground);
-    font-family: inherit;
-    font-weight: inherit;
-    font-size: 0.875rem;
-    line-height: 1.3;
-    letter-spacing: inherit;
-    text-align: start;
-    cursor: pointer;
-    -webkit-appearance: none;
-    appearance: none;
-  }
-  .valor-localization__link:hover,
-  .valor-localization__link:focus-visible {
-    background-color: color-mix(in srgb, var(--color-foreground) 6%, transparent);
-    outline: none;
-  }
-  .valor-localization__link[aria-current='true'] {
-    font-weight: var(--font-body--weight-bold);
-  }
-  .valor-localization__check {
-    flex: 0 0 1rem;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .valor-localization__check svg {
-    width: 1rem;
-    height: 1rem;
-  }
-  .valor-localization__check--hidden {
-    visibility: hidden;
-  }
-  .valor-localization__country-name {
-    flex: 1 1 auto;
-  }
-  .valor-localization__currency {
-    flex: 0 0 auto;
-    color: color-mix(in srgb, var(--color-foreground) 80%, transparent);
-    font-size: 0.8125rem;
-  }
-
-  /* Mobile drawer variant: panel inline (not absolute) */
-  .valor-localization--drawer {
-    width: 100%;
-  }
-  .valor-localization--drawer .valor-localization__select {
-    width: 100%;
-    justify-content: space-between;
-    padding: 0.875rem 0;
-    font-size: 1rem;
-    border-bottom: 1px solid var(--valor-border-strong);
-  }
-  .valor-localization--drawer .valor-localization__panel {
-    position: static;
-    box-shadow: none;
-    border: 0;
-    border-bottom: 1px solid var(--valor-border-strong);
-    min-width: 0;
-    max-width: 100%;
-  }
-  .valor-localization--drawer .valor-localization__list-wrapper {
-    max-height: 16rem;
-  }
-
   .valor-mobile-drawer__localization {
     display: flex;
     flex-direction: column;
@@ -1839,6 +1609,17 @@
        page content correctly. */
     z-index: 60;
   }
+  .valor-section-header::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    margin-inline: auto;
+    bottom: 0;
+    width: var(--valor-header-border-length, 100%);
+    height: var(--valor-header-border-width, 1px);
+    pointer-events: none;
+    background: var(--valor-header-border-color, var(--valor-border-default));
+  }
   .valor-section-header.valor-section-header--sticky {
     position: sticky;
     top: 0;
@@ -1942,6 +1723,11 @@
       border-bottom: 0;
     }
 
+    html.valor-page-index:not(.valor-transparent-header-ready) .valor-section-header::after,
+    body:has(#MainContent > .shopify-section:first-child .valor-transparent-header-trigger) .valor-section-header::after {
+      opacity: 0;
+    }
+
     /* Transparent header trigger.
        The first homepage image banner is the only section that may activate
        this state. The full-width Shopify section wrapper owns the visual
@@ -2039,16 +1825,9 @@
        changes occur when the header becomes solid. */
     body:has(#MainContent > .shopify-section:first-child .valor-transparent-header-trigger)
       .valor-section-header.valor-section-header--transparent-pinned::after {
-      content: '';
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      /* Follows the header's bottom border settings (thickness 0 removes it). */
-      height: var(--header-border-width, 1px);
       z-index: 2;
       pointer-events: none;
-      background: var(--header-border-color, color-mix(in srgb, var(--color-foreground) 10%, transparent));
+      background: var(--valor-header-border-color, color-mix(in srgb, var(--color-foreground) 10%, transparent));
       opacity: 0;
       transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     }
@@ -2139,6 +1918,194 @@
     /* The mobile drawer is a full-height overlay, so no drawer-open header
        overrides are needed here. */
   }
+
+  /* A tall sticky row must leave space to read the page and its open
+     panels. Only the row scrolls. Its menus escape the scroll container
+     and follow the visible part of their trigger. */
+  .valor-header[data-scroll-row] {
+    max-height: 60vh;
+    overflow-y: auto;
+  }
+  .valor-header[data-scroll-row] :is(.valor-header__submenu, .valor-header__mega) {
+    position: fixed;
+    top: var(--valor-panel-top);
+  }
+  .valor-header[data-scroll-row] .valor-header__submenu {
+    inset-inline-start: calc(var(--valor-panel-start) - var(--valor-menu-panel-shift, 0px));
+  }
+  .valor-header[data-scroll-row] .valor-localization__panel {
+    position: fixed;
+    inset-inline: 5vw;
+    top: 20vh;
+    width: fit-content;
+    margin-inline: auto;
+  }
+  .valor-link-arrow {
+    display: inline-block;
+    margin-inline-start: 0.3em;
+  }
+  .valor-header__menu, .valor-header__title, .valor-mobile-drawer {
+    overflow-wrap: anywhere;
+    max-width: 100%;
+  }
+  .valor-header__menu-item, .valor-header__menu-link, .valor-header__logo-text,
+  .valor-mobile-drawer__logo, .valor-mobile-drawer__logo-text,
+  .valor-header-promo__copy, .valor-header-promo__link-label {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .valor-header__menu-link, .valor-mobile-drawer__account {
+    flex-wrap: wrap;
+  }
+  .valor-header-promo__text :is(p, h1, h2, h3, h4, h5, h6) {
+    overflow-wrap: anywhere;
+  }
+  .valor-header-promo__resource:not(:has(.valor-header-promo__resource-image)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @media (min-width: 990px) {
+    .valor-header--large-type .valor-header__localization {
+      /* Wrap whole selectors at their natural widths before wrapping text. */
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .valor-header--large-type:not(.valor-header--desktop-menu-button) {
+      grid-template-areas: 'heading icons' 'navigation navigation';
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      row-gap: 0.5rem;
+    }
+    .valor-header--large-type.valor-header--logo-center:not(.valor-header--desktop-menu-button) {
+      grid-template-areas: '. heading icons' 'navigation navigation navigation';
+      grid-template-columns: minmax(0, 1fr) fit-content(40%) minmax(0, 1fr);
+    }
+    .valor-header--large-type.valor-header--logo-center .valor-header__menu {
+      justify-self: center;
+    }
+    .valor-header--large-type.valor-header--logo-center .valor-header__menu-list {
+      justify-content: center;
+    }
+  }
+
+  .valor-header__menu-link {
+    font-size: var(--valor-header-menu-link-size, 1rem);
+  }
+  .valor-header__submenu > li:not(.valor-header__submenu-view-all) > a {
+    font-size: var(--valor-header-dropdown-link-size, 1rem);
+  }
+  .valor-header__submenu-sublist a {
+    font-size: var(--valor-header-dropdown-third-size, 0.9375rem);
+  }
+  .valor-header__mega-heading {
+    font-size: var(--valor-header-mega-heading-size, 1rem);
+  }
+  .valor-header__mega-sublist a {
+    font-size: var(--valor-header-mega-link-size, 0.9375rem);
+  }
+  .valor-header__mega-view-all, .valor-header__submenu-view-all a {
+    font-size: var(--valor-header-view-all-size, 1rem);
+  }
+  .valor-header__logo-text {
+    font-size: var(--valor-header-logo-size-mobile, 1.5rem);
+  }
+  .valor-mobile-drawer__logo-text {
+    font-size: var(--valor-drawer-title-size-mobile, 1.25rem);
+  }
+  .valor-mobile-drawer__nav > a, .valor-mobile-drawer__summary {
+    font-size: var(--valor-drawer-first-size-mobile, 1.125rem);
+  }
+  .valor-mobile-drawer__sublist > a:not(.valor-mobile-drawer__view-all) {
+    font-size: var(--valor-drawer-second-size-mobile, 1rem);
+  }
+  .valor-mobile-drawer__third a {
+    font-size: var(--valor-drawer-third-size-mobile, 0.9375rem);
+  }
+  .valor-mobile-drawer__view-all {
+    font-size: var(--valor-drawer-view-all-size-mobile, 1rem);
+  }
+  .valor-mobile-drawer__account {
+    font-size: var(--valor-drawer-account-size-mobile, 1.125rem);
+  }
+  .valor-header-promo__badge {
+    font-size: var(--valor-promo-badge-size-mobile, 0.75rem);
+  }
+  .valor-header-promo__heading {
+    font-size: var(--valor-promo-heading-size-mobile, 1.125rem);
+  }
+  .valor-header-promo__text,
+  .valor-header-promo__text.rte :is(h1, h2, h3, h4, h5, h6) {
+    font-size: var(--valor-promo-text-size-mobile, 0.875rem);
+  }
+  .valor-header-promo__link-label {
+    font-size: var(--valor-promo-link-size-mobile, 0.875rem);
+  }
+  [data-resource="product"] .valor-header-promo__resource-kicker {
+    font-size: var(--valor-product-label-size-mobile, 0.75rem);
+  }
+  [data-resource="product"] .valor-header-promo__resource-title {
+    font-size: var(--valor-product-title-size-mobile, 1rem);
+  }
+  [data-resource="collection"] .valor-header-promo__resource-kicker {
+    font-size: var(--valor-collection-label-size-mobile, 0.75rem);
+  }
+  [data-resource="collection"] .valor-header-promo__resource-title {
+    font-size: var(--valor-collection-title-size-mobile, 1rem);
+  }
+  .valor-header-promo__resource-price {
+    font-size: var(--valor-product-price-size-mobile, 1rem);
+  }
+
+  @media (min-width: 750px) {
+    .valor-header__logo-text {
+      font-size: var(--valor-header-logo-size, 1.75rem);
+    }
+    .valor-mobile-drawer__logo-text {
+      font-size: var(--valor-drawer-title-size, 1.25rem);
+    }
+    .valor-mobile-drawer__nav > a, .valor-mobile-drawer__summary {
+      font-size: var(--valor-drawer-first-size, 1.125rem);
+    }
+    .valor-mobile-drawer__sublist > a:not(.valor-mobile-drawer__view-all) {
+      font-size: var(--valor-drawer-second-size, 1rem);
+    }
+    .valor-mobile-drawer__third a {
+      font-size: var(--valor-drawer-third-size, 0.9375rem);
+    }
+    .valor-mobile-drawer__view-all {
+      font-size: var(--valor-drawer-view-all-size, 1rem);
+    }
+    .valor-mobile-drawer__account {
+      font-size: var(--valor-drawer-account-size, 1.125rem);
+    }
+    .valor-header-promo__badge {
+      font-size: var(--valor-promo-badge-size, 0.75rem);
+    }
+    .valor-header-promo__heading {
+      font-size: var(--valor-promo-heading-size, 1.125rem);
+    }
+    .valor-header-promo__text,
+    .valor-header-promo__text.rte :is(h1, h2, h3, h4, h5, h6) {
+      font-size: var(--valor-promo-text-size, 0.875rem);
+    }
+    .valor-header-promo__link-label {
+      font-size: var(--valor-promo-link-size, 0.875rem);
+    }
+    [data-resource="product"] .valor-header-promo__resource-kicker {
+      font-size: var(--valor-product-label-size, 0.75rem);
+    }
+    [data-resource="product"] .valor-header-promo__resource-title {
+      font-size: var(--valor-product-title-size, 1rem);
+    }
+    [data-resource="collection"] .valor-header-promo__resource-kicker {
+      font-size: var(--valor-collection-label-size, 0.75rem);
+    }
+    [data-resource="collection"] .valor-header-promo__resource-title {
+      font-size: var(--valor-collection-title-size, 1rem);
+    }
+    .valor-header-promo__resource-price {
+      font-size: var(--valor-product-price-size, 1rem);
+    }
+  }
+
 {% endstylesheet %}
 
 <script src="{{ 'locale-picker.js' | asset_url }}" defer></script>
@@ -2555,6 +2522,27 @@
     var EDGE = 16; // px left free between a panel and the window's edges
     var PANELS = '.valor-header__submenu, .valor-header__mega-inner';
 
+    function limitRow(header) {
+      // Measure the natural height, including after fonts or settings change.
+      var offset = header.scrollTop;
+      header.removeAttribute('data-scroll-row');
+      if (header.offsetHeight > window.innerHeight * 0.6) header.setAttribute('data-scroll-row', '');
+      header.scrollTop = offset;
+    }
+
+    function place(panel) {
+      var header = panel.closest('.valor-header[data-scroll-row]');
+      if (header) {
+        var item = panel.closest('.valor-header__menu-item');
+        var box = item.getBoundingClientRect();
+        var start = getComputedStyle(item).direction === 'rtl' ? document.documentElement.clientWidth - box.right : box.left;
+        item.style.setProperty('--valor-panel-start', start + 'px');
+        item.style.setProperty('--valor-panel-top', Math.min(box.bottom, header.getBoundingClientRect().bottom) + 'px');
+      }
+      fitWidth(panel);
+      fitHeight(panel);
+    }
+
     // The room that is really left, however little: a panel given more than
     // that would end below the window, and under a header that stays at the
     // top its last links could not be reached at all.
@@ -2594,8 +2582,7 @@
       if (event.relatedTarget instanceof Node && item.contains(event.relatedTarget)) return;
       var panel = item.querySelector(PANELS);
       if (!panel || panel.getClientRects().length === 0) return;
-      fitWidth(panel);
-      fitHeight(panel);
+      place(panel);
       // A panel that was left scrolled keeps its place while it is closed:
       // opened again it starts from its first link. When the focus is on a
       // link inside the panel, the browser has brought that link into view,
@@ -2608,14 +2595,24 @@
     function resized() {
       document.querySelectorAll(PANELS).forEach(function (panel) {
         if (panel.getClientRects().length === 0) return;
-        fitWidth(panel);
-        fitHeight(panel);
+        place(panel);
       });
     }
 
+    function measureRows() {
+      document.querySelectorAll('valor-sticky-header > .valor-header').forEach(limitRow);
+      resized();
+    }
+
+    measureRows();
+    if (document.fonts) document.fonts.addEventListener('loadingdone', measureRows);
+    document.addEventListener('shopify:section:load', measureRows);
+    document.addEventListener('scroll', function (event) {
+      if (event.target.matches && event.target.matches('.valor-header[data-scroll-row]')) resized();
+    }, true);
     document.addEventListener('mouseover', opened);
     document.addEventListener('focusin', opened);
-    window.addEventListener('resize', resized);
+    window.addEventListener('resize', measureRows);
   })();
 </script>
 
@@ -2654,11 +2651,266 @@
       "default": false
     },
     {
+      "type": "text",
+      "id": "view_all_text",
+      "label": "View all text",
+      "info": "Use [title] for the menu item. Leave empty to use the translated theme text.",
+      "visible_if": "{{ section.settings.show_menu_view_all }}"
+    },
+    {
+      "type": "range",
+      "id": "view_all_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.view_all_px",
+      "default": 16,
+      "visible_if": "{{ section.settings.show_menu_view_all and section.settings.show_desktop_menu_button == false }}"
+    },
+    {
+      "type": "range",
+      "id": "drawer_view_all_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.drawer_view_all_px",
+      "default": 16,
+      "visible_if": "{{ section.settings.show_menu_view_all }}"
+    },
+    {
+      "type": "range",
+      "id": "drawer_view_all_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.drawer_view_all_px_mobile",
+      "default": 16,
+      "visible_if": "{{ section.settings.show_menu_view_all }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_view_all_arrow",
+      "label": "Show arrow",
+      "default": false,
+      "visible_if": "{{ section.settings.show_menu_view_all }}"
+    },
+    {
       "type": "checkbox",
       "id": "show_desktop_menu_button",
       "label": "Use drawer menu on desktop",
       "info": "On desktop the menu links move behind a menu icon at the start of the header, which opens the menu in a drawer, as on phones. Search, account, cart and the selectors stay in the header.",
       "default": false
+    },
+    {
+      "type": "header",
+      "content": "t:labels.text_sizes"
+    },
+    {
+      "type": "range",
+      "id": "logo_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.logo_px",
+      "default": 28,
+      "visible_if": "{{ settings.logo == blank }}"
+    },
+    {
+      "type": "range",
+      "id": "logo_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.logo_px_mobile",
+      "default": 24,
+      "visible_if": "{{ settings.logo == blank }}"
+    },
+    {
+      "type": "range",
+      "id": "menu_link_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.menu_link_px",
+      "default": 16,
+      "visible_if": "{{ section.settings.show_desktop_menu_button == false }}"
+    },
+    {
+      "type": "range",
+      "id": "dropdown_link_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.dropdown_link_px",
+      "default": 16,
+      "visible_if": "{{ section.settings.show_desktop_menu_button == false }}"
+    },
+    {
+      "type": "range",
+      "id": "dropdown_third_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.dropdown_third_px",
+      "default": 15,
+      "visible_if": "{{ section.settings.show_desktop_menu_button == false }}"
+    },
+    {
+      "type": "range",
+      "id": "mega_heading_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.mega_heading_px",
+      "default": 16,
+      "visible_if": "{{ section.settings.show_desktop_menu_button == false }}"
+    },
+    {
+      "type": "range",
+      "id": "mega_link_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.mega_link_px",
+      "default": 15,
+      "visible_if": "{{ section.settings.show_desktop_menu_button == false }}"
+    },
+    {
+      "type": "header",
+      "content": "Menu drawer"
+    },
+    {
+      "type": "range",
+      "id": "drawer_title_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.drawer_title_px",
+      "default": 20,
+      "visible_if": "{{ settings.logo == blank }}"
+    },
+    {
+      "type": "range",
+      "id": "drawer_title_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.drawer_title_px_mobile",
+      "default": 20,
+      "visible_if": "{{ settings.logo == blank }}"
+    },
+    {
+      "type": "range",
+      "id": "drawer_first_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.drawer_first_px",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "drawer_first_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.drawer_first_px_mobile",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "drawer_second_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.drawer_second_px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "drawer_second_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.drawer_second_px_mobile",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "drawer_third_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.drawer_third_px",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "drawer_third_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.drawer_third_px_mobile",
+      "default": 15
+    },
+    {
+      "type": "checkbox",
+      "id": "show_drawer_account",
+      "label": "Show account link in drawer",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "log_in_text",
+      "label": "Log in text",
+      "info": "Leave empty to use the translated theme text."
+    },
+    {
+      "type": "text",
+      "id": "account_text",
+      "label": "Account text",
+      "info": "Leave empty to use the translated theme text.",
+      "visible_if": "{{ section.settings.show_drawer_account }}"
+    },
+    {
+      "type": "range",
+      "id": "drawer_account_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.drawer_account_px",
+      "default": 18,
+      "visible_if": "{{ section.settings.show_drawer_account }}"
+    },
+    {
+      "type": "range",
+      "id": "drawer_account_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.drawer_account_px_mobile",
+      "default": 18,
+      "visible_if": "{{ section.settings.show_drawer_account }}"
     },
     {
       "type": "header",
@@ -2668,7 +2920,7 @@
       "type": "range",
       "id": "border_width",
       "min": 0,
-      "max": 6,
+      "max": 10,
       "step": 1,
       "unit": "px",
       "label": "Thickness",
@@ -2679,7 +2931,23 @@
       "type": "color",
       "id": "border_color",
       "label": "Color",
-      "info": "Leave empty to use the color scheme's border color."
+      "info": "Leave empty to use the color scheme's border color.",
+      "visible_if": "{{ section.settings.border_width > 0 }}"
+    },
+    {
+      "type": "select",
+      "id": "bottom_line_length",
+      "label": "t:labels.line_length",
+      "options": [
+        { "value": "page", "label": "t:labels.line_page" },
+        { "value": "full", "label": "t:labels.line_full" }
+      ],
+      "default": "full",
+      "visible_if": "{{ section.settings.border_width > 0 }}"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.account"
     },
     {
       "type": "link_list",
@@ -2728,6 +2996,96 @@
       "default": true
     },
     {
+      "type": "range",
+      "id": "selector_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.selector_px",
+      "default": 14,
+      "visible_if": "{{ section.settings.enable_country_selector or section.settings.enable_language_selector }}"
+    },
+    {
+      "type": "range",
+      "id": "selector_list_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.selector_list_px",
+      "default": 14,
+      "visible_if": "{{ section.settings.enable_country_selector or section.settings.enable_language_selector }}"
+    },
+    {
+      "type": "range",
+      "id": "drawer_selector_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.drawer_selector_px",
+      "default": 16,
+      "visible_if": "{{ section.settings.enable_country_selector or section.settings.enable_language_selector }}"
+    },
+    {
+      "type": "range",
+      "id": "drawer_selector_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.drawer_selector_px_mobile",
+      "default": 16,
+      "visible_if": "{{ section.settings.enable_country_selector or section.settings.enable_language_selector }}"
+    },
+    {
+      "type": "range",
+      "id": "drawer_selector_list_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.drawer_selector_list_px",
+      "default": 14,
+      "visible_if": "{{ section.settings.enable_country_selector or section.settings.enable_language_selector }}"
+    },
+    {
+      "type": "range",
+      "id": "drawer_selector_list_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.drawer_selector_list_px_mobile",
+      "default": 14,
+      "visible_if": "{{ section.settings.enable_country_selector or section.settings.enable_language_selector }}"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.divider_selector_country_list_dividers",
+      "visible_if": "{{ section.settings.enable_country_selector }}"
+    },
+    {
+      "type": "range",
+      "id": "selector_line_width",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "default": 1,
+      "label": "t:labels.line_width",
+      "info": "t:labels.line_width_info",
+      "visible_if": "{{ section.settings.enable_country_selector }}"
+    },
+    {
+      "type": "color",
+      "id": "selector_line_color",
+      "label": "t:labels.line_color",
+      "info": "t:labels.line_color_info",
+      "visible_if": "{{ section.settings.enable_country_selector and section.settings.selector_line_width > 0 }}"
+    },
+    {
       "type": "header",
       "content": "t:labels.search_header"
     },
@@ -2736,6 +3094,74 @@
       "id": "enable_search",
       "label": "t:labels.enable_search",
       "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:labels.divider_dropdown_view_all_below_view_all_in_dropdowns",
+      "visible_if": "{{ section.settings.show_menu_view_all and section.settings.show_desktop_menu_button == false }}"
+    },
+    {
+      "type": "range",
+      "id": "dropdown_view_all_line_width",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "default": 1,
+      "label": "t:labels.line_width",
+      "info": "t:labels.line_width_info",
+      "visible_if": "{{ section.settings.show_menu_view_all and section.settings.show_desktop_menu_button == false }}"
+    },
+    {
+      "type": "color",
+      "id": "dropdown_view_all_line_color",
+      "label": "t:labels.line_color",
+      "info": "t:labels.line_color_info",
+      "visible_if": "{{ section.settings.show_menu_view_all and section.settings.show_desktop_menu_button == false and section.settings.dropdown_view_all_line_width > 0 }}"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.divider_drawer_header_below_drawer_logo"
+    },
+    {
+      "type": "range",
+      "id": "drawer_header_line_width",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "default": 1,
+      "label": "t:labels.line_width",
+      "info": "t:labels.line_width_info"
+    },
+    {
+      "type": "color",
+      "id": "drawer_header_line_color",
+      "label": "t:labels.line_color",
+      "info": "t:labels.line_color_info",
+      "visible_if": "{{ section.settings.drawer_header_line_width > 0 }}"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.divider_drawer_row_drawer_rows"
+    },
+    {
+      "type": "range",
+      "id": "drawer_row_line_width",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "default": 1,
+      "label": "t:labels.line_width",
+      "info": "t:labels.line_width_info"
+    },
+    {
+      "type": "color",
+      "id": "drawer_row_line_color",
+      "label": "t:labels.line_color",
+      "info": "t:labels.line_color_info",
+      "visible_if": "{{ section.settings.drawer_row_line_width > 0 }}"
     }
   ],
   "blocks": [
@@ -2777,9 +3203,53 @@
           "label": "Badge"
         },
         {
+          "type": "range",
+          "id": "promo_badge_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "label": "t:labels.promo_badge_px",
+          "default": 12,
+          "visible_if": "{{ block.settings.promo_badge != blank }}"
+        },
+        {
+          "type": "range",
+          "id": "promo_badge_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "label": "t:labels.promo_badge_px_mobile",
+          "default": 12,
+          "visible_if": "{{ block.settings.promo_badge != blank }}"
+        },
+        {
           "type": "text",
           "id": "promo_heading",
           "label": "Heading"
+        },
+        {
+          "type": "range",
+          "id": "promo_heading_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "label": "t:labels.promo_heading_px",
+          "default": 18,
+          "visible_if": "{{ block.settings.promo_heading != blank }}"
+        },
+        {
+          "type": "range",
+          "id": "promo_heading_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "label": "t:labels.promo_heading_px_mobile",
+          "default": 18,
+          "visible_if": "{{ block.settings.promo_heading != blank }}"
         },
         {
           "type": "richtext",
@@ -2787,15 +3257,85 @@
           "label": "Text"
         },
         {
+          "type": "range",
+          "id": "promo_text_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "label": "t:labels.promo_text_px",
+          "default": 14,
+          "visible_if": "{{ block.settings.promo_text != blank }}"
+        },
+        {
+          "type": "range",
+          "id": "promo_text_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "label": "t:labels.promo_text_px_mobile",
+          "default": 14,
+          "visible_if": "{{ block.settings.promo_text != blank }}"
+        },
+        {
           "type": "url",
           "id": "promo_link",
           "label": "Link"
         },
         {
+          "type": "checkbox",
+          "id": "show_promo_link",
+          "label": "Show link label",
+          "default": true,
+          "visible_if": "{{ block.settings.promo_link != blank }}"
+        },
+        {
           "type": "text",
           "id": "promo_link_label",
           "label": "Link label",
-          "default": "Shop now"
+          "default": "Shop now",
+          "visible_if": "{{ block.settings.promo_link != blank and block.settings.show_promo_link }}"
+        },
+        {
+          "type": "range",
+          "id": "promo_link_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "label": "t:labels.promo_link_px",
+          "default": 14,
+          "visible_if": "{{ block.settings.promo_link != blank and block.settings.show_promo_link and block.settings.promo_link_label != blank }}"
+        },
+        {
+          "type": "range",
+          "id": "promo_link_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "label": "t:labels.promo_link_px_mobile",
+          "default": 14,
+          "visible_if": "{{ block.settings.promo_link != blank and block.settings.show_promo_link and block.settings.promo_link_label != blank }}"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_promo_arrow",
+          "label": "Show arrow",
+          "default": false,
+          "visible_if": "{{ block.settings.promo_link != blank and block.settings.show_promo_link and block.settings.promo_link_label != blank }}"
+        },
+        {
+          "type": "select",
+          "id": "promo_alignment",
+          "label": "Promo alignment",
+          "options": [
+            { "value": "left", "label": "Left" },
+            { "value": "center", "label": "Center" },
+            { "value": "right", "label": "Right" }
+          ],
+          "default": "left"
         },
         {
           "type": "header",
@@ -2807,9 +3347,169 @@
           "label": "Featured product"
         },
         {
+          "type": "checkbox",
+          "id": "show_product_label",
+          "label": "Show product label",
+          "default": true,
+          "visible_if": "{{ block.settings.promo_product != blank }}"
+        },
+        {
+          "type": "text",
+          "id": "product_label_text",
+          "label": "Product label",
+          "info": "Leave empty to use the translated theme text.",
+          "visible_if": "{{ block.settings.promo_product != blank and block.settings.show_product_label }}"
+        },
+        {
+          "type": "range",
+          "id": "product_label_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "label": "t:labels.product_label_px",
+          "default": 12,
+          "visible_if": "{{ block.settings.promo_product != blank and block.settings.show_product_label }}"
+        },
+        {
+          "type": "range",
+          "id": "product_label_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "label": "t:labels.product_label_px_mobile",
+          "default": 12,
+          "visible_if": "{{ block.settings.promo_product != blank and block.settings.show_product_label }}"
+        },
+        {
+          "type": "range",
+          "id": "product_title_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "label": "t:labels.product_title_px",
+          "default": 16,
+          "visible_if": "{{ block.settings.promo_product != blank }}"
+        },
+        {
+          "type": "range",
+          "id": "product_title_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "label": "t:labels.product_title_px_mobile",
+          "default": 16,
+          "visible_if": "{{ block.settings.promo_product != blank }}"
+        },
+        {
+          "type": "range",
+          "id": "product_price_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "label": "t:labels.product_price_px",
+          "default": 16,
+          "visible_if": "{{ block.settings.promo_product != blank }}"
+        },
+        {
+          "type": "range",
+          "id": "product_price_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "label": "t:labels.product_price_px_mobile",
+          "default": 16,
+          "visible_if": "{{ block.settings.promo_product != blank }}"
+        },
+        {
           "type": "collection",
           "id": "promo_collection",
           "label": "Featured collection"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_collection_label",
+          "label": "Show collection label",
+          "default": true,
+          "visible_if": "{{ block.settings.promo_collection != blank }}"
+        },
+        {
+          "type": "text",
+          "id": "collection_label_text",
+          "label": "Collection label",
+          "info": "Leave empty to use the translated theme text.",
+          "visible_if": "{{ block.settings.promo_collection != blank and block.settings.show_collection_label }}"
+        },
+        {
+          "type": "range",
+          "id": "collection_label_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "label": "t:labels.collection_label_px",
+          "default": 12,
+          "visible_if": "{{ block.settings.promo_collection != blank and block.settings.show_collection_label }}"
+        },
+        {
+          "type": "range",
+          "id": "collection_label_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "label": "t:labels.collection_label_px_mobile",
+          "default": 12,
+          "visible_if": "{{ block.settings.promo_collection != blank and block.settings.show_collection_label }}"
+        },
+        {
+          "type": "range",
+          "id": "collection_title_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "label": "t:labels.collection_title_px",
+          "default": 16,
+          "visible_if": "{{ block.settings.promo_collection != blank }}"
+        },
+        {
+          "type": "range",
+          "id": "collection_title_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "label": "t:labels.collection_title_px_mobile",
+          "default": 16,
+          "visible_if": "{{ block.settings.promo_collection != blank }}"
+        },
+        {
+          "type": "header",
+          "content": "t:labels.divider_promo_promo_dividers"
+        },
+        {
+          "type": "range",
+          "id": "promo_line_width",
+          "min": 0,
+          "max": 10,
+          "step": 1,
+          "unit": "px",
+          "default": 1,
+          "label": "t:labels.line_width",
+          "info": "t:labels.line_width_info"
+        },
+        {
+          "type": "color",
+          "id": "promo_line_color",
+          "label": "t:labels.line_color",
+          "info": "t:labels.line_color_info",
+          "visible_if": "{{ block.settings.promo_line_width > 0 }}"
         }
       ]
     }

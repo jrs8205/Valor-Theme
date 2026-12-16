@@ -19,9 +19,8 @@ const THEME_VARIABLES = `
   :root {
     --font-body--family: Arial, sans-serif; --font-body--style: normal; --font-body--weight: 400; --font-body--weight-bold: 700;
     --font-heading--family: Georgia, serif; --font-heading--style: normal; --font-heading--weight: 600;
-    --font-body-scale: 1; --font-heading-scale: 1;
-    --font-size-heading-xs: calc(var(--font-heading-scale, 1) * clamp(0.875rem, 0.84rem + 0.18vw, 1rem));
-    --font-size-heading-sm: calc(var(--font-heading-scale, 1) * clamp(1rem, 0.96rem + 0.22vw, 1.125rem));
+    --font-size-heading-xs: clamp(0.875rem, 0.84rem + 0.18vw, 1rem);
+    --font-size-heading-sm: clamp(1rem, 0.96rem + 0.22vw, 1.125rem);
     --font-size-body-2xs: 0.75rem; --font-size-body-xs: 0.8125rem; --font-size-body-sm: 0.875rem;
     --font-size-body-md: 0.9375rem; --font-size-body-base: 1rem; --font-size-body-lg: 1.125rem;
     --page-width: 75rem; --page-margin: 20px;
@@ -50,6 +49,7 @@ const themeCss = ({ footerStyles = true } = {}) =>
     THEME_VARIABLES,
     read("assets", "critical.css"),
     stylesheetOf("sections/header.liquid"),
+    stylesheetOf("snippets/locale-picker.liquid"),
     footerStyles ? stylesheetOf("sections/footer.liquid") : "",
     read("assets", "footer-bar.css"),
   ].join("\n");
@@ -82,7 +82,6 @@ function barMarkup({
   width = "page",
   lineAbove = true,
   lineBelow = false,
-  textSize = "small",
   phone = "center",
   paddingTop = 20,
   paddingBottom = 20,
@@ -119,7 +118,6 @@ function barMarkup({
   const classes = [
     `color-${scheme}`,
     "valor-footer-bar",
-    `valor-footer-bar--text-${textSize}`,
     `valor-footer-bar--phone-${phone}`,
     width === "full" ? "valor-full-width" : "",
     lineAbove ? "valor-footer-bar--line-above" : "",
@@ -129,7 +127,7 @@ function barMarkup({
   ]
     .filter(Boolean)
     .join(" ");
-  return `<div class="shopify-section shopify-section-group-footer-group"><div class="${classes}" id="${id}" style="--fb-padding-top: ${paddingTop}px; --fb-padding-bottom: ${paddingBottom}px; --fb-row-gap: ${rowGap}px;"><div class="valor-footer-bar__inner">${rows}</div></div></div>`;
+  return `<div class="shopify-section shopify-section-group-footer-group"><div class="${classes}" id="${id}" style="--valor-footer-bar-top-width: ${+lineAbove}px; --valor-footer-bar-bottom-width: ${+lineBelow}px; --fb-padding-top: ${paddingTop}px; --fb-padding-bottom: ${paddingBottom}px; --fb-row-gap: ${rowGap}px;"><div class="valor-divider valor-footer-bar__top-line" aria-hidden="true"></div><div class="valor-footer-bar__inner">${rows}</div><div class="valor-divider valor-footer-bar__bottom-line" aria-hidden="true"></div></div></div>`;
 }
 
 /* A page with the theme's styles. `body` is what stands inside the layout's
@@ -336,7 +334,7 @@ function footerMarkup({
   const copyrightRow = copyright || (showPolicy && policies.length) || legal;
   const bottom =
     copyrightRow || country || language || payment
-      ? `<div class="valor-footer__bottom"><div class="valor-footer__bottom-row"><div class="valor-footer__localization">${
+      ? `<div class="valor-footer__bottom"><div class="valor-divider valor-footer__bottom-line" aria-hidden="true"></div><div class="valor-footer__bottom-row"><div class="valor-footer__localization">${
           country ? footerSelector("Finland | EUR €") : ""
         }${language ? footerSelector("English") : ""}</div>${
           payment
@@ -366,7 +364,7 @@ function footerMarkup({
       : "";
   return `<div class="shopify-section shopify-section-group-footer-group"><div class="color-${scheme} valor-footer${
     headingStyle === "uppercase" ? " valor-footer--headings-uppercase" : ""
-  }${mobileColumns === "all" ? " valor-footer--fold-all" : ""}${topLine ? "" : " valor-footer--no-top-line"}${marginTop > 0 ? " valor-footer--margin-top" : ""}" id="footer" style="--valor-footer-padding-top: 36px; --valor-footer-padding-bottom: 36px; --valor-footer-margin-top: ${marginTop}px; --valor-footer-social-size: 1;">${top}${bottom}</div></div>`;
+  }${mobileColumns === "all" ? " valor-footer--fold-all" : ""}${marginTop > 0 ? " valor-footer--margin-top" : ""}" id="footer" style="--valor-footer-top-width: ${+topLine}px; --valor-footer-padding-top: 36px; --valor-footer-padding-bottom: 36px; --valor-footer-margin-top: ${marginTop}px; --valor-footer-social-size: 1;"><div class="valor-divider valor-footer__top-line" aria-hidden="true"></div>${top}${bottom}</div></div>`;
 }
 
 // The Footer bar section's inline script (the focus of an item that one device hides).
@@ -424,7 +422,7 @@ const footerMetrics = (page) =>
         size(".valor-footer__block-heading"),
         size(".valor-footer__text"),
         size(".valor-footer__newsletter-input"),
-        size(".valor-footer__copyright"),
+        size(".valor-footer__copyright-text"),
       ],
     };
   });

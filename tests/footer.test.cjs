@@ -147,27 +147,27 @@ test("an own copyright text is drawn like the default line, and its link like th
 
 const HEADINGS = [".valor-footer__heading", ".valor-footer__block-heading"];
 
-test("small uppercase headings on a desktop: uppercase and small, still the heading font and the heading scale", async (t) => {
+test("small uppercase headings on a desktop: case and spacing preserve the selected size and font", async (t) => {
   let page = await open(browser, t, { body: footerMarkup({ headingStyle: "uppercase" }) });
   for (const selector of HEADINGS) {
     assert.deepEqual(
       await styleOf(page, selector, ["textTransform", "fontSize", "letterSpacing", "fontFamily"]),
-      ["uppercase", "12px", "0.96px", "Georgia, serif"],
+      ["uppercase", "15px", "1.2px", "Georgia, serif"],
       selector,
     );
   }
   page = await open(browser, t, {
-    variables: "--font-heading-scale: 1.5;",
+    variables: "--valor-footer-heading-size: 1.125rem;",
     body: footerMarkup({ headingStyle: "uppercase" }),
   });
   assert.equal((await styleOf(page, HEADINGS[0], ["fontSize"]))[0], "18px");
   page = await open(browser, t, {
-    variables: "--font-body-scale: 1.3;",
+    variables: "font-size: 130%;",
     body: footerMarkup({ headingStyle: "uppercase" }),
   });
-  // 12px at a body scale of 1.3 (one engine prints 15.599999px).
+  // The browser default also scales rem sizes.
   const scaled = parseFloat((await styleOf(page, HEADINGS[0], ["fontSize"]))[0]);
-  assert.ok(near(scaled, 15.6, 0.01), `and the size token's own scale: ${scaled}`);
+  assert.ok(near(scaled, 19.5, 0.01), `and the size token's own scale: ${scaled}`);
 });
 
 test("small uppercase headings are the column headings only: the email signup heading keeps the theme's style", async (t) => {
@@ -519,7 +519,7 @@ const sizes = (page) =>
       footerText: size(".valor-footer__text"),
       footerInput: size(".valor-footer__newsletter-input"),
       footerButton: size(".valor-footer__newsletter-button"),
-      footerCopyright: size(".valor-footer__copyright"),
+      footerCopyright: size(".valor-footer__copyright-text"),
       barName: size("#name a"),
       barText: size("#text p"),
       barLink: size("#menu a"),
@@ -541,8 +541,8 @@ test("theme settings: text sizes at the defaults", async (t) => {
   });
 });
 
-test("theme settings: the body text scale enlarges every text of the footer and the bar", async (t) => {
-  const page = await open(browser, t, { variables: "--font-body-scale: 1.3;", body: both() });
+test("theme settings: a larger browser default enlarges every text of the footer and the bar", async (t) => {
+  const page = await open(browser, t, { variables: "font-size: 130%;", body: both() });
   assert.deepEqual(await sizes(page), {
     footerHeading: "19.5px",
     footerLink: "19.5px",
@@ -550,18 +550,16 @@ test("theme settings: the body text scale enlarges every text of the footer and 
     footerInput: "19.5px",
     footerButton: "19.5px",
     footerCopyright: "16.9px",
-    // The theme's own heading size token: clamp(1rem, 0.96rem + 0.22vw, 1.125rem), whose
-    // viewport part does not grow with the text scale.
-    barName: "23.136px",
+    barName: "23.4px",
     barText: "16.9px",
     barLink: "16.9px",
   });
 });
 
-test("theme settings: the heading scale enlarges the headings and the shop's name only", async (t) => {
-  const page = await open(browser, t, { variables: "--font-heading-scale: 1.5;", body: both() });
+test("theme settings: independent ranges enlarge the headings and the shop's name only", async (t) => {
+  const page = await open(browser, t, { variables: "--valor-footer-heading-size: 1.375rem; --valor-bar-logo-size: 1.6875rem;", body: both() });
   const s = await sizes(page);
-  assert.deepEqual([s.footerHeading, s.barName], ["22.5px", "27px"]);
+  assert.deepEqual([s.footerHeading, s.barName], ["22px", "27px"]);
   assert.deepEqual(
     [s.footerLink, s.footerText, s.footerCopyright, s.barText, s.barLink],
     ["15px", "15px", "13px", "13px", "13px"],
@@ -626,7 +624,7 @@ test("theme settings: the colour scheme's colours and lines", async (t) => {
     return {
       paint: [style(".valor-footer", "backgroundColor"), style(".valor-footer-bar", "backgroundColor")],
       text: [style(".valor-footer__heading", "color"), style("#name a", "color")],
-      lines: [style(".valor-footer__bottom", "borderTopColor"), style(".valor-footer-bar__inner", "borderTopColor")],
+      lines: [".valor-footer__bottom-line", ".valor-footer-bar__top-line"].map(sel => getComputedStyle(document.querySelector(sel),"::before").backgroundColor),
       field: style(".valor-footer__newsletter-input", "borderTopColor"),
     };
   });

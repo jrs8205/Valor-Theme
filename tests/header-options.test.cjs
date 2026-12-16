@@ -63,7 +63,7 @@ function markup({
     .map((label) => `<li class="valor-header__menu-item"><a href="#" class="valor-header__menu-link">${label}</a></li>`)
     .join("");
   return `<!doctype html><html dir="${dir}" class="valor-transparent-header-ready"><head><meta charset="utf-8">
-    <style>:root { --color-foreground: #333333; --color-background: #ffffff; --valor-border-default: rgb(229, 229, 229); --page-width: 1200px; --page-margin: 40px; --font-body-scale: ${scale};${font ? ` --font-body--family: ${font}; --font-heading--family: ${font};` : ""} }
+    <style>:root { --color-foreground: #333333; --color-background: #ffffff; --valor-border-default: rgb(229, 229, 229); --page-width: 1200px; --page-margin: 40px; font-size: ${scale * 100}%;${font ? ` --font-body--family: ${font}; --font-heading--family: ${font};` : ""} }
     body { font-family: var(--font-body--family, inherit); }
     ${criticalCss}${headerCss} body { margin: 0; }</style>
     <style>#shopify-section-header { ${style} }</style></head><body>
@@ -217,14 +217,14 @@ test("the header keeps its 1px bottom border by default", async (t) => {
 });
 
 test("border thickness 0 removes the header line", async (t) => {
-  const r = await layout(t, 1280, { style: "--header-border-width: 0px;" });
+  const r = await layout(t, 1280, { style: "--valor-header-border-width: 0px;" });
   assert.equal(r.border.width, "0px");
 });
 
 test("border thickness and colour can be set", async (t) => {
-  const r = await layout(t, 390, { style: "--header-border-width: 3px; --header-border-color: #ff0000;" });
+  const r = await layout(t, 390, { style: "--valor-header-border-width: 3px; --valor-header-border-color: #ff0000;" });
   assert.equal(r.border.width, "3px");
-  assert.equal(r.border.color, "rgb(255, 0, 0)");
+  assert.equal(r.divider.color, "rgb(255, 0, 0)");
 });
 
 // --- Review fixes ------------------------------------------------------------
@@ -232,22 +232,22 @@ test("border thickness and colour can be set", async (t) => {
 test("pinned transparent header: the scrolled divider follows the border settings", async (t) => {
   const thick = await layout(t, 1280, {
     pinned: "solid",
-    style: "--header-border-width: 3px; --header-border-color: #ff0000;",
+    style: "--valor-header-border-width: 3px; --valor-header-border-color: #ff0000;",
   });
   assert.equal(thick.divider.height, "3px");
   assert.equal(thick.divider.color, "rgb(255, 0, 0)");
   assert.equal(thick.divider.opacity, "1");
-  const none = await layout(t, 1280, { pinned: "solid", style: "--header-border-width: 0px;" });
+  const none = await layout(t, 1280, { pinned: "solid", style: "--valor-header-border-width: 0px;" });
   assert.equal(none.divider.height, "0px", "thickness 0 removes the scrolled divider too");
 });
 
 test("pinned transparent header: default divider unchanged, and no line over the banner", async (t) => {
-  const solid = await layout(t, 1280, { pinned: "solid", style: "--header-border-width: 1px;" });
+  const solid = await layout(t, 1280, { pinned: "solid", style: "--valor-header-border-width: 1px;" });
   assert.equal(solid.divider.height, "1px");
   assert.equal(solid.divider.opacity, "1");
   const top = await layout(t, 1280, {
     pinned: "top",
-    style: "--header-border-width: 3px; --header-border-color: #ff0000;",
+    style: "--valor-header-border-width: 3px; --valor-header-border-color: #ff0000;",
   });
   assert.equal(top.divider.opacity, "0", "the transparent top state stays clean");
   assert.equal(top.border.width, "0px");

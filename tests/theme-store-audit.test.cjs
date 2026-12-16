@@ -581,7 +581,7 @@ test("the comment count has a singular and a plural form", () => {
 
 const cardStyles = read("assets", "product-card.css");
 const cardPage = (title) => `<!doctype html><html><head><meta charset="utf-8">
-  <style>:root { --font-heading-scale: 1; } body { margin: 0; font: 16px/1.5 sans-serif; }</style>
+  <style>body { margin: 0; font: 16px/1.5 sans-serif; }</style>
   <style>${cardStyles}</style></head><body>
   <div style="width: 160px"><h3 class="valor-card__title"><a class="valor-card__title-link" href="/products/tee">${title}</a></h3></div>
   </body></html>`;

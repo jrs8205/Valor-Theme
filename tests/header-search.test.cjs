@@ -97,7 +97,7 @@ function markup({ predictive = true, open = true, titles = TITLES, dir = "ltr", 
       </valor-predictive-search>`
     : `<form action="/search" method="get" role="search" class="valor-search-modal__form">${field}</form>`;
   return `<!doctype html><html dir="${dir}"><head><meta charset="utf-8">
-    <style>:root { --color-foreground: #333333; --color-background: #ffffff; --valor-border-default: rgb(229, 229, 229); --valor-border-strong: rgb(51, 51, 51); --page-width: 1200px; --page-margin: 40px; --font-body-scale: ${scale}; }
+    <style>:root { --color-foreground: #333333; --color-background: #ffffff; --valor-border-default: rgb(229, 229, 229); --valor-border-strong: rgb(51, 51, 51); --page-width: 1200px; --page-margin: 40px; font-size: ${scale * 100}%; }
     ${criticalCss}${headerCss}${predictiveCss} body { margin: 0;${lineHeight ? ` line-height: ${lineHeight};` : ""} }</style></head><body>
     <div id="shopify-section-header" class="shopify-section valor-section-header">
       <header class="color-scheme-1 valor-header valor-header--logo-center">

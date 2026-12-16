@@ -8,15 +8,15 @@ const playwright = require("playwright");
 const engine = playwright[process.env.VALOR_BROWSER || "chromium"];
 
 // The country and language picker (snippets/locale-picker.liquid,
-// assets/locale-picker.js) with the header's real stylesheet. The markup
+// assets/locale-picker.js) with the picker's real stylesheet. The markup
 // mirrors the snippet. Where the list opens (upward, as a sheet on phones) is
 // in footer-bar.test.cjs and footer.test.cjs.
 const root = path.resolve(__dirname, "..");
 const read = (...p) => fs.readFileSync(path.join(root, ...p), "utf8");
-const headerCss = read("sections", "header.liquid").match(
+const pickerCss = read("snippets", "locale-picker.liquid").match(
   /{%-?\s*stylesheet\s*-?%}([\s\S]*?){%-?\s*endstylesheet\s*-?%}/,
 )[1];
-const css = read("assets", "critical.css") + headerCss;
+const css = read("assets", "critical.css") + pickerCss;
 
 let browser;
 before(async () => {

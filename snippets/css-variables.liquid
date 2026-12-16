@@ -92,35 +92,14 @@
     --font-heading--weight: {{ heading_font.weight }};
     --font-heading--weight-bold: {{ heading_font_bold.weight }};
 
-    /* Type scales.
-       Body scale is applied to the root font size (html element) in
-       critical.css, so changing body_scale rescales every rem-based
-       size in the theme together — fonts, paddings, line-heights.
-       Heading scale is *relative to body_scale*:
-       this prevents body_scale from unintentionally changing heading
-       sizes, while heading_scale controls headings independently.
-       Example: body 130, heading 100 → headings keep their intended 100% scale,
-                body 100, heading 150 → headings are 50% larger than body. */
-    --font-body-scale: {{ settings.body_scale | divided_by: 100.0 }};
-    --font-heading-scale: {{ settings.heading_scale | times: 1.0 | divided_by: settings.body_scale }};
-
-    /* Centralised typography scale.
-       Heading sizes are calc()-multiplied by --font-heading-scale so the
-       Theme Editor's "Font size scale" setting still works. The clamp()
-       values use modern fluid typography: a hard floor on small viewports,
-       a smooth interpolation across the middle, and a hard ceiling on
-       wide screens — set with `clamp(min, base + slope*vw, max)`.
-
-       Body sizes are plain rem values. Because critical.css scales
-       <html> font-size by --font-body-scale, every rem here is already
-       multiplied by the body scale — no double-scaling needed. */
-    --font-size-heading-xs:      calc(var(--font-heading-scale, 1) * clamp(0.875rem, 0.84rem + 0.18vw, 1rem));
-    --font-size-heading-sm:      calc(var(--font-heading-scale, 1) * clamp(1rem,     0.96rem + 0.22vw, 1.125rem));
-    --font-size-heading-md:      calc(var(--font-heading-scale, 1) * clamp(1.125rem, 1.02rem + 0.55vw, 1.5rem));
-    --font-size-heading-lg:      calc(var(--font-heading-scale, 1) * clamp(1.5rem,   1.36rem + 0.75vw, 2rem));
-    --font-size-heading-xl:      calc(var(--font-heading-scale, 1) * clamp(2rem,     1.78rem + 1.10vw, 2.75rem));
-    --font-size-heading-2xl:     calc(var(--font-heading-scale, 1) * clamp(2.5rem,   2.15rem + 1.75vw, 3.75rem));
-    --font-size-heading-display: calc(var(--font-heading-scale, 1) * clamp(3rem,     2.40rem + 3.00vw, 5rem));
+    /* Shared sizes for rich text and sections with preset sizes. */
+    --font-size-heading-xs:      clamp(0.875rem, 0.84rem + 0.18vw, 1rem);
+    --font-size-heading-sm:      clamp(1rem,     0.96rem + 0.22vw, 1.125rem);
+    --font-size-heading-md:      clamp(1.125rem, 1.02rem + 0.55vw, 1.5rem);
+    --font-size-heading-lg:      clamp(1.5rem,   1.36rem + 0.75vw, 2rem);
+    --font-size-heading-xl:      clamp(2rem,     1.78rem + 1.10vw, 2.75rem);
+    --font-size-heading-2xl:     clamp(2.5rem,   2.15rem + 1.75vw, 3.75rem);
+    --font-size-heading-display: clamp(3rem,     2.40rem + 3.00vw, 5rem);
 
     --font-size-body-2xs:  0.75rem;
     --font-size-body-xs:   0.8125rem;

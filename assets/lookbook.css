@@ -259,7 +259,7 @@
   color: inherit;
   font-family: var(--font-heading--family);
   font-style: var(--font-heading--style);
-  font-size: calc(var(--font-heading-scale, 1) * 0.9375rem);
+  font-size: 0.9375rem;
   font-weight: var(--font-heading--weight);
   line-height: 1.4;
   text-decoration: none;

@@ -8,7 +8,7 @@
     <button
       type="button"
       class="valor-back-to-top valor-back-to-top--desktop-{{ settings.back_to_top_position_desktop }} valor-back-to-top--mobile-{{ settings.back_to_top_position_mobile }}"
-      aria-label="{{ 'accessibility.back_to_top' | t | default: 'Back to top' }}"
+      style="{% render 'text-size', name: 'back-to-top', mobile: settings.back_to_top_px_mobile %}"
       hidden
     >
     <svg
@@ -24,7 +24,9 @@
       <line x1="12" y1="19" x2="12" y2="5"></line>
       <polyline points="5 12 12 5 19 12"></polyline>
     </svg>
-    <span class="valor-back-to-top__label">{{ 'accessibility.back_to_top_short' | t | default: 'Top' }}</span>
+    {%- assign short_label = 'accessibility.back_to_top_short' | t -%}
+    <span class="valor-back-to-top__label">{{ settings.back_to_top_text | default: short_label | escape }}</span>
+    <span class="valor-back-to-top__action">{{ 'accessibility.back_to_top' | t | escape }}</span>
     </button>
   </valor-back-to-top>
 {%- endif -%}

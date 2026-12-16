@@ -2,7 +2,7 @@
   {
     "name": "theme_info",
     "theme_name": "Valor",
-    "theme_version": "2.4.0",
+    "theme_version": "3.0.0",
     "theme_author": "Valor",
     "theme_documentation_url": "https://valortheme.com/docs",
     "theme_support_url": "https://valortheme.com/feedback"
@@ -12,7 +12,7 @@
     "settings": [
       {
         "type": "header",
-        "content": "Valor 2.4.0"
+        "content": "Valor 3.0.0"
       },
       {
         "type": "paragraph",
@@ -24,7 +24,7 @@
       },
       {
         "type": "paragraph",
-        "content": "[Tell us on the feedback board](https://valortheme.com/feedback/new?v=2.4.0). No account needed, and others can add to it and vote."
+        "content": "[Tell us on the feedback board](https://valortheme.com/feedback/new?v=3.0.0). No account needed, and others can add to it and vote."
       },
       {
         "type": "header",
@@ -58,17 +58,6 @@
         "label": "Font"
       },
       {
-        "type": "range",
-        "id": "heading_scale",
-        "label": "Font size scale",
-        "info": "How much larger headings are than body text. 100% means same as body, 150% means 50% larger.",
-        "min": 75,
-        "max": 150,
-        "step": 5,
-        "unit": "%",
-        "default": 100
-      },
-      {
         "type": "header",
         "content": "Body"
       },
@@ -77,17 +66,6 @@
         "id": "type_body_font",
         "default": "work_sans_n4",
         "label": "Font"
-      },
-      {
-        "type": "range",
-        "id": "body_scale",
-        "label": "Font size scale",
-        "info": "Scales all text in the theme. Headings keep their relative size set above.",
-        "min": 85,
-        "max": 130,
-        "step": 5,
-        "unit": "%",
-        "default": 100
       }
     ]
   },
@@ -590,6 +568,24 @@
         ],
         "default": "right",
         "info": "Center renders a pill-shaped button instead of a circle."
+      },
+      {
+        "type": "text",
+        "id": "back_to_top_text",
+        "label": "Back to top label",
+        "info": "Leave empty to use the translated theme text.",
+        "visible_if": "{{ settings.enable_back_to_top and settings.back_to_top_position_mobile == 'center' }}"
+      },
+      {
+        "type": "range",
+        "id": "back_to_top_px_mobile",
+        "min": 8,
+        "max": 108,
+        "step": 1,
+        "unit": "px",
+        "label": "t:labels.back_to_top_px_mobile",
+        "default": 13,
+        "visible_if": "{{ settings.enable_back_to_top and settings.back_to_top_position_mobile == 'center' }}"
       }
     ]
   },
