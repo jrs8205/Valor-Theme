@@ -34,6 +34,16 @@ const picker = (root, closed) => ({
   selector_list: [14, root + " :is(.valor-localization__link, .valor-localization__filter-input)"],
 });
 const inventory = {
+  "collection-list": {
+    heading: [32, ".valor-collection-heading__title", 25],
+    view_all: [15, ".valor-collection-heading__action > span:first-child"],
+    card_title: [24, ".valor-collection-list-card__title", 18],
+    shop_now: [14, ".valor-collection-list-card__cta > span:first-child"],
+  },
+  "featured-collection": {
+    heading: [32, ".valor-collection-heading__title", 25],
+    view_all: [15, ".valor-collection-heading__action > span:first-child"],
+  },
   "announcement-bar": { text: [14, ".valor-announcement-bar__text"] },
   header: {
     logo: [28, ".valor-header__logo-text", 24],
@@ -175,10 +185,12 @@ test("every font-size in finished components is bound or explicitly accounted fo
   const files = [
     ...sections.map((n) => "sections/" + n + ".liquid"),
     "snippets/locale-picker.liquid",
+    "snippets/collection-heading.liquid",
     "snippets/header-menu-promo.liquid",
     "snippets/back-to-top.liquid",
     "assets/back-to-top.css",
     "assets/footer-bar.css",
+    "assets/featured-collection.css",
   ];
   const exceptions = [];
   for (const file of files) {
@@ -194,6 +206,7 @@ test("every font-size in finished components is bound or explicitly accounted fo
     exceptions.sort(),
     [
       [".valor-cart-count", "0.6875rem"],
+      [".valor-featured-collection__view-all", "0.9375rem"], // Cart recommendations still own this link.
       [".valor-search-modal__input", "1.125rem"],
       [".valor-localization__currency", "calc(13em / 14)"],
       [".valor-footer__newsletter-message", "max(0.5rem, calc(13em / 15))"],

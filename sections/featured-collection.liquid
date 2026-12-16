@@ -6,31 +6,14 @@
   assign columns_desktop = section.settings.columns_desktop
   assign columns_mobile = section.settings.columns_mobile
   assign collection = collections[section.settings.collection]
+  assign view_all_label = 'sections.featured_collection.view_all' | t
 -%}
 <section
   class="color-{{ section.settings.color_scheme }} valor-featured-collection{% if section.settings.swipe_on_mobile %} valor-featured-collection--mobile-full-bleed{% endif %}{% if section.settings.full_width %} valor-featured-collection--full-width{% endif %}"
   style="--valor-section-padding-top: {{ section.settings.padding_top }}px; --valor-section-padding-bottom: {{ section.settings.padding_bottom }}px; --valor-grid-gap: {{ section.settings.column_gap }}px; --valor-grid-gap-mobile: {{ section.settings.column_gap_mobile }}px; --valor-mobile-card-width: {{ section.settings.mobile_card_width }}%;{% render 'button-colors', background: section.settings.button_background_color, text: section.settings.button_text_color, border: section.settings.button_border_color %}"
 >
   <div class="valor-featured-collection__inner{% if section.settings.full_width %} valor-featured-collection__inner--full-width{% endif %}">
-    {%- if section.settings.title != blank or section.settings.show_view_all -%}
-      <header class="valor-featured-collection__header valor-featured-collection__header--align-{{ section.settings.heading_alignment }}">
-        {%- if section.settings.title != blank -%}
-          <h2 class="valor-featured-collection__title valor-heading valor-heading--{{ section.settings.heading_size }}">
-            {{ section.settings.title }}
-          </h2>
-        {%- endif -%}
-
-        {%- if section.settings.show_view_all and collection != blank -%}
-          <a
-            href="{{ collection.url }}"
-            class="valor-featured-collection__view-all valor-featured-collection__view-all--desktop"
-          >
-            {{ 'sections.featured_collection.view_all' | t | default: 'View all' }}
-            <span aria-hidden="true">→</span>
-          </a>
-        {%- endif -%}
-      </header>
-    {%- endif -%}
+    {%- render 'collection-heading', options: section.settings, url: collection.url, label: view_all_label -%}
 
     <div
       class="valor-featured-collection__grid valor-featured-collection__grid--cols-{{ columns_desktop }} valor-featured-collection__grid--mobile-{{ columns_mobile }}{% if section.settings.swipe_on_mobile %} valor-featured-collection__grid--swipe-mobile{% endif %}"
@@ -68,13 +51,12 @@
       {%- endif -%}
     </div>
 
-    {%- if section.settings.show_view_all and collection != blank -%}
-      <div class="valor-featured-collection__view-all-mobile">
-        <a href="{{ collection.url }}" class="valor-button valor-button--{{ section.settings.view_all_style }}">
-          {{ 'sections.featured_collection.view_all' | t | default: 'View all' }}
-        </a>
-      </div>
-    {%- endif -%}
+    {%- render 'collection-heading',
+      options: section.settings,
+      url: collection.url,
+      label: view_all_label,
+      mobile: true
+    -%}
   </div>
 </section>
 
@@ -85,6 +67,10 @@
   "class": "valor-section-featured-collection",
   "settings": [
     {
+      "type": "header",
+      "content": "t:general.colors"
+    },
+    {
       "type": "color_scheme",
       "id": "color_scheme",
       "label": "t:labels.color_scheme",
@@ -94,17 +80,24 @@
       "type": "color",
       "id": "button_background_color",
       "label": "t:labels.button_background",
-      "info": "t:labels.button_colors_info"
+      "info": "t:labels.button_colors_info",
+      "visible_if": "{{ section.settings.show_view_all or settings.show_quick_add }}"
     },
     {
       "type": "color",
       "id": "button_text_color",
-      "label": "t:labels.button_text"
+      "label": "t:labels.button_text",
+      "visible_if": "{{ section.settings.show_view_all or settings.show_quick_add }}"
     },
     {
       "type": "color",
       "id": "button_border_color",
-      "label": "t:labels.button_border"
+      "label": "t:labels.button_border",
+      "visible_if": "{{ section.settings.show_view_all or settings.show_quick_add }}"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.heading"
     },
     {
       "type": "inline_richtext",
@@ -113,24 +106,26 @@
       "default": "Featured products"
     },
     {
-      "type": "select",
-      "id": "heading_size",
-      "label": "Heading size",
-      "options": [
-        {
-          "value": "small",
-          "label": "Small"
-        },
-        {
-          "value": "medium",
-          "label": "Medium"
-        },
-        {
-          "value": "large",
-          "label": "Large"
-        }
-      ],
-      "default": "medium"
+      "type": "range",
+      "id": "heading_px",
+      "label": "t:labels.heading_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 32,
+      "visible_if": "{{ section.settings.title != blank }}"
+    },
+    {
+      "type": "range",
+      "id": "heading_px_mobile",
+      "label": "t:labels.heading_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 25,
+      "visible_if": "{{ section.settings.title != blank }}"
     },
     {
       "type": "select",
@@ -153,6 +148,10 @@
       "default": "left"
     },
     {
+      "type": "header",
+      "content": "t:general.collection"
+    },
+    {
       "type": "collection",
       "id": "collection",
       "label": "Collection"
@@ -167,15 +166,48 @@
       "default": 8
     },
     {
+      "type": "header",
+      "content": "t:labels.view_all"
+    },
+    {
       "type": "checkbox",
       "id": "show_view_all",
       "label": "Show \"View all\" link",
       "default": true
     },
     {
+      "type": "text",
+      "id": "view_all_text",
+      "label": "t:labels.view_all_text",
+      "info": "t:labels.translated_text_info",
+      "visible_if": "{{ section.settings.show_view_all }}"
+    },
+    {
+      "type": "range",
+      "id": "view_all_px",
+      "label": "t:labels.view_all_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 15,
+      "visible_if": "{{ section.settings.show_view_all }}"
+    },
+    {
+      "type": "range",
+      "id": "view_all_px_mobile",
+      "label": "t:labels.view_all_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 15,
+      "visible_if": "{{ section.settings.show_view_all }}"
+    },
+    {
       "type": "select",
       "id": "view_all_style",
-      "label": "\"View all\" button style (mobile)",
+      "label": "t:labels.view_all_style",
       "options": [
         {
           "value": "primary",
@@ -190,13 +222,40 @@
           "label": "Text link"
         }
       ],
-      "default": "secondary"
+      "default": "secondary",
+      "visible_if": "{{ section.settings.show_view_all }}"
     },
     {
       "type": "checkbox",
-      "id": "full_width",
-      "label": "Full width",
-      "default": false
+      "id": "show_view_all_arrow",
+      "label": "t:labels.show_arrow",
+      "default": false,
+      "visible_if": "{{ section.settings.show_view_all }}"
+    },
+    {
+      "type": "select",
+      "id": "view_all_alignment",
+      "label": "t:labels.view_all_alignment",
+      "options": [
+        {
+          "value": "layout",
+          "label": "t:labels.follow_layout"
+        },
+        {
+          "value": "left",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        },
+        {
+          "value": "right",
+          "label": "t:options.alignment.right"
+        }
+      ],
+      "default": "layout",
+      "visible_if": "{{ section.settings.show_view_all }}"
     },
     {
       "type": "header",
@@ -240,7 +299,13 @@
     },
     {
       "type": "header",
-      "content": "Layout"
+      "content": "t:general.layout"
+    },
+    {
+      "type": "checkbox",
+      "id": "full_width",
+      "label": "Full width",
+      "default": false
     },
     {
       "type": "range",
@@ -282,7 +347,8 @@
       "max": 90,
       "step": 5,
       "unit": "%",
-      "default": 70
+      "default": 70,
+      "visible_if": "{{ section.settings.swipe_on_mobile }}"
     },
     {
       "type": "range",

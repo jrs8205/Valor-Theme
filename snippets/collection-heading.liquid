@@ -1,0 +1,125 @@
+{%- comment -%}
+  Render above the grid, then with mobile: true below it. Only one action
+  takes space or enters the tab order. The mobile heading stays above.
+{%- endcomment -%}
+{%- liquid
+  assign heading = options.title
+  if mobile
+    assign heading = ''
+  endif
+  assign heading_align = options.heading_alignment | default: 'left'
+  assign action_align = options.view_all_alignment | default: 'layout'
+  if action_align == 'layout'
+    assign action_align = heading_align
+    if mobile
+      assign action_align = 'center'
+    elsif heading != blank and heading_align == 'left'
+      assign action_align = 'right'
+    endif
+  endif
+  assign show_action = false
+  if options.show_view_all and url != blank
+    assign show_action = true
+  endif
+-%}
+{%- if heading != blank or show_action -%}
+  <div class="valor-collection-heading{% if mobile %} valor-collection-heading--mobile{% elsif heading == blank %} valor-collection-heading--action-only{% elsif heading_align == 'left' and action_align == 'right' %} valor-collection-heading--row{% endif %}">
+    {%- if heading != blank -%}
+      <h2
+        class="valor-heading valor-collection-heading__title valor-collection-heading__align-{{ heading_align }}"
+        style="{% render 'text-size', name: 'collection-heading', desktop: options.heading_px, mobile: options.heading_px_mobile %}"
+      >
+        {{- heading -}}
+      </h2>
+    {%- endif -%}
+    {%- if show_action -%}
+      <a
+        href="{{ url | escape }}"
+        class="valor-button valor-button--{{ options.view_all_style }} valor-collection-heading__action valor-collection-heading__align-{{ action_align }}"
+        style="{% render 'text-size', name: 'collection-view-all', desktop: options.view_all_px, mobile: options.view_all_px_mobile %}"
+      >
+        <span>{{ options.view_all_text | strip | default: label | escape }}</span>
+        {%- if options.show_view_all_arrow -%}
+          <span class="valor-icon-flip-rtl" aria-hidden="true">→</span>
+        {%- endif -%}
+      </a>
+    {%- endif -%}
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .valor-collection-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem 1rem;
+    margin-bottom: 1.75rem;
+    overflow-wrap: anywhere;
+  }
+  .valor-collection-heading--mobile {
+    margin: 2rem 0 0;
+  }
+  .valor-collection-heading__align-left {
+    align-self: flex-start;
+    text-align: start;
+  }
+  .valor-collection-heading__align-center {
+    align-self: center;
+    text-align: center;
+  }
+  .valor-collection-heading__align-right {
+    align-self: flex-end;
+    text-align: end;
+  }
+  .valor-collection-heading__title {
+    max-width: 100%;
+    font-size: var(--valor-collection-heading-size-mobile, 1.5625rem);
+  }
+  .valor-collection-heading .valor-collection-heading__action {
+    max-width: 100%;
+    gap: 0.25em;
+    font-size: var(--valor-collection-view-all-size-mobile, 0.9375rem);
+  }
+  /* At the narrowest widths keep room for a wide letter beside the arrow. */
+  .valor-collection-heading__action:not(.valor-button--link):has(.valor-icon-flip-rtl) {
+    padding-inline: clamp(0.25rem, 50% - 1.15em, 1.75rem);
+  }
+  .valor-collection-heading__action > span:first-child {
+    min-width: 0;
+  }
+  .valor-collection-heading__action .valor-icon-flip-rtl {
+    flex: none;
+  }
+  .valor-collection-heading .valor-button--link {
+    text-decoration-thickness: 0.1em;
+    text-underline-offset: 0.25em;
+  }
+  .valor-collection-heading .valor-button--link:hover {
+    text-decoration-thickness: calc(2.5em / 15);
+  }
+  @media not all and (min-width: 750px) {
+    .valor-collection-heading--action-only,
+    .valor-collection-heading:not(.valor-collection-heading--mobile) .valor-collection-heading__action {
+      display: none;
+    }
+  }
+  @media (min-width: 750px) {
+    .valor-collection-heading--mobile {
+      display: none;
+    }
+    .valor-collection-heading__title {
+      font-size: var(--valor-collection-heading-size, 2rem);
+    }
+    .valor-collection-heading .valor-collection-heading__action {
+      font-size: var(--valor-collection-view-all-size, 0.9375rem);
+    }
+    .valor-collection-heading--row {
+      flex-flow: row wrap;
+    }
+    .valor-collection-heading--row > * {
+      align-self: center;
+    }
+    .valor-collection-heading--row .valor-collection-heading__action {
+      margin-inline-start: auto;
+    }
+  }
+{% endstylesheet %}

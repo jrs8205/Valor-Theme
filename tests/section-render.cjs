@@ -5,7 +5,15 @@ const fs = require("node:fs");
 const { Liquid } = require("liquidjs");
 const { read, stylesheetOf, schemaOf } = require("./footer-fixture.cjs");
 
-const sections = ["announcement-bar", "header", "footer", "footer-bar", "separator"];
+const sections = [
+  "announcement-bar",
+  "header",
+  "footer",
+  "footer-bar",
+  "separator",
+  "collection-list",
+  "featured-collection",
+];
 const schemas = Object.fromEntries(sections.map((name) => [name, schemaOf("sections/" + name + ".liquid")]));
 const groups = JSON.parse(read("config/settings_schema.json"));
 const themeSettings = groups.flatMap((group) => group.settings || []);
@@ -28,9 +36,67 @@ const menu = {
   links: [link("Home", "#home"), link("Boots", "#boots", children), link("Shoes", "#shoes", children)],
 };
 
+// Keep layout comparisons offline, with a different image on each card.
+function sampleImage(i) {
+  const background = ["#6e7465", "#9e7052", "#495d69", "#826667"][i % 4];
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="750">
+    <rect width="600" height="750" fill="${background}"/>
+    <path d="M75 210L230 120Q300 220 370 120L525 210L460 340L410 310V590H190V310L140 340Z" fill="#ffffff50"/>
+  </svg>`;
+  return { src: "data:image/svg+xml;base64," + Buffer.from(svg).toString("base64"), width: 600, height: 750, alt: "" };
+}
+const products = [
+  "Merino wool coat",
+  "Cotton scarf",
+  "Everyday crew socks",
+  "Leather gloves",
+  "Rib knit sweater",
+  "Canvas tote",
+  "Wool beanie",
+  "Classic winter boots",
+].map((title, i) => {
+  const values = ["64 73 80", "169 111 75", "96 113 88"].map((rgb, j) => ({
+    name: ["Slate", "Rust", "Moss"][j],
+    swatch: { color: { rgb } },
+  }));
+  const prices = { price: 2900 + i * 1000, compare_at_price: i % 2 ? 0 : 9900 };
+  const variants = values.map((value, j) => ({
+    id: i * 10 + j,
+    option1: value.name,
+    options: [value],
+    available: true,
+    ...prices,
+  }));
+  const image = sampleImage(i);
+  return {
+    title,
+    url: "/products/" + i,
+    vendor: "North Coast",
+    available: true,
+    ...prices,
+    featured_media: { ...image, preview_image: image },
+    variants,
+    selected_or_first_available_variant: variants[0],
+    options_with_values: [{ name: "Color", values }],
+  };
+});
+const collections = { all: { url: "/collections/all", products } };
+function collectionBlocks(count) {
+  return ["New arrivals", "Everyday essentials", "Cold weather accessories", "Knitwear", "Last chance"]
+    .slice(0, count)
+    .map((title, i) => ({
+      type: "collection",
+      id: "c" + i,
+      settings: { collection: { title, url: "/collections/" + i, featured_image: sampleImage(i) } },
+    }));
+}
+
 function source(s) {
   return (
     s
+      .replace(/{%-?\s*doc\s*-?%}[\s\S]*?{%-?\s*enddoc\s*-?%}/g, "")
+      // LiquidJS treats a backslash in swatch-custom-background as an escape.
+      .replaceAll("remove: '\\'", "remove: '\\\\'")
       .replace(/{% schema %}[\s\S]*?{% endschema %}/g, "")
       .replace(/{% stylesheet %}[\s\S]*?{% endstylesheet %}/g, "")
       .replace(/{%-?\s*form [^%]+%}/g, (tag) =>
@@ -54,7 +120,7 @@ const globals = {
     policies: [{ title: "Policy", url: "#policy" }],
     features: {},
   },
-  routes: { root_url: "#root", account_url: "#account", cart_url: "#cart" },
+  routes: { root_url: "#root", account_url: "#account", cart_url: "#cart", collections_url: "/collections" },
   localization: {
     available_countries: countries,
     available_languages: languages,
@@ -94,7 +160,9 @@ for (const name of ["stylesheet_tag", "font_face", "font_modify"]) liquid.regist
 liquid.registerFilter("inline_asset_content", (name) => read("assets", name));
 liquid.registerFilter("link_to", (x) => '<a href="#">' + x + "</a>");
 liquid.registerFilter("payment_type_svg_tag", () => '<svg width="38" height="24" aria-hidden="true"></svg>');
-liquid.registerFilter("money", () => "EUR 5");
+liquid.registerFilter("money", (price) => "EUR " + price / 100);
+liquid.registerFilter("image_url", (image) => image?.src ?? image);
+liquid.registerFilter("placeholder_svg_tag", (_, cls) => '<svg class="' + cls + '" aria-hidden="true"></svg>');
 liquid.registerFilter("t", (key, ...args) => {
   const text = globals.translations[key] ?? key.split(".").reduce((n, k) => n?.[k], locales) ?? key;
   return String(text).replace(/\{\{\s*title\s*\}\}/g, () => Object.fromEntries(args.filter(Array.isArray)).title);
@@ -139,6 +207,12 @@ function model(name) {
   };
   if (name === "buttons") return { settings: { ...settings }, blocks: [] };
   const schema = schemas[name];
+  if (name === "collection-list") {
+    return { id: name, settings: { ...defaults(schema.settings), show_view_all: true }, blocks: collectionBlocks(3) };
+  }
+  if (name === "featured-collection") {
+    return { id: name, settings: { ...defaults(schema.settings), collection: "all" }, blocks: [] };
+  }
   const options =
     name === "header" ? { menu, show_menu_view_all: true } : name === "footer" ? { social_heading: "Social" } : {};
   return {
@@ -167,7 +241,7 @@ function ordinaryHeader(count, logoPosition) {
 }
 
 function markup(name, section = model(name), extra = {}) {
-  Object.assign(globals, { settings, translations: {}, customer: null }, extra);
+  Object.assign(globals, { settings, translations: {}, customer: null, collections }, extra);
   if (name === "buttons") {
     globals.settings = section.settings;
     return render("snippets/back-to-top.liquid");
@@ -188,7 +262,10 @@ const css = [
   read("assets/back-to-top.css"),
   ...sections.map((name) => stylesheetOf("sections/" + name + ".liquid")),
   stylesheetOf("snippets/locale-picker.liquid"),
+  stylesheetOf("snippets/collection-heading.liquid"),
   read("assets/footer-bar.css"),
+  read("assets/product-card.css"),
+  read("assets/featured-collection.css"),
 ].join("\n");
 async function screen(page, width, body = "", style = "") {
   Object.assign(globals, { settings, translations: {} });
@@ -205,4 +282,16 @@ async function screen(page, width, body = "", style = "") {
       "</body></html>",
   );
 }
-module.exports = { schemas, themeSettings, groups, model, ordinaryHeader, markup, screen, sections, css };
+module.exports = {
+  schemas,
+  themeSettings,
+  groups,
+  model,
+  ordinaryHeader,
+  markup,
+  screen,
+  sections,
+  css,
+  settings,
+  collectionBlocks,
+};

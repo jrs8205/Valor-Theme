@@ -45,7 +45,8 @@
       "type": "featured-collection",
       "settings": {
         "title": "Featured products",
-        "heading_size": "medium",
+        "heading_px": 32,
+        "heading_px_mobile": 25,
         "collection": "all",
         "products_to_show": 8,
         "show_view_all": true,
@@ -71,7 +72,8 @@
       "block_order": ["collection_1", "collection_2", "collection_3"],
       "settings": {
         "title": "Shop by category",
-        "heading_size": "medium",
+        "heading_px": 32,
+        "heading_px_mobile": 25,
         "show_view_all": false,
         "image_ratio": "portrait",
         "columns_desktop": 3,
