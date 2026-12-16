@@ -1,9 +1,9 @@
 {%- comment -%}
-  Banner uses numbered fields for both buttons. Slide uses an unsuffixed
+  Banner and Video use numbered fields for both buttons. Slide uses an unsuffixed
   first action. Keep the two size bindings independent of visible order.
 {%- endcomment -%}
 {%- liquid
-  if banner
+  if banner or video
     assign label = block.settings.button_label_1
     assign url = block.settings.button_link_1
     assign style = block.settings.button_style_1
@@ -29,8 +29,8 @@
 {%- endcapture -%}
 {%- if actions != blank -%}
   <div
-    class="valor-overlay-buttons {% if banner %}valor-hero__buttons{% else %}valor-slideshow__buttons{% endif %}"
-    {% if banner %}
+    class="valor-overlay-buttons {% if video %}valor-video__buttons{% elsif banner %}valor-hero__buttons{% else %}valor-slideshow__buttons{% endif %}"
+    {% if banner or video %}
       {{- block.shopify_attributes -}}
     {% endif %}
   >

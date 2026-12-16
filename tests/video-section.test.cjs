@@ -13,7 +13,7 @@ const css = (section.match(/{%\s*stylesheet\s*%}([\s\S]*?){%\s*endstylesheet\s*%
 
 let browser;
 before(async () => {
-  browser = await engine.launch({ headless: true });
+  browser = await engine.launch({ ignoreDefaultArgs: ["--hide-scrollbars"] });
 });
 after(async () => {
   await Promise.race([browser?.close(), new Promise((resolve) => setTimeout(resolve, 5000).unref())]);
@@ -469,20 +469,32 @@ test("a hosted video that ends naturally offers Play and can be replayed", async
   assert.equal((await look(page)).button, "Play video");
 });
 
-for (const action of ["finish", "open a layer", "press pause", "remove the section"]) {
-  test(`a replay seek can finish or be cancelled: ${action}`, async (t) => {
-    const page = await open(t, { kind: "hosted", cover: false });
-    await page.locator("video").evaluate((video, action) => {
+for (const action of [
+  "finish",
+  "open a layer",
+  "mouse",
+  "touch",
+  "keyboard",
+  "restart",
+  "remove the section",
+  "emptied",
+  "error",
+]) {
+  test(`a held replay seek offers Pause immediately and can finish or be cancelled: ${action}`, async (t) => {
+    const page = await open(t, { kind: "hosted", cover: false, touch: action === "touch" });
+    await page.locator("video").evaluate((video) => {
       let ended = true;
       let seeking = false;
       Object.defineProperties(video, {
         ended: { get: () => ended },
         seeking: { get: () => seeking },
-        currentTime: { set(value) {
-          if (value !== 0) throw new Error("Expected a seek to the beginning");
-          seeking = true;
-          ended = false;
-        } },
+        currentTime: {
+          set(value) {
+            if (value !== 0) throw new Error("Expected a seek to the beginning");
+            seeking = true;
+            ended = false;
+          },
+        },
       });
       video.play = async () => {
         window.__calls.push(seeking ? "play during seek" : "play");
@@ -490,22 +502,44 @@ for (const action of ["finish", "open a layer", "press pause", "remove the secti
         video.__playing = true;
         video.dispatchEvent(new Event("playing"));
       };
-      const host = video.closest("valor-video");
-      const toggle = host.querySelector("[data-video-toggle]");
-      toggle.click();
-      if (!seeking) throw new Error("Replay never sought to the beginning");
-      if (action === "open a layer") document.dispatchEvent(new CustomEvent("valor:overlay:open"));
-      if (action === "press pause") toggle.click();
-      if (action === "remove the section") host.remove();
-      seeking = false;
-      video.dispatchEvent(new Event("seeked"));
-    }, action);
-    const attempts = await page.evaluate(() => window.__calls.filter(call => call !== "pause"));
-    assert.deepEqual(attempts, action === "finish" ? ["play"] : []);
-    if (action !== "remove the section") {
+      window.finishSeek = () => {
+        seeking = false;
+        video.dispatchEvent(new Event("seeked"));
+      };
+    });
+    const toggle = page.locator("[data-video-toggle]");
+    const press = () =>
+      action === "touch" ? toggle.tap() : action === "keyboard" ? toggle.press("Enter") : toggle.click();
+    async function check(pause) {
       const state = await look(page);
-      assert.deepEqual([state.playing, state.button], action === "finish" ? [true, "Pause video"] : [false, "Play video"]);
-      assert.equal(await page.locator(".valor-video__play-icon--pause").isVisible(), action === "finish");
+      assert.deepEqual([state.marked, state.button], pause ? ["true", "Pause video"] : [null, "Play video"]);
+      assert.equal(await buttonShown(page), true);
+      assert.equal(await toggle.locator(".valor-video__play-icon--pause").isVisible(), pause);
+      assert.equal(await toggle.locator(".valor-video__play-icon--play").isVisible(), !pause);
+    }
+    await press();
+    assert.equal(await page.locator("video").evaluate((video) => video.seeking), true);
+    await check(true);
+    // A queued pause from the previous end cannot change the pending action.
+    await page.locator("video").dispatchEvent("pause");
+    await check(true);
+    if (action === "open a layer") await layerOpens(page);
+    if (["emptied", "error"].includes(action)) await page.locator("video").dispatchEvent(action);
+    if (["mouse", "touch", "keyboard", "restart"].includes(action)) await press();
+    if (action === "remove the section") await page.locator("valor-video").evaluate((host) => host.remove());
+    else if (action !== "finish") await check(false);
+    if (action === "restart") {
+      await press();
+      await check(true);
+    }
+    const attempts = () => page.evaluate(() => window.__calls.filter((call) => call !== "pause"));
+    assert.deepEqual(await attempts(), []);
+    await page.evaluate(() => window.finishSeek());
+    const starts = action === "finish" || action === "restart";
+    assert.deepEqual(await attempts(), starts ? ["play"] : []);
+    if (action !== "remove the section") {
+      assert.equal((await look(page)).playing, starts);
+      await check(starts);
     }
   });
 }
@@ -567,3 +601,180 @@ test("native pause, play and ended events update the visible icon and accessible
     assert.equal(await page.locator(".valor-video__play-icon--pause").isVisible(), active);
   }
 });
+
+for (const input of ["mouse", "touch", "keyboard"]) {
+  test(
+    "a playing clip keeps its position and sound when copy changes rows by " + input,
+    { timeout: 15000 },
+    async (t) => {
+      const { model, markup, screen, sampleImage } = require("./section-render.cjs");
+      const page = await browser.newPage({ hasTouch: input === "touch", reducedMotion: "reduce" });
+      t.after(() => page.close());
+      page.setDefaultTimeout(4500);
+      const base = await clipPage(t);
+      const s = model("video");
+      Object.assign(s.settings, {
+        video: { src: base + "clip.mp4" },
+        cover_image: sampleImage(0),
+        desktop_content_position: "top-left",
+      });
+      s.blocks[0].settings.heading = "Winter layers";
+      s.blocks = [s.blocks[0], s.blocks[2]];
+      await screen(page, 1440, markup("video", s));
+      await page.addScriptTag({ content: script });
+      const press = (q) =>
+        input === "touch" ? page.tap(q) : input === "keyboard" ? page.press(q, "Enter") : page.click(q);
+      await page.locator("video").evaluate((el) => {
+        el.playbackRate = 0.25;
+        el.volume = 0.7;
+        window.player = el;
+        el.addEventListener(
+          "playing",
+          () => {
+            window.started = true;
+          },
+          { once: true },
+        );
+      });
+      await press("[data-video-play]");
+      await page.waitForFunction(() => window.started && window.player.currentTime > 0);
+      await page.evaluate(() => {
+        window.interruptions = [];
+        for (const type of ["pause", "play", "emptied", "seeking", "volumechange"])
+          window.player.addEventListener(type, () => window.interruptions.push(type));
+      });
+      let previous = 0;
+      for (const width of [1440, 390, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        const state = await page.evaluate(async () => {
+          await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+          const el = document.querySelector("video");
+          const below =
+            document.querySelector(".valor-video__content").getBoundingClientRect().top >=
+            el.getBoundingClientRect().bottom;
+          return {
+            below,
+            time: el.currentTime,
+            stable: el === window.player && !el.paused && !el.muted && Math.abs(el.volume - 0.7) < 0.01,
+            interruptions: window.interruptions,
+          };
+        });
+        assert.equal(state.below, width === 390, JSON.stringify(state));
+        assert.ok(state.stable && state.time >= previous, JSON.stringify(state));
+        assert.deepEqual(state.interruptions, []);
+        previous = state.time;
+      }
+      await press("[data-video-toggle]");
+      assert.equal(await page.locator("video").evaluate((el) => el.paused), true);
+      await press('a[href="#shop"]');
+      assert.equal(await page.evaluate(() => location.hash), "#shop");
+    },
+  );
+}
+
+test("a replay that resets immediately also offers Pause before the play promise settles", async (t) => {
+  const page = await open(t, { kind: "hosted", cover: false });
+  const button = page.locator("[data-video-toggle]");
+  await page.locator("video").evaluate((video) => {
+    let ended = true;
+    Object.defineProperties(video, {
+      ended: { get: () => ended },
+      currentTime: {
+        set(time) {
+          if (time !== 0) throw new Error("Expected a replay from zero");
+          ended = false;
+        },
+      },
+    });
+    video.play = () => new Promise((resolve) => (window.completePlay = resolve));
+    const label = document.querySelector("[data-video-toggle]").dataset;
+    label.labelPause = "Pause clip";
+    label.labelPlay = "Play clip";
+  });
+  await button.click();
+  assert.equal(await button.getAttribute("aria-label"), "Pause clip");
+  assert.ok(await button.locator(".valor-video__play-icon--pause").isVisible());
+  await button.click();
+  assert.equal(await button.getAttribute("aria-label"), "Play clip");
+  await page.evaluate(() => window.completePlay());
+  assert.equal((await look(page)).marked, null);
+  assert.ok(await button.locator(".valor-video__play-icon--play").isVisible());
+});
+
+for (const kind of ["youtube", "vimeo", "direct", "hosted"]) {
+  test("starting playback keeps copy and page in place with and without a cover: " + kind, async (t) => {
+    const { model, markup, screen, sampleImage } = require("./section-render.cjs");
+    const page = await browser.newPage({ reducedMotion: "reduce" });
+    page.setDefaultTimeout(4500);
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    t.after(async () => {
+      await page.close();
+      assert.deepEqual(errors, []);
+    });
+    const native = kind === "direct" || kind === "hosted";
+    const base = native ? await clipPage(t) : "about:blank";
+    if (native) {
+      await page.route(base, (route) => route.fulfill({ contentType: "text/html", body: "" }));
+    } else {
+      await page.route(/youtube\.com|vimeo\.com/, (route) =>
+        route.fulfill({
+          contentType: "text/html",
+          body: '<button style="position:fixed;inset:0" onclick="this.textContent=\'Pause\'">Play</button>',
+        }),
+      );
+    }
+    const sources = { youtube: "https://youtu.be/abcd", vimeo: "https://vimeo.com/1234", direct: base + "clip.mp4" };
+    const s = model("video");
+    Object.assign(s.settings, {
+      heading: "",
+      width: "large",
+      video: kind === "hosted" ? { src: base + "clip.mp4" } : "",
+      video_url: sources[kind] || "",
+    });
+    s.blocks = [s.blocks[0]];
+    Object.assign(s.blocks[0].settings, { heading: "Winter essentials", heading_px: 20, heading_px_mobile: 20 });
+
+    const positions = () =>
+      page.evaluate(async () => {
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        const rect = (q) => document.querySelector(q).getBoundingClientRect();
+        const frame = rect("valor-video");
+        const copy = rect(".valor-video__content-heading");
+        return {
+          top: copy.top - frame.top,
+          left: copy.left - frame.left,
+          below: copy.top >= frame.bottom,
+          following: rect("#after").top,
+        };
+      });
+
+    for (const width of [390, 1280]) {
+      for (const place of ["top-left", "middle-left", "bottom-left"]) {
+        for (const cover of [true, false]) {
+          s.settings.desktop_content_position = place;
+          s.settings.cover_image = cover ? sampleImage(0) : "";
+          await page.goto(base);
+          await screen(page, width, markup("video", s) + '<div id="after">After</div>');
+          await page.addScriptTag({ content: script });
+          const before = await positions();
+          if (cover) await page.locator("[data-video-play]").click();
+          else if (kind === "hosted") await page.locator("[data-video-toggle]").click();
+          else if (kind === "direct") await page.locator("video").click();
+          else {
+            const button = page.frameLocator("iframe").getByRole("button");
+            await button.click();
+            assert.equal(await button.textContent(), "Pause");
+          }
+          if (native) await page.waitForFunction(() => document.querySelector("video").currentTime > 0);
+          else if (cover) assert.match(await page.locator("iframe").getAttribute("src"), /autoplay=1/);
+
+          const after = await positions();
+          assert.deepEqual(after, before, JSON.stringify({ width, place, cover }));
+          if (width === 390 && place === "top-left") assert.equal(before.below, kind !== "hosted");
+          if (width === 1280) assert.equal(before.below, false);
+        }
+      }
+    }
+  });
+}

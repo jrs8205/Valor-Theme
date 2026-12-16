@@ -31,7 +31,11 @@ class ValorVideo extends HTMLElement {
     this._handleToggleClick = this.onToggleClick.bind(this);
     this._handleLayerOpen = this.onLayerOpen.bind(this);
     this._handleProviderMessage = this.onProviderMessage.bind(this);
-    this._syncNative = () => this.setPlaying(!this.native.paused && !this.native.ended);
+    this._syncNative = () => {
+      const playing = !this.native.paused && !this.native.ended;
+      if (playing && !this.native.seeking) this._pendingReplay = false;
+      this.setPlaying(this._pendingReplay || playing);
+    };
   }
 
   connectedCallback() {
@@ -140,6 +144,7 @@ class ValorVideo extends HTMLElement {
   cancelNativePlay() {
     this._playRequest?.abort();
     this._playRequest = null;
+    this._pendingReplay = false;
   }
 
   playNative() {
@@ -147,17 +152,22 @@ class ValorVideo extends HTMLElement {
     const native = this.native;
     const request = new AbortController();
     this._playRequest = request;
-    if (native.ended) {
-      native.currentTime = 0;
-      if (native.seeking) {
-        // WebKit can abort play() while the seek back to the start is pending.
-        const options = { once: true, signal: request.signal };
-        native.addEventListener("seeked", () => this.startNativePlayback(native, request), options);
-        const cancel = () => this.cancelNativePlay();
-        native.addEventListener("emptied", cancel, options);
-        native.addEventListener("error", cancel, options);
-        return;
-      }
+    // The next press already cancels this request, even if the seek ends
+    // immediately and the first play event is still on its way.
+    this._pendingReplay = native.ended || native.seeking;
+    if (this._pendingReplay) this.setPlaying(true);
+    if (native.ended) native.currentTime = 0;
+    if (native.seeking) {
+      // WebKit can abort play() during the seek, even on a quick restart.
+      const options = { once: true, signal: request.signal };
+      native.addEventListener("seeked", () => this.startNativePlayback(native, request), options);
+      const cancel = () => {
+        this.cancelNativePlay();
+        this.setPlaying(false);
+      };
+      native.addEventListener("emptied", cancel, options);
+      native.addEventListener("error", cancel, options);
+      return;
     }
     this.startNativePlayback(native, request);
   }
@@ -260,7 +270,7 @@ class ValorVideo extends HTMLElement {
     const native = this.querySelector("video");
     if (!native) return;
 
-    if ((native.ended && !native.seeking) || (native.paused && !this._playRequest)) {
+    if ((native.ended && !native.seeking && !this._pendingReplay) || (native.paused && !this._playRequest)) {
       // An ended player can still have a pending play promise in WebKit.
       this.playNative();
     } else {

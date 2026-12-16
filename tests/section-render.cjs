@@ -25,6 +25,7 @@ const sections = [
   "image-banner",
   "slideshow",
   "promo-grid",
+  "video",
 ];
 const themeBlocks = ["blocks/text", "blocks/group"];
 const schemas = Object.fromEntries(sections.map((name) => [name, schemaOf("sections/" + name + ".liquid")]));
@@ -130,7 +131,7 @@ function source(s) {
       .replace(/{%-?\s*(end)?style\s*-?%}/g, (_, end) => (end ? "</style>" : "<style>"))
       // Local blank drops compare unequal to blank when assigned to a variable.
       .replaceAll("assign mega_menu_block = blank", "assign mega_menu_block = ''")
-      .replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "")
+      .replace(/<script\b(?! data-video-copy)[^>]*>[\s\S]*?<\/script>/g, "")
   );
 }
 const root = path.resolve(__dirname, "../snippets");
@@ -183,6 +184,15 @@ liquid.registerFilter("link_to", (x) => '<a href="#">' + x + "</a>");
 liquid.registerFilter("payment_type_svg_tag", () => '<svg width="38" height="24" aria-hidden="true"></svg>');
 liquid.registerFilter("money", (price) => "EUR " + price / 100);
 liquid.registerFilter("image_url", (image) => image?.src ?? image);
+liquid.registerFilter("image_tag", (src, ...args) => {
+  const { class: cls, alt } = Object.fromEntries(args);
+  return `<img class="${cls}" src="${src}" alt="${alt}">`;
+});
+liquid.registerFilter("video_tag", (video, ...args) => {
+  const options = Object.fromEntries(args);
+  const flags = ["muted", "autoplay", "controls", "playsinline", "loop"].filter((key) => options[key]);
+  return `<video class="${options.class}" ${flags.join(" ")}${video.src ? ' src="' + video.src + '"' : ""}></video>`;
+});
 liquid.registerFilter("placeholder_svg_tag", (_, cls) => '<svg class="' + cls + '" aria-hidden="true"></svg>');
 liquid.registerFilter("t", (key, ...args) => {
   const text = globals.translations[key] ?? key.split(".").reduce((n, k) => n?.[k], locales) ?? key;
@@ -314,7 +324,7 @@ function model(name) {
   return {
     id: name,
     settings: { ...defaults(schema.settings), ...options },
-    blocks: (blockSets[name] || []).map(([type, over], i) => ({
+    blocks: (blockSets[name === "video" ? "image-banner" : name] || []).map(([type, over], i) => ({
       type,
       id: "b" + i,
       settings: { ...defaults(schema.blocks.find((b) => b.type === type).settings), ...over },

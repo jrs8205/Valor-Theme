@@ -16,6 +16,8 @@
 {%- endcomment -%}
 
 {%- liquid
+  assign content_alignment = section.settings.desktop_content_alignment
+  assign mobile_alignment = section.settings.mobile_content_alignment
   assign shopify_video = section.settings.video
   assign external_url = section.settings.video_url
   assign mobile_shopify_video = section.settings.mobile_video
@@ -160,7 +162,10 @@
   {%- endif -%}
   <div class="valor-video__inner">
     {%- if section.settings.heading != blank -%}
-      <h2 class="valor-video__heading valor-heading valor-heading--{{ section.settings.heading_size }} valor-video__heading--align-{{ section.settings.heading_alignment }}">
+      <h2
+        class="valor-video__heading valor-heading valor-video__heading--align-{{ section.settings.heading_alignment }}"
+        style="{% render 'text-size', name: 'video-heading', desktop: section.settings.heading_px, mobile: section.settings.heading_px_mobile %}"
+      >
         {{ section.settings.heading | escape }}
       </h2>
     {%- endif -%}
@@ -465,54 +470,47 @@
         <div class="valor-video__dim" aria-hidden="true"></div>
       {%- endif -%}
 
-      {%- if section.blocks.size > 0 -%}
-        <div class="valor-video__content-wrapper valor-video__content-wrapper--pos-{{ section.settings.desktop_content_position }} valor-video__content-wrapper--align-{{ section.settings.desktop_content_alignment }} valor-video__content-wrapper--mobile-{{ section.settings.mobile_content_alignment }}">
-          <div class="valor-video__content{% if section.settings.show_text_box %} valor-video__content--box{% else %} valor-buttons-on-media{% endif %}">
-            {%- for block in section.blocks -%}
-              {%- case block.type -%}
-                {%- when 'heading' -%}
-                  <h2
-                    class="valor-video__content-heading valor-video__content-heading--{{ block.settings.heading_size }}"
-                    {% if block.settings.heading_color != blank %}
-                      style="--valor-video-heading-color: {{ block.settings.heading_color }};"
-                    {% endif %}
-                    {{ block.shopify_attributes }}
-                  >
-                    {{ block.settings.heading }}
-                  </h2>
-                {%- when 'subheading' -%}
-                  <div
-                    class="valor-video__content-subheading rte"
-                    {% if block.settings.subheading_color != blank %}
-                      style="--valor-video-subheading-color: {{ block.settings.subheading_color }};"
-                    {% endif %}
-                    {{ block.shopify_attributes }}
-                  >
-                    {{ block.settings.subheading }}
-                  </div>
-                {%- when 'buttons' -%}
-                  <div class="valor-video__buttons" {{ block.shopify_attributes }}>
-                    {%- if block.settings.button_label_1 != blank and block.settings.button_link_1 != blank -%}
-                      <a
-                        href="{{ block.settings.button_link_1 }}"
-                        class="valor-button valor-button--{{ block.settings.button_style_1 }}"
-                      >
-                        {{ block.settings.button_label_1 | escape }}
-                      </a>
-                    {%- endif -%}
-                    {%- if block.settings.button_label_2 != blank and block.settings.button_link_2 != blank -%}
-                      <a
-                        href="{{ block.settings.button_link_2 }}"
-                        class="valor-button valor-button--{{ block.settings.button_style_2 }}"
-                      >
-                        {{ block.settings.button_label_2 | escape }}
-                      </a>
-                    {%- endif -%}
-                  </div>
-              {%- endcase -%}
-            {%- endfor -%}
+      {%- capture video_copy -%}
+        {%- for block in section.blocks -%}
+          {%- case block.type -%}
+            {%- when 'heading' -%}
+              {%- if block.settings.heading == blank -%}{% continue %}{%- endif -%}
+              <h2
+                class="valor-video__content-heading valor-video__content-heading--{{ block.settings.desktop_heading_alignment }} valor-video__content-heading--mobile-{{ block.settings.mobile_heading_alignment }}"
+                style="{% render 'text-size', name: 'video-overlay-heading', desktop: block.settings.heading_px, mobile: block.settings.heading_px_mobile %}{% if block.settings.heading_color != blank %}--valor-video-overlay-heading-color: {{ block.settings.heading_color }};{% endif %}"
+                {{ block.shopify_attributes }}
+              >
+                {{ block.settings.heading }}
+              </h2>
+            {%- when 'subheading' -%}
+              {%- if block.settings.subheading == blank -%}{% continue %}{%- endif -%}
+              <div
+                style="{% render 'text-size', name: 'video-subheading', desktop: block.settings.subheading_px, mobile: block.settings.subheading_px_mobile %}{% if block.settings.subheading_color != blank %}--valor-video-subheading-color: {{ block.settings.subheading_color }};{% endif %}"
+                {{ block.shopify_attributes }}
+              >
+                {% render 'section-prose',
+                  copy: block.settings.subheading,
+                  copy_class: 'valor-video__content-subheading',
+                  alignment: content_alignment,
+                  mobile_alignment: mobile_alignment
+                %}
+              </div>
+            {%- when 'buttons' -%}
+              {% render 'overlay-buttons', block: block, video: true %}
+          {%- endcase -%}
+        {%- endfor -%}
+      {%- endcapture -%}
+      {%- if video_copy != blank -%}
+        {%- unless request.design_mode -%}
+          {% render 'video-copy-script' %}
+        {%- endunless -%}
+        <valor-video-copy class="valor-video__content-wrapper valor-video__content-wrapper--pos-{{ section.settings.desktop_content_position }} valor-video__content-wrapper--align-{{ content_alignment }} valor-video__content-wrapper--mobile-{{ mobile_alignment }}">
+          <div class="valor-video__slot">
+            <div class="valor-video__content{% if section.settings.show_text_box %} valor-video__content--box{% else %} valor-buttons-on-media{% endif %}">
+              {{- video_copy -}}
+            </div>
           </div>
-        </div>
+        </valor-video-copy>
       {%- endif -%}
     </div>
   </div>
@@ -524,7 +522,7 @@
     padding-bottom: var(--valor-section-padding-bottom, 56px);
     background-color: var(--color-background);
     color: var(--color-foreground);
-    overflow-x: hidden;
+    overflow-x: clip;
   }
   .valor-video.valor-transparent-header-trigger {
     padding-top: 0;
@@ -550,15 +548,25 @@
     padding: 0;
   }
 
-  /* Heading above the video — section-specific margin keeps the
-     video frame breathing room. Font properties (family, weight,
-     line-height, letter-spacing, size) come from .valor-heading. */
   .valor-video__heading {
-    margin: 0 0 1.25rem 0;
+    margin: 0 0 1.25rem;
+    overflow-wrap: anywhere;
+    font-size: var(--valor-video-heading-size-mobile, 1.5625rem);
   }
-  /* Heading alignment — left is default for editorial flow, center pairs
-     well with full-width video sections. Inherits from text-align so it
-     works regardless of width modifier. */
+  @media (min-width: 750px) {
+    .valor-video__heading {
+      font-size: var(--valor-video-heading-size, 2rem);
+    }
+  }
+  #MainContent > .shopify-section:first-child .valor-video.valor-transparent-header-trigger {
+    --video-clearance: var(--valor-measured-header-height, 5rem);
+  }
+  .valor-video__inner:has(> .valor-video__heading) {
+    padding-top: var(--video-clearance, 0px);
+  }
+  .valor-video__heading + .valor-video__stage {
+    --video-clearance: 0px;
+  }
   .valor-video__heading--align-left {
     text-align: start;
   }
@@ -574,6 +582,7 @@
     /* display: block because <valor-video> is an autonomous custom element,
        which defaults to display: inline. */
     display: block;
+    grid-area: 1 / 1;
     position: relative;
     width: 100%;
     aspect-ratio: 16 / 9;
@@ -727,76 +736,107 @@
     opacity: 1;
   }
 
-  /* Stage — positioning context for the overlay layers. Only one of the
-     two frames is visible at a time, so a single dim + content overlay
-     sits over whichever frame is currently shown. */
+  /* Only the visible frame sizes row one. Without script the copy is
+     ordinary flow in row two. The dim always ends with the frame. */
   .valor-video__stage {
     position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    container-type: inline-size;
   }
-
-  /* Darkening layer for overlay-content legibility. z-index 1 keeps it
-     above the frames but below the play button and the content (both 2). */
+  .valor-video__stage::after {
+    content: '';
+    grid-area: 2 / 1;
+    height: var(--video-extra, 0px);
+  }
   .valor-video__dim {
     position: absolute;
+    grid-area: 1 / 1 / 2 / 2;
     inset: 0;
     z-index: 1;
     background-color: #000;
     opacity: var(--valor-video-dim, 0);
     pointer-events: none;
   }
-
-  /* Content overlay — mirrors the hero banner. pointer-events: none lets
-     clicks fall through to the play button and the video's own controls;
-     the buttons and the text box restore pointer-events on themselves.
-     Trade-off: overlay text is not mouse-selectable outside the box. */
   .valor-video__content-wrapper {
-    position: absolute;
-    inset: 0;
-    z-index: 2;
+    --video-inset: clamp(1rem, 4vw, 3rem);
     display: flex;
-    padding: clamp(2rem, 5vw, 5rem) clamp(1rem, 4vw, 3rem);
+    flex-direction: column;
+    grid-area: 2 / 1;
+    min-width: 0;
+    width: 100%;
+    width: 100cqi;
+    padding: 1rem var(--video-inset);
+    z-index: 2;
+  }
+  .valor-video__content-wrapper:defined {
+    position: absolute;
+    grid-area: 1 / 1 / 2 / 2;
+    inset: 0;
+    padding-block: 0;
     pointer-events: none;
+    visibility: hidden;
+    overflow: clip;
   }
-
-  /* Content position (vertical alignment within the stage) */
-  .valor-video__content-wrapper--pos-top-left,
-  .valor-video__content-wrapper--pos-top-center,
-  .valor-video__content-wrapper--pos-top-right {
-    align-items: flex-start;
+  .valor-video__content-wrapper[data-ready] {
+    visibility: visible;
+    overflow: visible;
   }
-  .valor-video__content-wrapper--pos-middle-left,
-  .valor-video__content-wrapper--pos-middle-center,
-  .valor-video__content-wrapper--pos-middle-right {
-    align-items: center;
+  .valor-video__content-wrapper :is(.valor-video__content--box, a),
+  .valor-video__content-wrapper:not([data-on-video]) .valor-video__content {
+    pointer-events: auto;
   }
-  .valor-video__content-wrapper--pos-bottom-left,
-  .valor-video__content-wrapper--pos-bottom-center,
-  .valor-video__content-wrapper--pos-bottom-right {
-    align-items: flex-end;
+  /* Like the banner, only the leading spacer needs header clearance.
+     Both can give up their padding on a short fixed-ratio frame. */
+  .valor-video__content-wrapper:defined::before,
+  .valor-video__content-wrapper:defined::after {
+    content: '';
+    flex: 1 1 clamp(2rem, 5vw, 5rem);
   }
-
-  /* Content position (horizontal) */
+  .valor-video__content-wrapper:defined::before {
+    min-height: var(--video-clearance, 0px);
+  }
+  .valor-video__content-wrapper[class*='--pos-top-']::before,
+  .valor-video__content-wrapper[class*='--pos-bottom-']::after {
+    flex-grow: 0;
+  }
+  /* Let the unused end give up its gap first. */
+  .valor-video__content-wrapper[class*='--pos-top-']::after,
+  .valor-video__content-wrapper[class*='--pos-bottom-']::before {
+    flex-basis: 0px;
+  }
+  /* Desktop content position (horizontal) */
   .valor-video__content-wrapper--pos-top-left,
   .valor-video__content-wrapper--pos-middle-left,
   .valor-video__content-wrapper--pos-bottom-left {
-    justify-content: flex-start;
+    align-items: flex-start;
   }
   .valor-video__content-wrapper--pos-top-center,
   .valor-video__content-wrapper--pos-middle-center,
   .valor-video__content-wrapper--pos-bottom-center {
-    justify-content: center;
+    align-items: center;
   }
   .valor-video__content-wrapper--pos-top-right,
   .valor-video__content-wrapper--pos-middle-right,
   .valor-video__content-wrapper--pos-bottom-right {
-    justify-content: flex-end;
+    align-items: flex-end;
   }
 
   /* Content block */
+  .valor-video__slot {
+    flex: none;
+    max-width: min(38rem, 100%);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
   .valor-video__content {
-    max-width: 38rem;
+    display: flow-root;
+    position: relative;
+    top: var(--video-shift, 0px);
+    color: var(--color-foreground);
+  }
+  valor-video-copy[data-on-video] .valor-buttons-on-media {
     color: var(--color-background);
-    /* Like the hero: foreground/background flip — light text on dark video */
   }
   .valor-video__content-wrapper--align-left {
     text-align: start;
@@ -808,6 +848,14 @@
     text-align: end;
   }
 
+  /* Base this on the frame. A percentage of the shrink-to-fit slot can
+     change the slot's own width on a second layout pass in WebKit. */
+  .valor-video__content-wrapper:has(.valor-prose :is(ul, ol, h1)) {
+    --video-inset: clamp(0px, 50cqi - 6.75rem, clamp(1rem, 4vw, 3rem));
+  }
+  .valor-video__content--box:has(.valor-prose :is(ul, ol, h1)) {
+    padding-inline: clamp(0px, 50cqi - var(--video-inset) - 6.75rem, clamp(1.5rem, 3vw, 2.5rem));
+  }
   .valor-video__content--box {
     background-color: color-mix(in srgb, var(--color-background) 92%, transparent);
     color: var(--color-foreground);
@@ -815,46 +863,81 @@
     border-radius: 0.25rem;
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
-    pointer-events: auto;
   }
 
-  /* Overlay heading sizes — same scale as the hero banner */
+  valor-video-copy[data-on-video] .valor-video__content-heading {
+    color: var(--valor-video-overlay-heading-color, currentColor);
+  }
+  valor-video-copy[data-on-video] .valor-video__content-subheading {
+    color: var(--valor-video-subheading-color, currentColor);
+  }
+  /* Heading sizes */
   .valor-video__content-heading {
     margin: 0 0 1rem;
-    color: var(--valor-video-heading-color, currentColor);
+    color: inherit;
     font-family: var(--font-heading--family);
     font-style: var(--font-heading--style);
     font-weight: var(--font-heading--weight);
     line-height: 1.1;
     letter-spacing: 0;
   }
-  .valor-video__content-heading--h0 {
-    font-size: clamp(2.5rem, 6vw, 5rem);
+  .valor-video__content-heading {
+    font-size: var(--valor-video-overlay-heading-size-mobile, 2rem);
   }
-  .valor-video__content-heading--h1 {
-    font-size: clamp(2rem, 5vw, 3.75rem);
-  }
-  .valor-video__content-heading--h2 {
-    font-size: clamp(1.625rem, 4vw, 2.75rem);
+  @media (min-width: 750px) {
+    .valor-video__content-heading {
+      font-size: var(--valor-video-overlay-heading-size, 3.75rem);
+    }
   }
 
+  .valor-video__content-heading--left {
+    text-align: start;
+  }
+  .valor-video__content-heading--right {
+    text-align: end;
+  }
+  .valor-video__content-heading--center {
+    text-align: center;
+  }
+  @media not all and (min-width: 750px) {
+    .valor-video__content-heading--mobile-left {
+      text-align: start;
+    }
+    .valor-video__content-heading--mobile-right {
+      text-align: end;
+    }
+    .valor-video__content-heading--mobile-center {
+      text-align: center;
+    }
+    .valor-video__content-heading--mobile-text {
+      text-align: inherit;
+    }
+  }
   .valor-video__content-subheading {
-    color: var(--valor-video-subheading-color, currentColor);
-    font-size: clamp(1rem, 1.5vw, 1.125rem);
+    font-size: var(--valor-video-subheading-size-mobile, 1rem);
+  }
+  @media (min-width: 750px) {
+    .valor-video__content-subheading {
+      font-size: var(--valor-video-subheading-size, 1.125rem);
+    }
+  }
+
+  @media (min-width: 750px) {
+    .rte.valor-prose.valor-video__content-subheading {
+      --prose-base: 18;
+    }
+  }
+  .valor-video__content-subheading {
+    color: inherit;
+
     line-height: 1.5;
     margin: 0 0 1.75rem;
     opacity: 0.95;
   }
 
-  /* Buttons row — global .valor-button styles handle the buttons themselves */
   .valor-video__buttons {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
     margin-top: 1rem;
-  }
-  .valor-video__buttons .valor-button {
-    pointer-events: auto;
+    justify-content: flex-start;
   }
   .valor-video__content-wrapper--align-center .valor-video__buttons {
     justify-content: center;
@@ -864,7 +947,7 @@
   }
 
   /* Mobile content alignment override */
-  @media (max-width: 749px) {
+  @media not all and (min-width: 750px) {
     .valor-video__content-wrapper--mobile-left {
       text-align: start;
     }
@@ -877,6 +960,13 @@
     .valor-video__content-wrapper--mobile-center .valor-video__buttons {
       justify-content: center;
     }
+
+    .valor-video__content-wrapper--mobile-right {
+      text-align: end;
+    }
+    .valor-video__content-wrapper--mobile-right .valor-video__buttons {
+      justify-content: flex-end;
+    }
   }
 
   /* Mobile full-width override — escape the theme-shell grid */
@@ -885,7 +975,7 @@
       grid-column: 1 / -1;
     }
     .valor-video--full-mobile .valor-video__inner {
-      padding: 0;
+      padding-inline: 0;
       max-width: none;
     }
     .valor-video--full-mobile .valor-video__heading {
@@ -921,6 +1011,10 @@
   "class": "valor-section-video",
   "settings": [
     {
+      "type": "header",
+      "content": "t:general.colors"
+    },
+    {
       "type": "color_scheme",
       "id": "color_scheme",
       "label": "t:labels.color_scheme",
@@ -943,32 +1037,15 @@
       "label": "t:labels.button_border"
     },
     {
-      "type": "text",
-      "id": "heading",
-      "label": "Heading",
-      "default": "Video"
-    },
-    {
-      "type": "select",
-      "id": "heading_size",
-      "label": "Heading size",
-      "options": [
-        { "value": "small", "label": "Small" },
-        { "value": "medium", "label": "Medium" },
-        { "value": "large", "label": "Large" }
-      ],
-      "default": "medium"
-    },
-    {
-      "type": "select",
-      "id": "heading_alignment",
-      "label": "Heading alignment",
-      "options": [
-        { "value": "left", "label": "Left" },
-        { "value": "center", "label": "Center" },
-        { "value": "right", "label": "Right" }
-      ],
-      "default": "left"
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "Video overlay opacity",
+      "min": 0,
+      "max": 80,
+      "step": 5,
+      "unit": "%",
+      "default": 0,
+      "info": "Darkens the video to keep overlay content readable."
     },
     {
       "type": "header",
@@ -984,7 +1061,8 @@
       "type": "url",
       "id": "video_url",
       "label": "External video URL",
-      "info": "Used when no Shopify-hosted video is selected. Supports YouTube, Vimeo, or a direct video file URL (.mp4, .webm, .mov)."
+      "info": "Used when no Shopify-hosted video is selected. Supports YouTube, Vimeo, or a direct video file URL (.mp4, .webm, .mov).",
+      "visible_if": "{{ section.settings.video == blank }}"
     },
     {
       "type": "text",
@@ -1007,24 +1085,39 @@
       "type": "url",
       "id": "mobile_video_url",
       "label": "External video URL (mobile)",
-      "info": "Used when no Shopify-hosted mobile video is selected."
+      "info": "Used when no Shopify-hosted mobile video is selected.",
+      "visible_if": "{{ section.settings.mobile_video == blank }}"
     },
     {
       "type": "image_picker",
       "id": "mobile_cover_image",
-      "label": "Mobile cover image"
+      "label": "Mobile cover image",
+      "visible_if": "{{ section.settings.show_play_button and section.settings.mobile_video != blank or section.settings.mobile_video_url != blank }}"
     },
     {
       "type": "select",
       "id": "mobile_aspect",
       "label": "Mobile aspect ratio",
       "options": [
-        { "value": "9-16", "label": "Vertical (9:16)" },
-        { "value": "4-5", "label": "Portrait (4:5)" },
-        { "value": "1-1", "label": "Square (1:1)" },
-        { "value": "16-9", "label": "Landscape (16:9)" }
+        {
+          "value": "9-16",
+          "label": "Vertical (9:16)"
+        },
+        {
+          "value": "4-5",
+          "label": "Portrait (4:5)"
+        },
+        {
+          "value": "1-1",
+          "label": "Square (1:1)"
+        },
+        {
+          "value": "16-9",
+          "label": "Landscape (16:9)"
+        }
       ],
-      "default": "9-16"
+      "default": "9-16",
+      "visible_if": "{{ section.settings.mobile_video != blank or section.settings.mobile_video_url != blank }}"
     },
     {
       "type": "header",
@@ -1048,54 +1141,110 @@
       "id": "mute_audio",
       "label": "Mute audio",
       "default": false,
-      "info": "Forces audio off even when the viewer presses play. Autoplay videos are always muted regardless of this setting."
+      "info": "Forces audio off even when the viewer presses play. Autoplay videos are always muted regardless of this setting.",
+      "visible_if": "{{ section.settings.show_play_button }}"
     },
     {
       "type": "image_picker",
       "id": "cover_image",
       "label": "Cover image",
-      "info": "Shown until the viewer presses play. Only used when 'Show play button' is enabled."
+      "info": "Shown until the viewer presses play. Only used when 'Show play button' is enabled.",
+      "visible_if": "{{ section.settings.show_play_button }}"
     },
     {
       "type": "header",
-      "content": "Overlay content",
-      "info": "Add Heading, Subheading, or Buttons blocks to show content on top of the video."
+      "content": "t:labels.heading"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Video"
+    },
+    {
+      "type": "range",
+      "id": "heading_px",
+      "label": "t:labels.heading_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 32,
+      "visible_if": "{{ section.settings.heading != blank }}"
+    },
+    {
+      "type": "range",
+      "id": "heading_px_mobile",
+      "label": "t:labels.heading_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 25,
+      "visible_if": "{{ section.settings.heading != blank }}"
     },
     {
       "type": "select",
-      "id": "desktop_content_position",
-      "label": "Position",
+      "id": "heading_alignment",
+      "label": "Heading alignment",
       "options": [
-        { "value": "top-left", "label": "Top left" },
-        { "value": "top-center", "label": "Top center" },
-        { "value": "top-right", "label": "Top right" },
-        { "value": "middle-left", "label": "Middle left" },
-        { "value": "middle-center", "label": "Middle center" },
-        { "value": "middle-right", "label": "Middle right" },
-        { "value": "bottom-left", "label": "Bottom left" },
-        { "value": "bottom-center", "label": "Bottom center" },
-        { "value": "bottom-right", "label": "Bottom right" }
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
       ],
-      "default": "middle-center"
+      "default": "left",
+      "visible_if": "{{ section.settings.heading != blank }}"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.text"
     },
     {
       "type": "select",
       "id": "desktop_content_alignment",
-      "label": "Alignment",
+      "label": "t:labels.desktop_text_alignment",
       "options": [
-        { "value": "left", "label": "Left" },
-        { "value": "center", "label": "Center" },
-        { "value": "right", "label": "Right" }
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
       ],
       "default": "center"
     },
     {
       "type": "select",
       "id": "mobile_content_alignment",
-      "label": "Mobile alignment",
+      "label": "t:labels.mobile_text_alignment",
       "options": [
-        { "value": "left", "label": "Left" },
-        { "value": "center", "label": "Center" }
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
       ],
       "default": "center"
     },
@@ -1107,41 +1256,52 @@
       "info": "Adds a translucent backdrop behind the heading and buttons."
     },
     {
-      "type": "range",
-      "id": "overlay_opacity",
-      "label": "Video overlay opacity",
-      "min": 0,
-      "max": 80,
-      "step": 5,
-      "unit": "%",
-      "default": 0,
-      "info": "Darkens the video to keep overlay content readable."
-    },
-    {
       "type": "header",
-      "content": "Layout"
+      "content": "t:general.layout"
     },
     {
       "type": "select",
-      "id": "width",
-      "label": "Width (desktop)",
+      "id": "desktop_content_position",
+      "label": "Position",
       "options": [
-        { "value": "small", "label": "Small" },
-        { "value": "medium", "label": "Medium" },
-        { "value": "large", "label": "Large" },
-        { "value": "full", "label": "Full width" }
+        {
+          "value": "top-left",
+          "label": "Top left"
+        },
+        {
+          "value": "top-center",
+          "label": "Top center"
+        },
+        {
+          "value": "top-right",
+          "label": "Top right"
+        },
+        {
+          "value": "middle-left",
+          "label": "Middle left"
+        },
+        {
+          "value": "middle-center",
+          "label": "Middle center"
+        },
+        {
+          "value": "middle-right",
+          "label": "Middle right"
+        },
+        {
+          "value": "bottom-left",
+          "label": "Bottom left"
+        },
+        {
+          "value": "bottom-center",
+          "label": "Bottom center"
+        },
+        {
+          "value": "bottom-right",
+          "label": "Bottom right"
+        }
       ],
-      "default": "medium",
-      "info": "Transparent header always uses full width.",
-      "visible_if": "{{ section.settings.enable_transparent_header == false }}"
-    },
-    {
-      "type": "checkbox",
-      "id": "full_width_mobile",
-      "label": "Full width on mobile",
-      "default": false,
-      "info": "Stretches the video edge to edge on mobile devices. Transparent header always uses full width.",
-      "visible_if": "{{ section.settings.enable_transparent_header == false }}"
+      "default": "middle-center"
     },
     {
       "type": "checkbox",
@@ -1169,18 +1329,42 @@
       "visible_if": "{{ section.settings.enable_transparent_header }}"
     },
     {
-      "type": "header",
-      "content": "Section padding"
+      "type": "select",
+      "id": "width",
+      "label": "Width (desktop)",
+      "options": [
+        {
+          "value": "small",
+          "label": "Small"
+        },
+        {
+          "value": "medium",
+          "label": "Medium"
+        },
+        {
+          "value": "large",
+          "label": "Large"
+        },
+        {
+          "value": "full",
+          "label": "Full width"
+        }
+      ],
+      "default": "medium",
+      "info": "Transparent header always uses full width.",
+      "visible_if": "{{ section.settings.enable_transparent_header == false }}"
     },
     {
-      "type": "range",
-      "id": "padding_top",
-      "label": "Top padding",
-      "min": 0,
-      "max": 120,
-      "step": 4,
-      "unit": "px",
-      "default": 56
+      "type": "checkbox",
+      "id": "full_width_mobile",
+      "label": "Full width on mobile",
+      "default": false,
+      "info": "Stretches the video edge to edge on mobile devices. Transparent header always uses full width.",
+      "visible_if": "{{ section.settings.enable_transparent_header == false and section.settings.width != 'full' }}"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
     },
     {
       "type": "range",
@@ -1191,6 +1375,17 @@
       "step": 4,
       "unit": "px",
       "default": 56
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 56,
+      "visible_if": "{{ section.settings.enable_transparent_header == false }}"
     }
   ],
   "blocks": [
@@ -1200,21 +1395,82 @@
       "limit": 1,
       "settings": [
         {
+          "type": "header",
+          "content": "t:labels.heading"
+        },
+        {
           "type": "inline_richtext",
           "id": "heading",
           "label": "Heading",
           "default": "Video hero"
         },
         {
+          "type": "range",
+          "id": "heading_px",
+          "label": "t:labels.heading_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 60
+        },
+        {
+          "type": "range",
+          "id": "heading_px_mobile",
+          "label": "t:labels.heading_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 32
+        },
+        {
           "type": "select",
-          "id": "heading_size",
-          "label": "Heading size",
+          "id": "desktop_heading_alignment",
+          "label": "t:labels.desktop_heading_alignment",
           "options": [
-            { "value": "h2", "label": "Medium" },
-            { "value": "h1", "label": "Large" },
-            { "value": "h0", "label": "Extra large" }
+            {
+              "value": "text",
+              "label": "t:labels.same_as_text"
+            },
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Center"
+            },
+            {
+              "value": "right",
+              "label": "Right"
+            }
           ],
-          "default": "h1"
+          "default": "text"
+        },
+        {
+          "type": "select",
+          "id": "mobile_heading_alignment",
+          "label": "t:labels.mobile_heading_alignment",
+          "options": [
+            {
+              "value": "text",
+              "label": "t:labels.same_as_text"
+            },
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Center"
+            },
+            {
+              "value": "right",
+              "label": "Right"
+            }
+          ],
+          "default": "text"
         },
         {
           "type": "color",
@@ -1229,10 +1485,34 @@
       "limit": 1,
       "settings": [
         {
+          "type": "header",
+          "content": "t:labels.subheading"
+        },
+        {
           "type": "richtext",
           "id": "subheading",
           "label": "Subheading",
           "default": "<p>Tell your brand's story through video.</p>"
+        },
+        {
+          "type": "range",
+          "id": "subheading_px",
+          "label": "t:labels.subheading_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 18
+        },
+        {
+          "type": "range",
+          "id": "subheading_px_mobile",
+          "label": "t:labels.subheading_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 16
         },
         {
           "type": "color",
@@ -1247,46 +1527,134 @@
       "limit": 1,
       "settings": [
         {
+          "type": "header",
+          "content": "t:labels.button_1"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_button_1",
+          "label": "t:labels.show_button",
+          "default": true
+        },
+        {
           "type": "text",
           "id": "button_label_1",
-          "label": "Button 1 label"
+          "label": "t:labels.button_label",
+          "visible_if": "{{ block.settings.show_button_1 }}"
+        },
+        {
+          "type": "range",
+          "id": "button_1_px",
+          "label": "t:labels.button_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "visible_if": "{{ block.settings.show_button_1 }}"
+        },
+        {
+          "type": "range",
+          "id": "button_1_px_mobile",
+          "label": "t:labels.button_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "visible_if": "{{ block.settings.show_button_1 }}"
         },
         {
           "type": "url",
           "id": "button_link_1",
-          "label": "Button 1 link"
+          "label": "t:labels.button_link",
+          "visible_if": "{{ block.settings.show_button_1 }}"
         },
         {
           "type": "select",
           "id": "button_style_1",
-          "label": "Button 1 style",
+          "label": "t:labels.button_style",
           "options": [
-            { "value": "primary", "label": "Solid" },
-            { "value": "secondary", "label": "Outline" },
-            { "value": "link", "label": "Text link" }
+            {
+              "value": "primary",
+              "label": "Solid"
+            },
+            {
+              "value": "secondary",
+              "label": "Outline"
+            },
+            {
+              "value": "link",
+              "label": "Text link"
+            }
           ],
-          "default": "primary"
+          "default": "primary",
+          "visible_if": "{{ block.settings.show_button_1 }}"
+        },
+        {
+          "type": "header",
+          "content": "t:labels.button_2"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_button_2",
+          "label": "t:labels.show_button",
+          "default": true
         },
         {
           "type": "text",
           "id": "button_label_2",
-          "label": "Button 2 label"
+          "label": "t:labels.button_label",
+          "visible_if": "{{ block.settings.show_button_2 }}"
+        },
+        {
+          "type": "range",
+          "id": "button_2_px",
+          "label": "t:labels.button_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "visible_if": "{{ block.settings.show_button_2 }}"
+        },
+        {
+          "type": "range",
+          "id": "button_2_px_mobile",
+          "label": "t:labels.button_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "visible_if": "{{ block.settings.show_button_2 }}"
         },
         {
           "type": "url",
           "id": "button_link_2",
-          "label": "Button 2 link"
+          "label": "t:labels.button_link",
+          "visible_if": "{{ block.settings.show_button_2 }}"
         },
         {
           "type": "select",
           "id": "button_style_2",
-          "label": "Button 2 style",
+          "label": "t:labels.button_style",
           "options": [
-            { "value": "primary", "label": "Solid" },
-            { "value": "secondary", "label": "Outline" },
-            { "value": "link", "label": "Text link" }
+            {
+              "value": "primary",
+              "label": "Solid"
+            },
+            {
+              "value": "secondary",
+              "label": "Outline"
+            },
+            {
+              "value": "link",
+              "label": "Text link"
+            }
           ],
-          "default": "secondary"
+          "default": "secondary",
+          "visible_if": "{{ block.settings.show_button_2 }}"
         }
       ]
     }

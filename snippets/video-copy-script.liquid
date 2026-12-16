@@ -1,0 +1,122 @@
+{% comment %}
+  Register before the copy is parsed. ResizeObserver runs before paint,
+  independently of the deferred player and of any provider scripts.
+{% endcomment %}
+<script data-video-copy>
+  if (window.ResizeObserver && !customElements.get('valor-video-copy')) {
+    customElements.define(
+      'valor-video-copy',
+      class extends HTMLElement {
+        connectedCallback() {
+          this.stage = this.parentElement;
+          this.resize = new ResizeObserver(() => this.fit());
+          this.resize.observe(this);
+          for (const frame of this.stage.querySelectorAll('valor-video')) this.resize.observe(frame);
+
+          // A new source or a change of header height can leave the frame
+          // and copy the same size while moving the controls or the slot.
+          this.changed = new MutationObserver(() => {
+            this.watchSlot();
+            if (this.hasAttribute('data-ready')) this.fit();
+          });
+          this.watchSlot();
+          this.changed.observe(this.stage, {
+            subtree: true,
+            childList: true,
+            characterData: true,
+            attributes: true,
+            attributeFilter: ['hidden', 'src'],
+          });
+          if (this.closest('.valor-transparent-header-trigger')) {
+            this.changed.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
+          }
+          this.fontsReady = () => this.fit();
+          document.fonts.addEventListener('loadingdone', this.fontsReady);
+        }
+
+        disconnectedCallback() {
+          this.resize.disconnect();
+          this.slotEl = null;
+          this.changed.disconnect();
+          document.fonts.removeEventListener('loadingdone', this.fontsReady);
+        }
+
+        // On the storefront the parser may still be adding children when
+        // the element connects. In the editor the whole slot may be replaced.
+        watchSlot() {
+          const slot = this.firstElementChild;
+          if (this.slotEl === slot) return;
+          if (this.slotEl) this.resize.unobserve(this.slotEl);
+          this.slotEl = slot;
+          if (slot) this.resize.observe(slot);
+        }
+
+        fit() {
+          const slot = this.firstElementChild;
+          const copy = slot?.firstElementChild;
+          const frame = [...this.stage.querySelectorAll('valor-video')].find((el) => el.offsetWidth);
+          if (!frame || !copy) return;
+          const box = frame.getBoundingClientRect();
+          // The slot never moves. Project the live line boxes and links back
+          // to it, even while the one copy is displayed below the frame.
+          const target = slot.getBoundingClientRect();
+          const dy = target.top - copy.getBoundingClientRect().top;
+          const controls = this.controls(frame, box);
+          const blocked = (rect) => {
+            const top = rect.top + dy;
+            const bottom = rect.bottom + dy;
+            return (
+              top < box.top ||
+              bottom > box.bottom ||
+              rect.left < box.left ||
+              rect.right > box.right ||
+              controls.some((c) => top < c.bottom && bottom > c.top && rect.left < c.right && rect.right > c.left)
+            );
+          };
+
+          let below = false;
+          if (copy.classList.contains('valor-video__content--box')) {
+            below = blocked(copy.getBoundingClientRect());
+          } else {
+            // A right-aligned short line can be clear even when its paragraph
+            // spans the play button. Measure the actual lines and tap targets.
+            for (const a of copy.querySelectorAll('a')) {
+              if ([...a.getClientRects()].some(blocked)) below = true;
+            }
+            const range = document.createRange();
+            const words = document.createTreeWalker(copy, NodeFilter.SHOW_TEXT);
+            while (!below && words.nextNode()) {
+              if (!words.currentNode.textContent.trim()) continue;
+              range.selectNodeContents(words.currentNode);
+              below = [...range.getClientRects()].some(blocked);
+            }
+          }
+          const gap = parseFloat(getComputedStyle(document.documentElement).fontSize);
+          this.style.setProperty('--video-shift', (below ? box.bottom + gap - target.top : 0) + 'px');
+          this.stage.style.setProperty('--video-extra', (below ? target.height + 2 * gap : 0) + 'px');
+          this.toggleAttribute('data-on-video', !below);
+          this.toggleAttribute('data-ready', true);
+        }
+
+        controls(frame, box) {
+          if (frame.dataset.showPlayButton !== 'true') return [];
+          const play = [...frame.querySelectorAll('.valor-video__play')].find((el) => el.offsetWidth);
+          const builtIn = frame.querySelector('iframe, video[controls]');
+          const controls = [];
+          // Allow for the player's own control even while its cover is up.
+          const diameter = Math.max(play?.offsetWidth || 0, builtIn ? 72 : 0);
+          if (diameter) {
+            const radius = diameter / 2 + 6; // Include the focus outline.
+            const x = box.left + box.width / 2,
+              y = box.top + box.height / 2;
+            controls.push({ left: x - radius, right: x + radius, top: y - radius, bottom: y + radius });
+          }
+          // Native and cross-origin control bars aren't DOM children. Keep
+          // their lower strip free even when the controls have faded out.
+          if (builtIn) controls.push({ left: box.left, right: box.right, top: box.bottom - 56, bottom: box.bottom });
+          return controls;
+        }
+      },
+    );
+  }
+</script>

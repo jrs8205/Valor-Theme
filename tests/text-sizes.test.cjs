@@ -35,6 +35,13 @@ const picker = (root, closed) => ({
   selector_list: [14, root + " :is(.valor-localization__link, .valor-localization__filter-input)"],
 });
 const inventory = {
+  video: { heading: [32, ".valor-video__heading", 25] },
+  "video.heading": { heading: [60, ".valor-video__content-heading", 32] },
+  "video.subheading": { subheading: [18, ".valor-video__content-subheading p", 16] },
+  "video.buttons": {
+    button_1: [15, ".valor-video__buttons a[href='#shop']"],
+    button_2: [15, ".valor-video__buttons a[href='#story']"],
+  },
   "image-banner.heading": { heading: [60, ".valor-hero__heading", 32] },
   "image-banner.subheading": { subheading: [18, ".valor-hero__subheading p", 16] },
   "image-banner.buttons": {
@@ -349,6 +356,7 @@ for (const name of [...sections, ...themeBlocks, "buttons"]) {
         "promo-grid",
         "image-banner",
         "slideshow",
+        "video",
         ...themeBlocks,
       ].includes(name);
       const render = () => {

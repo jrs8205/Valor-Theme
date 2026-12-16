@@ -91,6 +91,11 @@
 
     {% sections 'header-group' %}
 
+    {%- if request.design_mode -%}
+      {% comment %}The editor can add its first Video without executing the inserted scripts.{% endcomment %}
+      {% render 'video-copy-script' %}
+    {%- endif -%}
+
     <main id="MainContent" role="main" tabindex="-1" data-template="{{ template.name }}">
       {{ content_for_layout }}
     </main>
