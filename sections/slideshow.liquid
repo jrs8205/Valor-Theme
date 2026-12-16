@@ -83,7 +83,7 @@
             -%}
             <div
               id="ValorSlide-{{ section.id }}-{{ forloop.index }}"
-              class="valor-slideshow__slide{% if forloop.first %} is-active{% endif %} valor-slideshow__slide--content-{{ block.settings.content_position }} valor-slideshow__slide--align-{{ block.settings.content_alignment }} valor-slideshow__slide--mobile-align-{{ block.settings.mobile_content_alignment }}"
+              class="valor-slideshow__slide{% if forloop.first %} is-active{% endif %} valor-slideshow__slide--content-{{ block.settings.content_position }}"
               data-slide
               data-slide-index="{{ forloop.index0 }}"
               role="group"
@@ -152,12 +152,12 @@
               </div>
 
               <div class="valor-slideshow__content-wrapper">
-                <div class="valor-slideshow__content{% if block.settings.show_text_box %} valor-slideshow__content--box{% endif %}">
+                <div class="valor-slideshow__content valor-stack-{{ block.settings.content_alignment }} valor-stack-mobile-{{ block.settings.mobile_content_alignment }}{% if block.settings.show_text_box %} valor-slideshow__content--box{% endif %}">
                   {%- if block.settings.eyebrow != blank -%}
                     <p class="valor-slideshow__eyebrow">{{ block.settings.eyebrow | escape }}</p>
                   {%- endif -%}
                   {%- if block.settings.heading != blank -%}
-                    <h2 class="valor-slideshow__heading valor-heading valor-slideshow__heading--{{ block.settings.heading_alignment }} valor-slideshow__heading--mobile-{{ block.settings.mobile_heading_alignment }}">
+                    <h2 class="valor-slideshow__heading valor-heading valor-align-{{ block.settings.heading_alignment }} valor-align-mobile-{{ block.settings.mobile_heading_alignment }}">
                       {{ block.settings.heading }}
                     </h2>
                   {%- endif -%}
@@ -169,14 +169,19 @@
                       mobile_alignment: block.settings.mobile_content_alignment
                     %}
                   {%- endif -%}
-                  {% render 'overlay-buttons', block: block %}
+                  {%- render 'section-buttons',
+                    options: block.settings,
+                    row_class: 'valor-slideshow__buttons',
+                    alignment: block.settings.content_alignment,
+                    mobile_alignment: block.settings.mobile_content_alignment
+                  -%}
                 </div>
               </div>
             </div>
           {%- endfor -%}
         {%- else -%}
           <div
-            class="valor-slideshow__slide is-active valor-slideshow__slide--content-middle-center valor-slideshow__slide--align-center valor-slideshow__slide--mobile-align-center"
+            class="valor-slideshow__slide is-active valor-slideshow__slide--content-middle-center"
             data-slide
             data-slide-index="0"
             role="group"
@@ -191,7 +196,7 @@
               </div>
             </div>
             <div class="valor-slideshow__content-wrapper">
-              <div class="valor-slideshow__content valor-slideshow__content--box">
+              <div class="valor-slideshow__content valor-stack-center valor-slideshow__content--box">
                 <h2 class="valor-slideshow__heading valor-heading">
                   {{ 'sections.slideshow.placeholder_heading' | t }}
                 </h2>
@@ -294,15 +299,6 @@
     background: color-mix(in srgb, var(--color-foreground) 6%, transparent);
     overflow: hidden;
   }
-  /* The ratio sets a floor. The tallest slide sets the height for all pictures. */
-  @media (min-width: 750px) {
-    .valor-slideshow--height-adapt .valor-slideshow__slide::before {
-      content: '';
-      grid-area: 1/1;
-      width: 100%;
-      aspect-ratio: var(--valor-slideshow-aspect-ratio-desktop, 1.777777);
-    }
-  }
   .valor-slideshow__picture,
   .valor-slideshow__image,
   .valor-slideshow__placeholder {
@@ -331,7 +327,7 @@
     z-index: 2;
     grid-area: 1/1;
     min-height: inherit;
-    /* As in the banner, remeasure wrapped actions when the slide resizes. */
+    /* Remeasure wrapped actions when the slide resizes. */
     width: 100%;
     width: 100cqi;
     max-width: var(--page-width, 75rem);
@@ -341,15 +337,8 @@
     display: flex;
     flex-direction: column;
   }
-  @media (min-width: 750px) {
-    .valor-slideshow--height-adapt .valor-slideshow__content-wrapper {
-      grid-area: 1 / 1;
-      min-height: 0;
-      --slide-padding: var(--valor-slideshow-content-gap-desktop, 2rem);
-    }
-  }
-  /* Match the banner's two spacers without changing the slide's own
-     padding, including the extra room at the bottom on phones. */
+
+  /* Only the top spacer must clear the header. Leave room below for the mobile controls. */
   .valor-slideshow__content-wrapper::before,
   .valor-slideshow__content-wrapper::after {
     content: '';
@@ -393,6 +382,7 @@
     flex-direction: column;
     gap: 1rem;
   }
+
   /* Preserve the list indent and leave space for a wide glyph at 108px. */
   .valor-slideshow__content--box:has(.valor-prose :is(ul, ol, h1)) {
     padding-inline: clamp(0.25rem, 50% - 6.75rem, clamp(1.25rem, 4vw, 2.25rem));
@@ -402,77 +392,28 @@
     background: color-mix(in srgb, var(--color-background) 82%, transparent);
     backdrop-filter: blur(10px);
   }
-  .valor-slideshow__slide--align-left .valor-slideshow__content {
-    text-align: start;
-    align-items: flex-start;
-  }
-  .valor-slideshow__slide--align-center .valor-slideshow__content {
-    text-align: center;
-    align-items: center;
-  }
-  .valor-slideshow__slide--align-right .valor-slideshow__content {
-    text-align: end;
-    align-items: flex-end;
-  }
   .valor-slideshow__eyebrow {
     margin: 0;
 
     text-transform: uppercase;
     letter-spacing: 0.1em;
     font-weight: 600;
+    font-size: var(--valor-slide-eyebrow-size-mobile, 0.75rem);
   }
   .valor-slideshow__heading {
     margin: 0;
     line-height: 1.1;
     align-self: stretch;
-  }
-  .valor-slideshow__heading--left {
-    text-align: start;
-  }
-  .valor-slideshow__heading--center {
-    text-align: center;
-  }
-  .valor-slideshow__heading--right {
-    text-align: end;
+    font-size: var(--valor-slide-heading-size-mobile, 2rem);
   }
   .valor-slideshow__content > * {
     max-width: 100%;
   }
-  .valor-slideshow__eyebrow {
-    font-size: var(--valor-slide-eyebrow-size-mobile, 0.75rem);
-  }
-  @media (min-width: 750px) {
-    .valor-slideshow__eyebrow {
-      font-size: var(--valor-slide-eyebrow-size, 0.75rem);
-    }
-  }
-
-  .valor-slideshow__heading {
-    font-size: var(--valor-slide-heading-size-mobile, 2rem);
-  }
-  @media (min-width: 750px) {
-    .valor-slideshow__heading {
-      font-size: var(--valor-slide-heading-size, 3.75rem);
-    }
-  }
-
   .valor-slideshow__text {
     font-size: var(--valor-slide-text-size-mobile, 1rem);
   }
-  @media (min-width: 750px) {
-    .valor-slideshow__text {
-      font-size: var(--valor-slide-text-size, 1rem);
-    }
-  }
-
   .valor-slideshow__buttons {
     margin-top: 0.5rem;
-  }
-  .valor-slideshow__slide--align-center .valor-slideshow__buttons {
-    justify-content: center;
-  }
-  .valor-slideshow__slide--align-right .valor-slideshow__buttons {
-    justify-content: flex-end;
   }
   .valor-slideshow__line-controls {
     min-width: 0;
@@ -519,11 +460,31 @@
     outline: 2px solid var(--color-foreground);
     outline-offset: -2px;
   }
-  @media (prefers-reduced-motion: reduce) {
-    .valor-slideshow__line-button span {
-      transition: none;
+
+  @media (min-width: 750px) {
+    /* The ratio sets a floor. The tallest slide sets the height for all pictures. */
+    .valor-slideshow--height-adapt .valor-slideshow__slide::before {
+      content: '';
+      grid-area: 1/1;
+      width: 100%;
+      aspect-ratio: var(--valor-slideshow-aspect-ratio-desktop, 1.777777);
+    }
+    .valor-slideshow--height-adapt .valor-slideshow__content-wrapper {
+      grid-area: 1 / 1;
+      min-height: 0;
+      --slide-padding: var(--valor-slideshow-content-gap-desktop, 2rem);
+    }
+    .valor-slideshow__eyebrow {
+      font-size: var(--valor-slide-eyebrow-size, 0.75rem);
+    }
+    .valor-slideshow__heading {
+      font-size: var(--valor-slide-heading-size, 3.75rem);
+    }
+    .valor-slideshow__text {
+      font-size: var(--valor-slide-text-size, 1rem);
     }
   }
+
   @media not all and (min-width: 750px) {
     .valor-slideshow--mobile-height-small .valor-slideshow__slide {
       min-height: 24rem;
@@ -553,39 +514,6 @@
       --slide-padding: 2rem;
       padding: var(--slide-padding) 1rem 4rem;
     }
-    .valor-slideshow__slide--mobile-align-left .valor-slideshow__content {
-      text-align: start;
-      align-items: flex-start;
-    }
-    .valor-slideshow__slide--mobile-align-center .valor-slideshow__content {
-      text-align: center;
-      align-items: center;
-    }
-    .valor-slideshow__slide--mobile-align-right .valor-slideshow__content {
-      text-align: end;
-      align-items: flex-end;
-    }
-    .valor-slideshow__slide--mobile-align-left .valor-slideshow__buttons {
-      justify-content: flex-start;
-    }
-    .valor-slideshow__slide--mobile-align-center .valor-slideshow__buttons {
-      justify-content: center;
-    }
-    .valor-slideshow__slide--mobile-align-right .valor-slideshow__buttons {
-      justify-content: flex-end;
-    }
-    .valor-slideshow__heading--mobile-text {
-      text-align: inherit;
-    }
-    .valor-slideshow__heading--mobile-left {
-      text-align: start;
-    }
-    .valor-slideshow__heading--mobile-center {
-      text-align: center;
-    }
-    .valor-slideshow__heading--mobile-right {
-      text-align: end;
-    }
     .valor-slideshow__line-controls {
       gap: 0.25rem;
       margin-top: 0.625rem;
@@ -600,11 +528,17 @@
       width: 1.375rem;
     }
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    .valor-slideshow__line-button span {
+      transition: none;
+    }
+  }
 {% endstylesheet %}
 
 {% schema %}
 {
-  "name": "t:sections.slideshow.name",
+  "name": "t:labels.slideshow",
   "tag": "section",
   "class": "valor-section-slideshow",
   "settings": [
@@ -629,19 +563,19 @@
       "options": [
         {
           "value": "small",
-          "label": "t:sections.slideshow.settings.height_desktop.options.small"
+          "label": "t:options.size.small"
         },
         {
           "value": "medium",
-          "label": "t:sections.slideshow.settings.height_desktop.options.medium"
+          "label": "t:options.size.medium"
         },
         {
           "value": "large",
-          "label": "t:sections.slideshow.settings.height_desktop.options.large"
+          "label": "t:options.size.large"
         },
         {
           "value": "adapt",
-          "label": "t:sections.slideshow.settings.height_desktop.options.adapt"
+          "label": "t:labels.adapt_first_image"
         }
       ],
       "default": "large"
@@ -664,19 +598,19 @@
       "options": [
         {
           "value": "small",
-          "label": "t:sections.slideshow.settings.height_mobile.options.small"
+          "label": "t:options.size.small"
         },
         {
           "value": "medium",
-          "label": "t:sections.slideshow.settings.height_mobile.options.medium"
+          "label": "t:options.size.medium"
         },
         {
           "value": "large",
-          "label": "t:sections.slideshow.settings.height_mobile.options.large"
+          "label": "t:options.size.large"
         },
         {
           "value": "adapt",
-          "label": "t:sections.slideshow.settings.height_mobile.options.adapt"
+          "label": "t:labels.adapt_image"
         }
       ],
       "default": "medium"
@@ -702,16 +636,16 @@
     {
       "type": "select",
       "id": "transparent_header_behavior",
-      "label": "t:sections.slideshow.settings.transparent_header_behavior.label",
+      "label": "t:labels.transparent_header_behavior",
       "info": "t:sections.slideshow.settings.transparent_header_behavior.info",
       "options": [
         {
           "value": "none",
-          "label": "t:sections.slideshow.settings.transparent_header_behavior.options.none"
+          "label": "t:labels.none"
         },
         {
           "value": "always",
-          "label": "t:sections.slideshow.settings.transparent_header_behavior.options.always"
+          "label": "t:labels.sticky_always"
         }
       ],
       "default": "always",
@@ -720,7 +654,7 @@
     {
       "type": "checkbox",
       "id": "full_width",
-      "label": "t:sections.slideshow.settings.full_width.label",
+      "label": "t:options.page_width.full",
       "default": true,
       "visible_if": "{{ section.settings.enable_transparent_header == false }}"
     },
@@ -750,12 +684,12 @@
     },
     {
       "type": "header",
-      "content": "Spacing"
+      "content": "t:labels.spacing"
     },
     {
       "type": "range",
       "id": "padding_bottom",
-      "label": "t:sections.slideshow.settings.padding_bottom.label",
+      "label": "t:labels.padding_bottom",
       "min": 0,
       "max": 120,
       "step": 4,
@@ -765,7 +699,7 @@
     {
       "type": "range",
       "id": "padding_top",
-      "label": "t:sections.slideshow.settings.padding_top.label",
+      "label": "t:labels.padding_top",
       "min": 0,
       "max": 120,
       "step": 4,
@@ -801,7 +735,7 @@
         },
         {
           "type": "header",
-          "content": "Image"
+          "content": "t:labels.image"
         },
         {
           "type": "image_picker",
@@ -816,7 +750,7 @@
         {
           "type": "range",
           "id": "overlay_opacity",
-          "label": "t:sections.slideshow.blocks.slide.settings.overlay_opacity.label",
+          "label": "t:labels.overlay_opacity",
           "min": 0,
           "max": 80,
           "step": 5,
@@ -830,7 +764,7 @@
         {
           "type": "text",
           "id": "eyebrow",
-          "label": "t:sections.slideshow.blocks.slide.settings.eyebrow.label"
+          "label": "t:labels.eyebrow"
         },
         {
           "type": "range",
@@ -859,7 +793,7 @@
         {
           "type": "inline_richtext",
           "id": "heading",
-          "label": "t:sections.slideshow.blocks.slide.settings.heading.label",
+          "label": "t:labels.heading",
           "default": "Slideshow"
         },
         {
@@ -893,15 +827,15 @@
             },
             {
               "value": "left",
-              "label": "Left"
+              "label": "t:options.alignment.left"
             },
             {
               "value": "center",
-              "label": "Center"
+              "label": "t:options.alignment.center"
             },
             {
               "value": "right",
-              "label": "Right"
+              "label": "t:options.alignment.right"
             }
           ],
           "default": "text"
@@ -917,15 +851,15 @@
             },
             {
               "value": "left",
-              "label": "Left"
+              "label": "t:options.alignment.left"
             },
             {
               "value": "center",
-              "label": "Center"
+              "label": "t:options.alignment.center"
             },
             {
               "value": "right",
-              "label": "Right"
+              "label": "t:options.alignment.right"
             }
           ],
           "default": "text"
@@ -937,7 +871,7 @@
         {
           "type": "richtext",
           "id": "text",
-          "label": "t:sections.slideshow.blocks.slide.settings.text.label",
+          "label": "t:labels.text",
           "default": "<p>Highlight a campaign, collection, or brand story.</p>"
         },
         {
@@ -967,15 +901,15 @@
           "options": [
             {
               "value": "left",
-              "label": "Left"
+              "label": "t:options.alignment.left"
             },
             {
               "value": "center",
-              "label": "Center"
+              "label": "t:options.alignment.center"
             },
             {
               "value": "right",
-              "label": "Right"
+              "label": "t:options.alignment.right"
             }
           ],
           "default": "center"
@@ -987,15 +921,15 @@
           "options": [
             {
               "value": "left",
-              "label": "Left"
+              "label": "t:options.alignment.left"
             },
             {
               "value": "center",
-              "label": "Center"
+              "label": "t:options.alignment.center"
             },
             {
               "value": "right",
-              "label": "Right"
+              "label": "t:options.alignment.right"
             }
           ],
           "default": "center"
@@ -1041,7 +975,7 @@
         {
           "type": "url",
           "id": "button_link",
-          "label": "t:labels.button_link",
+          "label": "t:labels.link",
           "visible_if": "{{ block.settings.show_button_1 }}"
         },
         {
@@ -1051,15 +985,15 @@
           "options": [
             {
               "value": "primary",
-              "label": "Solid"
+              "label": "t:labels.solid"
             },
             {
               "value": "secondary",
-              "label": "Outline"
+              "label": "t:labels.outline"
             },
             {
               "value": "link",
-              "label": "Text link"
+              "label": "t:labels.text_link"
             }
           ],
           "default": "primary",
@@ -1106,7 +1040,7 @@
         {
           "type": "url",
           "id": "button_link_2",
-          "label": "t:labels.button_link",
+          "label": "t:labels.link",
           "visible_if": "{{ block.settings.show_button_2 }}"
         },
         {
@@ -1116,15 +1050,15 @@
           "options": [
             {
               "value": "primary",
-              "label": "Solid"
+              "label": "t:labels.solid"
             },
             {
               "value": "secondary",
-              "label": "Outline"
+              "label": "t:labels.outline"
             },
             {
               "value": "link",
-              "label": "Text link"
+              "label": "t:labels.text_link"
             }
           ],
           "default": "secondary",
@@ -1137,43 +1071,43 @@
         {
           "type": "select",
           "id": "content_position",
-          "label": "t:sections.slideshow.blocks.slide.settings.content_position.label",
+          "label": "t:labels.content_position",
           "options": [
             {
               "value": "top-left",
-              "label": "t:sections.slideshow.blocks.slide.settings.content_position.options.top_left"
+              "label": "t:options.position.top_left"
             },
             {
               "value": "top-center",
-              "label": "t:sections.slideshow.blocks.slide.settings.content_position.options.top_center"
+              "label": "t:options.position.top_center"
             },
             {
               "value": "top-right",
-              "label": "t:sections.slideshow.blocks.slide.settings.content_position.options.top_right"
+              "label": "t:options.position.top_right"
             },
             {
               "value": "middle-left",
-              "label": "t:sections.slideshow.blocks.slide.settings.content_position.options.middle_left"
+              "label": "t:options.position.middle_left"
             },
             {
               "value": "middle-center",
-              "label": "t:sections.slideshow.blocks.slide.settings.content_position.options.middle_center"
+              "label": "t:options.position.middle_center"
             },
             {
               "value": "middle-right",
-              "label": "t:sections.slideshow.blocks.slide.settings.content_position.options.middle_right"
+              "label": "t:options.position.middle_right"
             },
             {
               "value": "bottom-left",
-              "label": "t:sections.slideshow.blocks.slide.settings.content_position.options.bottom_left"
+              "label": "t:options.position.bottom_left"
             },
             {
               "value": "bottom-center",
-              "label": "t:sections.slideshow.blocks.slide.settings.content_position.options.bottom_center"
+              "label": "t:options.position.bottom_center"
             },
             {
               "value": "bottom-right",
-              "label": "t:sections.slideshow.blocks.slide.settings.content_position.options.bottom_right"
+              "label": "t:options.position.bottom_right"
             }
           ],
           "default": "middle-center"
@@ -1181,7 +1115,7 @@
         {
           "type": "checkbox",
           "id": "show_text_box",
-          "label": "t:sections.slideshow.blocks.slide.settings.show_text_box.label",
+          "label": "t:labels.show_text_box",
           "default": false
         }
       ]
@@ -1189,7 +1123,7 @@
   ],
   "presets": [
     {
-      "name": "t:sections.slideshow.presets.name",
+      "name": "t:labels.slideshow",
       "blocks": [
         {
           "type": "slide"

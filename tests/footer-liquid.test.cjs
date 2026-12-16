@@ -1,29 +1,13 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { read, schemaOf, stylesheetOf } = require("./footer-fixture.cjs");
+const { schemaLabel } = require("./section-render.cjs");
+const { read, schemaOf, stylesheetOf, themeCss } = require("./footer-fixture.cjs");
 
-// Source-level checks of the Footer bar section, the Footer section, the
-// selector snippets and the layout: what Liquid prints cannot run locally,
-// so the rules that matter are pinned on the source.
+// Pin the platform tags and editor bindings which the local renderer substitutes.
 const bar = () => read("sections", "footer-bar.liquid");
 const barSchema = () => schemaOf("sections/footer-bar.liquid");
-const schemaStrings = JSON.parse(read("locales", "en.default.schema.json"));
 
 const byId = (settings) => Object.fromEntries(settings.filter((s) => s.id).map((s) => [s.id, s]));
-const lookUp = (key) => key.split(".").reduce((node, part) => (node == null ? node : node[part]), schemaStrings);
-
-// Every "t:…" string in a schema, wherever it is.
-function translationKeys(node, out = []) {
-  if (typeof node === "string") {
-    if (node.startsWith("t:")) out.push(node.slice(2));
-  } else if (Array.isArray(node)) {
-    node.forEach((child) => translationKeys(child, out));
-  } else if (node && typeof node === "object") {
-    Object.values(node).forEach((child) => translationKeys(child, out));
-  }
-  return out;
-}
-
 // The part of the section's Liquid that renders one block type.
 function blockBranch(source, type) {
   const start = source.indexOf(`when '${type}'`);
@@ -53,9 +37,14 @@ test("footer bar: the section's settings and their defaults", () => {
   assert.deepEqual(defaults, {
     color_scheme: "scheme-1",
     width: "page",
-    top_line_width: 1, top_line_length: "page", top_line_color: undefined,
-    bottom_line_width: 0, bottom_line_length: "page", bottom_line_color: undefined,
-    selector_line_width: 1, selector_line_color: undefined,
+    top_line_width: 1,
+    top_line_length: "page",
+    top_line_color: undefined,
+    bottom_line_width: 0,
+    bottom_line_length: "page",
+    bottom_line_color: undefined,
+    selector_line_width: 1,
+    selector_line_color: undefined,
     phone_alignment: "center",
     row_gap: 12,
     padding_top: 20,
@@ -111,27 +100,23 @@ test("footer bar: the Text, Menu, Policy links and Payment icons blocks", () => 
 });
 
 test("footer bar: every editor string comes from the schema locale file", () => {
-  const keys = translationKeys(barSchema());
-  assert.ok(keys.length > 20, `the schema is translated through keys (${keys.length})`);
-  const missing = keys.filter((key) => typeof lookUp(key) !== "string");
-  assert.deepEqual(missing, []);
-  const literal = [];
-  (function walk(node, trail) {
-    if (Array.isArray(node)) return node.forEach((child, i) => walk(child, `${trail}[${i}]`));
-    if (node && typeof node === "object") {
+  let translated = 0;
+  function check(node, path) {
+    if (typeof node === "string" && node.startsWith("t:")) {
+      assert.equal(typeof schemaLabel(node), "string", path + " " + node);
+      translated++;
+    } else if (node && typeof node === "object") {
       for (const [key, value] of Object.entries(node)) {
-        if (
-          ["name", "label", "info", "content"].includes(key) &&
-          typeof value === "string" &&
-          !value.startsWith("t:")
-        ) {
-          literal.push(`${trail}.${key}: ${value}`);
+        const field = path + "." + key;
+        if (["name", "label", "info", "content"].includes(key) && typeof value === "string") {
+          assert.ok(value.startsWith("t:"), field);
         }
-        walk(value, `${trail}.${key}`);
+        check(value, field);
       }
     }
-  })(barSchema(), "schema");
-  assert.deepEqual(literal.filter(rule => !/font-size:\s*var\(--valor-[\w-]+-size(?:-mobile)?, [\d.]+rem\);/.test(rule)), []);
+  }
+  check(barSchema(), "schema");
+  assert.ok(translated > 20);
 });
 
 test("footer bar: the stylesheet is its own file, loaded by the section", () => {
@@ -278,7 +263,7 @@ test("footer bar: the Legal guarantee link block depends on the notice image onl
 const pickerSnippet = () => read("snippets", "locale-picker.liquid");
 const countrySnippet = pickerSnippet;
 
-test("selector snippet: the new options are off unless asked for, so the header and the footer print what they did", () => {
+test("selector snippet: the header and footer opt into the flag and label independently", () => {
   const picker = pickerSnippet();
   // false has to stay false: a plain `default: true` would turn it back on.
   assert.match(picker, /assign picker_show_currency = show_currency \| default: true, allow_false: true/);
@@ -288,10 +273,7 @@ test("selector snippet: the new options are off unless asked for, so the header 
     picker,
     /{{- localization\.country\.name -}}\s*{%- if picker_show_currency %}\s*\({{ localization\.country\.currency\.iso_code }}\s+{{ localization\.country\.currency\.symbol -}}\s*\)\s*{%- endif -%}/,
   );
-  assert.match(
-    picker,
-    /{%- if label != blank -%}\s*<span class="valor-localization__label">{{ label \| escape }}<\/span>/,
-  );
+  assert.match(picker, /{%- if label != blank -%}\s*<span>{{ label \| escape }}<\/span>/);
   assert.match(picker, /{%- if show_flag -%}/);
   for (const [file, source] of [
     ["sections/footer.liquid", read("sections", "footer.liquid")],
@@ -360,13 +342,13 @@ test("footer bar: the Country and Language selector blocks", () => {
     language,
     /render 'locale-picker',\s*kind: 'language',\s*position: selector_position,\s*modifiers: selector_modifiers,\s*show_arrow: block\.settings\.show_arrow/,
   );
-  for (const branch of [country, language]) {
-    assert.match(branch, /assign selector_modifiers = 'valor-localization--align-up valor-localization--sheet'/);
-    assert.match(
-      branch,
-      /if zone == 'left'\s+assign selector_modifiers = selector_modifiers \| append: ' valor-localization--align-left'/,
-    );
-  }
+  const source = bar();
+  const zone = source.slice(source.indexOf("for zone in bar_zones"), source.indexOf("for block in section.blocks"));
+  assert.match(zone, /assign selector_modifiers = 'valor-localization--align-up valor-localization--sheet'/);
+  assert.match(
+    zone,
+    /if zone == 'left'\s+assign selector_modifiers = selector_modifiers \| append: ' valor-localization--align-left'/,
+  );
 });
 
 test("selector styles: the phone sheet also applies to a selector marked for it, wherever it opens on a desktop", () => {
@@ -384,7 +366,7 @@ const footer = () => read("sections", "footer.liquid");
 const footerSchema = () => schemaOf("sections/footer.liquid");
 const footerCss = () => stylesheetOf("sections/footer.liquid");
 
-test("footer: the new settings default to what the footer has always shown", () => {
+test("footer: default column visibility and presets", () => {
   const settings = byId(footerSchema().settings);
   assert.deepEqual(
     ["show_copyright", "copyright_text", "heading_style", "mobile_columns"].map((id) => [
@@ -427,14 +409,14 @@ test("footer: the new settings default to what the footer has always shown", () 
   assert.deepEqual(
     footerSchema().blocks.map((block) => block.type),
     ["link_list", "brand_information", "text", "image", "social"],
-    "the four column blocks, and the new one after them",
+    "four column blocks followed by the social block",
   );
   const social = footerSchema().blocks.find((block) => block.type === "social");
   assert.deepEqual([social.limit, byId(social.settings).heading.default], [1, "Follow us"]);
   assert.deepEqual(
     footerSchema().default,
     { blocks: [{ type: "link_list" }, { type: "text" }] },
-    "a new footer starts as before",
+    "default footer preset",
   );
 });
 
@@ -558,7 +540,10 @@ for (const [name, css] of [
     assert.deepEqual(source.match(/font-size:\s*[\d.]+px/g) || [], [], "no text size in pixels");
     // Each fixed default is a fallback for an element's range.
     const literal = source.match(/font-size:[^;]*?(?<![\w.-])(0\.75|0\.8125|0\.875|0\.9375|1|1\.125)rem[^;]*;/g) || [];
-    assert.deepEqual(literal.filter(rule => !/font-size:\s*var\(--valor-[\w-]+-size(?:-mobile)?, [\d.]+rem\);/.test(rule)), []);
+    assert.deepEqual(
+      literal.filter((rule) => !/font-size:\s*var\(--valor-[\w-]+-size(?:-mobile)?, [\d.]+rem\);/.test(rule)),
+      [],
+    );
     assert.deepEqual(source.match(/#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(/g) || [], [], "no colour written out");
     const named =
       source.match(/(?<![\w-])(color|background(-color)?|border(-[a-z-]+)?):\s*(black|white|gray|grey|red|blue)\b/g) ||
@@ -593,14 +578,7 @@ test("footer bar: each visibility raises the flags of its own device", () => {
 test("footer bar: every width is either a phone or a desktop, in print too", () => {
   const css = read("assets", "footer-bar.css");
   const queries = [...css.matchAll(/@media ([^{]+)\{/g)].map((match) => match[1].trim());
-  assert.ok(queries.length >= 4);
-  for (const query of queries) {
-    assert.ok(
-      ["(min-width: 750px)", "not all and (min-width: 750px)", "(min-width: 990px)"].includes(query),
-      `one condition and its exact opposite: ${query}`,
-    );
-  }
-  assert.ok(queries.includes("(min-width: 750px)") && queries.includes("not all and (min-width: 750px)"));
+  assert.deepEqual(queries.sort(), ["(min-width: 750px)", "(min-width: 990px)", "not all and (min-width: 750px)"]);
 });
 
 test("footer: a link written into a folding heading is not put inside the button", () => {
@@ -616,9 +594,22 @@ test("footer: a link written into a folding heading is not put inside the button
 
 test("the test page's size tokens are the theme's own", () => {
   const variables = read("snippets", "css-variables.liquid");
-  const fixture = read("tests", "footer-fixture.cjs");
-  const tokens = [...variables.matchAll(/(--font-size-(?:body-[a-z0-9]+|heading-(?:xs|sm))):\s*([^;]+);/g)];
-  assert.ok(tokens.length >= 8, `tokens found: ${tokens.length}`);
+  const fixture = themeCss();
+  const tokens = [...variables.matchAll(/(--font-size-[\w-]+):\s*([^;]+);/g)];
+  assert.deepEqual(
+    tokens.map(([, name]) => name),
+    [
+      "--font-size-heading-md",
+      "--font-size-heading-lg",
+      "--font-size-heading-xl",
+      "--font-size-body-2xs",
+      "--font-size-body-xs",
+      "--font-size-body-sm",
+      "--font-size-body-md",
+      "--font-size-body-base",
+      "--font-size-body-lg",
+    ],
+  );
   for (const [, name, value] of tokens) {
     const mirrored = fixture.match(new RegExp(`${name}:\\s*([^;]+);`));
     assert.ok(mirrored, `${name} is on the test page`);
@@ -632,7 +623,10 @@ test("the test page's size tokens are the theme's own", () => {
 
 test("footer: a full-screen line above by default and a page line below the columns", () => {
   const settings = byId(footerSchema().settings);
-  for (const [side, length] of [["top", "full"], ["bottom", "page"]]) {
+  for (const [side, length] of [
+    ["top", "full"],
+    ["bottom", "page"],
+  ]) {
     assert.equal(settings[side + "_line_width"].default, 1);
     assert.equal(settings[side + "_line_length"].default, length);
     assert.ok(footer().includes("valor-divider valor-footer__" + side + "-line"));

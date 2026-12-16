@@ -1,86 +1,63 @@
 {%- comment -%}
-  Rich section content. Preserve the 2.4.0 heading sizes
-  at the field's default, then scale all six levels with that field.
+  Six heading levels scale with the field. The denominator is the field's
+  design size in pixels. A block can supply its own size and editor attributes.
 {%- endcomment -%}
-<div class="rte valor-prose {{ copy_class }} valor-prose--{{ alignment }}{% if mobile_alignment %} valor-prose--mobile-{{ mobile_alignment }}{% endif %}">
+<div
+  class="rte valor-prose {{ copy_class }} valor-align-{{ alignment }}{% if mobile_alignment %} valor-align-mobile-{{ mobile_alignment }}{% endif %}"
+  {% if desktop_size %}
+    style="{% render 'text-size', name: 'copy-text', desktop: desktop_size, mobile: mobile_size %}"
+  {% endif %}
+  {{ attributes }}
+>
   {{- copy -}}
 </div>
 
 {% stylesheet %}
-  .rte.valor-prose {
+  :where(.valor-prose:not(.valor-sized-copy)) {
     --prose-base: 16;
+  }
+  .rte.valor-prose {
     overflow-wrap: anywhere;
     max-width: 100%;
   }
   .rte.valor-prose :is(h1, h2, h3, h4, h5, h6, p) {
     overflow-wrap: anywhere;
   }
-  .valor-prose--left {
-    text-align: start;
-  }
-  /* At very large sizes leave room for a wide glyph beside the marker. */
-  .valor-prose--left :is(ul, ol) {
-    padding-inline-start: clamp(1em, 100% - 1em, 1.5em);
-  }
-  .valor-prose--center {
-    text-align: center;
-  }
-  .valor-prose--right {
-    text-align: end;
-  }
-  .valor-prose:is(.valor-prose--center, .valor-prose--right) :is(ul, ol) {
-    padding-inline-start: 0;
-    list-style-position: inside;
-  }
-  @media not all and (min-width: 750px) {
-    .valor-prose.valor-prose--mobile-left {
-      text-align: start;
-    }
-    .valor-prose.valor-prose--mobile-center {
-      text-align: center;
-    }
-    .valor-prose.valor-prose--mobile-right {
-      text-align: end;
-    }
-    .valor-prose.valor-prose--mobile-left :is(ul, ol) {
-      padding-inline-start: clamp(1em, 100% - 1em, 1.5em);
-      list-style-position: outside;
-    }
-    .valor-prose:is(.valor-prose--mobile-center, .valor-prose--mobile-right) :is(ul, ol) {
-      padding-inline-start: 0;
-      list-style-position: inside;
-    }
-  }
-  .rte.valor-prose.valor-icon-column__text {
-    --prose-base: 15;
+  .rte.valor-sized-copy {
+    font-size: var(--valor-copy-text-size-mobile, 1rem);
+    line-height: 1.6;
+    color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
   }
   .rte.valor-prose h1 {
-    font-size: calc(28em / var(--prose-base));
+    font-size: calc(28em / var(--prose-base, 16));
   }
   .rte.valor-prose h2 {
-    font-size: calc(24em / var(--prose-base));
+    font-size: calc(24em / var(--prose-base, 16));
   }
   .rte.valor-prose h3 {
-    font-size: calc(20em / var(--prose-base));
+    font-size: calc(20em / var(--prose-base, 16));
   }
   .rte.valor-prose h4 {
-    font-size: calc(18em / var(--prose-base));
+    font-size: calc(18em / var(--prose-base, 16));
   }
   .rte.valor-prose h5 {
-    font-size: calc(16em / var(--prose-base));
+    font-size: calc(16em / var(--prose-base, 16));
   }
   .rte.valor-prose h6 {
-    font-size: calc(15em / var(--prose-base));
+    font-size: calc(15em / var(--prose-base, 16));
   }
   @media (min-width: 750px) {
+    .rte.valor-sized-copy {
+      font-size: var(--valor-copy-text-size, 1rem);
+    }
     .rte.valor-prose h1 {
-      font-size: calc(36em / var(--prose-base));
+      font-size: calc(36em / var(--prose-base, 16));
     }
     .rte.valor-prose h2 {
-      font-size: calc(30em / var(--prose-base));
+      font-size: calc(30em / var(--prose-base, 16));
     }
     .rte.valor-prose h3 {
-      font-size: calc(24em / var(--prose-base));
+      font-size: calc(24em / var(--prose-base, 16));
     }
   }
 {% endstylesheet %}

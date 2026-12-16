@@ -1,157 +1,34 @@
 {%- comment -%}
-  Video section.
-
-  Supports:
-    - Shopify-hosted video (uploaded via theme editor)
-    - External video URL (YouTube, Vimeo, or any direct MP4/WebM/MOV URL)
-
-  Layout:
-    - Heading above the video
-    - Video plays inline, optional play/pause toggle button
-    - Optional cover image shown until first play (only when play button on)
-    - Width: Small / Medium / Large / Full width
-    - Mobile can override to full width independently
-    - Optional hero-style overlay content on top of the video
-      (Heading / Subheading / Buttons blocks + position, dim, text box)
+  A desktop player and an optional independent phone source share the same
+  controls. The poster and the hosted player's preview use the frame width.
 {%- endcomment -%}
 
 {%- liquid
   assign content_alignment = section.settings.desktop_content_alignment
   assign mobile_alignment = section.settings.mobile_content_alignment
-  assign shopify_video = section.settings.video
-  assign external_url = section.settings.video_url
-  assign mobile_shopify_video = section.settings.mobile_video
-  assign mobile_external_url = section.settings.mobile_video_url
-
-  # Detect whether a separate mobile video is configured
-  assign has_mobile_video = false
-  if mobile_shopify_video != blank or mobile_external_url != blank
-    assign has_mobile_video = true
+  assign devices = 'desktop'
+  if section.settings.mobile_video != blank or section.settings.mobile_video_url != blank
+    assign devices = 'desktop,mobile'
   endif
+  assign devices = devices | split: ','
 
-  # Pre-compute boolean values for video_tag filter arguments.
-  # Liquid filter arguments must be plain values, not comparison expressions.
   assign autoplay_video = false
+  assign video_muted = section.settings.mute_audio
   if section.settings.show_play_button == false
     assign autoplay_video = true
-  endif
-
-  assign video_muted = section.settings.mute_audio
-  if autoplay_video
     assign video_muted = true
   endif
 
-  # Pre-compute alt text for cover image (filter chains in argument values
-  # are fragile — especially default with multiple fallbacks).
-  assign cover_alt = section.settings.video_alt
-  if cover_alt == blank
-    assign cover_alt = section.settings.cover_image.alt
-  endif
-  if cover_alt == blank
-    assign cover_alt = section.settings.heading
-  endif
-  assign cover_alt = cover_alt | escape
-
-  assign mobile_cover_alt = section.settings.video_alt
-  if mobile_cover_alt == blank
-    assign mobile_cover_alt = section.settings.mobile_cover_image.alt
-  endif
-  if mobile_cover_alt == blank
-    assign mobile_cover_alt = section.settings.heading
-  endif
-  assign mobile_cover_alt = mobile_cover_alt | escape
-
-  # Detect external video provider (desktop)
-  assign provider = ''
-  if external_url != blank
-    assign url_str = external_url | downcase
-    if url_str contains 'youtube.com' or url_str contains 'youtu.be'
-      assign provider = 'youtube'
-    elsif url_str contains 'vimeo.com'
-      assign provider = 'vimeo'
-    else
-      assign provider = 'direct'
-    endif
-  endif
-
-  # Detect external video provider (mobile)
-  assign mobile_provider = ''
-  if mobile_external_url != blank
-    assign mobile_url_str = mobile_external_url | downcase
-    if mobile_url_str contains 'youtube.com' or mobile_url_str contains 'youtu.be'
-      assign mobile_provider = 'youtube'
-    elsif mobile_url_str contains 'vimeo.com'
-      assign mobile_provider = 'vimeo'
-    else
-      assign mobile_provider = 'direct'
-    endif
-  endif
-
-  # Resolve YouTube video id (desktop)
-  if provider == 'youtube'
-    assign yt_id = ''
-    if external_url contains 'youtu.be/'
-      assign yt_id = external_url | split: 'youtu.be/' | last | split: '?' | first | split: '&' | first
-    elsif external_url contains 'watch?v='
-      assign yt_id = external_url | split: 'watch?v=' | last | split: '&' | first
-    elsif external_url contains '/embed/'
-      assign yt_id = external_url | split: '/embed/' | last | split: '?' | first | split: '&' | first
-    endif
-  endif
-
-  # Resolve YouTube video id (mobile)
-  if mobile_provider == 'youtube'
-    assign mobile_yt_id = ''
-    if mobile_external_url contains 'youtu.be/'
-      assign mobile_yt_id = mobile_external_url | split: 'youtu.be/' | last | split: '?' | first | split: '&' | first
-    elsif mobile_external_url contains 'watch?v='
-      assign mobile_yt_id = mobile_external_url | split: 'watch?v=' | last | split: '&' | first
-    elsif mobile_external_url contains '/embed/'
-      assign mobile_yt_id = mobile_external_url | split: '/embed/' | last | split: '?' | first | split: '&' | first
-    endif
-  endif
-
-  # Resolve Vimeo video id (numeric)
-  if provider == 'vimeo'
-    assign vimeo_id = external_url | split: 'vimeo.com/' | last | split: '?' | first | split: '/' | first
-  endif
-
-  if mobile_provider == 'vimeo'
-    assign mobile_vimeo_id = mobile_external_url | split: 'vimeo.com/' | last | split: '?' | first | split: '/' | first
-  endif
-
-  # Use cover image only when play button is enabled.
-  assign use_cover = false
-  if section.settings.show_play_button and section.settings.cover_image != blank
-    assign use_cover = true
-  endif
-
-  assign use_mobile_cover = false
-  if section.settings.show_play_button and section.settings.mobile_cover_image != blank
-    assign use_mobile_cover = true
-  endif
-
-  # Width modifier
   assign width = section.settings.width
 
   assign use_transparent_header_trigger = false
   if request.page_type == 'index' and section.settings.enable_transparent_header
     assign use_transparent_header_trigger = true
   endif
-
-  assign use_full_width_desktop = false
-  if width == 'full' or use_transparent_header_trigger
-    assign use_full_width_desktop = true
-  endif
-
-  assign use_full_width_mobile = section.settings.full_width_mobile
-  if use_transparent_header_trigger
-    assign use_full_width_mobile = true
-  endif
 -%}
 
 <div
-  class="color-{{ section.settings.color_scheme }} valor-video valor-video--{{ width }}{% if use_full_width_desktop %} valor-video--full{% endif %}{% if use_full_width_mobile %} valor-video--full-mobile{% endif %}{% if use_transparent_header_trigger %} valor-transparent-header-trigger{% endif %}{% if has_mobile_video %} valor-video--has-mobile{% endif %}"
+  class="color-{{ section.settings.color_scheme }} valor-video valor-video--{{ width }}{% if use_transparent_header_trigger and width != 'full' %} valor-video--full{% endif %}{% if section.settings.full_width_mobile or use_transparent_header_trigger %} valor-video--full-mobile{% endif %}{% if use_transparent_header_trigger %} valor-transparent-header-trigger{% endif %}{% if devices.size == 2 %} valor-video--has-mobile{% endif %}"
   style="--valor-section-padding-top: {{ section.settings.padding_top }}px; --valor-section-padding-bottom: {{ section.settings.padding_bottom }}px; --valor-video-dim: {{ section.settings.overlay_opacity | times: 0.01 }};{% render 'button-colors', background: section.settings.button_background_color, text: section.settings.button_text_color, border: section.settings.button_border_color %}"
   {% if use_transparent_header_trigger %}
     data-transparent-header-behavior="{{ section.settings.transparent_header_behavior | default: 'always' }}"
@@ -163,7 +40,7 @@
   <div class="valor-video__inner">
     {%- if section.settings.heading != blank -%}
       <h2
-        class="valor-video__heading valor-heading valor-video__heading--align-{{ section.settings.heading_alignment }}"
+        class="valor-video__heading valor-heading valor-align-{{ section.settings.heading_alignment }}"
         style="{% render 'text-size', name: 'video-heading', desktop: section.settings.heading_px, mobile: section.settings.heading_px_mobile %}"
       >
         {{ section.settings.heading | escape }}
@@ -171,177 +48,85 @@
     {%- endif -%}
 
     <div class="valor-video__stage">
-      <valor-video
-        class="valor-video__frame valor-video__frame--desktop"
-        data-show-play-button="{{ section.settings.show_play_button }}"
-        data-loop="{{ section.settings.loop }}"
-        data-mute="{{ section.settings.mute_audio }}"
-        data-provider="{{ provider }}"
-      >
-        {%- if use_cover -%}
-          <div class="valor-video__cover" data-video-cover>
-            {{
-              section.settings.cover_image
-              | image_url: width: 1500
-              | image_tag:
-                widths: '400, 600, 800, 1100, 1500, 2000',
-                sizes: '100vw',
-                class: 'valor-video__cover-img',
-                alt: cover_alt,
-                loading: 'lazy'
-            }}
-            <button
-              type="button"
-              class="valor-video__play"
-              data-video-play
-              aria-label="{{ 'video.play' | t | default: 'Play video' }}"
-            >
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
-                <path d="M8 5v14l11-7z"/>
-              </svg>
-            </button>
-          </div>
-        {%- endif -%}
+      {%- for device in devices -%}
+        {%- liquid
+          assign frame_title = section.settings.video_alt
+          if device == 'mobile'
+            assign shopify_video = section.settings.mobile_video
+            assign external_url = section.settings.mobile_video_url
+            assign cover = section.settings.mobile_cover_image
+            assign cover_width = 1100
+            assign widths = '400, 600, 800, 1100, 1500'
+            if frame_title == blank
+              assign frame_title = section.settings.cover_image.alt
+            endif
+            if frame_title == blank
+              assign frame_title = section.settings.heading
+            endif
+          else
+            assign shopify_video = section.settings.video
+            assign external_url = section.settings.video_url
+            assign cover = section.settings.cover_image
+            assign cover_width = 1500
+            assign widths = '400, 600, 800, 1100, 1500, 2000'
+            assign frame_title = frame_title | default: section.settings.heading
+          endif
+          assign preview_size = cover_width | append: 'x'
+          assign frame_title = frame_title | escape
+          assign cover_alt = section.settings.video_alt
+          if cover_alt == blank
+            assign cover_alt = cover.alt
+          endif
+          if cover_alt == blank
+            assign cover_alt = section.settings.heading
+          endif
+          assign cover_alt = cover_alt | escape
+          assign use_cover = false
+          if section.settings.show_play_button and cover != blank
+            assign use_cover = true
+          endif
 
-        <div
-          class="valor-video__media"
-          data-video-media
-          {% if use_cover %}
-            hidden
-          {% endif %}
-        >
-          {%- if shopify_video != blank -%}
-            {{
-              shopify_video
-              | video_tag:
-                class: 'valor-video__el',
-                controls: false,
-                muted: video_muted,
-                autoplay: autoplay_video,
-                loop: section.settings.loop,
-                playsinline: true,
-                preload: 'metadata',
-                image_size: '1500x'
-            }}
-          {%- elsif provider == 'youtube' and yt_id != blank -%}
-            {%- liquid
-              assign yt_params = 'rel=0&modestbranding=1&playsinline=1&enablejsapi=1'
-              if section.settings.show_play_button == false
-                assign yt_params = yt_params | append: '&autoplay=1&mute=1&controls=0'
-                if section.settings.loop
-                  assign yt_params = yt_params | append: '&loop=1&playlist=' | append: yt_id
-                endif
-              endif
-            -%}
-            <iframe
-              class="valor-video__el valor-video__el--iframe"
-              src="https://www.youtube.com/embed/{{ yt_id }}?{{ yt_params }}"
-              title="{{ section.settings.video_alt | default: section.settings.heading | escape }}"
-              frameborder="0"
-              allow="autoplay; encrypted-media; picture-in-picture"
-              allowfullscreen
-              loading="lazy"
-              data-yt-iframe
-            ></iframe>
-          {%- elsif provider == 'vimeo' and vimeo_id != blank -%}
-            {%- liquid
-              assign vimeo_params = 'dnt=1&playsinline=1'
-              if section.settings.show_play_button == false
-                assign vimeo_params = vimeo_params | append: '&autoplay=1&muted=1&background=1'
-                if section.settings.loop
-                  assign vimeo_params = vimeo_params | append: '&loop=1'
-                endif
-              endif
-            -%}
-            <iframe
-              class="valor-video__el valor-video__el--iframe"
-              src="https://player.vimeo.com/video/{{ vimeo_id }}?{{ vimeo_params }}"
-              title="{{ section.settings.video_alt | default: section.settings.heading | escape }}"
-              frameborder="0"
-              allow="autoplay; fullscreen; picture-in-picture"
-              allowfullscreen
-              loading="lazy"
-            ></iframe>
-          {%- elsif provider == 'direct' -%}
-            <video
-              class="valor-video__el"
-              src="{{ external_url }}"
-              {% unless section.settings.show_play_button %}
-                autoplay muted
-              {% endunless %}
-              {% if section.settings.loop %}
-                loop
-              {% endif %}
-              playsinline
-              preload="metadata"
-              {% if section.settings.show_play_button %}
-                controls
-              {% endif %}
-            ></video>
-          {%- else -%}
-            <div class="valor-video__placeholder">
-              {{ 'lifestyle-1' | placeholder_svg_tag: 'valor-video__placeholder-svg' }}
-            </div>
-          {%- endif -%}
-        </div>
-
-        {%- if section.settings.show_play_button and shopify_video != blank -%}
-          {%- comment -%}
-            A Shopify-hosted video has no controls of its own: this button
-            plays and pauses it (no autoplay). It fades out while the video
-            plays and is back on hover, on focus and on pause. With a cover
-            image it waits behind the cover, whose button starts the video;
-            from then on this one pauses it and starts it again. Its name
-            follows what it does next (assets/video.js).
-          {%- endcomment -%}
-          <button
-            type="button"
-            class="valor-video__play valor-video__play--overlay"
-            data-video-toggle
-            data-label-play="{{ 'video.play' | t }}"
-            data-label-pause="{{ 'video.pause' | t }}"
-            aria-label="{{ 'video.play' | t }}"
-          >
-            <svg
-              class="valor-video__play-icon valor-video__play-icon--play"
-              viewBox="0 0 24 24"
-              fill="currentColor"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <path d="M8 5v14l11-7z"/>
-            </svg>
-            <svg
-              class="valor-video__play-icon valor-video__play-icon--pause"
-              viewBox="0 0 24 24"
-              fill="currentColor"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <path d="M6 5h4v14H6zM14 5h4v14h-4z"/>
-            </svg>
-          </button>
-        {%- endif -%}
-      </valor-video>
-
-      {%- if has_mobile_video -%}
+          assign provider = ''
+          if external_url != blank
+            assign url_str = external_url | downcase
+            if url_str contains 'youtube.com' or url_str contains 'youtu.be'
+              assign provider = 'youtube'
+            elsif url_str contains 'vimeo.com'
+              assign provider = 'vimeo'
+            else
+              assign provider = 'direct'
+            endif
+          endif
+          if provider == 'youtube'
+            assign yt_id = ''
+            if external_url contains 'youtu.be/'
+              assign yt_id = external_url | split: 'youtu.be/' | last | split: '?' | first | split: '&' | first
+            elsif external_url contains 'watch?v='
+              assign yt_id = external_url | split: 'watch?v=' | last | split: '&' | first
+            elsif external_url contains '/embed/'
+              assign yt_id = external_url | split: '/embed/' | last | split: '?' | first | split: '&' | first
+            endif
+          elsif provider == 'vimeo'
+            assign vimeo_id = external_url | split: 'vimeo.com/' | last | split: '?' | first | split: '/' | first
+          endif
+        -%}
         <valor-video
-          class="valor-video__frame valor-video__frame--mobile valor-video__frame--aspect-{{ section.settings.mobile_aspect }}"
+          class="valor-video__frame valor-video__frame--{{ device }}{% if device == 'mobile' %} valor-video__frame--aspect-{{ section.settings.mobile_aspect }}{% endif %}"
           data-show-play-button="{{ section.settings.show_play_button }}"
           data-loop="{{ section.settings.loop }}"
           data-mute="{{ section.settings.mute_audio }}"
-          data-provider="{{ mobile_provider }}"
+          data-provider="{{ provider }}"
         >
-          {%- if use_mobile_cover -%}
+          {%- if use_cover -%}
             <div class="valor-video__cover" data-video-cover>
               {{
-                section.settings.mobile_cover_image
-                | image_url: width: 1100
+                cover
+                | image_url: width: cover_width
                 | image_tag:
-                  widths: '400, 600, 800, 1100, 1500',
+                  widths: widths,
                   sizes: '100vw',
                   class: 'valor-video__cover-img',
-                  alt: mobile_cover_alt,
+                  alt: cover_alt,
                   loading: 'lazy'
               }}
               <button
@@ -360,13 +145,13 @@
           <div
             class="valor-video__media"
             data-video-media
-            {% if use_mobile_cover %}
+            {% if use_cover %}
               hidden
             {% endif %}
           >
-            {%- if mobile_shopify_video != blank -%}
+            {%- if shopify_video != blank -%}
               {{
-                mobile_shopify_video
+                shopify_video
                 | video_tag:
                   class: 'valor-video__el',
                   controls: false,
@@ -375,50 +160,50 @@
                   loop: section.settings.loop,
                   playsinline: true,
                   preload: 'metadata',
-                  image_size: '1100x'
+                  image_size: preview_size
               }}
-            {%- elsif mobile_provider == 'youtube' and mobile_yt_id != blank -%}
+            {%- elsif provider == 'youtube' and yt_id != blank -%}
               {%- liquid
-                assign m_yt_params = 'rel=0&modestbranding=1&playsinline=1&enablejsapi=1'
+                assign yt_params = 'rel=0&modestbranding=1&playsinline=1&enablejsapi=1'
                 if section.settings.show_play_button == false
-                  assign m_yt_params = m_yt_params | append: '&autoplay=1&mute=1&controls=0'
+                  assign yt_params = yt_params | append: '&autoplay=1&mute=1&controls=0'
                   if section.settings.loop
-                    assign m_yt_params = m_yt_params | append: '&loop=1&playlist=' | append: mobile_yt_id
+                    assign yt_params = yt_params | append: '&loop=1&playlist=' | append: yt_id
                   endif
                 endif
               -%}
               <iframe
                 class="valor-video__el valor-video__el--iframe"
-                src="https://www.youtube.com/embed/{{ mobile_yt_id }}?{{ m_yt_params }}"
-                title="{{ cover_alt }}"
+                src="https://www.youtube.com/embed/{{ yt_id }}?{{ yt_params }}"
+                title="{{ frame_title }}"
                 frameborder="0"
                 allow="autoplay; encrypted-media; picture-in-picture"
                 allowfullscreen
                 loading="lazy"
               ></iframe>
-            {%- elsif mobile_provider == 'vimeo' and mobile_vimeo_id != blank -%}
+            {%- elsif provider == 'vimeo' and vimeo_id != blank -%}
               {%- liquid
-                assign m_vimeo_params = 'dnt=1&playsinline=1'
+                assign vimeo_params = 'dnt=1&playsinline=1'
                 if section.settings.show_play_button == false
-                  assign m_vimeo_params = m_vimeo_params | append: '&autoplay=1&muted=1&background=1'
+                  assign vimeo_params = vimeo_params | append: '&autoplay=1&muted=1&background=1'
                   if section.settings.loop
-                    assign m_vimeo_params = m_vimeo_params | append: '&loop=1'
+                    assign vimeo_params = vimeo_params | append: '&loop=1'
                   endif
                 endif
               -%}
               <iframe
                 class="valor-video__el valor-video__el--iframe"
-                src="https://player.vimeo.com/video/{{ mobile_vimeo_id }}?{{ m_vimeo_params }}"
-                title="{{ cover_alt }}"
+                src="https://player.vimeo.com/video/{{ vimeo_id }}?{{ vimeo_params }}"
+                title="{{ frame_title }}"
                 frameborder="0"
                 allow="autoplay; fullscreen; picture-in-picture"
                 allowfullscreen
                 loading="lazy"
               ></iframe>
-            {%- elsif mobile_provider == 'direct' -%}
+            {%- elsif provider == 'direct' -%}
               <video
                 class="valor-video__el"
-                src="{{ mobile_external_url }}"
+                src="{{ external_url }}"
                 {% unless section.settings.show_play_button %}
                   autoplay muted
                 {% endunless %}
@@ -431,10 +216,15 @@
                   controls
                 {% endif %}
               ></video>
+            {%- elsif device == 'desktop' -%}
+              <div class="valor-video__placeholder">
+                {{ 'lifestyle-1' | placeholder_svg_tag: 'valor-video__placeholder-svg' }}
+              </div>
             {%- endif -%}
           </div>
 
-          {%- if section.settings.show_play_button and mobile_shopify_video != blank -%}
+          {%- if section.settings.show_play_button and shopify_video != blank -%}
+            {%- comment -%}The cover starts playback. The toggle takes over after the first play.{%- endcomment -%}
             <button
               type="button"
               class="valor-video__play valor-video__play--overlay"
@@ -464,7 +254,7 @@
             </button>
           {%- endif -%}
         </valor-video>
-      {%- endif -%}
+      {%- endfor -%}
 
       {%- if section.settings.overlay_opacity > 0 -%}
         <div class="valor-video__dim" aria-hidden="true"></div>
@@ -476,7 +266,7 @@
             {%- when 'heading' -%}
               {%- if block.settings.heading == blank -%}{% continue %}{%- endif -%}
               <h2
-                class="valor-video__content-heading valor-video__content-heading--{{ block.settings.desktop_heading_alignment }} valor-video__content-heading--mobile-{{ block.settings.mobile_heading_alignment }}"
+                class="valor-video__content-heading valor-media-heading valor-align-{{ block.settings.desktop_heading_alignment }} valor-align-mobile-{{ block.settings.mobile_heading_alignment }}"
                 style="{% render 'text-size', name: 'video-overlay-heading', desktop: block.settings.heading_px, mobile: block.settings.heading_px_mobile %}{% if block.settings.heading_color != blank %}--valor-video-overlay-heading-color: {{ block.settings.heading_color }};{% endif %}"
                 {{ block.shopify_attributes }}
               >
@@ -490,13 +280,19 @@
               >
                 {% render 'section-prose',
                   copy: block.settings.subheading,
-                  copy_class: 'valor-video__content-subheading',
+                  copy_class: 'valor-video__content-subheading valor-media-subheading',
                   alignment: content_alignment,
                   mobile_alignment: mobile_alignment
                 %}
               </div>
             {%- when 'buttons' -%}
-              {% render 'overlay-buttons', block: block, video: true %}
+              {%- render 'section-buttons',
+                options: block.settings,
+                row_class: 'valor-video__buttons',
+                attributes: block.shopify_attributes,
+                alignment: content_alignment,
+                mobile_alignment: mobile_alignment
+              -%}
           {%- endcase -%}
         {%- endfor -%}
       {%- endcapture -%}
@@ -504,7 +300,7 @@
         {%- unless request.design_mode -%}
           {% render 'video-copy-script' %}
         {%- endunless -%}
-        <valor-video-copy class="valor-video__content-wrapper valor-video__content-wrapper--pos-{{ section.settings.desktop_content_position }} valor-video__content-wrapper--align-{{ content_alignment }} valor-video__content-wrapper--mobile-{{ mobile_alignment }}">
+        <valor-video-copy class="valor-video__content-wrapper valor-video__content-wrapper--pos-{{ section.settings.desktop_content_position }} valor-align-{{ content_alignment }} valor-align-mobile-{{ mobile_alignment }}">
           <div class="valor-video__slot">
             <div class="valor-video__content{% if section.settings.show_text_box %} valor-video__content--box{% else %} valor-buttons-on-media{% endif %}">
               {{- video_copy -}}
@@ -527,7 +323,6 @@
   .valor-video.valor-transparent-header-trigger {
     padding-top: 0;
   }
-
   .valor-video__inner {
     width: 100%;
     margin: 0 auto;
@@ -547,16 +342,10 @@
     max-width: none;
     padding: 0;
   }
-
   .valor-video__heading {
     margin: 0 0 1.25rem;
     overflow-wrap: anywhere;
     font-size: var(--valor-video-heading-size-mobile, 1.5625rem);
-  }
-  @media (min-width: 750px) {
-    .valor-video__heading {
-      font-size: var(--valor-video-heading-size, 2rem);
-    }
   }
   #MainContent > .shopify-section:first-child .valor-video.valor-transparent-header-trigger {
     --video-clearance: var(--valor-measured-header-height, 5rem);
@@ -567,20 +356,11 @@
   .valor-video__heading + .valor-video__stage {
     --video-clearance: 0px;
   }
-  .valor-video__heading--align-left {
-    text-align: start;
-  }
-  .valor-video__heading--align-center {
-    text-align: center;
-  }
-  .valor-video__heading--align-right {
-    text-align: end;
-  }
 
   /* Video frame — 16:9 by default, full-bleed image fills it */
   .valor-video__frame {
     /* display: block because <valor-video> is an autonomous custom element,
-       which defaults to display: inline. */
+      which defaults to display: inline. */
     display: block;
     grid-area: 1 / 1;
     position: relative;
@@ -604,21 +384,12 @@
     aspect-ratio: 16 / 9;
   }
 
-  /* Hide the mobile frame on desktop, hide the desktop frame on mobile —
-     but only when a separate mobile video is configured. Otherwise the
-     desktop frame is shown on every viewport (no mobile video set). */
+  /* Hide the mobile frame on desktop, hide the desktop frame on mobile — but only when a
+       separate mobile video is configured. Otherwise the desktop frame is shown on every
+       viewport (no mobile video set). */
   .valor-video__frame--mobile {
     display: none;
   }
-  @media (max-width: 749px) {
-    .valor-video--has-mobile .valor-video__frame--desktop {
-      display: none;
-    }
-    .valor-video--has-mobile .valor-video__frame--mobile {
-      display: block;
-    }
-  }
-
   .valor-video__media,
   .valor-video__cover {
     position: absolute;
@@ -629,7 +400,6 @@
   .valor-video__media[hidden] {
     display: none;
   }
-
   .valor-video__el,
   .valor-video__el--iframe,
   .valor-video__cover-img {
@@ -639,7 +409,6 @@
     object-fit: cover;
     border: 0;
   }
-
   .valor-video__placeholder {
     width: 100%;
     height: 100%;
@@ -681,16 +450,11 @@
     width: 30px;
     height: 30px;
   }
+
   /* Play icon offset slightly right so it appears optically centered */
   .valor-video__play .valor-video__play-icon--play,
   .valor-video__cover .valor-video__play svg:not(.valor-video__play-icon--pause) {
     margin-inline-start: 4px;
-  }
-  @media (hover: hover) {
-    .valor-video__play:hover {
-      background: #fff;
-      transform: translate(-50%, -50%) scale(1.05);
-    }
   }
   .valor-video__play:focus-visible {
     outline: 2px solid #fff;
@@ -702,6 +466,7 @@
     background: rgba(0, 0, 0, 0.55);
     color: #fff;
   }
+
   /* While the cover is shown, the cover's own button starts the video. */
   .valor-video__cover:not([hidden]) ~ .valor-video__play--overlay {
     display: none;
@@ -721,23 +486,12 @@
   .valor-video__frame[data-playing='true'] .valor-video__play-icon--pause {
     display: inline-block;
   }
-  /* Auto-hide the toggle while playing; reappear on hover/focus */
-  @media (hover: hover) {
-    .valor-video__frame[data-playing='true'] .valor-video__play--overlay {
-      opacity: 0;
-      transition: opacity 0.3s ease 1s;
-    }
-    .valor-video__frame[data-playing='true']:hover .valor-video__play--overlay {
-      opacity: 1;
-      transition-delay: 0s;
-    }
-  }
   .valor-video__frame[data-playing='true'] .valor-video__play--overlay:focus-visible {
     opacity: 1;
   }
 
-  /* Only the visible frame sizes row one. Without script the copy is
-     ordinary flow in row two. The dim always ends with the frame. */
+  /* Only the visible frame sizes row one. Without script the copy is ordinary flow in row
+       two. The dim always ends with the frame. */
   .valor-video__stage {
     position: relative;
     display: grid;
@@ -786,8 +540,9 @@
   .valor-video__content-wrapper:not([data-on-video]) .valor-video__content {
     pointer-events: auto;
   }
-  /* Like the banner, only the leading spacer needs header clearance.
-     Both can give up their padding on a short fixed-ratio frame. */
+
+  /* Only the leading spacer needs header clearance. Both can give up their padding on a
+       short fixed-ratio frame. */
   .valor-video__content-wrapper:defined::before,
   .valor-video__content-wrapper:defined::after {
     content: '';
@@ -800,11 +555,13 @@
   .valor-video__content-wrapper[class*='--pos-bottom-']::after {
     flex-grow: 0;
   }
+
   /* Let the unused end give up its gap first. */
   .valor-video__content-wrapper[class*='--pos-top-']::after,
   .valor-video__content-wrapper[class*='--pos-bottom-']::before {
     flex-basis: 0px;
   }
+
   /* Desktop content position (horizontal) */
   .valor-video__content-wrapper--pos-top-left,
   .valor-video__content-wrapper--pos-middle-left,
@@ -838,18 +595,9 @@
   valor-video-copy[data-on-video] .valor-buttons-on-media {
     color: var(--color-background);
   }
-  .valor-video__content-wrapper--align-left {
-    text-align: start;
-  }
-  .valor-video__content-wrapper--align-center {
-    text-align: center;
-  }
-  .valor-video__content-wrapper--align-right {
-    text-align: end;
-  }
 
-  /* Base this on the frame. A percentage of the shrink-to-fit slot can
-     change the slot's own width on a second layout pass in WebKit. */
+  /* Base this on the frame. A percentage of the shrink-to-fit slot can change the slot's own
+       width on a second layout pass in WebKit. */
   .valor-video__content-wrapper:has(.valor-prose :is(ul, ol, h1)) {
     --video-inset: clamp(0px, 50cqi - 6.75rem, clamp(1rem, 4vw, 3rem));
   }
@@ -864,113 +612,52 @@
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
   }
-
   valor-video-copy[data-on-video] .valor-video__content-heading {
     color: var(--valor-video-overlay-heading-color, currentColor);
   }
   valor-video-copy[data-on-video] .valor-video__content-subheading {
     color: var(--valor-video-subheading-color, currentColor);
   }
-  /* Heading sizes */
   .valor-video__content-heading {
-    margin: 0 0 1rem;
     color: inherit;
-    font-family: var(--font-heading--family);
-    font-style: var(--font-heading--style);
-    font-weight: var(--font-heading--weight);
-    line-height: 1.1;
-    letter-spacing: 0;
-  }
-  .valor-video__content-heading {
     font-size: var(--valor-video-overlay-heading-size-mobile, 2rem);
-  }
-  @media (min-width: 750px) {
-    .valor-video__content-heading {
-      font-size: var(--valor-video-overlay-heading-size, 3.75rem);
-    }
-  }
-
-  .valor-video__content-heading--left {
-    text-align: start;
-  }
-  .valor-video__content-heading--right {
-    text-align: end;
-  }
-  .valor-video__content-heading--center {
-    text-align: center;
-  }
-  @media not all and (min-width: 750px) {
-    .valor-video__content-heading--mobile-left {
-      text-align: start;
-    }
-    .valor-video__content-heading--mobile-right {
-      text-align: end;
-    }
-    .valor-video__content-heading--mobile-center {
-      text-align: center;
-    }
-    .valor-video__content-heading--mobile-text {
-      text-align: inherit;
-    }
   }
   .valor-video__content-subheading {
     font-size: var(--valor-video-subheading-size-mobile, 1rem);
+    color: inherit;
   }
+  /* The action row owns explicit alignment in either stylesheet order. */
+  :where(.valor-video__buttons) {
+    margin-top: 1rem;
+    justify-content: flex-start;
+  }
+
+  /* Full-width on desktop — escape the theme-shell grid both viewports */
+  .shopify-section > .valor-video--full {
+    grid-column: 1 / -1;
+  }
+
   @media (min-width: 750px) {
+    .valor-video__heading {
+      font-size: var(--valor-video-heading-size, 2rem);
+    }
+    .valor-video__content-heading {
+      font-size: var(--valor-video-overlay-heading-size, 3.75rem);
+    }
     .valor-video__content-subheading {
       font-size: var(--valor-video-subheading-size, 1.125rem);
     }
   }
 
-  @media (min-width: 750px) {
-    .rte.valor-prose.valor-video__content-subheading {
-      --prose-base: 18;
-    }
-  }
-  .valor-video__content-subheading {
-    color: inherit;
-
-    line-height: 1.5;
-    margin: 0 0 1.75rem;
-    opacity: 0.95;
-  }
-
-  .valor-video__buttons {
-    margin-top: 1rem;
-    justify-content: flex-start;
-  }
-  .valor-video__content-wrapper--align-center .valor-video__buttons {
-    justify-content: center;
-  }
-  .valor-video__content-wrapper--align-right .valor-video__buttons {
-    justify-content: flex-end;
-  }
-
-  /* Mobile content alignment override */
-  @media not all and (min-width: 750px) {
-    .valor-video__content-wrapper--mobile-left {
-      text-align: start;
-    }
-    .valor-video__content-wrapper--mobile-left .valor-video__buttons {
-      justify-content: flex-start;
-    }
-    .valor-video__content-wrapper--mobile-center {
-      text-align: center;
-    }
-    .valor-video__content-wrapper--mobile-center .valor-video__buttons {
-      justify-content: center;
-    }
-
-    .valor-video__content-wrapper--mobile-right {
-      text-align: end;
-    }
-    .valor-video__content-wrapper--mobile-right .valor-video__buttons {
-      justify-content: flex-end;
-    }
-  }
-
-  /* Mobile full-width override — escape the theme-shell grid */
   @media (max-width: 749px) {
+    .valor-video--has-mobile .valor-video__frame--desktop {
+      display: none;
+    }
+    .valor-video--has-mobile .valor-video__frame--mobile {
+      display: block;
+    }
+
+    /* Mobile full-width override — escape the theme-shell grid */
     .shopify-section > .valor-video--full-mobile {
       grid-column: 1 / -1;
     }
@@ -991,9 +678,21 @@
     }
   }
 
-  /* Full-width on desktop — escape the theme-shell grid both viewports */
-  .shopify-section > .valor-video--full {
-    grid-column: 1 / -1;
+  @media (hover: hover) {
+    .valor-video__play:hover {
+      background: #fff;
+      transform: translate(-50%, -50%) scale(1.05);
+    }
+
+    /* Auto-hide the toggle while playing; reappear on hover/focus */
+    .valor-video__frame[data-playing='true'] .valor-video__play--overlay {
+      opacity: 0;
+      transition: opacity 0.3s ease 1s;
+    }
+    .valor-video__frame[data-playing='true']:hover .valor-video__play--overlay {
+      opacity: 1;
+      transition-delay: 0s;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -1158,7 +857,7 @@
     {
       "type": "text",
       "id": "heading",
-      "label": "Heading",
+      "label": "t:labels.heading",
       "default": "Video"
     },
     {
@@ -1186,19 +885,19 @@
     {
       "type": "select",
       "id": "heading_alignment",
-      "label": "Heading alignment",
+      "label": "t:labels.heading_alignment",
       "options": [
         {
           "value": "left",
-          "label": "Left"
+          "label": "t:options.alignment.left"
         },
         {
           "value": "center",
-          "label": "Center"
+          "label": "t:options.alignment.center"
         },
         {
           "value": "right",
-          "label": "Right"
+          "label": "t:options.alignment.right"
         }
       ],
       "default": "left",
@@ -1215,15 +914,15 @@
       "options": [
         {
           "value": "left",
-          "label": "Left"
+          "label": "t:options.alignment.left"
         },
         {
           "value": "center",
-          "label": "Center"
+          "label": "t:options.alignment.center"
         },
         {
           "value": "right",
-          "label": "Right"
+          "label": "t:options.alignment.right"
         }
       ],
       "default": "center"
@@ -1235,15 +934,15 @@
       "options": [
         {
           "value": "left",
-          "label": "Left"
+          "label": "t:options.alignment.left"
         },
         {
           "value": "center",
-          "label": "Center"
+          "label": "t:options.alignment.center"
         },
         {
           "value": "right",
-          "label": "Right"
+          "label": "t:options.alignment.right"
         }
       ],
       "default": "center"
@@ -1251,9 +950,9 @@
     {
       "type": "checkbox",
       "id": "show_text_box",
-      "label": "Show content in a box",
+      "label": "t:labels.show_text_box",
       "default": false,
-      "info": "Adds a translucent backdrop behind the heading and buttons."
+      "info": "t:labels.show_text_box_info"
     },
     {
       "type": "header",
@@ -1262,43 +961,43 @@
     {
       "type": "select",
       "id": "desktop_content_position",
-      "label": "Position",
+      "label": "t:labels.position",
       "options": [
         {
           "value": "top-left",
-          "label": "Top left"
+          "label": "t:options.position.top_left"
         },
         {
           "value": "top-center",
-          "label": "Top center"
+          "label": "t:options.position.top_center"
         },
         {
           "value": "top-right",
-          "label": "Top right"
+          "label": "t:options.position.top_right"
         },
         {
           "value": "middle-left",
-          "label": "Middle left"
+          "label": "t:options.position.middle_left"
         },
         {
           "value": "middle-center",
-          "label": "Middle center"
+          "label": "t:options.position.middle_center"
         },
         {
           "value": "middle-right",
-          "label": "Middle right"
+          "label": "t:options.position.middle_right"
         },
         {
           "value": "bottom-left",
-          "label": "Bottom left"
+          "label": "t:options.position.bottom_left"
         },
         {
           "value": "bottom-center",
-          "label": "Bottom center"
+          "label": "t:options.position.bottom_center"
         },
         {
           "value": "bottom-right",
-          "label": "Bottom right"
+          "label": "t:options.position.bottom_right"
         }
       ],
       "default": "middle-center"
@@ -1313,16 +1012,16 @@
     {
       "type": "select",
       "id": "transparent_header_behavior",
-      "label": "Transparent header behavior",
+      "label": "t:labels.transparent_header_behavior",
       "info": "Overrides the normal sticky header setting for this home page video.",
       "options": [
         {
           "value": "none",
-          "label": "None"
+          "label": "t:labels.none"
         },
         {
           "value": "always",
-          "label": "Always pinned"
+          "label": "t:labels.sticky_always"
         }
       ],
       "default": "always",
@@ -1335,19 +1034,19 @@
       "options": [
         {
           "value": "small",
-          "label": "Small"
+          "label": "t:options.size.small"
         },
         {
           "value": "medium",
-          "label": "Medium"
+          "label": "t:options.size.medium"
         },
         {
           "value": "large",
-          "label": "Large"
+          "label": "t:options.size.large"
         },
         {
           "value": "full",
-          "label": "Full width"
+          "label": "t:options.page_width.full"
         }
       ],
       "default": "medium",
@@ -1357,19 +1056,19 @@
     {
       "type": "checkbox",
       "id": "full_width_mobile",
-      "label": "Full width on mobile",
+      "label": "t:labels.full_width_on_mobile",
       "default": false,
       "info": "Stretches the video edge to edge on mobile devices. Transparent header always uses full width.",
       "visible_if": "{{ section.settings.enable_transparent_header == false and section.settings.width != 'full' }}"
     },
     {
       "type": "header",
-      "content": "Spacing"
+      "content": "t:labels.spacing"
     },
     {
       "type": "range",
       "id": "padding_bottom",
-      "label": "Bottom padding",
+      "label": "t:labels.padding_bottom",
       "min": 0,
       "max": 120,
       "step": 4,
@@ -1379,7 +1078,7 @@
     {
       "type": "range",
       "id": "padding_top",
-      "label": "Top padding",
+      "label": "t:labels.padding_top",
       "min": 0,
       "max": 120,
       "step": 4,
@@ -1391,7 +1090,7 @@
   "blocks": [
     {
       "type": "heading",
-      "name": "Heading",
+      "name": "t:labels.heading",
       "limit": 1,
       "settings": [
         {
@@ -1401,7 +1100,7 @@
         {
           "type": "inline_richtext",
           "id": "heading",
-          "label": "Heading",
+          "label": "t:labels.heading",
           "default": "Video hero"
         },
         {
@@ -1435,15 +1134,15 @@
             },
             {
               "value": "left",
-              "label": "Left"
+              "label": "t:options.alignment.left"
             },
             {
               "value": "center",
-              "label": "Center"
+              "label": "t:options.alignment.center"
             },
             {
               "value": "right",
-              "label": "Right"
+              "label": "t:options.alignment.right"
             }
           ],
           "default": "text"
@@ -1459,15 +1158,15 @@
             },
             {
               "value": "left",
-              "label": "Left"
+              "label": "t:options.alignment.left"
             },
             {
               "value": "center",
-              "label": "Center"
+              "label": "t:options.alignment.center"
             },
             {
               "value": "right",
-              "label": "Right"
+              "label": "t:options.alignment.right"
             }
           ],
           "default": "text"
@@ -1475,13 +1174,13 @@
         {
           "type": "color",
           "id": "heading_color",
-          "label": "Heading color"
+          "label": "t:labels.heading_color"
         }
       ]
     },
     {
       "type": "subheading",
-      "name": "Subheading",
+      "name": "t:labels.subheading",
       "limit": 1,
       "settings": [
         {
@@ -1491,7 +1190,7 @@
         {
           "type": "richtext",
           "id": "subheading",
-          "label": "Subheading",
+          "label": "t:labels.subheading",
           "default": "<p>Tell your brand's story through video.</p>"
         },
         {
@@ -1517,13 +1216,13 @@
         {
           "type": "color",
           "id": "subheading_color",
-          "label": "Subheading color"
+          "label": "t:labels.subheading_color"
         }
       ]
     },
     {
       "type": "buttons",
-      "name": "Buttons",
+      "name": "t:labels.buttons",
       "limit": 1,
       "settings": [
         {
@@ -1567,7 +1266,7 @@
         {
           "type": "url",
           "id": "button_link_1",
-          "label": "t:labels.button_link",
+          "label": "t:labels.link",
           "visible_if": "{{ block.settings.show_button_1 }}"
         },
         {
@@ -1577,15 +1276,15 @@
           "options": [
             {
               "value": "primary",
-              "label": "Solid"
+              "label": "t:labels.solid"
             },
             {
               "value": "secondary",
-              "label": "Outline"
+              "label": "t:labels.outline"
             },
             {
               "value": "link",
-              "label": "Text link"
+              "label": "t:labels.text_link"
             }
           ],
           "default": "primary",
@@ -1632,7 +1331,7 @@
         {
           "type": "url",
           "id": "button_link_2",
-          "label": "t:labels.button_link",
+          "label": "t:labels.link",
           "visible_if": "{{ block.settings.show_button_2 }}"
         },
         {
@@ -1642,15 +1341,15 @@
           "options": [
             {
               "value": "primary",
-              "label": "Solid"
+              "label": "t:labels.solid"
             },
             {
               "value": "secondary",
-              "label": "Outline"
+              "label": "t:labels.outline"
             },
             {
               "value": "link",
-              "label": "Text link"
+              "label": "t:labels.text_link"
             }
           ],
           "default": "secondary",

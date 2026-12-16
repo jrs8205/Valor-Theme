@@ -30,6 +30,159 @@
     {% render 'divider-line', name: 'selector', width: section.settings.selector_line_width, color: section.settings.selector_line_color %}
   }
 {%- endstyle -%}
+{%- comment -%}Resolve each link once for the desktop menu and the drawer.{%- endcomment -%}
+{%- assign desktop_items = '' -%}
+{%- capture drawer_nav -%}
+  <nav class="valor-mobile-drawer__nav">
+    {% for link in section.settings.menu.links %}
+      {%- liquid
+        assign mega_menu_block = nil
+        assign link_title_normalized = link.title | strip | downcase
+        assign link_url_normalized = link.url | strip
+        for block in section.blocks
+          if block.type == 'mega_menu'
+            assign target_url_normalized = block.settings.menu_item_link | strip
+            assign target_title_normalized = block.settings.menu_item_title | strip | downcase
+            if target_url_normalized != blank and target_url_normalized == link_url_normalized
+              assign mega_menu_block = block
+              break
+            elsif target_url_normalized == blank and target_title_normalized != blank and target_title_normalized == link_title_normalized
+              assign mega_menu_block = block
+              break
+            endif
+          endif
+        endfor
+        assign mega_menu_links = link.links
+        assign has_mega_menu = false
+        assign promo = ''
+        if mega_menu_block
+          if mega_menu_block.settings.mega_menu != blank
+            assign mega_menu_links = mega_menu_block.settings.mega_menu.links
+          endif
+          capture promo
+            render 'header-menu-promo', block: mega_menu_block, class: 'valor-header__mega-promo', include_attributes: true
+          endcapture
+          if mega_menu_links.size > 0 or promo != blank
+            assign has_mega_menu = true
+          endif
+        endif
+      -%}
+      {%- capture desktop_item -%}
+        <li class="valor-header__menu-item{% if has_mega_menu %} valor-header__menu-item--mega{% endif %}">
+          {%- if link.links.size > 0 or has_mega_menu -%}
+            <a href="{{ link.url }}" class="valor-header__menu-link valor-header__menu-link--has-submenu">
+              <span>{{ link.title }}</span>
+              <span class="valor-header__menu-chevron" aria-hidden="true">
+                {{ 'icon-chevron-down.svg' | inline_asset_content }}
+              </span>
+            </a>
+            {%- if has_mega_menu -%}
+              <div class="valor-header__mega">
+                <div class="valor-header__mega-inner{% if promo == blank %} valor-header__mega-inner--links-only{% endif %}">
+                  {%- if mega_menu_links.size > 0 -%}
+                    <div class="valor-header__mega-links">
+                      {%- if section.settings.show_menu_view_all -%}
+                        <a href="{{ link.url }}" class="valor-header__mega-view-all">
+                          {% render 'menu-view-all', link: link, options: section.settings %}
+                        </a>
+                      {%- endif -%}
+                      <ul class="valor-header__mega-list">
+                        {% for child in mega_menu_links %}
+                          <li class="valor-header__mega-column">
+                            <a href="{{ child.url }}" class="valor-header__mega-heading">{{ child.title }}</a>
+                            {%- if child.links.size > 0 -%}
+                              <ul class="valor-header__mega-sublist">
+                                {% for grandchild in child.links %}
+                                  <li>
+                                    <a href="{{ grandchild.url }}">{{ grandchild.title }}</a>
+                                  </li>
+                                {% endfor %}
+                              </ul>
+                            {%- endif -%}
+                          </li>
+                        {% endfor %}
+                      </ul>
+                    </div>
+                  {%- endif -%}
+                  {{- promo -}}
+                </div>
+              </div>
+            {%- else -%}
+              <ul class="valor-header__submenu">
+                {%- if section.settings.show_menu_view_all -%}
+                  <li class="valor-header__submenu-view-all">
+                    <a href="{{ link.url }}">{% render 'menu-view-all', link: link, options: section.settings %}</a>
+                  </li>
+                {%- endif -%}
+                {% for child in link.links %}
+                  <li>
+                    <a href="{{ child.url }}">{{ child.title }}</a>
+                    {%- if child.links != blank -%}
+                      <ul class="valor-header__submenu-sublist">
+                        {% for grandchild in child.links %}
+                          <li>
+                            <a href="{{ grandchild.url }}">{{ grandchild.title }}</a>
+                          </li>
+                        {% endfor %}
+                      </ul>
+                    {%- endif -%}
+                  </li>
+                {% endfor %}
+              </ul>
+            {%- endif -%}
+          {%- else -%}
+            <a href="{{ link.url }}" class="valor-header__menu-link">{{ link.title }}</a>
+          {%- endif -%}
+        </li>
+      {%- endcapture -%}
+      {%- assign desktop_items = desktop_items | append: desktop_item -%}
+
+      {%- if link.links.size > 0 or has_mega_menu -%}
+        <details class="valor-mobile-drawer__group">
+          <summary class="valor-mobile-drawer__summary">
+            <span>{{ link.title }}</span>
+            <span class="valor-mobile-drawer__chevron" aria-hidden="true">
+              {{ 'icon-chevron-down.svg' | inline_asset_content }}
+            </span>
+          </summary>
+          <div class="valor-mobile-drawer__sublist">
+            {%- if section.settings.show_menu_view_all -%}
+              <a class="valor-mobile-drawer__view-all" href="{{ link.url }}">{% render 'menu-view-all', link: link, options: section.settings %}</a>
+            {%- endif -%}
+            {%- if mega_menu_links.size > 0 -%}
+              {% for child in mega_menu_links %}
+                <a href="{{ child.url }}">{{ child.title }}</a>
+                {%- comment -%}
+                  The third menu level, as the desktop mega menu shows it
+                  under each column heading. The drawer is the whole menu
+                  on phones and, with "Use drawer menu on desktop", on
+                  desktop too, so it must not drop a level.
+                {%- endcomment -%}
+                {%- if child.links.size > 0 -%}
+                  <div class="valor-mobile-drawer__third">
+                    {% for grandchild in child.links %}
+                      <a href="{{ grandchild.url }}">{{ grandchild.title }}</a>
+                    {% endfor %}
+                  </div>
+                {%- endif -%}
+              {% endfor %}
+            {%- endif -%}
+            {%- if promo != blank -%}
+              {%- render 'header-menu-promo',
+                block: mega_menu_block,
+                class: 'valor-mobile-drawer__promo',
+                include_attributes: false
+              -%}
+            {%- endif -%}
+          </div>
+        </details>
+      {%- else -%}
+        <a href="{{ link.url }}">{{ link.title }}</a>
+      {%- endif -%}
+    {% endfor %}
+  </nav>
+{%- endcapture -%}
+
 <valor-sticky-header data-sticky-type="{{ section.settings.sticky_header_type | default: 'always' }}">
   <header
     class="color-{{ section.settings.color_scheme }} valor-header{% if large_type %} valor-header--large-type{% endif %} valor-header--logo-{{ section.settings.logo_position }}{% if section.settings.show_desktop_menu_button %} valor-header--desktop-menu-button{% endif %}{% if settings.transparent_logo != blank %} valor-header--has-transparent-logo{% endif %}"
@@ -116,116 +269,7 @@
 
     <nav class="valor-header__menu">
       <ul class="valor-header__menu-list">
-        {% for link in section.settings.menu.links %}
-          {%- liquid
-            assign mega_menu_block = blank
-            assign link_title_normalized = link.title | strip | downcase
-            assign link_url_normalized = link.url | strip
-            for block in section.blocks
-              if block.type == 'mega_menu'
-                assign target_url_normalized = block.settings.menu_item_link | strip
-                assign target_title_normalized = block.settings.menu_item_title | strip | downcase
-                if target_url_normalized != blank and target_url_normalized == link_url_normalized
-                  assign mega_menu_block = block
-                  break
-                elsif target_url_normalized == blank and target_title_normalized != blank and target_title_normalized == link_title_normalized
-                  assign mega_menu_block = block
-                  break
-                endif
-              endif
-            endfor
-            assign has_mega_menu = false
-            assign has_mega_promo = false
-            assign has_mega_links = false
-            assign mega_menu_links = link.links
-            if mega_menu_block != blank
-              if mega_menu_block.settings.mega_menu != blank
-                assign mega_menu_links = mega_menu_block.settings.mega_menu.links
-              endif
-              if mega_menu_links.size > 0
-                assign has_mega_links = true
-              endif
-              if mega_menu_block.settings.promo_image != blank or mega_menu_block.settings.promo_heading != blank or mega_menu_block.settings.promo_text != blank or mega_menu_block.settings.promo_badge != blank or mega_menu_block.settings.promo_product != blank or mega_menu_block.settings.promo_collection != blank
-                assign has_mega_promo = true
-              endif
-              if has_mega_links or has_mega_promo
-                assign has_mega_menu = true
-              endif
-            endif
-          -%}
-          <li class="valor-header__menu-item{% if has_mega_menu %} valor-header__menu-item--mega{% endif %}">
-            {%- if link.links.size > 0 or has_mega_menu -%}
-              <a href="{{ link.url }}" class="valor-header__menu-link valor-header__menu-link--has-submenu">
-                <span>{{ link.title }}</span>
-                <span class="valor-header__menu-chevron" aria-hidden="true">
-                  {{ 'icon-chevron-down.svg' | inline_asset_content }}
-                </span>
-              </a>
-              {%- if has_mega_menu -%}
-                <div class="valor-header__mega">
-                  <div class="valor-header__mega-inner{% unless has_mega_promo %} valor-header__mega-inner--links-only{% endunless %}">
-                    {%- if has_mega_links -%}
-                      <div class="valor-header__mega-links">
-                        {%- if section.settings.show_menu_view_all -%}
-                          <a href="{{ link.url }}" class="valor-header__mega-view-all">
-                            {% render 'menu-view-all', link: link, options: section.settings %}
-                          </a>
-                        {%- endif -%}
-                        <ul class="valor-header__mega-list">
-                          {% for child in mega_menu_links %}
-                            <li class="valor-header__mega-column">
-                              <a href="{{ child.url }}" class="valor-header__mega-heading">{{ child.title }}</a>
-                              {%- if child.links.size > 0 -%}
-                                <ul class="valor-header__mega-sublist">
-                                  {% for grandchild in child.links %}
-                                    <li>
-                                      <a href="{{ grandchild.url }}">{{ grandchild.title }}</a>
-                                    </li>
-                                  {% endfor %}
-                                </ul>
-                              {%- endif -%}
-                            </li>
-                          {% endfor %}
-                        </ul>
-                      </div>
-                    {%- endif -%}
-                    {%- if has_mega_promo -%}
-                      {%- render 'header-menu-promo',
-                        block: mega_menu_block,
-                        class: 'valor-header__mega-promo',
-                        include_attributes: true
-                      -%}
-                    {%- endif -%}
-                  </div>
-                </div>
-              {%- else -%}
-                <ul class="valor-header__submenu">
-                  {%- if section.settings.show_menu_view_all -%}
-                    <li class="valor-header__submenu-view-all">
-                      <a href="{{ link.url }}">{% render 'menu-view-all', link: link, options: section.settings %}</a>
-                    </li>
-                  {%- endif -%}
-                  {% for child in link.links %}
-                    <li>
-                      <a href="{{ child.url }}">{{ child.title }}</a>
-                      {%- if child.links != blank -%}
-                        <ul class="valor-header__submenu-sublist">
-                          {% for grandchild in child.links %}
-                            <li>
-                              <a href="{{ grandchild.url }}">{{ grandchild.title }}</a>
-                            </li>
-                          {% endfor %}
-                        </ul>
-                      {%- endif -%}
-                    </li>
-                  {% endfor %}
-                </ul>
-              {%- endif -%}
-            {%- else -%}
-              <a href="{{ link.url }}" class="valor-header__menu-link">{{ link.title }}</a>
-            {%- endif -%}
-          </li>
-        {% endfor %}
+        {{ desktop_items }}
       </ul>
     </nav>
 
@@ -339,84 +383,7 @@
   </div>
 
   <div class="valor-mobile-drawer__inner">
-    <nav class="valor-mobile-drawer__nav">
-      {% for link in section.settings.menu.links %}
-        {%- liquid
-          assign mega_menu_block = blank
-          assign link_title_normalized = link.title | strip | downcase
-          assign link_url_normalized = link.url | strip
-          for block in section.blocks
-            if block.type == 'mega_menu'
-              assign target_url_normalized = block.settings.menu_item_link | strip
-              assign target_title_normalized = block.settings.menu_item_title | strip | downcase
-              if target_url_normalized != blank and target_url_normalized == link_url_normalized
-                assign mega_menu_block = block
-                break
-              elsif target_url_normalized == blank and target_title_normalized != blank and target_title_normalized == link_title_normalized
-                assign mega_menu_block = block
-                break
-              endif
-            endif
-          endfor
-          assign has_mega_promo = false
-          assign has_mega_links = false
-          assign mega_menu_links = link.links
-          if mega_menu_block != blank
-            if mega_menu_block.settings.mega_menu != blank
-              assign mega_menu_links = mega_menu_block.settings.mega_menu.links
-            endif
-            if mega_menu_links.size > 0
-              assign has_mega_links = true
-            endif
-            if mega_menu_block.settings.promo_image != blank or mega_menu_block.settings.promo_heading != blank or mega_menu_block.settings.promo_text != blank or mega_menu_block.settings.promo_badge != blank or mega_menu_block.settings.promo_product != blank or mega_menu_block.settings.promo_collection != blank
-              assign has_mega_promo = true
-            endif
-          endif
-        -%}
-        {%- if link.links.size > 0 or has_mega_links or has_mega_promo -%}
-          <details class="valor-mobile-drawer__group">
-            <summary class="valor-mobile-drawer__summary">
-              <span>{{ link.title }}</span>
-              <span class="valor-mobile-drawer__chevron" aria-hidden="true">
-                {{ 'icon-chevron-down.svg' | inline_asset_content }}
-              </span>
-            </summary>
-            <div class="valor-mobile-drawer__sublist">
-              {%- if section.settings.show_menu_view_all -%}
-                <a class="valor-mobile-drawer__view-all" href="{{ link.url }}">{% render 'menu-view-all', link: link, options: section.settings %}</a>
-              {%- endif -%}
-              {%- if mega_menu_links.size > 0 -%}
-                {% for child in mega_menu_links %}
-                  <a href="{{ child.url }}">{{ child.title }}</a>
-                  {%- comment -%}
-                    The third menu level, as the desktop mega menu shows it
-                    under each column heading. The drawer is the whole menu
-                    on phones and, with "Use drawer menu on desktop", on
-                    desktop too, so it must not drop a level.
-                  {%- endcomment -%}
-                  {%- if child.links.size > 0 -%}
-                    <div class="valor-mobile-drawer__third">
-                      {% for grandchild in child.links %}
-                        <a href="{{ grandchild.url }}">{{ grandchild.title }}</a>
-                      {% endfor %}
-                    </div>
-                  {%- endif -%}
-                {% endfor %}
-              {%- endif -%}
-              {%- if has_mega_promo -%}
-                {%- render 'header-menu-promo',
-                  block: mega_menu_block,
-                  class: 'valor-mobile-drawer__promo',
-                  include_attributes: false
-                -%}
-              {%- endif -%}
-            </div>
-          </details>
-        {%- else -%}
-          <a href="{{ link.url }}">{{ link.title }}</a>
-        {%- endif -%}
-      {% endfor %}
-    </nav>
+    {{ drawer_nav }}
 
     <div class="valor-mobile-drawer__footer">
       {%- if show_country_selector or show_language_selector -%}
@@ -446,21 +413,10 @@
         </a>
       {% endif %}
 
-      {%- assign has_social = false -%}
-      {%- if settings.social_instagram_url != blank -%}{%- assign has_social = true -%}{%- endif -%}
-      {%- if settings.social_facebook_url != blank -%}{%- assign has_social = true -%}{%- endif -%}
-      {%- if settings.social_x_url != blank -%}{%- assign has_social = true -%}{%- endif -%}
-      {%- if settings.social_tiktok_url != blank -%}{%- assign has_social = true -%}{%- endif -%}
-      {%- if settings.social_pinterest_url != blank -%}{%- assign has_social = true -%}{%- endif -%}
-      {%- if settings.social_youtube_url != blank -%}{%- assign has_social = true -%}{%- endif -%}
-      {%- if settings.social_linkedin_url != blank -%}{%- assign has_social = true -%}{%- endif -%}
-      {%- if settings.social_threads_url != blank -%}{%- assign has_social = true -%}{%- endif -%}
-      {%- if settings.social_snapchat_url != blank -%}{%- assign has_social = true -%}{%- endif -%}
-      {%- if settings.social_whatsapp_url != blank -%}{%- assign has_social = true -%}{%- endif -%}
-
-      {%- if has_social -%}
+      {%- capture drawer_icons -%}
         {%- render 'social-icons', class: 'valor-mobile-drawer__social' -%}
-      {%- endif -%}
+      {%- endcapture -%}
+      {%- if drawer_icons contains 'valor-social-icons__item' -%}{{ drawer_icons }}{%- endif -%}
     </div>
   </div>
 </div>
@@ -498,7 +454,6 @@
     outline: 2px solid var(--color-foreground);
     outline-offset: 2px;
   }
-
   .valor-header {
     position: relative;
     min-height: 5rem;
@@ -510,19 +465,19 @@
     grid-template-areas: 'navigation heading icons';
     grid-template-columns: minmax(0, 1fr) fit-content(40%) minmax(0, 1fr);
     /* Bottom border: thickness and colour are header settings (0 removes the
-       line; no colour follows the colour scheme). */
+      line; no colour follows the colour scheme). */
     border-bottom: var(--valor-header-border-width, 1px) solid transparent;
     /* Smooth color transitions so transparent and solid state changes
-       (top of banner, scrolled, drawer-open) blend instead of snapping. */
+      (top of banner, scrolled, drawer-open) blend instead of snapping. */
     transition:
       background-color 0.22s ease,
       color 0.22s ease,
       border-color 0.22s ease;
   }
-  /* The header's own links. The search panel stands inside the header, and
-     its results are laid out by assets/component-predictive-search.css: this
-     rule would centre every result in its row. :where() leaves the rule's
-     weight as it was. */
+
+  /* The header's own links. The search panel stands inside the header, and its results are
+       laid out by assets/component-predictive-search.css: this rule would centre every result
+       in its row. :where() leaves the rule's weight as it was. */
   .valor-header a:where(:not(.valor-search-modal *)) {
     position: relative;
     text-decoration: none;
@@ -556,6 +511,7 @@
     text-align: center;
     pointer-events: none;
   }
+
   /* Title wrapper (<h1> on homepage, <div> elsewhere) */
   .valor-header__title {
     grid-area: heading;
@@ -567,19 +523,37 @@
     min-width: 0;
     line-height: 0;
   }
+  .valor-header__menu,
+  .valor-header__title,
+  .valor-mobile-drawer {
+    overflow-wrap: anywhere;
+    max-width: 100%;
+  }
+  .valor-header__menu-item,
+  .valor-header__menu-link,
+  .valor-header__logo-text,
+  .valor-mobile-drawer__logo,
+  .valor-mobile-drawer__logo-text,
+  .valor-header-promo__copy,
+  .valor-header-promo__link-label {
+    min-width: 0;
+    max-width: 100%;
+  }
   .valor-header__title-link {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     min-width: 0;
   }
+
   /* Logo wrapper isolates line-height: 0 for image logos only */
   .valor-header__logo-wrapper {
     display: inline-block;
     line-height: 0;
   }
-  /* Transparent logo is hidden by default; the transparent-header CSS
-     swaps it in only when the conditions for transparency are met. */
+
+  /* Transparent logo is hidden by default; the transparent-header CSS swaps it in only when
+       the conditions for transparency are met. */
   .valor-header__logo-wrapper--transparent {
     display: none;
   }
@@ -588,14 +562,10 @@
     width: auto;
     max-height: var(--header-logo-height, 2.5rem);
   }
-  @media (max-width: 989px) {
-    .valor-header__logo-image {
-      max-height: var(--header-logo-height-mobile, 2rem);
-    }
-  }
-  /* Text logo: explicit size so it stays identical on every page
-     regardless of the parent <h1> (homepage) vs <div> (other pages).
-     Uses the heading font because it represents the brand identity. */
+
+  /* Text logo: explicit size so it stays identical on every page regardless of the parent
+       <h1> (homepage) vs <div> (other pages). Uses the heading font because it represents the
+       brand identity. */
   .valor-header__logo-text {
     display: block;
     line-height: 1;
@@ -603,8 +573,8 @@
     font-style: var(--font-heading--style);
     font-weight: var(--font-heading--weight-bold);
     letter-spacing: 0.02em;
+    font-size: var(--valor-header-logo-size-mobile, 1.5rem);
   }
-
   .valor-header .valor-header__menu {
     grid-area: navigation;
     display: flex;
@@ -650,9 +620,18 @@
   .valor-header__menu-link {
     display: flex;
     align-items: center;
+    font-size: var(--valor-header-menu-link-size, 1rem);
+  }
+  .valor-header__menu-link,
+  .valor-mobile-drawer__account {
+    flex-wrap: wrap;
   }
   .valor-header__menu-link--has-submenu {
     gap: 0.25rem;
+  }
+  .valor-link-arrow {
+    display: inline-block;
+    margin-inline-start: 0.3em;
   }
   .valor-header__menu-chevron {
     display: flex;
@@ -667,24 +646,16 @@
   .valor-header__menu-item:focus-within .valor-header__menu-chevron {
     transform: rotate(180deg);
   }
-  @media (prefers-reduced-motion: reduce) {
-    .valor-header__menu-chevron {
-      transition: none;
-    }
-  }
 
-  /* Desktop submenu: hidden by default, shown on hover/focus.
-     The gap between the link and the box is a see-through border. It is part
-     of the list, so the pointer crosses it without the submenu closing (a
-     margin or a top offset would be dead space), and it lies outside the
-     part that scrolls. The box is the list's own background, kept inside
-     the borders, with its line drawn as an inset shadow: neither moves when
-     the links scroll.
-     A list longer than the room under the header scrolls inside itself. The
-     room is measured when the list opens ("Menu panel room", the script at
-     the end of this section); the value here is for the moment before.
-     The same script moves a list that would run past the window's edge back
-     inside the window (--valor-menu-panel-shift). */
+  /* Desktop submenu: hidden by default, shown on hover/focus. The gap between the link and
+       the box is a see-through border. It is part of the list, so the pointer crosses it
+       without the submenu closing (a margin or a top offset would be dead space), and it lies
+       outside the part that scrolls. The box is the list's own background, kept inside the
+       borders, with its line drawn as an inset shadow: neither moves when the links scroll. A
+       list longer than the room under the header scrolls inside itself. The room is measured
+       when the list opens ("Menu panel room", the script at the end of this section); the
+       value here is for the moment before. The same script moves a list that would run past
+       the window's edge back inside the window (--valor-menu-panel-shift). */
   .valor-header__submenu {
     position: absolute;
     top: 100%;
@@ -718,8 +689,12 @@
     white-space: nowrap;
     justify-content: flex-start;
   }
-  /* A list whose longest name is wider than the window (the script marks
-     it): it takes the window's width, and its names break into lines. */
+  .valor-header__submenu > li:not(.valor-header__submenu-view-all) > a {
+    font-size: var(--valor-header-dropdown-link-size, 1rem);
+  }
+
+  /* A list whose longest name is wider than the window (the script marks it): it takes the
+       window's width, and its names break into lines. */
   .valor-header__submenu[data-wraps] {
     width: var(--valor-menu-panel-width);
   }
@@ -727,19 +702,17 @@
     white-space: normal;
     overflow-wrap: anywhere;
   }
-  /* The list clips what lies outside it, and its links are as wide as it is:
-     their focus ring is drawn inside them. */
+
+  /* The list clips what lies outside it, and its links are as wide as it is: their focus
+       ring is drawn inside them. */
   .valor-header__submenu a:focus-visible {
     outline: 2px solid var(--color-foreground);
     outline-offset: -2px;
   }
-  .valor-header__submenu-view-all a {
-    font-weight: var(--font-body--weight-bold);
-  }
-  /* A menu's third level: listed under its second-level link, set in. The
-     text keeps the colour scheme's text colour as it is: the indent tells
-     the level, and a dimmed colour could fall under the contrast a merchant
-     chose their colours for. */
+
+  /* A menu's third level: listed under its second-level link, set in. The text keeps the
+       colour scheme's text colour as it is: the indent tells the level, and a dimmed colour
+       could fall under the contrast a merchant chose their colours for. */
   .valor-header__submenu-sublist {
     list-style: none;
     margin: 0;
@@ -748,9 +721,11 @@
   .valor-header__submenu .valor-header__submenu-sublist a {
     padding-block: 0.3rem;
     padding-inline-start: 1.75rem;
+    font-size: var(--valor-header-dropdown-third-size, 0.9375rem);
   }
   .valor-header__submenu-view-all {
-    border-bottom: var(--valor-dropdown-view-all-width, 1px) solid var(--valor-dropdown-view-all-color, color-mix(in srgb, var(--color-foreground) 8%, transparent));
+    border-bottom: var(--valor-dropdown-view-all-width, 1px) solid
+      var(--valor-dropdown-view-all-color, color-mix(in srgb, var(--color-foreground) 8%, transparent));
     margin-bottom: 0.25rem;
     padding-bottom: 0.25rem;
   }
@@ -770,8 +745,9 @@
     padding-top: 0.75rem;
     z-index: 20;
   }
-  /* A panel longer than the room under the header scrolls inside itself,
-     like the plain submenu above. */
+
+  /* A panel longer than the room under the header scrolls inside itself, like the plain
+       submenu above. */
   .valor-header__mega-inner {
     box-sizing: border-box;
     width: min(100%, 75rem);
@@ -799,8 +775,12 @@
     width: fit-content;
     margin-bottom: 1.25rem;
     justify-content: flex-start;
-    font-weight: var(--font-body--weight-bold);
     border-bottom: 0.067em solid currentColor;
+  }
+  .valor-header__mega-view-all,
+  .valor-header__submenu-view-all a {
+    font-weight: var(--font-body--weight-bold);
+    font-size: var(--valor-header-view-all-size, 1rem);
   }
   .valor-header__mega-list,
   .valor-header__mega-sublist {
@@ -825,10 +805,14 @@
     width: fit-content;
     margin-bottom: 0.65rem;
     font-weight: var(--font-body--weight-bold);
+    font-size: var(--valor-header-mega-heading-size, 1rem);
   }
   .valor-header__mega-sublist {
     display: grid;
     gap: 0.45rem;
+  }
+  .valor-header__mega-sublist a {
+    font-size: var(--valor-header-mega-link-size, 0.9375rem);
   }
   .valor-header__menu-item--mega:hover .valor-header__mega,
   .valor-header__menu-item--mega:focus-within .valor-header__mega {
@@ -868,29 +852,48 @@
     text-transform: uppercase;
     color: color-mix(in srgb, var(--color-foreground) 66%, transparent);
   }
+  .valor-header-promo__badge {
+    font-size: var(--valor-promo-badge-size-mobile, 0.75rem);
+  }
   .valor-header-promo__heading {
     font-family: var(--font-heading--family);
     font-weight: var(--font-heading--weight-bold);
     line-height: 1.2;
+    font-size: var(--valor-promo-heading-size-mobile, 1.125rem);
   }
   .valor-header-promo__text {
     color: color-mix(in srgb, var(--color-foreground) 78%, transparent);
   }
+  .valor-header-promo__text,
+  .valor-header-promo__text.rte :is(h1, h2, h3, h4, h5, h6) {
+    font-size: var(--valor-promo-text-size-mobile, 0.875rem);
+  }
   .valor-header-promo__text p {
     margin: 0;
+  }
+  .valor-header-promo__text :is(p, h1, h2, h3, h4, h5, h6) {
+    overflow-wrap: anywhere;
   }
   .valor-header-promo__link-label {
     justify-self: var(--valor-promo-alignment, start);
     width: fit-content;
     margin-top: 0.25rem;
     border-bottom: 0.067em solid currentColor;
+    font-size: var(--valor-promo-link-size-mobile, 0.875rem);
   }
   .valor-header-promo__resource {
     grid-template-columns: 4.75rem minmax(0, max-content);
     align-items: center;
     gap: 0.8rem;
     padding-top: 0.9rem;
-    border-top: var(--valor-promo-width, 1px) solid var(--valor-promo-color, color-mix(in srgb, var(--color-foreground) 10%, transparent));
+    border-top: var(--valor-promo-width, 1px) solid
+      var(--valor-promo-color, color-mix(in srgb, var(--color-foreground) 10%, transparent));
+  }
+  .valor-mobile-drawer__promo .valor-header-promo__resource {
+    grid-template-columns: 4rem minmax(0, max-content);
+  }
+  .valor-header-promo__resource:not(:has(.valor-header-promo__resource-image)) {
+    grid-template-columns: minmax(0, 1fr);
   }
   .valor-header-promo__resource-image {
     width: 4.75rem;
@@ -903,25 +906,38 @@
     display: grid;
     gap: 0.15rem;
   }
+  [data-resource='product'] .valor-header-promo__resource-kicker {
+    font-size: var(--valor-product-label-size-mobile, 0.75rem);
+  }
+  [data-resource='product'] .valor-header-promo__resource-title {
+    font-size: var(--valor-product-title-size-mobile, 1rem);
+  }
+  [data-resource='collection'] .valor-header-promo__resource-kicker {
+    font-size: var(--valor-collection-label-size-mobile, 0.75rem);
+  }
+  [data-resource='collection'] .valor-header-promo__resource-title {
+    font-size: var(--valor-collection-title-size-mobile, 1rem);
+  }
   .valor-header-promo__resource-title {
     overflow-wrap: anywhere;
   }
   .valor-header-promo__resource-price {
     color: color-mix(in srgb, var(--color-foreground) 75%, transparent);
+    font-size: var(--valor-product-price-size-mobile, 1rem);
   }
-  .valor-header .valor-header-promo__feature,
-  .valor-header .valor-header-promo__resource {
+  .valor-header .valor-header-promo__feature {
     display: grid;
     justify-content: stretch;
   }
   .valor-header .valor-header-promo__resource,
   .valor-mobile-drawer__promo .valor-header-promo__resource {
+    display: grid;
     justify-content: var(--valor-promo-alignment, start);
     align-items: center;
   }
 
-  /* Hamburger button: hidden on desktop, shown on mobile.
-     Contains both hamburger and close icons; CSS swaps them based on aria-expanded */
+  /* Hamburger button: hidden on desktop, shown on mobile. Contains both hamburger and close
+       icons; CSS swaps them based on aria-expanded */
   .valor-header__menu-toggle {
     grid-area: left-icons;
     display: none;
@@ -957,122 +973,13 @@
     display: flex;
   }
 
-  /* Logo position: left - desktop only */
-  @media (min-width: 990px) {
-    .valor-header--logo-left {
-      grid-template-areas: 'heading navigation icons';
-      /* Give the controls their natural width before wrapping the menu. */
-      grid-template-columns: fit-content(35%) minmax(0, 1fr) fit-content(60%);
-      column-gap: 2rem;
-    }
-    .valor-header--logo-left .valor-header__title {
-      justify-self: start;
-    }
-    .valor-header--logo-left .valor-header__menu {
-      justify-self: start;
-    }
-    .valor-header--logo-left .valor-header__icons {
-      justify-self: end;
-    }
-
-    /* Drawer menu on desktop (header setting "Use drawer menu on desktop"):
-       on desktop too the menu sits behind the menu button, at the inline
-       start, which opens the same drawer as on phones. The menu links leave
-       the header; the logo and the icons (search, account, cart, selectors)
-       keep their places. The button takes the menu's grid cell; with the logo
-       on the left the logo follows the button. */
-    .valor-header--desktop-menu-button .valor-header__menu {
-      display: none;
-    }
-    .valor-header--desktop-menu-button .valor-header__menu-toggle {
-      display: flex;
-      grid-area: navigation;
-      justify-self: start;
-      align-self: center;
-    }
-    .valor-header--desktop-menu-button.valor-header--logo-left {
-      grid-template-areas: 'navigation heading icons';
-      grid-template-columns: auto auto 1fr;
-      column-gap: 0.75rem;
-    }
-
-    /* On desktop the side panel holds only the menu: account, localization
-       and social links stay in the header. */
-    .valor-mobile-drawer__footer {
-      display: none;
-    }
-  }
-
-  @media (max-width: 989px) {
-    /* Mobile: menu + search on the left, account + cart on the right, logo
-       centred between two equal-width icon pairs. The icon container dissolves (display: contents) so
-       each icon takes its own fixed-width cell; a cell stays empty when its
-       icon is turned off, which keeps the logo centred in every
-       combination. */
-    .valor-header {
-      grid-template-areas: 'left-icons mobile-search heading mobile-account mobile-cart';
-      grid-template-columns: 2.75rem 2.75rem minmax(0, 1fr) 2.75rem 2.75rem;
-      column-gap: 0.25rem;
-    }
-    .valor-header .valor-header__icons {
-      display: contents;
-    }
-    .valor-header .valor-header__icons > .valor-header__search-toggle {
-      grid-area: mobile-search;
-    }
-    .valor-header .valor-header__icons > shopify-account {
-      grid-area: mobile-account;
-    }
-    .valor-header .valor-header__icons > .valor-header__cart {
-      grid-area: mobile-cart;
-    }
-    .valor-header__menu-toggle {
-      display: flex;
-      justify-self: start;
-      align-self: center;
-    }
-    .valor-header .valor-header__menu {
-      display: none;
-    }
-    .valor-header__title {
-      justify-self: center;
-      text-align: center;
-    }
-    .valor-header .valor-header__icons {
-      justify-self: end;
-      gap: 0.25rem;
-    }
-  }
-
-  /* Very narrow phones: slightly smaller icon cells leave the centred logo
-     more room. */
-  @media (max-width: 374px) {
-    .valor-header {
-      grid-template-columns: 2.5rem 2.5rem minmax(0, 1fr) 2.5rem 2.5rem;
-    }
-    .valor-header__menu-toggle,
-    .valor-header .valor-header__icons > a,
-    .valor-header .valor-header__icons > shopify-account,
-    .valor-header .valor-header__icons > .valor-header__search-toggle {
-      flex-basis: 2.5rem;
-      width: 2.5rem;
-      height: 2.5rem;
-    }
-  }
-
-  /* Mobile drawer: a full-height overlay panel that slides in from the
-     left and covers the entire viewport (including the page header and
-     announcement bar). It has its own header row inside — logo on the
-     left, close button on the right — so the user sees one continuous
-     panel rather than the page header + a separate slide-in below it.
-     This matches the ICIW pattern and avoids the "two-piece" look the
-     old below-header drawer produced when transparent header was active. */
+  /* The slide-in drawer and its backdrop cover the entire viewport. */
   .valor-mobile-drawer {
     position: fixed;
     top: 0;
     inset-inline-start: 0;
     /* Side panel, not full-width. min() keeps it usable on tablets while
-       still capping at a comfortable phone width. */
+      still capping at a comfortable phone width. */
     width: min(90vw, 420px);
     height: 100vh;
     height: 100dvh;
@@ -1098,18 +1005,14 @@
     visibility: visible;
     transition-delay: 0s, 0s;
   }
-  [dir="rtl"] .valor-mobile-drawer:not([data-open]) {
+  [dir='rtl'] .valor-mobile-drawer:not([data-open]) {
     transform: translateX(100%);
   }
+
   /* When drawer is open, prevent the page beneath from scrolling */
   body.valor-drawer-open {
     overflow: hidden;
     touch-action: none;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .valor-mobile-drawer {
-      transition: none;
-    }
   }
 
   /* Drawer's own header row — same vertical rhythm as the page header. */
@@ -1122,7 +1025,8 @@
     flex-shrink: 0;
     min-height: 4.5rem;
     padding: 0 clamp(1rem, 4vw, 1.5rem);
-    border-bottom: var(--valor-drawer-header-width, 1px) solid var(--valor-drawer-header-color, var(--valor-border-default));
+    border-bottom: var(--valor-drawer-header-width, 1px) solid
+      var(--valor-drawer-header-color, var(--valor-border-default));
   }
   .valor-mobile-drawer__header::before {
     content: '';
@@ -1150,6 +1054,7 @@
     font-weight: var(--font-heading--weight-bold);
     letter-spacing: 0.02em;
     line-height: 1;
+    font-size: var(--valor-drawer-title-size-mobile, 1.25rem);
   }
   .valor-mobile-drawer__close {
     grid-column: 3;
@@ -1178,10 +1083,10 @@
     height: 1.25rem;
   }
 
-  /* Backdrop behind the drawer — dims and blurs the page underneath so
-     the drawer panel reads as the focused surface. The element exists
-     in the DOM permanently (just hidden) so its transition can be driven
-     entirely by attribute toggles, with no extra JS for animation. */
+  /* Backdrop behind the drawer — dims and blurs the page underneath so the drawer panel
+       reads as the focused surface. The element exists in the DOM permanently (just hidden) so
+       its transition can be driven entirely by attribute toggles, with no extra JS for
+       animation. */
   .valor-mobile-drawer-backdrop {
     position: fixed;
     inset: 0;
@@ -1196,8 +1101,8 @@
     opacity: 0;
     visibility: hidden;
     /* Same timing curve as the drawer panel so the two motions feel like
-       one. Visibility is delayed on close so clicks register through the
-       last frame of the fade-out. */
+      one. Visibility is delayed on close so clicks register through the
+      last frame of the fade-out. */
     transition:
       opacity 0.24s ease,
       visibility 0s linear 0.24s;
@@ -1210,11 +1115,6 @@
   .valor-mobile-drawer-backdrop[hidden] {
     /* Keep in DOM for transition; [hidden] is removed by JS on open */
     display: block;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .valor-mobile-drawer-backdrop {
-      transition: none;
-    }
   }
   .valor-mobile-drawer__inner {
     display: flex;
@@ -1249,6 +1149,10 @@
     cursor: pointer;
     list-style: none;
   }
+  .valor-mobile-drawer__nav > a,
+  .valor-mobile-drawer__summary {
+    font-size: var(--valor-drawer-first-size-mobile, 1.125rem);
+  }
   .valor-mobile-drawer__summary::-webkit-details-marker {
     display: none;
   }
@@ -1277,6 +1181,10 @@
     padding-block: 0.75rem;
     padding-inline: 1rem 0;
   }
+  .valor-mobile-drawer__sublist > a:not(.valor-mobile-drawer__view-all) {
+    font-size: var(--valor-drawer-second-size-mobile, 1rem);
+  }
+
   /* Third menu level: under its parent link, one step further in. */
   .valor-mobile-drawer__third {
     display: flex;
@@ -1286,11 +1194,18 @@
     padding-block: 0.5rem;
     padding-inline: 2rem 0;
   }
+  .valor-mobile-drawer__third a {
+    font-size: var(--valor-drawer-third-size-mobile, 0.9375rem);
+  }
+  .valor-mobile-drawer__view-all {
+    font-size: var(--valor-drawer-view-all-size-mobile, 1rem);
+  }
   .valor-mobile-drawer__promo {
     margin-block: 0.75rem 1rem;
     margin-inline: 1rem 0;
     padding-top: 0.9rem;
-    border-top: var(--valor-promo-width, 1px) solid var(--valor-promo-color, color-mix(in srgb, var(--color-foreground) 10%, transparent));
+    border-top: var(--valor-promo-width, 1px) solid
+      var(--valor-promo-color, color-mix(in srgb, var(--color-foreground) 10%, transparent));
   }
   .valor-mobile-drawer__promo .valor-header-promo__resource:first-child {
     border-top: 0;
@@ -1298,9 +1213,6 @@
   }
   .valor-mobile-drawer__promo .valor-header-promo__image {
     aspect-ratio: 16 / 10;
-  }
-  .valor-mobile-drawer__promo .valor-header-promo__resource {
-    grid-template-columns: 4rem minmax(0, max-content);
   }
   .valor-mobile-drawer__promo .valor-header-promo__resource-image {
     width: 4rem;
@@ -1321,6 +1233,7 @@
     color: inherit;
     text-decoration: none;
     padding: 0.75rem 0;
+    font-size: var(--valor-drawer-account-size-mobile, 1.125rem);
   }
   .valor-mobile-drawer__account-icon {
     flex: 0 0 1.333em;
@@ -1333,10 +1246,11 @@
     width: 1.333em;
     height: 1.333em;
   }
-  /* Drawer social row reuses snippets/social-icons.liquid. The footer
-     styles the shared .valor-social-icons* classes too, so the drawer rules
-     use two-class selectors to keep the drawer's own size and spacing
-     whatever the footer settings are (and to stand alone without a footer). */
+
+  /* Drawer social row reuses snippets/social-icons.liquid. The footer styles the shared
+       .valor-social-icons* classes too, so the drawer rules use two-class selectors to keep
+       the drawer's own size and spacing whatever the footer settings are (and to stand alone
+       without a footer). */
   .valor-social-icons.valor-mobile-drawer__social {
     display: flex;
     flex-wrap: wrap;
@@ -1376,7 +1290,7 @@
   .valor-header__localization {
     display: flex;
     /* Let names wrap beside the controls. Keep a fallback line when even
-       the shortest possible text cannot fit, for example at high zoom. */
+      the shortest possible text cannot fit, for example at high zoom. */
     flex: 1 1 min-content;
     min-width: 0;
     align-items: center;
@@ -1423,11 +1337,11 @@
   .valor-search-modal::backdrop {
     background-color: rgba(0, 0, 0, 0.4);
   }
-  /* The panel: the field with the results under it, and the close button in
-     the top corner on the field's row, where it stays however many results
-     show. --valor-search-row is the height the field and the close button
-     share; --valor-search-bleed is how far a result's highlight reaches
-     past the text on either side. */
+
+  /* The panel: the field with the results under it, and the close button in the top corner
+       on the field's row, where it stays however many results show. --valor-search-row is the
+       height the field and the close button share; --valor-search-bleed is how far a result's
+       highlight reaches past the text on either side. */
   .valor-search-modal__inner {
     --valor-search-row: 3.5rem;
     --valor-search-close: 2.75rem;
@@ -1445,25 +1359,14 @@
     display: block;
     width: 100%;
   }
-  /* Phones: the close button stands beside the field, and the results below
-     have the panel's whole width. */
+
+  /* Phones: the close button stands beside the field, and the results below have the panel's
+       whole width. */
   .valor-search-modal__field {
     position: relative;
     display: flex;
     align-items: center;
     margin-inline-end: var(--valor-search-close);
-  }
-  /* Desktop: the field and the results are one centred column, as wide as
-     the field of the search page (assets/search.css), and clear of the close
-     button with the room a row's highlight takes. */
-  @media (min-width: 750px) {
-    .valor-search-modal__form {
-      max-width: min(36rem, 100% - 2 * (var(--valor-search-close) + var(--valor-search-bleed)));
-      margin-inline: auto;
-    }
-    .valor-search-modal__field {
-      margin-inline-end: 0;
-    }
   }
   .valor-search-modal__search-icon {
     position: absolute;
@@ -1501,6 +1404,7 @@
     outline: none;
     border-bottom-color: var(--color-foreground);
   }
+
   /* The clear button: its icon ends where the field's line ends. */
   .valor-search-modal__reset {
     position: absolute;
@@ -1524,8 +1428,9 @@
   .valor-search-modal__form:has(input[name='q']:not(:placeholder-shown)) .valor-search-modal__reset {
     display: flex;
   }
-  /* The close button: in the panel's top corner, as tall as the field, its
-     icon ending on the panel's content edge. */
+
+  /* The close button: in the panel's top corner, as tall as the field, its icon ending on
+       the panel's content edge. */
   .valor-search-modal__close {
     position: absolute;
     inset-block-start: 1.5rem;
@@ -1553,12 +1458,11 @@
     height: 1.5rem;
   }
 
-  /* The results in the panel (assets/component-predictive-search.css draws
-     them, here and on the search page). In the panel one line stands between
-     the field and the results, the field's own; every result starts on the
-     field's left edge, and a row's highlight reaches a little past the text
-     into the room the list's side padding gives it, so the list never
-     scrolls sideways. */
+  /* The results in the panel (assets/component-predictive-search.css draws them, here and on
+       the search page). In the panel one line stands between the field and the results, the
+       field's own; every result starts on the field's left edge, and a row's highlight reaches
+       a little past the text into the room the list's side padding gives it, so the list never
+       scrolls sideways. */
   .valor-search-modal .valor-psearch__panel {
     width: auto;
     margin-block-start: 0;
@@ -1577,36 +1481,29 @@
   .valor-search-modal .valor-psearch__view-all {
     width: calc(100% + 2 * var(--valor-search-bleed));
   }
-  /* A product's name and price stay level with the middle of its image, as
-     they were while the header's link rule reached them. */
+
+  /* A product's name and price stay level with the middle of its image, as they were while
+       the header's link rule reached them. */
   .valor-search-modal .valor-psearch__item--product {
     align-items: center;
   }
 
-  /* Hide desktop localization on mobile (drawer takes over) */
-  @media (max-width: 989px) {
-    .valor-header__localization {
-      display: none;
-    }
-  }
-
-  /* ===== Sticky header =====
-     Sticky class is applied to Shopify's section-wrapper (.valor-section-header)
-     because that element is a child of <body>, giving sticky enough room to work.
-     Also acts as the positioned ancestor for the absolutely-positioned drawer. */
+  /* ===== Sticky header ===== Sticky class is applied to Shopify's section-wrapper
+       (.valor-section-header) because that element is a child of <body>, giving sticky enough
+       room to work. Also acts as the positioned ancestor for the absolutely-positioned drawer. */
   .valor-section-header {
     position: relative;
     /* The header's colour scheme applies to the whole header section
-       (snippets/css-variables.liquid), so the section paints the header's
-       background and text colour from edge to edge (the account component
-       inherits its colour); the transparent header states below override
-       them. */
+      (snippets/css-variables.liquid), so the section paints the header's
+      background and text colour from edge to edge (the account component
+      inherits its colour); the transparent header states below override
+      them. */
     background-color: var(--color-background);
     color: var(--color-foreground);
     /* Raised above other sections (which can create their own stacking
-       contexts via transforms, sticky positioning, or video embeds) so the
-       absolutely-positioned mobile drawer (z-index: 100) always overlays
-       page content correctly. */
+      contexts via transforms, sticky positioning, or video embeds) so the
+      absolutely-positioned mobile drawer (z-index: 100) always overlays
+      page content correctly. */
     z-index: 60;
   }
   .valor-section-header::after {
@@ -1632,17 +1529,11 @@
       color 0.22s ease,
       border-color 0.22s ease;
   }
-  @media (prefers-reduced-motion: reduce) {
-    .valor-section-header.valor-section-header--animate {
-      transition: none;
-    }
-  }
 
-  /* ===== <shopify-account> theming =====
-     The account sheet is rendered by Shopify; these documented custom
-     properties make it follow Valor's fonts, colours and corner radii. The
-     sheet opens from the bottom edge of the account button (the offset is
-     measured on open by the script at the end of this section). */
+  /* ===== <shopify-account> theming ===== The account sheet is rendered by Shopify; these
+       documented custom properties make it follow Valor's fonts, colours and corner radii. The
+       sheet opens from the bottom edge of the account button (the offset is measured on open
+       by the script at the end of this section). */
   .valor-header shopify-account {
     --shopify-account-font-heading: var(--font-heading--family);
     --shopify-account-font-heading-weight: var(--font-heading--weight);
@@ -1681,257 +1572,7 @@
     display: block;
   }
 
-  /* Transparent header — activates only when an image-banner with the
-     "Use transparent header over this banner" setting is the FIRST section
-     on the homepage. The :has() selector enforces the "first section"
-     requirement at the CSS level, so moving the banner down or removing it
-     reverts the header automatically with no JS or template changes.
-
-     Older browsers without :has() simply skip these rules and see a normal
-     opaque header. The image-banner's overlay still keeps text legible —
-     no broken state, just no transparency effect.
-
-     The header is positioned absolute so it floats over the banner while
-     the banner takes its natural height. Announcement-bar height is read
-     from a CSS variable that the announcement-bar section sets via JS. */
-  @supports selector(body:has(*)) {
-    /* A wrapped desktop menu until the first pre-paint measurement.
-       Below the desktop menu breakpoint the header is normally 5rem. */
-    @media (min-width: 990px) {
-      :root {
-        --valor-measured-header-height: 5.5625rem;
-      }
-    }
-    /* Prepaint the homepage header in transparent mode before the first
-       image-banner script has had time to add the runtime classes. This
-       prevents the solid white header flash on pages using the transparent
-       homepage hero. The class is limited to index pages and is superseded
-       by the real runtime classes once the hero renders. */
-    html.valor-page-index:not(.valor-transparent-header-ready) .valor-section-header {
-      position: fixed;
-      top: var(--valor-announcement-height, 0px);
-      left: 0;
-      right: 0;
-      width: 100%;
-      z-index: 120;
-      color: #fff;
-      background-color: transparent;
-      background-image: linear-gradient(to bottom, var(--color-background) 50%, rgba(0, 0, 0, 0) 50%);
-      background-size: 100% 200%;
-      background-position: 0 100%;
-      border-bottom: 0;
-    }
-    html.valor-page-index:not(.valor-transparent-header-ready) .valor-section-header > valor-sticky-header::before {
-      opacity: 1;
-    }
-    html.valor-page-index:not(.valor-transparent-header-ready) .valor-section-header .valor-header {
-      background: transparent;
-      color: inherit;
-      border-bottom: 0;
-    }
-
-    html.valor-page-index:not(.valor-transparent-header-ready) .valor-section-header::after,
-    body:has(#MainContent > .shopify-section:first-child .valor-transparent-header-trigger) .valor-section-header::after {
-      opacity: 0;
-    }
-
-    /* Transparent header trigger.
-       The first homepage image banner is the only section that may activate
-       this state. The full-width Shopify section wrapper owns the visual
-       background so there is only one surface to animate. */
-    body:has(#MainContent > .shopify-section:first-child .valor-transparent-header-trigger)
-      .valor-section-header {
-      position: absolute;
-      top: var(--valor-announcement-height, 0px);
-      left: 0;
-      right: 0;
-      /* The full-bleed shadow includes the browser's scrollbar width.
-         Clip only its horizontal overhang, leaving dropdowns free below. */
-      overflow-x: clip;
-      z-index: 60;
-      color: #fff;
-      background: transparent;
-      border-bottom: 0;
-    }
-
-    body:has(#MainContent > .shopify-section:first-child .valor-transparent-header-trigger)
-      .valor-section-header
-      > valor-sticky-header {
-      display: block;
-      position: relative;
-      z-index: 1;
-      overflow: visible;
-    }
-
-    /* Soft full-bleed top shadow for image readability. It lives behind the
-       header content and fades out when the pinned header becomes solid. */
-    body:has(#MainContent > .shopify-section:first-child .valor-transparent-header-trigger)
-      .valor-section-header
-      > valor-sticky-header::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 50%;
-      width: 100vw;
-      height: clamp(7rem, 18vw, 11rem);
-      transform: translateX(-50%);
-      pointer-events: none;
-      z-index: 0;
-      opacity: 1;
-      background: linear-gradient(
-        180deg,
-        rgba(0, 0, 0, 0.34) 0%,
-        rgba(0, 0, 0, 0.24) 32%,
-        rgba(0, 0, 0, 0.12) 62%,
-        rgba(0, 0, 0, 0.04) 82%,
-        rgba(0, 0, 0, 0) 100%
-      );
-      transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    body:has(#MainContent > .shopify-section:first-child .valor-transparent-header-trigger) .valor-header {
-      position: relative;
-      z-index: 1;
-      background: transparent;
-      color: inherit;
-      border-bottom-color: transparent;
-    }
-
-    /* Inherit the wrapper color so links, buttons and SVG icons change in
-       one pass with the header instead of each element animating separately. */
-    body:has(#MainContent > .shopify-section:first-child .valor-transparent-header-trigger) .valor-header a,
-    body:has(#MainContent > .shopify-section:first-child .valor-transparent-header-trigger) .valor-header button,
-    body:has(#MainContent > .shopify-section:first-child .valor-transparent-header-trigger) .valor-header svg {
-      color: inherit;
-    }
-
-    /* ICIW-style pinned transparent header.
-       Do not switch between absolute and fixed while scrolling. In pinned
-       mode the header is fixed from the beginning and one full-width wrapper
-       background slides from transparent to solid via background-position. */
-    body:has(#MainContent > .shopify-section:first-child .valor-transparent-header-trigger)
-      .valor-section-header.valor-section-header--transparent-pinned {
-      position: fixed;
-      top: var(--valor-announcement-height, 0px);
-      left: 0;
-      right: 0;
-      width: 100%;
-      z-index: 120;
-      color: #fff;
-      background-color: transparent;
-      background-image: linear-gradient(to bottom, var(--color-background) 50%, rgba(0, 0, 0, 0) 50%);
-      background-size: 100% 200%;
-      background-position: 0 100%;
-      border-bottom: 0;
-      transition:
-        top 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-        background-position 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-        color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      will-change: top, background-position, color;
-    }
-
-    /* Solid-state divider. Use a pseudo-element instead of border so the
-       transparent top state remains completely clean and no layout height
-       changes occur when the header becomes solid. */
-    body:has(#MainContent > .shopify-section:first-child .valor-transparent-header-trigger)
-      .valor-section-header.valor-section-header--transparent-pinned::after {
-      z-index: 2;
-      pointer-events: none;
-      background: var(--valor-header-border-color, color-mix(in srgb, var(--color-foreground) 10%, transparent));
-      opacity: 0;
-      transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    body:has(#MainContent > .shopify-section:first-child .valor-transparent-header-trigger)
-      .valor-section-header.valor-section-header--transparent-pinned.valor-section-header--transparent-solid::after {
-      opacity: 1;
-    }
-
-    body:has(#MainContent > .shopify-section:first-child .valor-transparent-header-trigger)
-      .valor-section-header.valor-section-header--transparent-pinned
-      .valor-header {
-      background: transparent;
-      color: inherit;
-      border-bottom: 0;
-    }
-
-    html:not(.valor-transparent-header-ready)
-      body:has(#MainContent > .shopify-section:first-child .valor-transparent-header-trigger)
-      .valor-section-header.valor-section-header--transparent-pinned,
-    html:not(.valor-transparent-header-ready)
-      body:has(#MainContent > .shopify-section:first-child .valor-transparent-header-trigger)
-      .valor-section-header.valor-section-header--transparent-pinned::after,
-    html:not(.valor-transparent-header-ready)
-      body:has(#MainContent > .shopify-section:first-child .valor-transparent-header-trigger)
-      .valor-section-header
-      > valor-sticky-header::before {
-      transition: none;
-    }
-
-    body:has(#MainContent > .shopify-section:first-child .valor-transparent-header-trigger)
-      .valor-section-header.valor-section-header--transparent-pinned.valor-section-header--transparent-solid {
-      top: 0;
-      color: var(--color-foreground);
-      background-position: 0 0;
-    }
-    body.valor-drawer-open .valor-section-header,
-    body:has(.valor-mobile-drawer[data-open]) .valor-section-header {
-      z-index: 2000;
-    }
-
-    body:has(#MainContent > .shopify-section:first-child .valor-transparent-header-trigger)
-      .valor-section-header.valor-section-header--transparent-pinned.valor-section-header--transparent-solid
-      > valor-sticky-header::before {
-      opacity: 0;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      body:has(#MainContent > .shopify-section:first-child .valor-transparent-header-trigger)
-        .valor-section-header.valor-section-header--transparent-pinned {
-        transition: none;
-      }
-      body:has(#MainContent > .shopify-section:first-child .valor-transparent-header-trigger)
-        .valor-section-header
-        > valor-sticky-header::before {
-        transition: none;
-      }
-    }
-
-    /* Logo swap — only applies when --has-transparent-logo modifier is
-       on <header>, which is set in Liquid only if settings.transparent_logo
-       is non-blank. Top/transparent state: show transparent logo. */
-    body:has(#MainContent > .shopify-section:first-child .valor-transparent-header-trigger)
-      .valor-header--has-transparent-logo
-      .valor-header__logo-wrapper--default {
-      display: none;
-    }
-    body:has(#MainContent > .shopify-section:first-child .valor-transparent-header-trigger)
-      .valor-header--has-transparent-logo
-      .valor-header__logo-wrapper--transparent {
-      display: inline-block;
-    }
-
-    /* Solid pinned state: restore normal logo. */
-    body:has(#MainContent > .shopify-section:first-child .valor-transparent-header-trigger)
-      .valor-section-header.valor-section-header--transparent-pinned.valor-section-header--transparent-solid
-      .valor-header--has-transparent-logo
-      .valor-header__logo-wrapper--default {
-      display: inline-block;
-    }
-    body:has(#MainContent > .shopify-section:first-child .valor-transparent-header-trigger)
-      .valor-section-header.valor-section-header--transparent-pinned.valor-section-header--transparent-solid
-      .valor-header--has-transparent-logo
-      .valor-header__logo-wrapper--transparent {
-      display: none;
-    }
-
-    /* The mobile drawer is a full-height overlay, so no drawer-open header
-       overrides are needed here. */
-  }
-
-  /* A tall sticky row must leave space to read the page and its open
-     panels. Only the row scrolls. Its menus escape the scroll container
-     and follow the visible part of their trigger. */
+  /* Limit a tall sticky row. Menus follow their triggers outside the scroll container. */
   .valor-header[data-scroll-row] {
     max-height: 60vh;
     overflow-y: auto;
@@ -1950,128 +1591,26 @@
     width: fit-content;
     margin-inline: auto;
   }
-  .valor-link-arrow {
-    display: inline-block;
-    margin-inline-start: 0.3em;
-  }
-  .valor-header__menu, .valor-header__title, .valor-mobile-drawer {
-    overflow-wrap: anywhere;
-    max-width: 100%;
-  }
-  .valor-header__menu-item, .valor-header__menu-link, .valor-header__logo-text,
-  .valor-mobile-drawer__logo, .valor-mobile-drawer__logo-text,
-  .valor-header-promo__copy, .valor-header-promo__link-label {
-    min-width: 0;
-    max-width: 100%;
-  }
-  .valor-header__menu-link, .valor-mobile-drawer__account {
-    flex-wrap: wrap;
-  }
-  .valor-header-promo__text :is(p, h1, h2, h3, h4, h5, h6) {
-    overflow-wrap: anywhere;
-  }
-  .valor-header-promo__resource:not(:has(.valor-header-promo__resource-image)) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  @media (min-width: 990px) {
-    .valor-header--large-type .valor-header__localization {
-      /* Wrap whole selectors at their natural widths before wrapping text. */
-      flex-wrap: wrap;
-      justify-content: flex-end;
-    }
-    .valor-header--large-type:not(.valor-header--desktop-menu-button) {
-      grid-template-areas: 'heading icons' 'navigation navigation';
-      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-      row-gap: 0.5rem;
-    }
-    .valor-header--large-type.valor-header--logo-center:not(.valor-header--desktop-menu-button) {
-      grid-template-areas: '. heading icons' 'navigation navigation navigation';
-      grid-template-columns: minmax(0, 1fr) fit-content(40%) minmax(0, 1fr);
-    }
-    .valor-header--large-type.valor-header--logo-center .valor-header__menu {
-      justify-self: center;
-    }
-    .valor-header--large-type.valor-header--logo-center .valor-header__menu-list {
-      justify-content: center;
-    }
-  }
-
-  .valor-header__menu-link {
-    font-size: var(--valor-header-menu-link-size, 1rem);
-  }
-  .valor-header__submenu > li:not(.valor-header__submenu-view-all) > a {
-    font-size: var(--valor-header-dropdown-link-size, 1rem);
-  }
-  .valor-header__submenu-sublist a {
-    font-size: var(--valor-header-dropdown-third-size, 0.9375rem);
-  }
-  .valor-header__mega-heading {
-    font-size: var(--valor-header-mega-heading-size, 1rem);
-  }
-  .valor-header__mega-sublist a {
-    font-size: var(--valor-header-mega-link-size, 0.9375rem);
-  }
-  .valor-header__mega-view-all, .valor-header__submenu-view-all a {
-    font-size: var(--valor-header-view-all-size, 1rem);
-  }
-  .valor-header__logo-text {
-    font-size: var(--valor-header-logo-size-mobile, 1.5rem);
-  }
-  .valor-mobile-drawer__logo-text {
-    font-size: var(--valor-drawer-title-size-mobile, 1.25rem);
-  }
-  .valor-mobile-drawer__nav > a, .valor-mobile-drawer__summary {
-    font-size: var(--valor-drawer-first-size-mobile, 1.125rem);
-  }
-  .valor-mobile-drawer__sublist > a:not(.valor-mobile-drawer__view-all) {
-    font-size: var(--valor-drawer-second-size-mobile, 1rem);
-  }
-  .valor-mobile-drawer__third a {
-    font-size: var(--valor-drawer-third-size-mobile, 0.9375rem);
-  }
-  .valor-mobile-drawer__view-all {
-    font-size: var(--valor-drawer-view-all-size-mobile, 1rem);
-  }
-  .valor-mobile-drawer__account {
-    font-size: var(--valor-drawer-account-size-mobile, 1.125rem);
-  }
-  .valor-header-promo__badge {
-    font-size: var(--valor-promo-badge-size-mobile, 0.75rem);
-  }
-  .valor-header-promo__heading {
-    font-size: var(--valor-promo-heading-size-mobile, 1.125rem);
-  }
-  .valor-header-promo__text,
-  .valor-header-promo__text.rte :is(h1, h2, h3, h4, h5, h6) {
-    font-size: var(--valor-promo-text-size-mobile, 0.875rem);
-  }
-  .valor-header-promo__link-label {
-    font-size: var(--valor-promo-link-size-mobile, 0.875rem);
-  }
-  [data-resource="product"] .valor-header-promo__resource-kicker {
-    font-size: var(--valor-product-label-size-mobile, 0.75rem);
-  }
-  [data-resource="product"] .valor-header-promo__resource-title {
-    font-size: var(--valor-product-title-size-mobile, 1rem);
-  }
-  [data-resource="collection"] .valor-header-promo__resource-kicker {
-    font-size: var(--valor-collection-label-size-mobile, 0.75rem);
-  }
-  [data-resource="collection"] .valor-header-promo__resource-title {
-    font-size: var(--valor-collection-title-size-mobile, 1rem);
-  }
-  .valor-header-promo__resource-price {
-    font-size: var(--valor-product-price-size-mobile, 1rem);
-  }
 
   @media (min-width: 750px) {
+    /* Desktop: the field and the results are one centred column, as wide as the field of the
+         search page (assets/search.css), and clear of the close button with the room a row's
+         highlight takes. */
+    .valor-search-modal__form {
+      max-width: min(36rem, 100% - 2 * (var(--valor-search-close) + var(--valor-search-bleed)));
+      margin-inline: auto;
+    }
+    .valor-search-modal__field {
+      margin-inline-end: 0;
+    }
     .valor-header__logo-text {
       font-size: var(--valor-header-logo-size, 1.75rem);
     }
     .valor-mobile-drawer__logo-text {
       font-size: var(--valor-drawer-title-size, 1.25rem);
     }
-    .valor-mobile-drawer__nav > a, .valor-mobile-drawer__summary {
+    .valor-mobile-drawer__nav > a,
+    .valor-mobile-drawer__summary {
       font-size: var(--valor-drawer-first-size, 1.125rem);
     }
     .valor-mobile-drawer__sublist > a:not(.valor-mobile-drawer__view-all) {
@@ -2099,16 +1638,16 @@
     .valor-header-promo__link-label {
       font-size: var(--valor-promo-link-size, 0.875rem);
     }
-    [data-resource="product"] .valor-header-promo__resource-kicker {
+    [data-resource='product'] .valor-header-promo__resource-kicker {
       font-size: var(--valor-product-label-size, 0.75rem);
     }
-    [data-resource="product"] .valor-header-promo__resource-title {
+    [data-resource='product'] .valor-header-promo__resource-title {
       font-size: var(--valor-product-title-size, 1rem);
     }
-    [data-resource="collection"] .valor-header-promo__resource-kicker {
+    [data-resource='collection'] .valor-header-promo__resource-kicker {
       font-size: var(--valor-collection-label-size, 0.75rem);
     }
-    [data-resource="collection"] .valor-header-promo__resource-title {
+    [data-resource='collection'] .valor-header-promo__resource-title {
       font-size: var(--valor-collection-title-size, 1rem);
     }
     .valor-header-promo__resource-price {
@@ -2116,6 +1655,361 @@
     }
   }
 
+  @media (min-width: 990px) {
+    /* Logo position: left - desktop only */
+    .valor-header--logo-left {
+      grid-template-areas: 'heading navigation icons';
+      /* Give the controls their natural width before wrapping the menu. */
+      grid-template-columns: fit-content(35%) minmax(0, 1fr) fit-content(60%);
+      column-gap: 2rem;
+    }
+    .valor-header--logo-left .valor-header__title {
+      justify-self: start;
+    }
+    .valor-header--logo-left .valor-header__menu {
+      justify-self: start;
+    }
+    .valor-header--logo-left .valor-header__icons {
+      justify-self: end;
+    }
+
+    /* Drawer menu on desktop (header setting "Use drawer menu on desktop"): on desktop too the
+         menu sits behind the menu button, at the inline start, which opens the same drawer as on
+         phones. The menu links leave the header; the logo and the icons (search, account, cart,
+         selectors) keep their places. The button takes the menu's grid cell; with the logo on
+         the left the logo follows the button. */
+    .valor-header--desktop-menu-button .valor-header__menu {
+      display: none;
+    }
+    .valor-header--desktop-menu-button .valor-header__menu-toggle {
+      display: flex;
+      grid-area: navigation;
+      justify-self: start;
+      align-self: center;
+    }
+    .valor-header--desktop-menu-button.valor-header--logo-left {
+      grid-template-areas: 'navigation heading icons';
+      grid-template-columns: auto auto 1fr;
+      column-gap: 0.75rem;
+    }
+
+    /* On desktop the side panel holds only the menu: account, localization and social links
+         stay in the header. */
+    .valor-mobile-drawer__footer {
+      display: none;
+    }
+    .valor-header--large-type .valor-header__localization {
+      /* Wrap whole selectors at their natural widths before wrapping text. */
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .valor-header--large-type:not(.valor-header--desktop-menu-button) {
+      grid-template-areas: 'heading icons' 'navigation navigation';
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      row-gap: 0.5rem;
+    }
+    .valor-header--large-type.valor-header--logo-center:not(.valor-header--desktop-menu-button) {
+      grid-template-areas: '. heading icons' 'navigation navigation navigation';
+      grid-template-columns: minmax(0, 1fr) fit-content(40%) minmax(0, 1fr);
+    }
+    .valor-header--large-type.valor-header--logo-center .valor-header__menu {
+      justify-self: center;
+    }
+    .valor-header--large-type.valor-header--logo-center .valor-header__menu-list {
+      justify-content: center;
+    }
+  }
+
+  @media (max-width: 989px) {
+    .valor-header__logo-image {
+      max-height: var(--header-logo-height-mobile, 2rem);
+    }
+
+    /* Mobile: menu + search on the left, account + cart on the right, logo centred between two
+         equal-width icon pairs. The icon container dissolves (display: contents) so each icon
+         takes its own fixed-width cell; a cell stays empty when its icon is turned off, which
+         keeps the logo centred in every combination. */
+    .valor-header {
+      grid-template-areas: 'left-icons mobile-search heading mobile-account mobile-cart';
+      grid-template-columns: 2.75rem 2.75rem minmax(0, 1fr) 2.75rem 2.75rem;
+      column-gap: 0.25rem;
+    }
+    .valor-header .valor-header__icons {
+      display: contents;
+      justify-self: end;
+      gap: 0.25rem;
+    }
+    .valor-header .valor-header__icons > .valor-header__search-toggle {
+      grid-area: mobile-search;
+    }
+    .valor-header .valor-header__icons > shopify-account {
+      grid-area: mobile-account;
+    }
+    .valor-header .valor-header__icons > .valor-header__cart {
+      grid-area: mobile-cart;
+    }
+    .valor-header__menu-toggle {
+      display: flex;
+      justify-self: start;
+      align-self: center;
+    }
+    .valor-header .valor-header__menu {
+      display: none;
+    }
+    .valor-header__title {
+      justify-self: center;
+      text-align: center;
+    }
+
+    /* Hide desktop localization on mobile (drawer takes over) */
+    .valor-header__localization {
+      display: none;
+    }
+  }
+
+  @media (max-width: 374px) {
+    /* Very narrow phones: slightly smaller icon cells leave the centred logo more room. */
+    .valor-header {
+      grid-template-columns: 2.5rem 2.5rem minmax(0, 1fr) 2.5rem 2.5rem;
+    }
+    .valor-header__menu-toggle,
+    .valor-header .valor-header__icons > a,
+    .valor-header .valor-header__icons > shopify-account,
+    .valor-header .valor-header__icons > .valor-header__search-toggle {
+      flex-basis: 2.5rem;
+      width: 2.5rem;
+      height: 2.5rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .valor-header__menu-chevron {
+      transition: none;
+    }
+    .valor-mobile-drawer {
+      transition: none;
+    }
+    .valor-mobile-drawer-backdrop {
+      transition: none;
+    }
+    .valor-section-header.valor-section-header--animate {
+      transition: none;
+    }
+  }
+
+  @supports selector(body:has(*)) {
+    @media (min-width: 990px) {
+      /* Estimate space for a wrapped menu before the first measurement. */
+      :root {
+        --valor-measured-header-height: 5.5625rem;
+      }
+    }
+
+    /* Paint a transparent home header until the first section is known. */
+    html.valor-page-index:not(.valor-transparent-header-ready) .valor-section-header {
+      position: fixed;
+      top: var(--valor-announcement-height, 0px);
+      left: 0;
+      right: 0;
+      width: 100%;
+      z-index: 120;
+      color: #fff;
+      background-color: transparent;
+      background-image: linear-gradient(to bottom, var(--color-background) 50%, rgba(0, 0, 0, 0) 50%);
+      background-size: 100% 200%;
+      background-position: 0 100%;
+      border-bottom: 0;
+    }
+    html.valor-page-index:not(.valor-transparent-header-ready) .valor-section-header > valor-sticky-header::before {
+      opacity: 1;
+    }
+    html.valor-page-index:not(.valor-transparent-header-ready) .valor-section-header .valor-header {
+      background: transparent;
+      color: inherit;
+      border-bottom: 0;
+    }
+    html.valor-page-index:not(.valor-transparent-header-ready) .valor-section-header::after,
+    body:has(#MainContent > .shopify-section:first-child .valor-transparent-header-trigger)
+      .valor-section-header::after {
+      opacity: 0;
+    }
+
+    /* Only the first section can opt into a transparent header. */
+    body:has(#MainContent > .shopify-section:first-child .valor-transparent-header-trigger) .valor-section-header {
+      position: absolute;
+      top: var(--valor-announcement-height, 0px);
+      left: 0;
+      right: 0;
+      /* The full-bleed shadow includes the browser's scrollbar width.
+        Clip only its horizontal overhang, leaving dropdowns free below. */
+      overflow-x: clip;
+      z-index: 60;
+      color: #fff;
+      background: transparent;
+      border-bottom: 0;
+    }
+    body:has(#MainContent > .shopify-section:first-child .valor-transparent-header-trigger)
+      .valor-section-header
+      > valor-sticky-header {
+      display: block;
+      position: relative;
+      z-index: 1;
+      overflow: visible;
+    }
+
+    /* Soft full-bleed top shadow for image readability. It lives behind the header content and
+         fades out when the pinned header becomes solid. */
+    body:has(#MainContent > .shopify-section:first-child .valor-transparent-header-trigger)
+      .valor-section-header
+      > valor-sticky-header::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 100vw;
+      height: clamp(7rem, 18vw, 11rem);
+      transform: translateX(-50%);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 1;
+      background: linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 0.34) 0%,
+        rgba(0, 0, 0, 0.24) 32%,
+        rgba(0, 0, 0, 0.12) 62%,
+        rgba(0, 0, 0, 0.04) 82%,
+        rgba(0, 0, 0, 0) 100%
+      );
+      transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    body:has(#MainContent > .shopify-section:first-child .valor-transparent-header-trigger) .valor-header {
+      position: relative;
+      z-index: 1;
+      background: transparent;
+      color: inherit;
+      border-bottom-color: transparent;
+    }
+
+    /* Inherit the wrapper color so links, buttons and SVG icons change in one pass with the
+         header instead of each element animating separately. */
+    body:has(#MainContent > .shopify-section:first-child .valor-transparent-header-trigger) .valor-header a,
+    body:has(#MainContent > .shopify-section:first-child .valor-transparent-header-trigger) .valor-header button,
+    body:has(#MainContent > .shopify-section:first-child .valor-transparent-header-trigger) .valor-header svg {
+      color: inherit;
+    }
+
+    /* Keep the pinned header fixed while the solid background slides in. */
+    body:has(#MainContent > .shopify-section:first-child .valor-transparent-header-trigger)
+      .valor-section-header.valor-section-header--transparent-pinned {
+      position: fixed;
+      top: var(--valor-announcement-height, 0px);
+      left: 0;
+      right: 0;
+      width: 100%;
+      z-index: 120;
+      color: #fff;
+      background-color: transparent;
+      background-image: linear-gradient(to bottom, var(--color-background) 50%, rgba(0, 0, 0, 0) 50%);
+      background-size: 100% 200%;
+      background-position: 0 100%;
+      border-bottom: 0;
+      transition:
+        top 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+        background-position 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+        color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      will-change: top, background-position, color;
+    }
+
+    /* Solid-state divider. Use a pseudo-element instead of border so the transparent top state
+         remains completely clean and no layout height changes occur when the header becomes
+         solid. */
+    body:has(#MainContent > .shopify-section:first-child .valor-transparent-header-trigger)
+      .valor-section-header.valor-section-header--transparent-pinned::after {
+      z-index: 2;
+      pointer-events: none;
+      background: var(--valor-header-border-color, color-mix(in srgb, var(--color-foreground) 10%, transparent));
+      opacity: 0;
+      transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    body:has(#MainContent > .shopify-section:first-child .valor-transparent-header-trigger)
+      .valor-section-header.valor-section-header--transparent-pinned.valor-section-header--transparent-solid::after {
+      opacity: 1;
+    }
+    body:has(#MainContent > .shopify-section:first-child .valor-transparent-header-trigger)
+      .valor-section-header.valor-section-header--transparent-pinned
+      .valor-header {
+      background: transparent;
+      color: inherit;
+      border-bottom: 0;
+    }
+    html:not(.valor-transparent-header-ready)
+      body:has(#MainContent > .shopify-section:first-child .valor-transparent-header-trigger)
+      .valor-section-header.valor-section-header--transparent-pinned,
+    html:not(.valor-transparent-header-ready)
+      body:has(#MainContent > .shopify-section:first-child .valor-transparent-header-trigger)
+      .valor-section-header.valor-section-header--transparent-pinned::after,
+    html:not(.valor-transparent-header-ready)
+      body:has(#MainContent > .shopify-section:first-child .valor-transparent-header-trigger)
+      .valor-section-header
+      > valor-sticky-header::before {
+      transition: none;
+    }
+    body:has(#MainContent > .shopify-section:first-child .valor-transparent-header-trigger)
+      .valor-section-header.valor-section-header--transparent-pinned.valor-section-header--transparent-solid {
+      top: 0;
+      color: var(--color-foreground);
+      background-position: 0 0;
+    }
+    body.valor-drawer-open .valor-section-header,
+    body:has(.valor-mobile-drawer[data-open]) .valor-section-header {
+      z-index: 2000;
+    }
+    body:has(#MainContent > .shopify-section:first-child .valor-transparent-header-trigger)
+      .valor-section-header.valor-section-header--transparent-pinned.valor-section-header--transparent-solid
+      > valor-sticky-header::before {
+      opacity: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      body:has(#MainContent > .shopify-section:first-child .valor-transparent-header-trigger)
+        .valor-section-header.valor-section-header--transparent-pinned {
+        transition: none;
+      }
+      body:has(#MainContent > .shopify-section:first-child .valor-transparent-header-trigger)
+        .valor-section-header
+        > valor-sticky-header::before {
+        transition: none;
+      }
+    }
+
+    /* Logo swap — only applies when --has-transparent-logo modifier is on <header>, which is
+         set in Liquid only if settings.transparent_logo is non-blank. Top/transparent state:
+         show transparent logo. */
+    body:has(#MainContent > .shopify-section:first-child .valor-transparent-header-trigger)
+      .valor-header--has-transparent-logo
+      .valor-header__logo-wrapper--default {
+      display: none;
+    }
+    body:has(#MainContent > .shopify-section:first-child .valor-transparent-header-trigger)
+      .valor-header--has-transparent-logo
+      .valor-header__logo-wrapper--transparent {
+      display: inline-block;
+    }
+
+    /* Solid pinned state: restore normal logo. */
+    body:has(#MainContent > .shopify-section:first-child .valor-transparent-header-trigger)
+      .valor-section-header.valor-section-header--transparent-pinned.valor-section-header--transparent-solid
+      .valor-header--has-transparent-logo
+      .valor-header__logo-wrapper--default {
+      display: inline-block;
+    }
+    body:has(#MainContent > .shopify-section:first-child .valor-transparent-header-trigger)
+      .valor-section-header.valor-section-header--transparent-pinned.valor-section-header--transparent-solid
+      .valor-header--has-transparent-logo
+      .valor-header__logo-wrapper--transparent {
+      display: none;
+    }
+  }
 {% endstylesheet %}
 
 <script src="{{ 'locale-picker.js' | asset_url }}" defer></script>
@@ -2147,25 +2041,8 @@
 </script>
 
 <script>
-  /* Sticky header controller.
-     Valor intentionally supports only two header behaviours:
-     - none
-     - always
-
-     The old hide/reveal behaviour is not used anymore. If an
-     older saved theme setting still contains another value, it is treated as
-     "always" so old installs cannot re-enable that loop.
-
-     Transparent header is controlled by the first homepage image-banner:
-     - none: transparent at the top, then scrolls away
-     - always: fixed transparent at the top, then uses an ICIW-style
-       background-position slide to become a solid pinned header as soon as
-       scrolling starts.
-
-     Initialisation waits until the document is ready. This is important
-     because the header renders before the template sections; detecting the
-     transparent hero too early would miss it and incorrectly pin the header
-     as a solid header on page load. */
+  /* Sticky header controller. Measure before paint and read the first
+     section once it exists. Only an explicit 'none' disables pinning. */
   if (!customElements.get('valor-sticky-header')) {
     customElements.define(
       'valor-sticky-header',
@@ -2199,24 +2076,11 @@
           if (this.initialized) return;
           this.initialized = true;
 
-          this.type = this.getAttribute('data-sticky-type') || 'always';
-          if (this.type !== 'none' && this.type !== 'always') {
-            this.type = 'always';
-          }
-
-          this.transparentHero = document.querySelector(
+          const hero = document.querySelector(
             '#MainContent > .shopify-section:first-child .valor-transparent-header-trigger',
           );
-          this.hasTransparentHeader = !!this.transparentHero;
-
-          if (this.hasTransparentHeader) {
-            this.transparentBehavior =
-              this.transparentHero.getAttribute('data-transparent-header-behavior') || 'always';
-            if (this.transparentBehavior !== 'none' && this.transparentBehavior !== 'always') {
-              this.transparentBehavior = 'always';
-            }
-
-            if (this.transparentBehavior === 'none') {
+          if (hero) {
+            if (hero.getAttribute('data-transparent-header-behavior') === 'none') {
               this.clearStickyState();
               return;
             }
@@ -2231,7 +2095,7 @@
             return;
           }
 
-          if (this.type === 'none') {
+          if (this.getAttribute('data-sticky-type') === 'none') {
             this.clearStickyState();
             this.untrackHeight();
             return;
@@ -2394,10 +2258,7 @@
       }, 250);
     }
 
-    // Drawer controls. Use one delegated capturing listener instead of
-    // relying only on the initial button references: the Shopify Theme
-    // Editor can re-render header markup, and solid transparent-header
-    // state can otherwise leave the old listener attached to a stale node.
+    // Delegation also reaches the editor's replacement toggle.
     if (drawer) {
       document.addEventListener(
         'click',
@@ -2646,8 +2507,8 @@
       "id": "logo_position",
       "label": "Logo position on desktop",
       "options": [
-        { "value": "left", "label": "Left" },
-        { "value": "center", "label": "Center" }
+        { "value": "left", "label": "t:options.alignment.left" },
+        { "value": "center", "label": "t:options.alignment.center" }
       ],
       "default": "center"
     },
@@ -2667,7 +2528,7 @@
     {
       "type": "text",
       "id": "view_all_text",
-      "label": "View all text",
+      "label": "t:labels.view_all_text",
       "info": "Use [title] for the menu item. Leave empty to use the translated theme text.",
       "visible_if": "{{ section.settings.show_menu_view_all }}"
     },
@@ -2707,7 +2568,7 @@
     {
       "type": "checkbox",
       "id": "show_view_all_arrow",
-      "label": "Show arrow",
+      "label": "t:labels.show_arrow",
       "default": false,
       "visible_if": "{{ section.settings.show_menu_view_all }}"
     },
@@ -2895,13 +2756,13 @@
       "type": "text",
       "id": "log_in_text",
       "label": "Log in text",
-      "info": "Leave empty to use the translated theme text."
+      "info": "t:labels.translated_text_info"
     },
     {
       "type": "text",
       "id": "account_text",
       "label": "Account text",
-      "info": "Leave empty to use the translated theme text.",
+      "info": "t:labels.translated_text_info",
       "visible_if": "{{ section.settings.show_drawer_account }}"
     },
     {
@@ -2937,23 +2798,23 @@
       "max": 10,
       "step": 1,
       "unit": "px",
-      "label": "Thickness",
-      "info": "Set to 0 to remove the line.",
+      "label": "t:labels.line_width",
+      "info": "t:labels.line_width_info",
       "default": 1
     },
     {
       "type": "color",
       "id": "border_color",
-      "label": "Color",
+      "label": "t:labels.color",
       "info": "Leave empty to use the color scheme's border color.",
       "visible_if": "{{ section.settings.border_width > 0 }}"
     },
     {
       "type": "select",
       "id": "bottom_line_length",
-      "label": "t:labels.line_length",
+      "label": "t:labels.width",
       "options": [
-        { "value": "page", "label": "t:labels.line_page" },
+        { "value": "page", "label": "t:general.page" },
         { "value": "full", "label": "t:labels.line_full" }
       ],
       "default": "full",
@@ -2986,7 +2847,7 @@
       "label": "t:labels.sticky_header_type",
       "info": "Applies to the normal header. If a home page banner uses transparent header, the banner's own Transparent header behavior overrides this setting.",
       "options": [
-        { "value": "none", "label": "t:labels.sticky_none" },
+        { "value": "none", "label": "t:labels.none" },
         { "value": "always", "label": "t:labels.sticky_always" }
       ],
       "default": "always"
@@ -3095,13 +2956,13 @@
     {
       "type": "color",
       "id": "selector_line_color",
-      "label": "t:labels.line_color",
+      "label": "t:labels.color",
       "info": "t:labels.line_color_info",
       "visible_if": "{{ section.settings.enable_country_selector and section.settings.selector_line_width > 0 }}"
     },
     {
       "type": "header",
-      "content": "t:labels.search_header"
+      "content": "t:general.search"
     },
     {
       "type": "checkbox",
@@ -3129,7 +2990,7 @@
     {
       "type": "color",
       "id": "dropdown_view_all_line_color",
-      "label": "t:labels.line_color",
+      "label": "t:labels.color",
       "info": "t:labels.line_color_info",
       "visible_if": "{{ section.settings.show_menu_view_all and section.settings.show_desktop_menu_button == false and section.settings.dropdown_view_all_line_width > 0 }}"
     },
@@ -3151,7 +3012,7 @@
     {
       "type": "color",
       "id": "drawer_header_line_color",
-      "label": "t:labels.line_color",
+      "label": "t:labels.color",
       "info": "t:labels.line_color_info",
       "visible_if": "{{ section.settings.drawer_header_line_width > 0 }}"
     },
@@ -3173,7 +3034,7 @@
     {
       "type": "color",
       "id": "drawer_row_line_color",
-      "label": "t:labels.line_color",
+      "label": "t:labels.color",
       "info": "t:labels.line_color_info",
       "visible_if": "{{ section.settings.drawer_row_line_width > 0 }}"
     }
@@ -3241,7 +3102,7 @@
         {
           "type": "text",
           "id": "promo_heading",
-          "label": "Heading"
+          "label": "t:labels.heading"
         },
         {
           "type": "range",
@@ -3250,7 +3111,7 @@
           "max": 108,
           "step": 1,
           "unit": "px",
-          "label": "t:labels.promo_heading_px",
+          "label": "t:labels.heading_px",
           "default": 18,
           "visible_if": "{{ block.settings.promo_heading != blank }}"
         },
@@ -3261,14 +3122,14 @@
           "max": 108,
           "step": 1,
           "unit": "px",
-          "label": "t:labels.promo_heading_px_mobile",
+          "label": "t:labels.heading_px_mobile",
           "default": 18,
           "visible_if": "{{ block.settings.promo_heading != blank }}"
         },
         {
           "type": "richtext",
           "id": "promo_text",
-          "label": "Text"
+          "label": "t:labels.text"
         },
         {
           "type": "range",
@@ -3277,7 +3138,7 @@
           "max": 108,
           "step": 1,
           "unit": "px",
-          "label": "t:labels.promo_text_px",
+          "label": "t:labels.text_px",
           "default": 14,
           "visible_if": "{{ block.settings.promo_text != blank }}"
         },
@@ -3288,14 +3149,14 @@
           "max": 108,
           "step": 1,
           "unit": "px",
-          "label": "t:labels.promo_text_px_mobile",
+          "label": "t:labels.text_px_mobile",
           "default": 14,
           "visible_if": "{{ block.settings.promo_text != blank }}"
         },
         {
           "type": "url",
           "id": "promo_link",
-          "label": "Link"
+          "label": "t:labels.link"
         },
         {
           "type": "checkbox",
@@ -3307,7 +3168,7 @@
         {
           "type": "text",
           "id": "promo_link_label",
-          "label": "Link label",
+          "label": "t:labels.link_label",
           "default": "Shop now",
           "visible_if": "{{ block.settings.promo_link != blank and block.settings.show_promo_link }}"
         },
@@ -3318,7 +3179,7 @@
           "max": 108,
           "step": 1,
           "unit": "px",
-          "label": "t:labels.promo_link_px",
+          "label": "t:labels.link_px",
           "default": 14,
           "visible_if": "{{ block.settings.promo_link != blank and block.settings.show_promo_link and block.settings.promo_link_label != blank }}"
         },
@@ -3329,14 +3190,14 @@
           "max": 108,
           "step": 1,
           "unit": "px",
-          "label": "t:labels.promo_link_px_mobile",
+          "label": "t:labels.link_px_mobile",
           "default": 14,
           "visible_if": "{{ block.settings.promo_link != blank and block.settings.show_promo_link and block.settings.promo_link_label != blank }}"
         },
         {
           "type": "checkbox",
           "id": "show_promo_arrow",
-          "label": "Show arrow",
+          "label": "t:labels.show_arrow",
           "default": false,
           "visible_if": "{{ block.settings.promo_link != blank and block.settings.show_promo_link and block.settings.promo_link_label != blank }}"
         },
@@ -3345,9 +3206,9 @@
           "id": "promo_alignment",
           "label": "Promo alignment",
           "options": [
-            { "value": "left", "label": "Left" },
-            { "value": "center", "label": "Center" },
-            { "value": "right", "label": "Right" }
+            { "value": "left", "label": "t:options.alignment.left" },
+            { "value": "center", "label": "t:options.alignment.center" },
+            { "value": "right", "label": "t:options.alignment.right" }
           ],
           "default": "left"
         },
@@ -3371,7 +3232,7 @@
           "type": "text",
           "id": "product_label_text",
           "label": "Product label",
-          "info": "Leave empty to use the translated theme text.",
+          "info": "t:labels.translated_text_info",
           "visible_if": "{{ block.settings.promo_product != blank and block.settings.show_product_label }}"
         },
         {
@@ -3443,7 +3304,7 @@
         {
           "type": "collection",
           "id": "promo_collection",
-          "label": "Featured collection"
+          "label": "t:labels.featured_collection"
         },
         {
           "type": "checkbox",
@@ -3456,7 +3317,7 @@
           "type": "text",
           "id": "collection_label_text",
           "label": "Collection label",
-          "info": "Leave empty to use the translated theme text.",
+          "info": "t:labels.translated_text_info",
           "visible_if": "{{ block.settings.promo_collection != blank and block.settings.show_collection_label }}"
         },
         {
@@ -3521,7 +3382,7 @@
         {
           "type": "color",
           "id": "promo_line_color",
-          "label": "t:labels.line_color",
+          "label": "t:labels.color",
           "info": "t:labels.line_color_info",
           "visible_if": "{{ block.settings.promo_line_width > 0 }}"
         }

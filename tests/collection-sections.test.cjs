@@ -1,7 +1,7 @@
-const { test, before, after } = require("node:test");
+const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { engine, read } = require("./footer-fixture.cjs");
-const { model, markup, screen, schemas, settings, collectionBlocks } = require("./section-render.cjs");
+const { read } = require("./footer-fixture.cjs");
+const { sectionPages, model, markup, screen, schemas, settings, collectionBlocks } = require("./section-render.cjs");
 
 const list = "collection-list",
   featured = "featured-collection";
@@ -10,17 +10,9 @@ const action = ".valor-collection-heading__action";
 const title = ".valor-collection-heading__title";
 const card = ".valor-collection-list-card";
 const positions = ["left", "center", "right"];
-let browser;
-before(async () => {
-  browser = await engine.launch({ ignoreDefaultArgs: ["--hide-scrollbars"] });
-});
-after(async () => {
-  await Promise.race([browser?.close(), new Promise((resolve) => setTimeout(resolve, 5000).unref())]);
-});
+const newPage = sectionPages(2500);
 async function open(t) {
-  const page = await browser.newPage({ reducedMotion: "reduce" });
-  page.setDefaultTimeout(2500);
-  t.after(() => page.close());
+  const page = await newPage(t);
   await screen(page, 390);
   return page;
 }

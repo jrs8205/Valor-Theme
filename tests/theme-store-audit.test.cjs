@@ -64,9 +64,9 @@ const headerSource = read("sections", "header.liquid");
 const headerStyles = headerSource.match(/{%\s*stylesheet\s*%}([\s\S]*?){%\s*endstylesheet\s*%}/)[1];
 
 test("the plain desktop dropdown renders a menu's third level", () => {
-  const dropdown = headerSource.match(/<ul class="valor-header__submenu">([\s\S]*?)\n {16}<\/ul>/);
+  const dropdown = headerSource.match(/^([ \t]*)<ul class="valor-header__submenu">([\s\S]*?)\n\1<\/ul>/m);
   assert.ok(dropdown, "the dropdown list");
-  const loop = dropdown[1].match(/{% for child in link\.links %}([\s\S]*?){% endfor %}\s*$/);
+  const loop = dropdown[2].match(/{% for child in link\.links %}([\s\S]*?){% endfor %}\s*$/);
   assert.ok(loop, "one item per second-level link");
   assert.match(loop[1], /{%-?\s*if child\.links != blank\s*-?%}/, "a child with links of its own");
   assert.match(
@@ -729,10 +729,11 @@ for (const [kind, selector, last, perGroup] of [
     const middle = shown.y + shown.height / 2;
     assert.ok(middle >= box.y && middle <= LOW, `the last link's middle is at ${middle}px`);
     assert.equal(
-      await page.evaluate(
-        ({ x, y, last }) => document.elementFromPoint(x, y) === document.querySelector(last),
-        { x: shown.x + shown.width / 2, y: middle, last },
-      ),
+      await page.evaluate(({ x, y, last }) => document.elementFromPoint(x, y) === document.querySelector(last), {
+        x: shown.x + shown.width / 2,
+        y: middle,
+        last,
+      }),
       true,
       "and the pointer finds it there",
     );

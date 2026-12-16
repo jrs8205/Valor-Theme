@@ -1,7 +1,16 @@
-const { test, before, after } = require("node:test");
+const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { engine, read, pixel } = require("./footer-fixture.cjs");
-const { model, schemas, markup, screen, sampleImage } = require("./section-render.cjs");
+const {
+  sectionPages,
+  checkFields,
+  schemaLabel,
+  model,
+  schemas,
+  markup,
+  screen,
+  sampleImage,
+} = require("./section-render.cjs");
 const icons = "icon-columns",
   reviews = "testimonials",
   logos = "logo-list",
@@ -9,22 +18,9 @@ const icons = "icon-columns",
   faq = "collapsible-content";
 const directions = ["left", "center", "right"];
 const listItem = "Choose soft wool layers for cooler days and add a lightweight jacket for the journey home";
-let browser;
-before(async () => {
-  browser = await engine.launch({ ignoreDefaultArgs: ["--hide-scrollbars"] });
-});
-after(async () => {
-  await Promise.race([browser?.close(), new Promise((resolve) => setTimeout(resolve, 5000).unref())]);
-});
-async function open(t, motion = "reduce") {
-  const page = await browser.newPage({ reducedMotion: motion });
-  page.setDefaultTimeout(4000);
-  t.after(() => page.close());
-  return page;
-}
+const open = sectionPages(4000);
 
 test("editor groups follow the visible roles, retain saved alignments and hide only dependent fields", () => {
-  const locale = JSON.parse(read("locales/en.default.schema.json"));
   const groups = {
     [icons]: ["Colors", "Image", "Heading", "Column heading", "Column text", "Link", "Layout", "Spacing"],
     [reviews]: ["Colors", "Heading", "Caption", "Quote", "Author", "Role or location", "Layout", "Spacing"],
@@ -32,23 +28,13 @@ test("editor groups follow the visible roles, retain saved alignments and hide o
     [marquee]: ["Colors", "Text", "Separator", "Layout", "Spacing"],
     [faq]: ["Colors", "Image", "Heading", "Caption", "Row heading", "Row content", "Row dividers", "Layout", "Spacing"],
   };
-  const label = (s) =>
-    s?.startsWith("t:")
-      ? s
-          .slice(2)
-          .split(".")
-          .reduce((o, k) => o?.[k], locale)
-      : s;
   for (const [name, headers] of Object.entries(groups)) {
     const schema = schemas[name];
     assert.doesNotMatch(read("sections/" + name + ".liquid"), /\b(?:heading_size|font_size|text_size)\b/);
     for (const owner of [schema, ...schema.blocks]) {
       const fields = owner.settings;
-      assert.equal(fields[0].type, "header");
+      checkFields(name, fields, owner === schema ? headers : undefined);
       for (const [i, s] of fields.entries()) {
-        if (s.type === "header") assert.ok(fields[i + 1]?.id && !fields[i + 1].visible_if, name + " " + s.content);
-        for (const str of [s.content, s.label, s.info, ...(s.options || []).map((o) => o.label)])
-          if (str) assert.ok(label(str), str);
         if (s.id?.endsWith("_alignment")) {
           const follow =
             s.id === "caption_alignment"
@@ -61,7 +47,7 @@ test("editor groups follow the visible roles, retain saved alignments and hide o
             s.options.map((o) => o.value),
             follow ? [follow, ...directions] : directions,
           );
-          if (follow) assert.equal(label(s.options[0].label), "Same as " + follow);
+          if (follow) assert.equal(schemaLabel(s.options[0].label), "Same as " + follow);
         }
         if (["heading", "caption", "title", "separator"].includes(s.id) && owner === schema) {
           const role = s.id === "title" ? "heading" : s.id;
@@ -72,10 +58,6 @@ test("editor groups follow the visible roles, retain saved alignments and hide o
         }
       }
     }
-    assert.deepEqual(
-      schema.settings.filter((f) => f.type === "header").map((f) => label(f.content)),
-      headers,
-    );
   }
   const get = (name, id) => schemas[name].settings.find((s) => s.id === id);
   assert.equal(get(icons, "show_link_arrow").default, false);
@@ -529,7 +511,7 @@ async function startMarquee(page) {
 }
 
 test("marquee stays filled through the seam, mirrors direction, preserves duration and pauses on hover", async (t) => {
-  const page = await open(t, "no-preference");
+  const page = await open(t, { reducedMotion: "no-preference" });
   for (const count of [1, 2, 5])
     for (const size of [8, 15, 40, 108]) {
       const s = model(marquee);
@@ -617,7 +599,7 @@ function scrollbarHeight(page) {
 }
 
 test("marquee keeps one line and the full cycle for messages wider than the phone", async (t) => {
-  const page = await open(t, "no-preference");
+  const page = await open(t, { reducedMotion: "no-preference" });
   for (const size of [15, 8, 40, 108]) {
     const s = model(marquee);
     s.blocks.length = 2;
@@ -669,7 +651,7 @@ test("marquee keeps one line and the full cycle for messages wider than the phon
 
 test("marquee height and following content stay fixed with real scrollbars before script, moving and focused", async (t) => {
   for (const width of [390, 1440, 2560]) {
-    const page = await open(t, "no-preference");
+    const page = await open(t, { reducedMotion: "no-preference" });
     const s = model(marquee);
     s.blocks.at(-1).settings.link = "#last";
     const single = model(marquee);
@@ -893,10 +875,8 @@ test("extreme sizes keep text inside the column, card, disclosure or scrolling v
 });
 
 test("marquee reacts to motion changes and font metrics without extra tab stops or duplicate editor blocks", async (t) => {
-  const page = await open(t, "no-preference"),
+  const page = await open(t, { reducedMotion: "no-preference" }),
     s = model(marquee);
-  const errors = [];
-  page.on("pageerror", (e) => errors.push(e.message));
   s.blocks.length = 1;
   s.blocks[0].shopify_attributes = 'data-block="first"';
   s.blocks[0].settings.text = "Go";
@@ -914,7 +894,6 @@ test("marquee reacts to motion changes and font metrics without extra tab stops 
   assert.equal(await links.count(), 1);
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.waitForFunction(() => document.querySelector("[data-moving]"));
-  assert.deepEqual(errors, []);
   await page.evaluate(() => {
     const el = document.querySelector("valor-marquee");
     el.replaceWith(el.cloneNode(true));
@@ -924,7 +903,7 @@ test("marquee reacts to motion changes and font metrics without extra tab stops 
 });
 
 test("all grid counts, disclosure controls and short marquee cover widths 300 to 2600 in half pixels", async (t) => {
-  const page = await open(t, "no-preference");
+  const page = await open(t, { reducedMotion: "no-preference" });
   const parts = [];
   for (const name of [icons, reviews])
     for (let n = name === icons ? 2 : 1; n <= (name === icons ? 6 : 4); n++) {

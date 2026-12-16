@@ -1,36 +1,16 @@
 {
   "general": {
-    "404": "Not found",
-    "article": "Article",
-    "block": "Block",
-    "blog": "Blog",
-    "cart": "Cart",
     "collection": "Collection",
-    "collections": "Collections",
-    "collection_card": "Collection card",
-    "collections_grid": "Collections grid",
     "colors": "Colors",
     "column": "Column",
     "content": "Content",
-    "custom_section": "Custom section",
-    "fonts": "Fonts",
     "footer": "Footer",
     "group": "Group",
     "header": "Header",
     "layout": "Layout",
-    "main": "Main",
     "page": "Page",
-    "password": "Password",
-    "primary": "Primary",
-    "product": "Product",
     "row": "Row",
     "search": "Search",
-    "secondary": "Secondary",
-    "section": "Section",
-    "settings": "Settings",
-    "sidebar": "Sidebar",
-    "text": "Text",
-    "theme": "Theme",
     "typography": "Typography"
   },
   "labels": {
@@ -43,10 +23,7 @@
     "line_width": "Thickness",
     "line_width_info": "Set to 0 to remove the line.",
     "divider_bottom_divider_line_below": "Divider line below",
-    "line_color": "Color",
     "line_color_info": "Leave empty to use the color scheme.",
-    "line_length": "Width",
-    "line_page": "Page",
     "line_full": "Full screen",
     "view_all_px": "View all size (desktop)",
     "view_all_px_mobile": "View all size (mobile)",
@@ -91,12 +68,6 @@
     "divider_drawer_row_drawer_rows": "Drawer rows",
     "promo_badge_px": "Badge size (desktop)",
     "promo_badge_px_mobile": "Badge size (mobile)",
-    "promo_heading_px": "Heading size (desktop)",
-    "promo_heading_px_mobile": "Heading size (mobile)",
-    "promo_text_px": "Text size (desktop)",
-    "promo_text_px_mobile": "Text size (mobile)",
-    "promo_link_px": "Link label size (desktop)",
-    "promo_link_px_mobile": "Link label size (mobile)",
     "product_label_px": "Product label size (desktop)",
     "product_label_px_mobile": "Product label size (mobile)",
     "product_title_px": "Product title size (desktop)",
@@ -132,7 +103,6 @@
     "legal_link_px": "Legal guarantee link size (desktop)",
     "legal_link_px_mobile": "Legal guarantee link size (mobile)",
     "divider_top_divider_line_above": "Divider line above",
-    "line_content": "Content",
     "divider_bottom_above_bottom_area": "Above bottom area",
     "divider_fold_folding_columns": "Folding columns",
     "alignment": "Alignment",
@@ -144,16 +114,13 @@
     "button_text": "Button text",
     "button_border": "Button border",
     "button_colors_info": "Optional. The three button colors here apply to this part only. Leave them empty to use Theme settings > Buttons and the color scheme.",
-    "scheme_buttons_header": "Buttons",
     "scheme_button_colors_info": "Optional. The two button colors here apply wherever this color scheme is used. Leave them empty to use Theme settings > Buttons and this scheme's text color.",
     "button_hover_background": "Button background on hover",
     "button_hover_text": "Button text on hover",
     "button_hover_border": "Button border on hover",
     "button_border_width": "Button border thickness",
     "button_corner_radius": "Button corner radius",
-    "foreground": "Foreground",
     "grid_gap": "Grid spacing",
-    "grid_item_width": "Grid item width",
     "input_corner_radius": "Input corner radius",
     "layout_direction": "Layout direction",
     "menu": "Menu",
@@ -172,13 +139,11 @@
     "enable_country_selector_info": "To add a country/region, go to your [market settings](/admin/settings/markets).",
     "enable_language_selector": "Show language selector",
     "enable_language_selector_info": "To add a language, go to your [language settings](/admin/settings/languages).",
-    "search_header": "Search",
     "enable_search": "Show search",
     "enable_customer_avatar": "Show customer avatar",
     "enable_customer_avatar_info": "Logged-in customers see their avatar instead of the account icon.",
     "sticky_header": "Sticky header",
     "sticky_header_type": "Sticky header behavior",
-    "sticky_none": "None",
     "sticky_always": "Always pinned",
     "cart_drawer": "Cart drawer",
     "enable_discount_input": "Show discount code input",
@@ -217,7 +182,6 @@
     "button_px": "Button size (desktop)",
     "button_px_mobile": "Button size (mobile)",
     "button_label": "Label",
-    "button_link": "Link",
     "button_style": "Style",
     "email_field": "Email field",
     "same_as_heading": "Same as heading",
@@ -256,7 +220,64 @@
     "eyebrow_px_mobile": "Eyebrow size (mobile)",
     "subheading": "Subheading",
     "subheading_px": "Subheading size (desktop)",
-    "subheading_px_mobile": "Subheading size (mobile)"
+    "subheading_px_mobile": "Subheading size (mobile)",
+    "columns_1": "1",
+    "columns_2": "2",
+    "columns_3": "3",
+    "color": "Color",
+    "width": "Width",
+    "none": "None",
+    "link_label": "Link label",
+    "featured_collection": "Featured collection",
+    "spacing": "Spacing",
+    "padding_top": "Top padding",
+    "padding_bottom": "Bottom padding",
+    "logo": "Logo",
+    "custom_width": "Custom width",
+    "menu_top_level_info": "Displays only top-level menu items.",
+    "social_icons": "Social icons",
+    "social_accounts_info": "Manage social account URLs in Theme settings > Social media.",
+    "icon_size": "Icon size",
+    "image": "Image",
+    "signup_field_info": "The placeholder follows this size. Form messages scale with the field at 13/15 of its size.",
+    "solid": "Solid",
+    "slideshow": "Slideshow",
+    "adapt_first_image": "Adapt to first image",
+    "adapt_image": "Adapt to image",
+    "transparent_header_behavior": "Transparent header behavior",
+    "overlay_opacity": "Overlay opacity",
+    "outline": "Outline",
+    "text_link": "Text link",
+    "content_position": "Content position",
+    "show_text_box": "Show content in a box",
+    "show_text_box_info": "Adds a translucent backdrop behind the heading and buttons.",
+    "position": "Position",
+    "full_width_on_mobile": "Full width on mobile",
+    "heading_color": "Heading color",
+    "subheading_color": "Subheading color",
+    "buttons": "Buttons",
+    "columns_desktop": "Columns on desktop",
+    "enable_swipe_on_mobile": "Enable swipe on mobile",
+    "columns_on_mobile": "Columns on mobile",
+    "one_column": "1 column",
+    "two_columns": "2 columns",
+    "icon": "Icon",
+    "small_4_3": "Small (4:3)",
+    "large_4_5": "Large (4:5)",
+    "copy_alignment_info": "Aligns the caption, text and buttons. Headings follow this alignment unless you choose another in the heading block.",
+    "vertical_position": "Vertical position",
+    "image_ratio": "Image ratio",
+    "square": "Square",
+    "portrait": "Portrait",
+    "landscape": "Landscape",
+    "mobile_swipe_card_width": "Mobile swipe card width",
+    "swipe_width_info": "Controls the card width when swipe on mobile is enabled.",
+    "gap_between_cards": "Gap between cards",
+    "gap_between_cards_on_mobile": "Gap between cards on mobile",
+    "text_color": "Text color",
+    "logo_image": "Logo image",
+    "optional_link": "Optional link",
+    "promotion": "Promotion"
   },
   "options": {
     "alignment": {
@@ -276,11 +297,55 @@
     },
     "size": {
       "large": "Large",
-      "small": "Small"
+      "small": "Small",
+      "medium": "Medium"
     },
     "text_style": {
       "title": "Heading",
       "normal": "Body"
+    },
+    "position": {
+      "top_left": "Top left",
+      "top_center": "Top center",
+      "top_right": "Top right",
+      "middle_left": "Middle left",
+      "middle_center": "Middle center",
+      "middle_right": "Middle right",
+      "bottom_left": "Bottom left",
+      "bottom_center": "Bottom center",
+      "bottom_right": "Bottom right"
+    },
+    "icon": {
+      "truck": "Truck",
+      "package": "Package",
+      "globe": "Globe",
+      "airplane": "Airplane",
+      "home": "Home",
+      "lock": "Lock",
+      "shield_check": "Shield (check)",
+      "check_circle": "Check circle",
+      "award": "Award",
+      "star": "Star",
+      "sparkles": "Sparkles",
+      "credit_card": "Credit card",
+      "cash": "Cash",
+      "tag": "Tag",
+      "receipt": "Receipt",
+      "heart": "Heart",
+      "chat": "Chat",
+      "phone": "Phone",
+      "question": "Question",
+      "information": "Information",
+      "leaf": "Leaf",
+      "recycle": "Recycle",
+      "fire": "Fire",
+      "medal": "Medal",
+      "ruler": "Ruler",
+      "scale": "Scale",
+      "gift": "Gift",
+      "clock": "Clock",
+      "lightning": "Lightning",
+      "target": "Target"
     }
   },
   "sections": {
@@ -376,71 +441,31 @@
         "container_width": {
           "label": "Content width",
           "options": {
-            "narrow": "Narrow",
-            "page": "Page width",
-            "full": "Full width"
+            "narrow": "Narrow"
           }
-        },
-        "spacing": "Section padding",
-        "padding_top": {
-          "label": "Top padding"
-        },
-        "padding_bottom": {
-          "label": "Bottom padding"
         }
       }
     },
     "slideshow": {
-      "name": "Slideshow",
       "settings": {
-        "full_width": {
-          "label": "Full width"
-        },
         "enable_transparent_header": {
           "label": "Use transparent header over this slideshow",
           "info": "The header floats over the slideshow with white text. Only takes effect when this slideshow is the first section on the home page. Falls back gracefully on older browsers."
         },
         "transparent_header_behavior": {
-          "label": "Transparent header behavior",
-          "info": "Overrides the normal sticky header setting for this home page slideshow.",
-          "options": {
-            "none": "None",
-            "always": "Always pinned"
-          }
+          "info": "Overrides the normal sticky header setting for this home page slideshow."
         },
         "height_desktop": {
-          "label": "Desktop height",
-          "options": {
-            "small": "Small",
-            "medium": "Medium",
-            "large": "Large",
-            "adapt": "Adapt to first image"
-          }
+          "label": "Desktop height"
         },
         "height_mobile": {
-          "label": "Mobile height",
-          "options": {
-            "small": "Small",
-            "medium": "Medium",
-            "large": "Large",
-            "adapt": "Adapt to image"
-          }
-        },
-        "slide_spacing": {
-          "content": "Slide spacing"
+          "label": "Mobile height"
         },
         "content_gap_desktop": {
           "label": "Desktop text spacing from image"
         },
         "content_gap_mobile": {
           "label": "Mobile text spacing from image"
-        },
-        "indicator": {
-          "label": "Slide indicator",
-          "info": "Choose a counter or line indicators for this slideshow. The indicator appears on desktop and mobile.",
-          "options": {
-            "progress": "Line indicators"
-          }
         },
         "autoplay": {
           "label": "Auto-rotate slides"
@@ -450,15 +475,6 @@
         },
         "autoplay_interval": {
           "label": "Change slides every"
-        },
-        "section_padding": {
-          "content": "Section padding"
-        },
-        "padding_top": {
-          "label": "Top padding"
-        },
-        "padding_bottom": {
-          "label": "Bottom padding"
         }
       },
       "blocks": {
@@ -470,182 +486,29 @@
             },
             "mobile_image": {
               "label": "Mobile image"
-            },
-            "overlay_opacity": {
-              "label": "Overlay opacity"
-            },
-            "content_position": {
-              "label": "Content position",
-              "options": {
-                "top_left": "Top left",
-                "top_center": "Top center",
-                "top_right": "Top right",
-                "middle_left": "Middle left",
-                "middle_center": "Middle center",
-                "middle_right": "Middle right",
-                "bottom_left": "Bottom left",
-                "bottom_center": "Bottom center",
-                "bottom_right": "Bottom right"
-              }
-            },
-            "content_alignment": {
-              "label": "Desktop alignment",
-              "options": {
-                "left": "Left",
-                "center": "Center",
-                "right": "Right"
-              }
-            },
-            "mobile_content_alignment": {
-              "label": "Mobile alignment",
-              "options": {
-                "left": "Left",
-                "center": "Center",
-                "right": "Right"
-              }
-            },
-            "show_text_box": {
-              "label": "Show content in a box"
-            },
-            "eyebrow": {
-              "label": "Eyebrow"
-            },
-            "heading": {
-              "label": "Heading"
-            },
-            "text": {
-              "label": "Text"
-            },
-            "button_label": {
-              "label": "Button label"
-            },
-            "button_link": {
-              "label": "Button link"
-            },
-            "button_label_2": {
-              "label": "Second button label"
-            },
-            "button_link_2": {
-              "label": "Second button link"
             }
           }
         }
-      },
-      "presets": {
-        "name": "Slideshow"
       }
     },
     "promo_grid": {
       "name": "Promo grid",
-      "settings": {
-        "full_width": {
-          "label": "Full width"
-        },
-        "heading": {
-          "label": "Heading"
-        },
-        "text": {
-          "label": "Text"
-        },
-        "heading_alignment": {
-          "label": "Heading alignment",
-          "options": {
-            "left": "Left",
-            "center": "Center",
-            "right": "Right"
-          }
-        },
-        "columns_desktop": {
-          "label": "Columns on desktop"
-        },
-        "image_ratio": {
-          "label": "Image ratio",
-          "options": {
-            "portrait": "Portrait",
-            "square": "Square",
-            "landscape": "Landscape"
-          }
-        },
-        "gap": {
-          "label": "Grid spacing",
-          "options": {
-            "small": "Small",
-            "medium": "Medium",
-            "large": "Large"
-          }
-        },
-        "section_padding": {
-          "content": "Section padding"
-        },
-        "padding_top": {
-          "label": "Top padding"
-        },
-        "padding_bottom": {
-          "label": "Bottom padding"
-        }
-      },
       "blocks": {
         "promo": {
-          "name": "Promotion",
           "settings": {
-            "image": {
-              "label": "Image"
-            },
-            "eyebrow": {
-              "label": "Eyebrow"
-            },
-            "heading": {
-              "label": "Heading"
-            },
-            "text": {
-              "label": "Text"
-            },
-            "link": {
-              "label": "Link"
-            },
-            "button_label": {
-              "label": "Button label"
-            },
             "card_size": {
               "label": "Card size",
               "options": {
                 "standard": "Standard",
                 "wide": "Wide",
-                "tall": "Tall",
-                "large": "Large"
-              }
-            },
-            "content_position": {
-              "label": "Content position",
-              "options": {
-                "top_left": "Top left",
-                "top_center": "Top center",
-                "middle_left": "Middle left",
-                "middle_center": "Middle center",
-                "bottom_left": "Bottom left",
-                "bottom_center": "Bottom center",
-                "top_right": "Top right",
-                "middle_right": "Middle right",
-                "bottom_right": "Bottom right"
-              }
-            },
-            "content_alignment": {
-              "label": "Text alignment",
-              "options": {
-                "left": "Left",
-                "center": "Center",
-                "right": "Right"
+                "tall": "Tall"
               }
             },
             "text_color": {
-              "label": "Text color",
               "options": {
                 "light": "Light",
                 "dark": "Dark"
               }
-            },
-            "overlay_opacity": {
-              "label": "Overlay opacity"
             }
           }
         }
@@ -823,50 +686,19 @@
         "layout_info": {
           "content": "On a desktop each block sits on the left, in the center or on the right of its row. On phones the blocks stack in the order they have here."
         },
-        "width": {
-          "label": "Width",
-          "options": {
-            "page": "Page width",
-            "full": "Full width"
-          }
-        },
         "phone_alignment": {
-          "label": "Alignment on phones",
-          "options": {
-            "center": "Center",
-            "left": "Left",
-            "right": "Right"
-          }
-        },
-        "spacing_header": {
-          "content": "Spacing"
+          "label": "Alignment on phones"
         },
         "row_gap": {
           "label": "Gap between rows"
-        },
-        "padding_top": {
-          "label": "Top padding"
-        },
-        "padding_bottom": {
-          "label": "Bottom padding"
         }
       },
       "placement": {
         "position": {
-          "label": "Position on desktop",
-          "options": {
-            "left": "Left",
-            "center": "Center",
-            "right": "Right"
-          }
+          "label": "Position on desktop"
         },
         "row": {
-          "label": "Row on desktop",
-          "options": {
-            "first": "1",
-            "second": "2",
-            "third": "3"
-          }
+          "label": "Row on desktop"
         },
         "visibility": {
           "label": "Show on",
@@ -879,20 +711,9 @@
       },
       "blocks": {
         "text": {
-          "name": "Text",
           "settings": {
             "text": {
-              "label": "Text",
               "info": "[year] shows the current year and [shop_name] the name of the store."
-            }
-          }
-        },
-        "menu": {
-          "name": "Menu",
-          "settings": {
-            "menu": {
-              "label": "Menu",
-              "info": "Displays only top-level menu items."
             }
           }
         },
@@ -903,7 +724,6 @@
           "name": "Payment icons"
         },
         "logo": {
-          "name": "Logo",
           "settings": {
             "info": {
               "content": "Shows the logo from Theme settings > Brand, or the name of the store when there is none."
@@ -915,29 +735,9 @@
             "size": {
               "label": "Size",
               "options": {
-                "theme": "Theme logo height",
-                "custom": "Custom width"
+                "theme": "Theme logo height"
               },
               "info": "Theme logo height follows Theme settings > Brand, on desktop and on phones."
-            },
-            "width": {
-              "label": "Custom width"
-            }
-          }
-        },
-        "social": {
-          "name": "Social icons",
-          "settings": {
-            "info": {
-              "content": "Manage social account URLs in Theme settings > Social media."
-            },
-            "size": {
-              "label": "Icon size",
-              "options": {
-                "small": "Small",
-                "medium": "Medium",
-                "large": "Large"
-              }
             }
           }
         },
@@ -956,7 +756,6 @@
               "content": "Shows when the store sells to more than one country or region. Manage them in Markets settings."
             },
             "label": {
-              "label": "Label",
               "info": "Optional text before the country, for example Ship to:"
             },
             "show_flag": {
@@ -964,9 +763,6 @@
             },
             "show_currency": {
               "label": "Show currency"
-            },
-            "show_arrow": {
-              "label": "Show arrow"
             }
           }
         },
@@ -975,9 +771,6 @@
           "settings": {
             "info": {
               "content": "Shows when the store has more than one language. Manage them in Languages settings."
-            },
-            "show_arrow": {
-              "label": "Show arrow"
             }
           }
         }

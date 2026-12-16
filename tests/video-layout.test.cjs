@@ -1,26 +1,19 @@
-const { test, before, after } = require("node:test");
+const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { engine, read } = require("./footer-fixture.cjs");
-const { model, markup, schemas, screen, sampleImage } = require("./section-render.cjs");
+const { read, stylesheetOf } = require("./footer-fixture.cjs");
+const {
+  sectionPages,
+  checkFields,
+  schemaLabel,
+  model,
+  markup,
+  schemas,
+  screen,
+  sampleImage,
+} = require("./section-render.cjs");
 const script = read("assets/video.js");
-let browser;
-before(async () => {
-  browser = await engine.launch({ ignoreDefaultArgs: ["--hide-scrollbars"] });
-});
-after(async () => {
-  await Promise.race([browser.close(), new Promise((resolve) => setTimeout(resolve, 5000).unref())]);
-});
-async function open(t, options = {}) {
-  const page = await browser.newPage({ reducedMotion: "reduce", ...options });
-  const errors = [];
-  page.on("pageerror", (error) => errors.push(error.message));
-  page.setDefaultTimeout(4500);
-  t.after(async () => {
-    await page.close();
-    assert.deepEqual(errors, []);
-  });
-  return page;
-}
+const open = sectionPages(4500);
+
 const draw = (s) => markup("video", s);
 function preset(i) {
   const s = model("video"),
@@ -60,14 +53,6 @@ function position() {
   };
 }
 test("Video editor groups, saved alignment paths and both preset defaults", () => {
-  const locale = JSON.parse(read("locales/en.default.schema.json"));
-  const label = (k) =>
-    k.startsWith("t:")
-      ? k
-          .slice(2)
-          .split(".")
-          .reduce((o, id) => o?.[id], locale)
-      : k;
   const groups = [
     ["Colors", "Video source", "Mobile video (optional)", "Playback", "Heading", "Text", "Layout", "Spacing"],
     ["Heading"],
@@ -75,20 +60,14 @@ test("Video editor groups, saved alignment paths and both preset defaults", () =
     ["Button 1", "Button 2"],
   ];
   for (const [i, owner] of [schemas.video, ...schemas.video.blocks].entries()) {
-    assert.deepEqual(
-      owner.settings.filter((f) => f.type === "header").map((f) => label(f.content)),
-      groups[i],
-    );
-    for (const [j, f] of owner.settings.entries()) {
-      if (f.type === "header") assert.ok(owner.settings[j + 1]?.id && !owner.settings[j + 1].visible_if);
-      for (const value of [f.label, f.info, ...(f.options || []).map((o) => o.label)])
-        if (value) assert.ok(label(value), value);
+    checkFields("video", owner.settings, groups[i]);
+    for (const f of owner.settings) {
       if (f.id?.endsWith("alignment")) {
         assert.deepEqual(
           f.options.map((o) => o.value),
           [...(i ? ["text"] : []), "left", "center", "right"],
         );
-        if (i) assert.equal(label(f.options[0].label), "Same as text");
+        if (i) assert.equal(schemaLabel(f.options[0].label), "Same as text");
         assert.equal(f.default, i ? "text" : f.id === "heading_alignment" ? "left" : "center");
       }
       if (f.id?.startsWith("show_button")) assert.equal(f.default, true);
@@ -168,7 +147,8 @@ test("heading follows saved text separately on each side of 750, list indents an
   for (const explicit of [false, true]) {
     if (explicit)
       Object.assign(s.blocks[0].settings, { desktop_heading_alignment: "center", mobile_heading_alignment: "left" });
-    await screen(p, 749, draw(s));
+    // A section inserted in the editor can load its stylesheet after the action snippet.
+    await screen(p, 749, draw(s), explicit ? stylesheetOf("sections/video.liquid") : "");
     for (const width of [749, 750]) {
       await p.setViewportSize({ width, height: 900 });
       const result = await p.evaluate(() => {

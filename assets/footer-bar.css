@@ -1,15 +1,4 @@
-/* Footer bar section (sections/footer-bar.liquid).
-
-   A bar is built from blocks. On a desktop (750px and up) it has up to three
-   rows, each with a left, a centre and a right zone; the centre zone is in
-   the exact middle of the bar whatever stands beside it. On a phone the rows
-   and zones dissolve and the items stack in the order they have in the theme
-   editor (--fb-order), so a merchant can order them for phones without
-   changing where they sit on a desktop.
-
-   Fonts, sizes, colours and the page column all come from the theme's
-   variables. The side inset is the footer's own, so a bar lines up with the
-   footer's columns. */
+/* Desktop uses three zones per row. On phones the items follow editor order (--fb-order). */
 .valor-footer-bar {
   background-color: var(--color-background);
   color: var(--color-foreground);
@@ -19,7 +8,6 @@
 .valor-footer-bar.valor-full-width {
   --valor-line-content: calc(100% - 2 * var(--page-margin));
 }
-
 .valor-footer-bar__inner {
   display: flex;
   flex-direction: column;
@@ -30,8 +18,9 @@
   padding: var(--fb-padding-top, 20px) clamp(1rem, 4vw, 3rem) var(--fb-padding-bottom, 20px);
   line-height: 1.5;
 }
-/* Full width: the bar spans the screen (valor-full-width) and its content
-   keeps the theme's page margin. */
+
+/* Full width: the bar spans the screen (valor-full-width) and its content keeps the
+theme's page margin. */
 .valor-footer-bar.valor-full-width .valor-footer-bar__inner {
   max-width: none;
   padding-inline: var(--page-margin);
@@ -46,93 +35,11 @@
   --valor-line-color: var(--valor-footer-bar-bottom-color, var(--valor-border-default));
   --valor-line-length: var(--valor-footer-bar-bottom-length, var(--content-width));
 }
-/* A positive bottom line wins. Collapse the next top slot completely.
-   Only a bar that is drawn can stand in for the line under it: a bar with
-   nothing for this device (no items at all, or only items for the other
-   device) is hidden further down, and the section under it keeps its line.
 
-   Only lines that meet are merged: a Footer with a top margin
-   (.valor-footer--margin-top, sections/footer.liquid) stands apart from the
-   bar above it and keeps its own line. A bar has no margins.
-
-   The lines also meet across bars that are not drawn on this device: such a
-   bar takes no room, so the sections on either side of it touch. The bar
-   whose line stays is the one drawn last above, not the neighbour in the
-   markup. A selector cannot say "every section in between", so up to three
-   bars that are not drawn are looked past, one after another. */
-@media (min-width: 750px) {
-  :is(
-      .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-desktop)),
-      .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-desktop))
-        + .shopify-section:has(.valor-footer-bar--no-desktop),
-      .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-desktop))
-        + .shopify-section:has(.valor-footer-bar--no-desktop)
-        + .shopify-section:has(.valor-footer-bar--no-desktop),
-      .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-desktop))
-        + .shopify-section:has(.valor-footer-bar--no-desktop)
-        + .shopify-section:has(.valor-footer-bar--no-desktop)
-        + .shopify-section:has(.valor-footer-bar--no-desktop)
-    )
-    + .shopify-section
-    .valor-footer:not(.valor-footer--margin-top) {
-    --valor-merged-top: 0px;
-  }
-  :is(
-      .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-desktop)),
-      .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-desktop))
-        + .shopify-section:has(.valor-footer-bar--no-desktop),
-      .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-desktop))
-        + .shopify-section:has(.valor-footer-bar--no-desktop)
-        + .shopify-section:has(.valor-footer-bar--no-desktop),
-      .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-desktop))
-        + .shopify-section:has(.valor-footer-bar--no-desktop)
-        + .shopify-section:has(.valor-footer-bar--no-desktop)
-        + .shopify-section:has(.valor-footer-bar--no-desktop)
-    )
-    + .shopify-section
-    .valor-footer-bar--line-above {
-    --valor-merged-top: 0px;
-  }
-}
-@media not all and (min-width: 750px) {
-  :is(
-      .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-phone)),
-      .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-phone))
-        + .shopify-section:has(.valor-footer-bar--no-phone),
-      .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-phone))
-        + .shopify-section:has(.valor-footer-bar--no-phone)
-        + .shopify-section:has(.valor-footer-bar--no-phone),
-      .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-phone))
-        + .shopify-section:has(.valor-footer-bar--no-phone)
-        + .shopify-section:has(.valor-footer-bar--no-phone)
-        + .shopify-section:has(.valor-footer-bar--no-phone)
-    )
-    + .shopify-section
-    .valor-footer:not(.valor-footer--margin-top) {
-    --valor-merged-top: 0px;
-  }
-  :is(
-      .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-phone)),
-      .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-phone))
-        + .shopify-section:has(.valor-footer-bar--no-phone),
-      .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-phone))
-        + .shopify-section:has(.valor-footer-bar--no-phone)
-        + .shopify-section:has(.valor-footer-bar--no-phone),
-      .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-phone))
-        + .shopify-section:has(.valor-footer-bar--no-phone)
-        + .shopify-section:has(.valor-footer-bar--no-phone)
-        + .shopify-section:has(.valor-footer-bar--no-phone)
-    )
-    + .shopify-section
-    .valor-footer-bar--line-above {
-    --valor-merged-top: 0px;
-  }
-}
-
-/* Equal side columns keep the centre zone in the middle; a zone that is too
-   narrow for its items wraps them. The centre takes at most half the row,
-   so a long centre cannot squeeze the sides to nothing; in a row whose
-   sides hold nothing on a desktop (--center-only) it has the whole row. */
+/* Equal side columns keep the centre zone in the middle; a zone that is too narrow for its
+items wraps them. The centre takes at most half the row, so a long centre cannot squeeze
+the sides to nothing; in a row whose sides hold nothing on a desktop (--center-only) it
+has the whole row. */
 .valor-footer-bar__row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) fit-content(50%) minmax(0, 1fr);
@@ -162,59 +69,18 @@
   max-width: 100%;
 }
 
-@media (min-width: 750px) {
-  .valor-footer-bar__item--phone-only,
-  .valor-footer-bar__row--no-desktop,
-  .valor-footer-bar--no-desktop {
-    display: none;
-  }
-  .valor-footer-bar__row--center-only {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .valor-footer-bar__row--center-only .valor-footer-bar__zone:not(.valor-footer-bar__zone--center) {
-    display: none;
-  }
-}
-
-@media not all and (min-width: 750px) {
-  .valor-footer-bar__row,
-  .valor-footer-bar__zone {
-    display: contents;
-  }
-  /* A zone without a box still hands its text alignment on: on a phone
-     every item follows the bar's alignment instead. */
-  .valor-footer-bar__zone {
-    text-align: inherit;
-  }
-  .valor-footer-bar__inner {
-    align-items: center;
-    text-align: center;
-  }
-  .valor-footer-bar--phone-left .valor-footer-bar__inner {
-    align-items: flex-start;
-    text-align: start;
-  }
-  .valor-footer-bar--phone-right .valor-footer-bar__inner {
-    align-items: flex-end;
-    text-align: end;
-  }
-  .valor-footer-bar__item {
-    order: var(--fb-order, 0);
-  }
-  .valor-footer-bar__item--desktop-only,
-  .valor-footer-bar--no-phone {
-    display: none;
-  }
-}
-
 /* Text, links and lists */
 .valor-footer-bar__text,
 .valor-footer-bar__links {
   color: color-mix(in srgb, var(--color-foreground) 80%, transparent);
 }
+.valor-footer-bar__menu {
+  font-size: var(--valor-bar-menu-link-size-mobile, 0.8125rem);
+}
 .valor-footer-bar__text {
   margin: 0;
   overflow-wrap: anywhere;
+  font-size: var(--valor-bar-text-size-mobile, 0.8125rem);
 }
 .valor-footer-bar__links,
 .valor-footer-bar__payment {
@@ -226,9 +92,13 @@
   align-items: center;
   justify-content: inherit;
 }
+
 /* Lines of wrapped links are far enough apart to be tapped one by one. */
 .valor-footer-bar__links {
   gap: 0.5rem 1.5rem;
+}
+.valor-footer-bar__links--policies {
+  font-size: var(--valor-bar-policy-size-mobile, 0.8125rem);
 }
 .valor-footer-bar__links a,
 .valor-footer-bar__text a {
@@ -249,17 +119,6 @@
 .valor-footer-bar__zone--right :is(.valor-footer-bar__links, .valor-footer-bar__payment) {
   justify-content: flex-end;
 }
-@media not all and (min-width: 750px) {
-  .valor-footer-bar :is(.valor-footer-bar__links, .valor-footer-bar__payment) {
-    justify-content: center;
-  }
-  .valor-footer-bar--phone-left :is(.valor-footer-bar__links, .valor-footer-bar__payment) {
-    justify-content: flex-start;
-  }
-  .valor-footer-bar--phone-right :is(.valor-footer-bar__links, .valor-footer-bar__payment) {
-    justify-content: flex-end;
-  }
-}
 
 /* Payment icons */
 .valor-footer-bar__payment {
@@ -273,14 +132,19 @@
   width: auto;
 }
 
-/* Logo: at the theme's logo heights (Theme settings > Brand), which change
-   at 990px as they do in the header, or at a width of its own. Without a
-   logo the shop's name stands in, in the heading font. */
+/* Logo: at the theme's logo heights (Theme settings > Brand), which change at 990px as
+they do in the header, or at a width of its own. Without a logo the shop's name stands
+in, in the heading font. */
 .valor-footer-bar__logo {
   display: inline-flex;
   max-width: 100%;
   color: var(--color-foreground);
   text-decoration: none;
+}
+.valor-footer-bar__item--logo:has(.valor-footer-bar__logo--text) {
+  font-size: var(--valor-bar-logo-size-mobile, 1rem);
+  /* Match the phone row around a single line of the text logo. */
+  line-height: calc(20.5 / 16);
 }
 .valor-footer-bar__logo-image {
   display: block;
@@ -288,11 +152,6 @@
   height: auto;
   max-width: 100%;
   max-height: var(--fb-logo-height-phone, 2rem);
-}
-@media (min-width: 990px) {
-  .valor-footer-bar__logo-image {
-    max-height: var(--fb-logo-height, 2.5rem);
-  }
 }
 .valor-footer-bar__logo--custom .valor-footer-bar__logo-image {
   width: var(--fb-logo-width, 150px);
@@ -306,10 +165,9 @@
   overflow-wrap: anywhere;
 }
 
-/* Social icons: the theme's own list (snippets/social-icons.liquid), sized
-   by the item's --valor-footer-social-size. The bar styles the list in full,
-   as the header's menu drawer does: the Footer section's rules for it are
-   only on a page that has that section. */
+/* Social icons: the theme's own list (snippets/social-icons.liquid), sized by the item's
+--valor-footer-social-size. The bar styles the list in full, as the header's menu drawer
+does: the Footer section's rules for it are only on a page that has that section. */
 .valor-footer-bar .valor-social-icons {
   --valor-social-size: var(--valor-footer-social-size, 1);
 
@@ -342,7 +200,106 @@
   width: calc(1.125rem * var(--valor-social-size));
   height: calc(1.125rem * var(--valor-social-size));
 }
+.valor-footer-bar .valor-footer-bar__social {
+  justify-content: flex-start;
+}
+.valor-footer-bar .valor-footer-bar__zone--center .valor-footer-bar__social {
+  justify-content: center;
+}
+.valor-footer-bar .valor-footer-bar__zone--right .valor-footer-bar__social {
+  justify-content: flex-end;
+}
+
+/* The EU legal guarantee link (a button that opens the notice). */
+.valor-footer-bar__legal {
+  color: color-mix(in srgb, var(--color-foreground) 80%, transparent);
+  text-decoration: none;
+}
+.valor-footer-bar__item--legal_guarantee {
+  font-size: var(--valor-bar-legal-link-size-mobile, 0.8125rem);
+}
+.valor-footer-bar__legal:hover {
+  color: var(--color-foreground);
+  text-decoration: underline;
+}
+
+/* Country and language selectors: the theme's own selector (styled in
+snippets/locale-picker.liquid), at the bar's text size and colour. Its list is read from
+the start whatever zone the selector is in. */
+.valor-footer-bar .valor-localization__select {
+  justify-content: inherit;
+  max-width: 100%;
+  white-space: normal;
+  text-align: inherit;
+  color: color-mix(in srgb, var(--color-foreground) 80%, transparent);
+}
+.valor-footer-bar__item--country,
+.valor-footer-bar__item--language,
+.valor-footer-bar .valor-localization__select {
+  font-size: var(--valor-selector-size-mobile, 0.8125rem);
+}
+.valor-footer-bar .valor-localization__select:hover,
+.valor-footer-bar .valor-localization__disclosure[open] > .valor-localization__select {
+  color: var(--color-foreground);
+}
+.valor-footer-bar .valor-localization__panel {
+  text-align: start;
+}
+
 @media (min-width: 750px) {
+  /* A positive bottom line wins. Collapse the next top slot completely. Only a bar that is
+     drawn can stand in for the line under it: a bar with nothing for this device (no items
+     at all, or only items for the other device) is hidden further down, and the section
+     under it keeps its line. Only lines that meet are merged: a Footer with a top margin
+     (.valor-footer--margin-top, sections/footer.liquid) stands apart from the bar above it
+     and keeps its own line. A bar has no margins. The lines also meet across bars that are
+     not drawn on this device: such a bar takes no room, so the sections on either side of it
+     touch. The bar whose line stays is the one drawn last above, not the neighbour in the
+     markup. A selector cannot say "every section in between", so up to three bars that are
+     not drawn are looked past, one after another. */
+  :is(
+      .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-desktop)),
+      .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-desktop))
+        + .shopify-section:has(.valor-footer-bar--no-desktop),
+      .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-desktop))
+        + .shopify-section:has(.valor-footer-bar--no-desktop)
+        + .shopify-section:has(.valor-footer-bar--no-desktop),
+      .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-desktop))
+        + .shopify-section:has(.valor-footer-bar--no-desktop)
+        + .shopify-section:has(.valor-footer-bar--no-desktop)
+        + .shopify-section:has(.valor-footer-bar--no-desktop)
+    )
+    + .shopify-section
+    .valor-footer:not(.valor-footer--margin-top) {
+    --valor-merged-top: 0px;
+  }
+  :is(
+      .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-desktop)),
+      .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-desktop))
+        + .shopify-section:has(.valor-footer-bar--no-desktop),
+      .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-desktop))
+        + .shopify-section:has(.valor-footer-bar--no-desktop)
+        + .shopify-section:has(.valor-footer-bar--no-desktop),
+      .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-desktop))
+        + .shopify-section:has(.valor-footer-bar--no-desktop)
+        + .shopify-section:has(.valor-footer-bar--no-desktop)
+        + .shopify-section:has(.valor-footer-bar--no-desktop)
+    )
+    + .shopify-section
+    .valor-footer-bar--line-above {
+    --valor-merged-top: 0px;
+  }
+  .valor-footer-bar__item--phone-only,
+  .valor-footer-bar__row--no-desktop,
+  .valor-footer-bar--no-desktop {
+    display: none;
+  }
+  .valor-footer-bar__row--center-only {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .valor-footer-bar__row--center-only .valor-footer-bar__zone:not(.valor-footer-bar__zone--center) {
+    display: none;
+  }
   .valor-footer-bar .valor-social-icons {
     gap: 0.5rem;
   }
@@ -354,80 +311,6 @@
     width: calc(1.25rem * var(--valor-social-size));
     height: calc(1.25rem * var(--valor-social-size));
   }
-}
-.valor-footer-bar .valor-footer-bar__social {
-  justify-content: flex-start;
-}
-.valor-footer-bar .valor-footer-bar__zone--center .valor-footer-bar__social {
-  justify-content: center;
-}
-.valor-footer-bar .valor-footer-bar__zone--right .valor-footer-bar__social {
-  justify-content: flex-end;
-}
-@media not all and (min-width: 750px) {
-  .valor-footer-bar .valor-footer-bar__social {
-    justify-content: center;
-  }
-  .valor-footer-bar.valor-footer-bar--phone-left .valor-footer-bar__social {
-    justify-content: flex-start;
-  }
-  .valor-footer-bar.valor-footer-bar--phone-right .valor-footer-bar__social {
-    justify-content: flex-end;
-  }
-}
-
-/* The EU legal guarantee link (a button that opens the notice). */
-.valor-footer-bar__legal {
-  color: color-mix(in srgb, var(--color-foreground) 80%, transparent);
-  text-decoration: none;
-}
-.valor-footer-bar__legal:hover {
-  color: var(--color-foreground);
-  text-decoration: underline;
-}
-
-/* Country and language selectors: the theme's own selector (styled in
-   snippets/locale-picker.liquid), at the bar's text size and colour. Its list is
-   read from the start whatever zone the selector is in. */
-.valor-footer-bar .valor-localization__select {
-  justify-content: inherit;
-  max-width: 100%;
-  white-space: normal;
-  text-align: inherit;
-  color: color-mix(in srgb, var(--color-foreground) 80%, transparent);
-}
-.valor-footer-bar .valor-localization__select:hover,
-.valor-footer-bar .valor-localization__disclosure[open] > .valor-localization__select {
-  color: var(--color-foreground);
-}
-.valor-footer-bar .valor-localization__panel {
-  text-align: start;
-}
-
-.valor-footer-bar__text {
-  font-size: var(--valor-bar-text-size-mobile, 0.8125rem);
-}
-.valor-footer-bar__menu {
-  font-size: var(--valor-bar-menu-link-size-mobile, 0.8125rem);
-}
-.valor-footer-bar__item--logo:has(.valor-footer-bar__logo--text) {
-  font-size: var(--valor-bar-logo-size-mobile, 1rem);
-  /* Match the phone row around a single line of the text logo. */
-  line-height: calc(20.5 / 16);
-}
-.valor-footer-bar__links--policies {
-  font-size: var(--valor-bar-policy-size-mobile, 0.8125rem);
-}
-.valor-footer-bar__item--legal_guarantee {
-  font-size: var(--valor-bar-legal-link-size-mobile, 0.8125rem);
-}
-.valor-footer-bar__item--country,
-.valor-footer-bar__item--language,
-.valor-footer-bar .valor-localization__select {
-  font-size: var(--valor-selector-size-mobile, 0.8125rem);
-}
-
-@media (min-width: 750px) {
   .valor-footer-bar__text {
     font-size: var(--valor-bar-text-size, 0.8125rem);
   }
@@ -448,5 +331,93 @@
   .valor-footer-bar__item--language,
   .valor-footer-bar .valor-localization__select {
     font-size: var(--valor-selector-size, 0.8125rem);
+  }
+}
+
+@media (min-width: 990px) {
+  .valor-footer-bar__logo-image {
+    max-height: var(--fb-logo-height, 2.5rem);
+  }
+}
+
+@media not all and (min-width: 750px) {
+  :is(
+      .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-phone)),
+      .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-phone))
+        + .shopify-section:has(.valor-footer-bar--no-phone),
+      .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-phone))
+        + .shopify-section:has(.valor-footer-bar--no-phone)
+        + .shopify-section:has(.valor-footer-bar--no-phone),
+      .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-phone))
+        + .shopify-section:has(.valor-footer-bar--no-phone)
+        + .shopify-section:has(.valor-footer-bar--no-phone)
+        + .shopify-section:has(.valor-footer-bar--no-phone)
+    )
+    + .shopify-section
+    .valor-footer:not(.valor-footer--margin-top) {
+    --valor-merged-top: 0px;
+  }
+  :is(
+      .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-phone)),
+      .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-phone))
+        + .shopify-section:has(.valor-footer-bar--no-phone),
+      .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-phone))
+        + .shopify-section:has(.valor-footer-bar--no-phone)
+        + .shopify-section:has(.valor-footer-bar--no-phone),
+      .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-phone))
+        + .shopify-section:has(.valor-footer-bar--no-phone)
+        + .shopify-section:has(.valor-footer-bar--no-phone)
+        + .shopify-section:has(.valor-footer-bar--no-phone)
+    )
+    + .shopify-section
+    .valor-footer-bar--line-above {
+    --valor-merged-top: 0px;
+  }
+  .valor-footer-bar__row,
+  .valor-footer-bar__zone {
+    display: contents;
+  }
+
+  /* A zone without a box still hands its text alignment on: on a phone every item follows
+     the bar's alignment instead. */
+  .valor-footer-bar__zone {
+    text-align: inherit;
+  }
+  .valor-footer-bar__inner {
+    align-items: center;
+    text-align: center;
+  }
+  .valor-footer-bar--phone-left .valor-footer-bar__inner {
+    align-items: flex-start;
+    text-align: start;
+  }
+  .valor-footer-bar--phone-right .valor-footer-bar__inner {
+    align-items: flex-end;
+    text-align: end;
+  }
+  .valor-footer-bar__item {
+    order: var(--fb-order, 0);
+  }
+  .valor-footer-bar__item--desktop-only,
+  .valor-footer-bar--no-phone {
+    display: none;
+  }
+  .valor-footer-bar :is(.valor-footer-bar__links, .valor-footer-bar__payment) {
+    justify-content: center;
+  }
+  .valor-footer-bar--phone-left :is(.valor-footer-bar__links, .valor-footer-bar__payment) {
+    justify-content: flex-start;
+  }
+  .valor-footer-bar--phone-right :is(.valor-footer-bar__links, .valor-footer-bar__payment) {
+    justify-content: flex-end;
+  }
+  .valor-footer-bar .valor-footer-bar__social {
+    justify-content: center;
+  }
+  .valor-footer-bar.valor-footer-bar--phone-left .valor-footer-bar__social {
+    justify-content: flex-start;
+  }
+  .valor-footer-bar.valor-footer-bar--phone-right .valor-footer-bar__social {
+    justify-content: flex-end;
   }
 }

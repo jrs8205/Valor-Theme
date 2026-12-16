@@ -1,5 +1,5 @@
 /**
- * <valor-video> — autonomous custom element (was <div is="valor-video">).
+ * <valor-video> — inline video player.
  *
  * Autonomous (not a customized built-in) so it upgrades in Safari/WebKit,
  * which never shipped `is=` elements — otherwise the play button would do
@@ -204,9 +204,7 @@ class ValorVideo extends HTMLElement {
       this.cancelNativePlay();
       native.pause();
       this.setPlaying(false);
-      // The viewer goes on with the play/pause button or the browser's
-      // controls. Markup that has neither (a section rendered by an older
-      // version of the theme) has only its cover's button.
+      // Without native controls or a toggle the cover is the only way to resume.
       if (!native.controls && !this.toggleBtn) this.showCover();
       return;
     }
@@ -243,7 +241,7 @@ class ValorVideo extends HTMLElement {
       // Add autoplay=1 (and mute=1 if needed) to the iframe URL to start playback
       try {
         const url = new URL(iframe.src);
-        // Kept, so the player can be put back as it was (onLayerOpen).
+        // Restore this player URL when a layer opens.
         if (!this._iframeSrc) this._iframeSrc = iframe.src;
         url.searchParams.set("autoplay", "1");
         if (this.mute) {

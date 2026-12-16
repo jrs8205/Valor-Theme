@@ -26,7 +26,7 @@
     style="{% render 'text-size', name: 'promo-grid-heading', desktop: section.settings.heading_px, mobile: section.settings.heading_px_mobile %}{% render 'text-size', name: 'promo-grid-text', desktop: section.settings.text_px, mobile: section.settings.text_px_mobile %}--valor-section-padding-top: {{ section.settings.padding_top }}px; --valor-section-padding-bottom: {{ section.settings.padding_bottom }}px;"
   >
     {%- if section.settings.heading != blank or section.settings.text != blank -%}
-      <div class="valor-promo-grid__header valor-promo-grid__header--{{ section.settings.heading_alignment }}">
+      <div class="valor-promo-grid__header valor-align-{{ section.settings.heading_alignment }}">
         {%- if section.settings.heading != blank -%}
           <h2 class="valor-promo-grid__heading valor-heading">
             {{ section.settings.heading }}
@@ -72,7 +72,7 @@
               endif
             -%}
             <article
-              class="valor-promo-card valor-promo-card--size-{{ block.settings.card_size }} valor-promo-card--ratio-{{ section.settings.image_ratio }} valor-promo-card--content-{{ block.settings.content_position }} valor-promo-card--align-{{ block.settings.content_alignment }} valor-promo-card--text-{{ block.settings.text_color }} valor-buttons-on-media"
+              class="valor-promo-card valor-promo-card--size-{{ block.settings.card_size }} valor-promo-card--ratio-{{ section.settings.image_ratio }} valor-promo-card--content-{{ block.settings.content_position }} valor-promo-card--text-{{ block.settings.text_color }} valor-buttons-on-media"
               style="{% render 'text-size', name: 'promo-card-eyebrow', desktop: block.settings.eyebrow_px, mobile: block.settings.eyebrow_px_mobile %}{% render 'text-size', name: 'promo-card-heading', desktop: block.settings.heading_px, mobile: block.settings.heading_px_mobile %}{% render 'text-size', name: 'promo-card-text', desktop: block.settings.text_px, mobile: block.settings.text_px_mobile %}{% render 'text-size', name: 'promo-card-button', desktop: block.settings.button_px, mobile: block.settings.button_px_mobile %}--valor-promo-overlay: {{ block.settings.overlay_opacity | times: 0.01 }};{% render 'button-colors', background: block.settings.button_background_color, text: block.settings.button_text_color, border: block.settings.button_border_color %}"
               {{ block.shopify_attributes }}
             >
@@ -106,13 +106,13 @@
                   aria-label="{{ promo_aria_label | escape }}"
                 ></a>
               {%- endif -%}
-              <div class="valor-promo-card__content">
+              <div class="valor-promo-card__content valor-align-{{ block.settings.content_alignment }}">
                 <div class="valor-promo-card__group">
                   {%- if block.settings.eyebrow != blank -%}
                     <p class="valor-promo-card__eyebrow">{{ block.settings.eyebrow | escape }}</p>
                   {%- endif -%}
                   {%- if block.settings.heading != blank -%}
-                    <h3 class="valor-promo-card__heading valor-promo-card__heading--{{ block.settings.heading_alignment }}">
+                    <h3 class="valor-promo-card__heading valor-align-{{ block.settings.heading_alignment }}">
                       {{ block.settings.heading | escape }}
                     </h3>
                   {%- endif -%}
@@ -124,7 +124,7 @@
                     %}
                   {%- endif -%}
                   {%- if show_button -%}
-                    <span class="valor-button valor-button--{{ block.settings.button_style }} valor-promo-card__button">
+                    <span class="valor-button valor-button--{{ block.settings.button_style }} valor-promo-card__button valor-scaled-link">
                       {{ block.settings.button_label | escape }}
                     </span>
                   {%- endif -%}
@@ -134,12 +134,12 @@
           {%- endfor -%}
         {%- else -%}
           {%- for i in (1..3) -%}
-            <article class="valor-promo-card valor-promo-card--ratio-{{ section.settings.image_ratio }} valor-promo-card--content-bottom-left valor-promo-card--align-left valor-promo-card--text-light">
+            <article class="valor-promo-card valor-promo-card--ratio-{{ section.settings.image_ratio }} valor-promo-card--content-bottom-left valor-promo-card--text-light">
               <div class="valor-promo-card__media">
                 {{ 'collection-1' | placeholder_svg_tag: 'valor-promo-card__placeholder' }}
                 <span class="valor-promo-card__overlay" aria-hidden="true"></span>
               </div>
-              <div class="valor-promo-card__content">
+              <div class="valor-promo-card__content valor-align-left">
                 <h3 class="valor-promo-card__heading">{{ 'sections.promo_grid.placeholder_heading' | t }}</h3>
               </div>
             </article>
@@ -167,27 +167,14 @@
     margin: 0 auto 2rem;
     padding: 0 clamp(1rem, 4vw, 3rem);
   }
-  .valor-promo-grid__header--left {
-    text-align: start;
-  }
-  .valor-promo-grid__header--center {
-    text-align: center;
-  }
-  .valor-promo-grid__header--right {
-    text-align: end;
-  }
   .valor-promo-grid__heading {
     margin: 0;
+    font-size: var(--valor-promo-grid-heading-size-mobile, 1.5625rem);
   }
   .valor-promo-grid__text {
     margin-top: 0.75rem;
     color: color-mix(in srgb, var(--color-foreground) 78%, transparent);
-  }
-  .valor-promo-grid__text > *:first-child {
-    margin-top: 0;
-  }
-  .valor-promo-grid__text > *:last-child {
-    margin-bottom: 0;
+    font-size: var(--valor-promo-grid-text-size-mobile, 1rem);
   }
   .valor-promo-grid__items {
     width: 100%;
@@ -246,6 +233,7 @@
     inset: 0;
     background: rgb(0 0 0 / var(--valor-promo-overlay, 0.2));
   }
+
   /* Use the ratio as a minimum, including on linked cards. */
   .valor-promo-card::before {
     content: '';
@@ -269,17 +257,14 @@
     padding: var(--inset) 1rem;
     pointer-events: none;
   }
+
   /* At extreme sizes a list marker and one wide glyph still need to fit. */
   .valor-promo-card__content:has(.valor-promo-card__text :is(h1, ol, ul)) {
     padding-inline: clamp(0.1875rem, 50% - 1.125 * var(--valor-promo-card-text-size, 1rem), 1rem);
   }
-  @media not all and (min-width: 750px) {
-    .valor-promo-card__content:has(.valor-promo-card__text :is(h1, ol, ul)) {
-      padding-inline: clamp(0.1875rem, 50% - var(--valor-promo-card-text-size-mobile, 1rem), 1rem);
-    }
-  }
-  /* Prefer the normal insets. Shrink them only once the copy reaches
-     its longest word. Even an unbroken label is capped by the picture. */
+
+  /* Prefer the normal insets. Shrink them only once the copy reaches its longest word. Even
+       an unbroken label is capped by the picture. */
   .valor-promo-card__content::before,
   .valor-promo-card__content::after {
     content: '';
@@ -298,6 +283,10 @@
   }
   .valor-promo-card__heading {
     overflow-wrap: break-word;
+    font-size: var(--valor-promo-card-heading-size-mobile, 1.5rem);
+    margin: 0;
+
+    line-height: 1.05;
   }
   .valor-promo-card__text a {
     pointer-events: auto;
@@ -307,9 +296,7 @@
     overflow-wrap: anywhere;
     max-width: 100%;
     pointer-events: none;
-  }
-  .valor-promo-card__button.valor-button--link {
-    text-decoration-thickness: 0.1em;
+    font-size: var(--valor-promo-card-button-size-mobile, 0.9375rem);
   }
   .valor-promo-card__button:not(.valor-button--link) {
     padding-inline: clamp(0.25rem, 50% - 0.6em, 1.75rem);
@@ -354,95 +341,49 @@
     .valor-promo-card__content {
     justify-content: flex-end;
   }
-  .valor-promo-card--align-left .valor-promo-card__content,
-  .valor-promo-card__heading--left {
-    text-align: start;
-  }
-  .valor-promo-card--align-center .valor-promo-card__content,
-  .valor-promo-card__heading--center {
-    text-align: center;
+  :is(.valor-promo-card__content, .valor-promo-card__heading).valor-align-center {
     --button-edge: center;
   }
-  .valor-promo-card--align-right .valor-promo-card__content,
-  .valor-promo-card__heading--right {
-    text-align: end;
+  :is(.valor-promo-card__content, .valor-promo-card__heading).valor-align-right {
     --button-edge: flex-end;
   }
-  .valor-promo-grid__heading {
-    font-size: var(--valor-promo-grid-heading-size-mobile, 1.5625rem);
-  }
-  @media (min-width: 750px) {
-    .valor-promo-grid__heading {
-      font-size: var(--valor-promo-grid-heading-size, 2rem);
-    }
-  }
-  .valor-promo-grid__text {
-    font-size: var(--valor-promo-grid-text-size-mobile, 1rem);
-  }
-  @media (min-width: 750px) {
-    .valor-promo-grid__text {
-      font-size: var(--valor-promo-grid-text-size, 1rem);
-    }
-  }
-
   .valor-promo-card__eyebrow {
     font-size: var(--valor-promo-card-eyebrow-size-mobile, 0.75rem);
-  }
-  @media (min-width: 750px) {
-    .valor-promo-card__eyebrow {
-      font-size: var(--valor-promo-card-eyebrow-size, 0.75rem);
-    }
-  }
-  .valor-promo-card__heading {
-    font-size: var(--valor-promo-card-heading-size-mobile, 1.5rem);
-  }
-  @media (min-width: 750px) {
-    .valor-promo-card__heading {
-      font-size: var(--valor-promo-card-heading-size, 2.375rem);
-    }
-  }
-  .valor-promo-card__text {
-    font-size: var(--valor-promo-card-text-size-mobile, 1rem);
-  }
-  @media (min-width: 750px) {
-    .valor-promo-card__text {
-      font-size: var(--valor-promo-card-text-size, 1rem);
-    }
-  }
-  .valor-promo-card__button {
-    font-size: var(--valor-promo-card-button-size-mobile, 0.9375rem);
-  }
-  @media (min-width: 750px) {
-    .valor-promo-card__button {
-      font-size: var(--valor-promo-card-button-size, 0.9375rem);
-    }
-  }
-
-  .valor-promo-card--text-light {
-    color: #fff;
-  }
-  .valor-promo-card--text-dark {
-    color: #111;
-  }
-  .valor-promo-card__eyebrow {
     margin: 0;
 
     letter-spacing: 0.1em;
     text-transform: uppercase;
     font-weight: 600;
   }
-  .valor-promo-card__heading {
-    margin: 0;
+  .valor-promo-card__text {
+    font-size: var(--valor-promo-card-text-size-mobile, 1rem);
+  }
+  .valor-promo-card--text-light {
+    color: #fff;
+  }
+  .valor-promo-card--text-dark {
+    color: #111;
+  }
 
-    line-height: 1.05;
-  }
-  .valor-promo-card__text > *:first-child {
-    margin-top: 0;
-  }
-  .valor-promo-card__text > *:last-child {
-    margin-bottom: 0;
-  }
   @media (min-width: 750px) {
+    .valor-promo-grid__heading {
+      font-size: var(--valor-promo-grid-heading-size, 2rem);
+    }
+    .valor-promo-grid__text {
+      font-size: var(--valor-promo-grid-text-size, 1rem);
+    }
+    .valor-promo-card__eyebrow {
+      font-size: var(--valor-promo-card-eyebrow-size, 0.75rem);
+    }
+    .valor-promo-card__heading {
+      font-size: var(--valor-promo-card-heading-size, 2.375rem);
+    }
+    .valor-promo-card__text {
+      font-size: var(--valor-promo-card-text-size, 1rem);
+    }
+    .valor-promo-card__button {
+      font-size: var(--valor-promo-card-button-size, 0.9375rem);
+    }
     .valor-promo-grid__items {
       --columns: 3;
       --minimum: 14.4rem;
@@ -468,9 +409,10 @@
       min-height: 36rem;
     }
   }
+
   @media (750px <= width < 990px) {
-    /* Leave room for an ordinary title and its side insets. A wide card
-       must not create an implicit second track in a one-column grid. */
+    /* Leave room for an ordinary title and its side insets. A wide card must not create an
+         implicit second track in a one-column grid. */
     .valor-promo-grid__items {
       --minimum: max(12rem, 8 * var(--promo-largest-heading));
     }
@@ -482,9 +424,9 @@
       grid-column: var(--promo-tablet-wide, span 2);
     }
   }
+
   @media (min-width: 990px) {
-    /* Keep the established desktop portrait widths, allowing the minimum
-       picture width to use part of the gap where necessary. */
+    /* Portrait cards may use part of the gap to fit their minimum width. */
     .valor-promo-grid__items:has(.valor-promo-card--ratio-portrait) {
       --minimum: calc(14.4rem - min(1.125rem, var(--promo-gap) - 2px));
     }
@@ -495,12 +437,19 @@
       --minimum: 15.5rem;
     }
   }
+
   @media (max-width: 749px) {
     .valor-promo-grid__header {
       margin-bottom: 1.5rem;
     }
     .valor-promo-card {
       min-height: 18rem;
+    }
+  }
+
+  @media not all and (min-width: 750px) {
+    .valor-promo-card__content:has(.valor-promo-card__text :is(h1, ol, ul)) {
+      padding-inline: clamp(0.1875rem, 50% - var(--valor-promo-card-text-size-mobile, 1rem), 1rem);
     }
   }
 {% endstylesheet %}
@@ -528,7 +477,7 @@
     {
       "type": "inline_richtext",
       "id": "heading",
-      "label": "t:sections.promo_grid.settings.heading.label",
+      "label": "t:labels.heading",
       "default": "Shop by story"
     },
     {
@@ -554,19 +503,19 @@
     {
       "type": "select",
       "id": "heading_alignment",
-      "label": "t:sections.promo_grid.settings.heading_alignment.label",
+      "label": "t:labels.heading_alignment",
       "options": [
         {
           "value": "left",
-          "label": "t:sections.promo_grid.settings.heading_alignment.options.left"
+          "label": "t:options.alignment.left"
         },
         {
           "value": "center",
-          "label": "t:sections.promo_grid.settings.heading_alignment.options.center"
+          "label": "t:options.alignment.center"
         },
         {
           "value": "right",
-          "label": "t:sections.promo_grid.settings.heading_alignment.options.right"
+          "label": "t:options.alignment.right"
         }
       ],
       "default": "center"
@@ -578,7 +527,7 @@
     {
       "type": "richtext",
       "id": "text",
-      "label": "t:sections.promo_grid.settings.text.label"
+      "label": "t:labels.text"
     },
     {
       "type": "range",
@@ -611,15 +560,15 @@
         },
         {
           "value": "left",
-          "label": "Left"
+          "label": "t:options.alignment.left"
         },
         {
           "value": "center",
-          "label": "Center"
+          "label": "t:options.alignment.center"
         },
         {
           "value": "right",
-          "label": "Right"
+          "label": "t:options.alignment.right"
         }
       ],
       "default": "heading"
@@ -631,13 +580,13 @@
     {
       "type": "checkbox",
       "id": "full_width",
-      "label": "t:sections.promo_grid.settings.full_width.label",
+      "label": "t:options.page_width.full",
       "default": false
     },
     {
       "type": "range",
       "id": "columns_desktop",
-      "label": "t:sections.promo_grid.settings.columns_desktop.label",
+      "label": "t:labels.columns_desktop",
       "min": 2,
       "max": 4,
       "step": 1,
@@ -646,19 +595,19 @@
     {
       "type": "select",
       "id": "image_ratio",
-      "label": "t:sections.promo_grid.settings.image_ratio.label",
+      "label": "t:labels.image_ratio",
       "options": [
         {
           "value": "portrait",
-          "label": "t:sections.promo_grid.settings.image_ratio.options.portrait"
+          "label": "t:labels.portrait"
         },
         {
           "value": "square",
-          "label": "t:sections.promo_grid.settings.image_ratio.options.square"
+          "label": "t:labels.square"
         },
         {
           "value": "landscape",
-          "label": "t:sections.promo_grid.settings.image_ratio.options.landscape"
+          "label": "t:labels.landscape"
         }
       ],
       "default": "portrait"
@@ -666,31 +615,31 @@
     {
       "type": "select",
       "id": "gap",
-      "label": "t:sections.promo_grid.settings.gap.label",
+      "label": "t:labels.grid_gap",
       "options": [
         {
           "value": "small",
-          "label": "t:sections.promo_grid.settings.gap.options.small"
+          "label": "t:options.size.small"
         },
         {
           "value": "medium",
-          "label": "t:sections.promo_grid.settings.gap.options.medium"
+          "label": "t:options.size.medium"
         },
         {
           "value": "large",
-          "label": "t:sections.promo_grid.settings.gap.options.large"
+          "label": "t:options.size.large"
         }
       ],
       "default": "medium"
     },
     {
       "type": "header",
-      "content": "Spacing"
+      "content": "t:labels.spacing"
     },
     {
       "type": "range",
       "id": "padding_top",
-      "label": "t:sections.promo_grid.settings.padding_top.label",
+      "label": "t:labels.padding_top",
       "min": 0,
       "max": 120,
       "step": 4,
@@ -700,7 +649,7 @@
     {
       "type": "range",
       "id": "padding_bottom",
-      "label": "t:sections.promo_grid.settings.padding_bottom.label",
+      "label": "t:labels.padding_bottom",
       "min": 0,
       "max": 120,
       "step": 4,
@@ -711,7 +660,7 @@
   "blocks": [
     {
       "type": "promo",
-      "name": "t:sections.promo_grid.blocks.promo.name",
+      "name": "t:labels.promotion",
       "settings": [
         {
           "type": "header",
@@ -720,7 +669,7 @@
         {
           "type": "select",
           "id": "text_color",
-          "label": "t:sections.promo_grid.blocks.promo.settings.text_color.label",
+          "label": "t:labels.text_color",
           "options": [
             {
               "value": "light",
@@ -751,17 +700,17 @@
         },
         {
           "type": "header",
-          "content": "Image"
+          "content": "t:labels.image"
         },
         {
           "type": "image_picker",
           "id": "image",
-          "label": "t:sections.promo_grid.blocks.promo.settings.image.label"
+          "label": "t:labels.image"
         },
         {
           "type": "range",
           "id": "overlay_opacity",
-          "label": "t:sections.promo_grid.blocks.promo.settings.overlay_opacity.label",
+          "label": "t:labels.overlay_opacity",
           "min": 0,
           "max": 80,
           "step": 5,
@@ -775,7 +724,7 @@
         {
           "type": "text",
           "id": "eyebrow",
-          "label": "t:sections.promo_grid.blocks.promo.settings.eyebrow.label"
+          "label": "t:labels.eyebrow"
         },
         {
           "type": "range",
@@ -804,7 +753,7 @@
         {
           "type": "text",
           "id": "heading",
-          "label": "t:sections.promo_grid.blocks.promo.settings.heading.label",
+          "label": "t:labels.heading",
           "default": "Promotion"
         },
         {
@@ -838,15 +787,15 @@
             },
             {
               "value": "left",
-              "label": "Left"
+              "label": "t:options.alignment.left"
             },
             {
               "value": "center",
-              "label": "Center"
+              "label": "t:options.alignment.center"
             },
             {
               "value": "right",
-              "label": "Right"
+              "label": "t:options.alignment.right"
             }
           ],
           "default": "text"
@@ -858,7 +807,7 @@
         {
           "type": "richtext",
           "id": "text",
-          "label": "t:sections.promo_grid.blocks.promo.settings.text.label"
+          "label": "t:labels.text"
         },
         {
           "type": "range",
@@ -887,15 +836,15 @@
           "options": [
             {
               "value": "left",
-              "label": "Left"
+              "label": "t:options.alignment.left"
             },
             {
               "value": "center",
-              "label": "Center"
+              "label": "t:options.alignment.center"
             },
             {
               "value": "right",
-              "label": "Right"
+              "label": "t:options.alignment.right"
             }
           ],
           "default": "left"
@@ -907,7 +856,7 @@
         {
           "type": "url",
           "id": "link",
-          "label": "t:sections.promo_grid.blocks.promo.settings.link.label",
+          "label": "t:labels.link",
           "info": "Links the whole card. Add a link to show the button."
         },
         {
@@ -951,15 +900,15 @@
           "options": [
             {
               "value": "primary",
-              "label": "Solid"
+              "label": "t:labels.solid"
             },
             {
               "value": "secondary",
-              "label": "Outline"
+              "label": "t:labels.outline"
             },
             {
               "value": "link",
-              "label": "Text link"
+              "label": "t:labels.text_link"
             }
           ],
           "default": "primary",
@@ -988,7 +937,7 @@
             },
             {
               "value": "large",
-              "label": "t:sections.promo_grid.blocks.promo.settings.card_size.options.large"
+              "label": "t:options.size.large"
             }
           ],
           "default": "standard"
@@ -996,43 +945,43 @@
         {
           "type": "select",
           "id": "content_position",
-          "label": "t:sections.promo_grid.blocks.promo.settings.content_position.label",
+          "label": "t:labels.content_position",
           "options": [
             {
               "value": "top-left",
-              "label": "t:sections.promo_grid.blocks.promo.settings.content_position.options.top_left"
+              "label": "t:options.position.top_left"
             },
             {
               "value": "top-center",
-              "label": "t:sections.promo_grid.blocks.promo.settings.content_position.options.top_center"
+              "label": "t:options.position.top_center"
             },
             {
               "value": "top-right",
-              "label": "t:sections.promo_grid.blocks.promo.settings.content_position.options.top_right"
+              "label": "t:options.position.top_right"
             },
             {
               "value": "middle-left",
-              "label": "t:sections.promo_grid.blocks.promo.settings.content_position.options.middle_left"
+              "label": "t:options.position.middle_left"
             },
             {
               "value": "middle-center",
-              "label": "t:sections.promo_grid.blocks.promo.settings.content_position.options.middle_center"
+              "label": "t:options.position.middle_center"
             },
             {
               "value": "middle-right",
-              "label": "t:sections.promo_grid.blocks.promo.settings.content_position.options.middle_right"
+              "label": "t:options.position.middle_right"
             },
             {
               "value": "bottom-left",
-              "label": "t:sections.promo_grid.blocks.promo.settings.content_position.options.bottom_left"
+              "label": "t:options.position.bottom_left"
             },
             {
               "value": "bottom-center",
-              "label": "t:sections.promo_grid.blocks.promo.settings.content_position.options.bottom_center"
+              "label": "t:options.position.bottom_center"
             },
             {
               "value": "bottom-right",
-              "label": "t:sections.promo_grid.blocks.promo.settings.content_position.options.bottom_right"
+              "label": "t:options.position.bottom_right"
             }
           ],
           "default": "bottom-left"

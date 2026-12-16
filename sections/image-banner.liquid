@@ -98,13 +98,13 @@
     {%- endif -%}
   </div>
 
-  <div class="valor-hero__content-wrapper valor-hero__content-wrapper--pos-{{ content_position }} valor-hero__content-wrapper--align-{{ content_alignment }} valor-hero__content-wrapper--mobile-{{ mobile_alignment }}">
+  <div class="valor-hero__content-wrapper valor-hero__content-wrapper--pos-{{ content_position }} valor-align-{{ content_alignment }} valor-align-mobile-{{ mobile_alignment }}">
     <div class="valor-hero__content{% if section.settings.show_text_box %} valor-hero__content--box{% else %} valor-buttons-on-media{% endif %}">
       {%- for block in section.blocks -%}
         {%- case block.type -%}
           {%- when 'heading' -%}
             <h2
-              class="valor-hero__heading valor-hero__heading--{{ block.settings.desktop_heading_alignment }} valor-hero__heading--mobile-{{ block.settings.mobile_heading_alignment }}"
+              class="valor-hero__heading valor-media-heading valor-align-{{ block.settings.desktop_heading_alignment }} valor-align-mobile-{{ block.settings.mobile_heading_alignment }}"
               style="{% render 'text-size', name: 'hero-heading', desktop: block.settings.heading_px, mobile: block.settings.heading_px_mobile %}{% if block.settings.heading_color != blank %}--valor-hero-heading-color: {{ block.settings.heading_color }};{% endif %}"
               {{ block.shopify_attributes }}
             >
@@ -117,13 +117,19 @@
             >
               {% render 'section-prose',
                 copy: block.settings.subheading,
-                copy_class: 'valor-hero__subheading',
+                copy_class: 'valor-hero__subheading valor-media-subheading',
                 alignment: content_alignment,
                 mobile_alignment: mobile_alignment
               %}
             </div>
           {%- when 'buttons' -%}
-            {% render 'overlay-buttons', block: block, banner: true %}
+            {%- render 'section-buttons',
+              options: block.settings,
+              row_class: 'valor-hero__buttons',
+              attributes: block.shopify_attributes,
+              alignment: content_alignment,
+              mobile_alignment: mobile_alignment
+            -%}
         {%- endcase -%}
       {%- endfor -%}
     </div>
@@ -140,23 +146,6 @@
     isolation: isolate;
   }
 
-  /* Full-width banner — escape the theme-shell grid so the hero can span
-     the full viewport width. The shell wraps every section in a CSS grid
-     where children are constrained to the center column
-     (.shopify-section > * { grid-column: 2 }). We promote the section to
-     span the full grid (grid-column: 1 / -1) for hero-style full bleed.
-     Desktop and mobile have independent toggles. */
-  @media (min-width: 750px) {
-    .shopify-section > .valor-hero--full-desktop {
-      grid-column: 1 / -1;
-    }
-  }
-  @media not all and (min-width: 750px) {
-    .shopify-section > .valor-hero--full-mobile {
-      grid-column: 1 / -1;
-    }
-  }
-
   /* Heights — desktop */
   .valor-hero--small {
     min-height: 28rem;
@@ -167,20 +156,13 @@
   .valor-hero--large {
     min-height: 48rem;
   }
+
+  /* An empty ratio box and the copy share the same grid cell. Keep the picture covering that
+       cell when the copy is taller. */
   .valor-hero--adapt {
     min-height: 0;
-  }
-
-  @media not all and (min-width: 750px) {
-    .valor-hero--small {
-      min-height: 22rem;
-    }
-    .valor-hero--medium {
-      min-height: 28rem;
-    }
-    .valor-hero--large {
-      min-height: 36rem;
-    }
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   /* Media layer — fills the section */
@@ -189,24 +171,12 @@
     inset: 0;
     z-index: -1;
   }
-  /* An empty ratio box and the copy share the same grid cell.
-     Keep the picture covering that cell when the copy is taller. */
-  .valor-hero--adapt {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-  }
   .valor-hero--adapt::before {
     content: '';
     width: 100%;
     grid-area: 1/1;
     aspect-ratio: var(--valor-hero-ratio-mobile);
   }
-  @media (min-width: 750px) {
-    .valor-hero--adapt::before {
-      aspect-ratio: var(--valor-hero-ratio);
-    }
-  }
-
   .valor-hero__picture,
   .valor-hero__image,
   .valor-hero__placeholder {
@@ -221,7 +191,6 @@
   .valor-hero__placeholder {
     object-fit: cover;
   }
-
   .valor-hero__placeholder {
     background-color: color-mix(in srgb, var(--color-foreground) 6%, transparent);
     display: flex;
@@ -234,22 +203,11 @@
     object-fit: cover;
   }
 
-  /* Use a single <picture> when possible so the browser only
-     prioritizes the image candidate for the active viewport. */
+  /* Use a single <picture> when possible so the browser only prioritizes the image candidate
+       for the active viewport. */
   .valor-hero__picture--mobile-only,
   .valor-hero__placeholder--mobile {
     display: none;
-  }
-  @media not all and (min-width: 750px) {
-    .valor-hero__placeholder--desktop {
-      display: none;
-    }
-    .valor-hero__picture--mobile-only {
-      display: block;
-    }
-    .valor-hero__placeholder--mobile {
-      display: flex;
-    }
   }
 
   /* Overlay */
@@ -271,7 +229,7 @@
     display: flex;
     flex-direction: column;
     /* A definite width makes WebKit recalculate the column height when
-       the two buttons change between one line and two on resize. */
+      the two buttons change between one line and two on resize. */
     width: 100%;
     width: 100cqi;
     min-height: inherit;
@@ -281,8 +239,8 @@
   .valor-hero--adapt .valor-hero__content-wrapper {
     grid-area: 1/1;
   }
-  /* Divide spare space as before. Only the leading spacer has to clear
-     the header, and the original top padding already covers part of it. */
+
+  /* Split free space evenly. Count the top inset toward the required header clearance. */
   .valor-hero__content-wrapper::before,
   .valor-hero__content-wrapper::after {
     content: '';
@@ -294,7 +252,6 @@
   .valor-hero__content-wrapper::before {
     min-height: max(0px, var(--hero-clearance, 0px) - var(--hero-pad));
   }
-
   .valor-hero__content-wrapper--pos-top-left::before,
   .valor-hero__content-wrapper--pos-top-center::before,
   .valor-hero__content-wrapper--pos-top-right::before,
@@ -330,15 +287,6 @@
     color: var(--color-background);
     /* On hero overlays, foreground/background flip — text is light on dark image */
   }
-  .valor-hero__content-wrapper--align-left {
-    text-align: start;
-  }
-  .valor-hero__content-wrapper--align-center {
-    text-align: center;
-  }
-  .valor-hero__content-wrapper--align-right {
-    text-align: end;
-  }
 
   /* Preserve the list indent and leave space for a wide glyph at 108px. */
   .valor-hero__content--box:has(.valor-prose :is(ul, ol, h1)) {
@@ -352,115 +300,65 @@
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
   }
-
-  /* Heading sizes */
   .valor-hero__heading {
-    margin: 0 0 1rem;
     color: var(--valor-hero-heading-color, currentColor);
-    font-family: var(--font-heading--family);
-    font-style: var(--font-heading--style);
-    font-weight: var(--font-heading--weight);
-    line-height: 1.1;
-    letter-spacing: 0;
-  }
-  .valor-hero__heading {
     font-size: var(--valor-hero-heading-size-mobile, 2rem);
-  }
-  @media (min-width: 750px) {
-    .valor-hero__heading {
-      font-size: var(--valor-hero-heading-size, 3.75rem);
-    }
-  }
-
-  .valor-hero__heading--left {
-    text-align: start;
-  }
-  .valor-hero__heading--right {
-    text-align: end;
-  }
-  .valor-hero__heading--center {
-    text-align: center;
-  }
-  @media not all and (min-width: 750px) {
-    .valor-hero__heading--mobile-left {
-      text-align: start;
-    }
-    .valor-hero__heading--mobile-right {
-      text-align: end;
-    }
-    .valor-hero__heading--mobile-center {
-      text-align: center;
-    }
-    .valor-hero__heading--mobile-text {
-      text-align: inherit;
-    }
   }
   .valor-hero__subheading {
     font-size: var(--valor-hero-subheading-size-mobile, 1rem);
-  }
-  @media (min-width: 750px) {
-    .valor-hero__subheading {
-      font-size: var(--valor-hero-subheading-size, 1.125rem);
-    }
-  }
-
-  @media (min-width: 750px) {
-    .rte.valor-prose.valor-hero__subheading {
-      --prose-base: 18;
-    }
-  }
-  .valor-hero__subheading {
     color: var(--valor-hero-subheading-color, currentColor);
-
-    line-height: 1.5;
-    margin: 0 0 1.75rem;
-    opacity: 0.95;
   }
 
   /* Preserve the preset's trailing space when the actions are blank. */
   .valor-hero__content > :last-child .valor-hero__subheading {
     margin-bottom: 1rem;
   }
-
-  /* Buttons row */
   .valor-hero__buttons {
     margin-top: 1rem;
   }
-  .valor-hero__content-wrapper--align-center .valor-hero__buttons {
-    justify-content: center;
-  }
-  .valor-hero__content-wrapper--align-right .valor-hero__buttons {
-    justify-content: flex-end;
+
+  @media (min-width: 750px) {
+    /* Span both gutters of the section grid on full-width layouts. */
+    .shopify-section > .valor-hero--full-desktop {
+      grid-column: 1 / -1;
+    }
+    .valor-hero--adapt::before {
+      aspect-ratio: var(--valor-hero-ratio);
+    }
+    .valor-hero__heading {
+      font-size: var(--valor-hero-heading-size, 3.75rem);
+    }
+    .valor-hero__subheading {
+      font-size: var(--valor-hero-subheading-size, 1.125rem);
+    }
   }
 
-  /* Hero buttons intentionally use the global .valor-button styles.
-     Keep color decisions in Theme settings > Colors > Buttons so the
-     same primary/outline button system works consistently in every section. */
-
-  /* Mobile content alignment override */
   @media not all and (min-width: 750px) {
-    .valor-hero__content-wrapper--mobile-left {
-      text-align: start;
+    .shopify-section > .valor-hero--full-mobile {
+      grid-column: 1 / -1;
     }
-    .valor-hero__content-wrapper--mobile-left .valor-hero__buttons {
-      justify-content: flex-start;
+    .valor-hero--small {
+      min-height: 22rem;
     }
-    .valor-hero__content-wrapper--mobile-center {
-      text-align: center;
+    .valor-hero--medium {
+      min-height: 28rem;
     }
-    .valor-hero__content-wrapper--mobile-center .valor-hero__buttons {
-      justify-content: center;
+    .valor-hero--large {
+      min-height: 36rem;
     }
-
-    .valor-hero__content-wrapper--mobile-right {
-      text-align: end;
+    .valor-hero__placeholder--desktop {
+      display: none;
     }
-    .valor-hero__content-wrapper--mobile-right .valor-hero__buttons {
-      justify-content: flex-end;
+    .valor-hero__picture--mobile-only {
+      display: block;
+    }
+    .valor-hero__placeholder--mobile {
+      display: flex;
     }
     .valor-hero--text-below-mobile::before {
       display: none;
     }
+
     /* Show text below image option on mobile */
     .valor-hero--text-below-mobile {
       display: block;
@@ -526,7 +424,7 @@
     },
     {
       "type": "header",
-      "content": "Image"
+      "content": "t:labels.image"
     },
     {
       "type": "image_picker",
@@ -546,19 +444,19 @@
       "options": [
         {
           "value": "adapt",
-          "label": "Adapt to first image"
+          "label": "t:labels.adapt_first_image"
         },
         {
           "value": "small",
-          "label": "Small"
+          "label": "t:options.size.small"
         },
         {
           "value": "medium",
-          "label": "Medium"
+          "label": "t:options.size.medium"
         },
         {
           "value": "large",
-          "label": "Large"
+          "label": "t:options.size.large"
         }
       ],
       "default": "medium"
@@ -584,15 +482,15 @@
       "options": [
         {
           "value": "left",
-          "label": "Left"
+          "label": "t:options.alignment.left"
         },
         {
           "value": "center",
-          "label": "Center"
+          "label": "t:options.alignment.center"
         },
         {
           "value": "right",
-          "label": "Right"
+          "label": "t:options.alignment.right"
         }
       ],
       "default": "center"
@@ -604,15 +502,15 @@
       "options": [
         {
           "value": "left",
-          "label": "Left"
+          "label": "t:options.alignment.left"
         },
         {
           "value": "center",
-          "label": "Center"
+          "label": "t:options.alignment.center"
         },
         {
           "value": "right",
-          "label": "Right"
+          "label": "t:options.alignment.right"
         }
       ],
       "default": "center"
@@ -624,43 +522,43 @@
     {
       "type": "select",
       "id": "desktop_content_position",
-      "label": "Position",
+      "label": "t:labels.position",
       "options": [
         {
           "value": "top-left",
-          "label": "Top left"
+          "label": "t:options.position.top_left"
         },
         {
           "value": "top-center",
-          "label": "Top center"
+          "label": "t:options.position.top_center"
         },
         {
           "value": "top-right",
-          "label": "Top right"
+          "label": "t:options.position.top_right"
         },
         {
           "value": "middle-left",
-          "label": "Middle left"
+          "label": "t:options.position.middle_left"
         },
         {
           "value": "middle-center",
-          "label": "Middle center"
+          "label": "t:options.position.middle_center"
         },
         {
           "value": "middle-right",
-          "label": "Middle right"
+          "label": "t:options.position.middle_right"
         },
         {
           "value": "bottom-left",
-          "label": "Bottom left"
+          "label": "t:options.position.bottom_left"
         },
         {
           "value": "bottom-center",
-          "label": "Bottom center"
+          "label": "t:options.position.bottom_center"
         },
         {
           "value": "bottom-right",
-          "label": "Bottom right"
+          "label": "t:options.position.bottom_right"
         }
       ],
       "default": "middle-center"
@@ -668,9 +566,9 @@
     {
       "type": "checkbox",
       "id": "show_text_box",
-      "label": "Show content in a box",
+      "label": "t:labels.show_text_box",
       "default": false,
-      "info": "Adds a translucent backdrop behind the heading and buttons."
+      "info": "t:labels.show_text_box_info"
     },
     {
       "type": "checkbox",
@@ -688,16 +586,16 @@
     {
       "type": "select",
       "id": "transparent_header_behavior",
-      "label": "Transparent header behavior",
+      "label": "t:labels.transparent_header_behavior",
       "info": "Overrides the normal sticky header setting for this home page banner.",
       "options": [
         {
           "value": "none",
-          "label": "None"
+          "label": "t:labels.none"
         },
         {
           "value": "always",
-          "label": "Always pinned"
+          "label": "t:labels.sticky_always"
         }
       ],
       "default": "always",
@@ -714,7 +612,7 @@
     {
       "type": "checkbox",
       "id": "full_width_mobile",
-      "label": "Full width on mobile",
+      "label": "t:labels.full_width_on_mobile",
       "default": true,
       "info": "Stretches the banner edge to edge on mobile. Transparent header always uses full width.",
       "visible_if": "{{ section.settings.enable_transparent_header == false }}"
@@ -723,7 +621,7 @@
   "blocks": [
     {
       "type": "heading",
-      "name": "Heading",
+      "name": "t:labels.heading",
       "limit": 1,
       "settings": [
         {
@@ -733,7 +631,7 @@
         {
           "type": "inline_richtext",
           "id": "heading",
-          "label": "Heading",
+          "label": "t:labels.heading",
           "default": "Image banner"
         },
         {
@@ -767,15 +665,15 @@
             },
             {
               "value": "left",
-              "label": "Left"
+              "label": "t:options.alignment.left"
             },
             {
               "value": "center",
-              "label": "Center"
+              "label": "t:options.alignment.center"
             },
             {
               "value": "right",
-              "label": "Right"
+              "label": "t:options.alignment.right"
             }
           ],
           "default": "text"
@@ -791,15 +689,15 @@
             },
             {
               "value": "left",
-              "label": "Left"
+              "label": "t:options.alignment.left"
             },
             {
               "value": "center",
-              "label": "Center"
+              "label": "t:options.alignment.center"
             },
             {
               "value": "right",
-              "label": "Right"
+              "label": "t:options.alignment.right"
             }
           ],
           "default": "text"
@@ -807,13 +705,13 @@
         {
           "type": "color",
           "id": "heading_color",
-          "label": "Heading color"
+          "label": "t:labels.heading_color"
         }
       ]
     },
     {
       "type": "subheading",
-      "name": "Subheading",
+      "name": "t:labels.subheading",
       "limit": 1,
       "settings": [
         {
@@ -823,7 +721,7 @@
         {
           "type": "richtext",
           "id": "subheading",
-          "label": "Subheading",
+          "label": "t:labels.subheading",
           "default": "<p>Tell your brand's story through images.</p>"
         },
         {
@@ -849,13 +747,13 @@
         {
           "type": "color",
           "id": "subheading_color",
-          "label": "Subheading color"
+          "label": "t:labels.subheading_color"
         }
       ]
     },
     {
       "type": "buttons",
-      "name": "Buttons",
+      "name": "t:labels.buttons",
       "limit": 1,
       "settings": [
         {
@@ -899,7 +797,7 @@
         {
           "type": "url",
           "id": "button_link_1",
-          "label": "t:labels.button_link",
+          "label": "t:labels.link",
           "visible_if": "{{ block.settings.show_button_1 }}"
         },
         {
@@ -909,15 +807,15 @@
           "options": [
             {
               "value": "primary",
-              "label": "Solid"
+              "label": "t:labels.solid"
             },
             {
               "value": "secondary",
-              "label": "Outline"
+              "label": "t:labels.outline"
             },
             {
               "value": "link",
-              "label": "Text link"
+              "label": "t:labels.text_link"
             }
           ],
           "default": "primary",
@@ -964,7 +862,7 @@
         {
           "type": "url",
           "id": "button_link_2",
-          "label": "t:labels.button_link",
+          "label": "t:labels.link",
           "visible_if": "{{ block.settings.show_button_2 }}"
         },
         {
@@ -974,15 +872,15 @@
           "options": [
             {
               "value": "primary",
-              "label": "Solid"
+              "label": "t:labels.solid"
             },
             {
               "value": "secondary",
-              "label": "Outline"
+              "label": "t:labels.outline"
             },
             {
               "value": "link",
-              "label": "Text link"
+              "label": "t:labels.text_link"
             }
           ],
           "default": "secondary",

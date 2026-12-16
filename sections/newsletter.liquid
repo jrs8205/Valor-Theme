@@ -3,15 +3,15 @@
 -%}
 
 <section
-  class="color-{{ section.settings.color_scheme }} valor-newsletter valor-newsletter--align-{{ content_alignment }}{% if section.settings.full_width %} valor-newsletter--full-width{% endif %}"
+  class="color-{{ section.settings.color_scheme }} valor-newsletter{% if section.settings.full_width %} valor-newsletter--full-width{% endif %}"
   style="--valor-section-padding-top: {{ section.settings.padding_top }}px; --valor-section-padding-bottom: {{ section.settings.padding_bottom }}px;{% render 'button-colors', background: section.settings.button_background_color, text: section.settings.button_text_color, border: section.settings.button_border_color %}"
 >
   <div class="valor-newsletter__inner">
-    <div class="valor-newsletter__content">
+    <div class="valor-newsletter__content valor-align-{{ content_alignment }}">
       {%- for block in section.blocks -%}
         {%- case block.type -%}
           {%- when 'heading', 'paragraph' -%}
-            {%- render 'section-copy', block: block, prefix: 'valor-newsletter' -%}
+            {%- render 'section-copy', block: block, alignment: content_alignment -%}
           {%- when 'email_form' -%}
             {%- assign submit_label = 'newsletter.button_label' | t -%}
             <div
@@ -91,7 +91,6 @@
     margin: 0 auto;
     padding: 0 clamp(1rem, 4vw, 3rem);
   }
-
   .valor-newsletter__content {
     max-width: 38rem;
     margin: 0 auto;
@@ -102,28 +101,19 @@
   .valor-newsletter--full-width .valor-newsletter__content {
     max-width: none;
   }
-
-  .valor-newsletter--align-center .valor-newsletter__content {
-    text-align: center;
+  .valor-newsletter__content.valor-align-center {
     align-items: center;
   }
-  .valor-newsletter--align-left .valor-newsletter__content {
-    text-align: start;
+  .valor-newsletter__content:is(.valor-align-left, .valor-align-right) {
     align-items: stretch;
   }
-  .valor-newsletter--align-right .valor-newsletter__content {
-    text-align: end;
-    align-items: stretch;
-  }
-
   .valor-newsletter__form-wrap {
     width: 100%;
     margin-top: 0.5rem;
   }
-  .valor-newsletter--align-center .valor-newsletter__form-wrap {
+  .valor-newsletter__content.valor-align-center .valor-newsletter__form-wrap {
     max-width: 26rem;
   }
-
   .valor-newsletter__form {
     font-size: var(--valor-newsletter-field-size-mobile, 0.9375rem);
     display: flex;
@@ -137,10 +127,10 @@
     gap: 0.5rem;
     width: 100%;
   }
-  .valor-newsletter--align-center .valor-newsletter__field {
+  .valor-newsletter__content.valor-align-center .valor-newsletter__field {
     justify-content: center;
   }
-  .valor-newsletter--align-right .valor-newsletter__field {
+  .valor-newsletter__content.valor-align-right .valor-newsletter__field {
     justify-content: flex-end;
   }
   .valor-newsletter__input {
@@ -188,13 +178,19 @@
     color: var(--color-button-hover-text, var(--color-button-text, var(--color-background)));
     border-color: var(--color-button-hover-border, var(--color-button-border, var(--color-foreground)));
   }
-
   .valor-newsletter__message {
     display: block;
     margin: 0;
     overflow-wrap: anywhere;
     font-size: max(0.5rem, calc(13em / 15));
   }
+  .valor-newsletter__message--error {
+    color: var(--valor-color-error);
+  }
+  .valor-newsletter__message--success {
+    color: var(--valor-color-success);
+  }
+
   @media (min-width: 750px) {
     .valor-newsletter__form {
       font-size: var(--valor-newsletter-field-size, 0.9375rem);
@@ -202,12 +198,6 @@
     .valor-newsletter__button {
       font-size: var(--valor-newsletter-button-size, 0.875rem);
     }
-  }
-  .valor-newsletter__message--error {
-    color: var(--valor-color-error);
-  }
-  .valor-newsletter__message--success {
-    color: var(--valor-color-success);
   }
 {% endstylesheet %}
 
@@ -278,17 +268,17 @@
     {
       "type": "checkbox",
       "id": "full_width",
-      "label": "Full width",
+      "label": "t:options.page_width.full",
       "default": false
     },
     {
       "type": "header",
-      "content": "Spacing"
+      "content": "t:labels.spacing"
     },
     {
       "type": "range",
       "id": "padding_top",
-      "label": "Top padding",
+      "label": "t:labels.padding_top",
       "min": 0,
       "max": 120,
       "step": 4,
@@ -298,7 +288,7 @@
     {
       "type": "range",
       "id": "padding_bottom",
-      "label": "Bottom padding",
+      "label": "t:labels.padding_bottom",
       "min": 0,
       "max": 120,
       "step": 4,
@@ -309,7 +299,7 @@
   "blocks": [
     {
       "type": "heading",
-      "name": "Heading",
+      "name": "t:labels.heading",
       "limit": 1,
       "settings": [
         {
@@ -319,7 +309,7 @@
         {
           "type": "inline_richtext",
           "id": "heading",
-          "label": "Heading",
+          "label": "t:labels.heading",
           "default": "Subscribe to our emails"
         },
         {
@@ -370,7 +360,7 @@
     },
     {
       "type": "paragraph",
-      "name": "Subheading",
+      "name": "t:labels.subheading",
       "limit": 1,
       "settings": [
         {

@@ -14,16 +14,15 @@
 >
   <div class="valor-icon-columns__inner">
     {%- render 'section-intro',
-      prefix: 'valor-icon-columns',
+      header_class: 'valor-icon-columns__header',
       options: section.settings,
-      heading: section.settings.title,
-      title_class: 'title'
+      heading: section.settings.title
     -%}
 
     {%- if section.blocks.size > 0 -%}
       <div
         style="{% render 'text-size', name: 'icon-column-heading', desktop: section.settings.column_heading_px, mobile: section.settings.column_heading_px_mobile %}{% render 'text-size', name: 'icon-column-text', desktop: section.settings.column_text_px, mobile: section.settings.column_text_px_mobile %}{% render 'text-size', name: 'icon-link', desktop: section.settings.link_px, mobile: section.settings.link_px_mobile %}"
-        class="valor-icon-columns__grid valor-icon-columns__grid--cols-{{ columns_desktop }} valor-icon-columns__grid--mobile-{{ columns_mobile }} valor-icon-columns__grid--align-{{ column_alignment }}{% if section.settings.swipe_on_mobile %} valor-icon-columns__grid--swipe-mobile{% endif %}"
+        class="valor-icon-columns__grid valor-icon-columns__grid--cols-{{ columns_desktop }} valor-icon-columns__grid--mobile-{{ columns_mobile }}{% if section.settings.swipe_on_mobile %} valor-icon-columns__grid--swipe-mobile{% endif %}"
       >
         {%- for block in section.blocks -%}
           {%- assign icon_loading = 'lazy' -%}
@@ -32,7 +31,7 @@
             {%- assign icon_loading = 'eager' -%}
             {%- assign icon_fetchpriority = 'high' -%}
           {%- endif -%}
-          <div class="valor-icon-column" {{ block.shopify_attributes }}>
+          <div class="valor-icon-column valor-stack-{{ column_alignment }}" {{ block.shopify_attributes }}>
             {%- if block.settings.icon != 'none' and block.settings.icon != blank -%}
               <div
                 class="valor-icon-column__icon"
@@ -62,7 +61,7 @@
             {%- endif -%}
 
             {%- if block.settings.title != blank -%}
-              <h3 class="valor-icon-column__title valor-icon-column__title--{{ title_alignment }}">
+              <h3 class="valor-icon-column__title valor-align-{{ title_alignment }}">
                 {{ block.settings.title }}
               </h3>
             {%- endif -%}
@@ -102,13 +101,12 @@
     margin: 0 auto;
     padding: 0 clamp(1rem, 4vw, 3rem);
   }
-
   .valor-icon-columns__header {
     margin-bottom: 2.5rem;
   }
 
-  /* Keep the selected count until a wide glyph, marker or arrow
-     would no longer fit. Swipe has the same minimum. */
+  /* Keep the selected count until a wide glyph, marker or arrow would no longer fit. Swipe
+       has the same minimum. */
   .valor-icon-columns__grid {
     --columns: 2;
     --gap: clamp(1.5rem, 3vw, 2.5rem);
@@ -132,52 +130,6 @@
   .valor-icon-columns__grid:has(.valor-icon-column__text :is(h1, h2, h3, ul, ol)) {
     --copy-width: 2.6;
   }
-  @media (min-width: 750px) {
-    .valor-icon-columns__grid {
-      --columns: 3;
-      --title: var(--valor-icon-column-heading-size, 1rem);
-      --copy: var(--valor-icon-column-text-size, 0.9375rem);
-      --link: var(--valor-icon-link-size, 0.875rem);
-    }
-    .valor-icon-columns__grid--cols-2 {
-      --columns: 2;
-    }
-  }
-  @media (min-width: 990px) {
-    .valor-icon-columns__grid--cols-4 {
-      --columns: 4;
-    }
-    .valor-icon-columns__grid--cols-5 {
-      --columns: 5;
-    }
-    .valor-icon-columns__grid--cols-6 {
-      --columns: 6;
-    }
-  }
-  @media not all and (min-width: 750px) {
-    .valor-icon-columns__grid--mobile-1 {
-      --columns: 1;
-    }
-    .valor-icon-columns__grid--swipe-mobile {
-      grid-template-columns: none;
-      display: flex;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      gap: 1rem;
-      margin: 0 calc(-1 * clamp(1rem, 4vw, 3rem));
-      padding: 0 calc(clamp(1rem, 4vw, 3rem) + var(--link-inset));
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
-      -ms-overflow-style: none;
-    }
-    .valor-icon-columns__grid--swipe-mobile::-webkit-scrollbar {
-      display: none;
-    }
-    .valor-icon-columns__grid--swipe-mobile > * {
-      flex: 0 0 min(100%, max(70%, var(--minimum)));
-      scroll-snap-align: start;
-    }
-  }
 
   /* Column item */
   .valor-icon-column {
@@ -187,29 +139,6 @@
     flex-direction: column;
     gap: 0.625rem;
   }
-  .valor-icon-columns__grid--align-center .valor-icon-column {
-    align-items: center;
-    text-align: center;
-  }
-  .valor-icon-columns__grid--align-left .valor-icon-column {
-    align-items: flex-start;
-    text-align: start;
-  }
-
-  .valor-icon-columns__grid--align-right .valor-icon-column {
-    align-items: flex-end;
-    text-align: end;
-  }
-  .valor-icon-column__title--left {
-    text-align: start;
-  }
-  .valor-icon-column__title--center {
-    text-align: center;
-  }
-  .valor-icon-column__title--right {
-    text-align: end;
-  }
-
   .valor-icon-column__image {
     width: 60px;
     height: 60px;
@@ -234,7 +163,6 @@
     width: 100%;
     height: 100%;
   }
-
   .valor-icon-column__title {
     margin: 0;
     width: 100%;
@@ -246,17 +174,11 @@
     line-height: 1.3;
   }
   .valor-icon-column__text {
+    --prose-base: 15;
     font-size: var(--valor-icon-column-text-size-mobile, 0.9375rem);
     line-height: 1.55;
     color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
   }
-  .valor-icon-column__text > *:first-child {
-    margin-top: 0;
-  }
-  .valor-icon-column__text > *:last-child {
-    margin-bottom: 0;
-  }
-
   .valor-icon-column__link {
     color: var(--color-foreground);
     font-size: var(--valor-icon-link-size-mobile, 0.875rem);
@@ -268,7 +190,17 @@
   .valor-icon-column__link:hover {
     opacity: 0.7;
   }
+
   @media (min-width: 750px) {
+    .valor-icon-columns__grid {
+      --columns: 3;
+      --title: var(--valor-icon-column-heading-size, 1rem);
+      --copy: var(--valor-icon-column-text-size, 0.9375rem);
+      --link: var(--valor-icon-link-size, 0.875rem);
+    }
+    .valor-icon-columns__grid--cols-2 {
+      --columns: 2;
+    }
     .valor-icon-column__title {
       font-size: var(--valor-icon-column-heading-size, 1rem);
     }
@@ -277,6 +209,43 @@
     }
     .valor-icon-column__link {
       font-size: var(--valor-icon-link-size, 0.875rem);
+    }
+  }
+
+  @media (min-width: 990px) {
+    .valor-icon-columns__grid--cols-4 {
+      --columns: 4;
+    }
+    .valor-icon-columns__grid--cols-5 {
+      --columns: 5;
+    }
+    .valor-icon-columns__grid--cols-6 {
+      --columns: 6;
+    }
+  }
+
+  @media not all and (min-width: 750px) {
+    .valor-icon-columns__grid--mobile-1 {
+      --columns: 1;
+    }
+    .valor-icon-columns__grid--swipe-mobile {
+      grid-template-columns: none;
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      gap: 1rem;
+      margin: 0 calc(-1 * clamp(1rem, 4vw, 3rem));
+      padding: 0 calc(clamp(1rem, 4vw, 3rem) + var(--link-inset));
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .valor-icon-columns__grid--swipe-mobile::-webkit-scrollbar {
+      display: none;
+    }
+    .valor-icon-columns__grid--swipe-mobile > * {
+      flex: 0 0 min(100%, max(70%, var(--minimum)));
+      scroll-snap-align: start;
     }
   }
 {% endstylesheet %}
@@ -299,12 +268,12 @@
     },
     {
       "type": "header",
-      "content": "Image"
+      "content": "t:labels.image"
     },
     {
       "type": "range",
       "id": "icon_size",
-      "label": "Icon size",
+      "label": "t:labels.icon_size",
       "min": 24,
       "max": 96,
       "step": 4,
@@ -318,7 +287,7 @@
     {
       "type": "inline_richtext",
       "id": "title",
-      "label": "Heading"
+      "label": "t:labels.heading"
     },
     {
       "type": "range",
@@ -490,7 +459,7 @@
     {
       "type": "range",
       "id": "columns_desktop",
-      "label": "Columns on desktop",
+      "label": "t:labels.columns_desktop",
       "min": 2,
       "max": 6,
       "step": 1,
@@ -499,21 +468,21 @@
     {
       "type": "checkbox",
       "id": "swipe_on_mobile",
-      "label": "Enable swipe on mobile",
+      "label": "t:labels.enable_swipe_on_mobile",
       "default": false
     },
     {
       "type": "select",
       "id": "columns_mobile",
-      "label": "Columns on mobile",
+      "label": "t:labels.columns_on_mobile",
       "options": [
         {
           "value": "1",
-          "label": "1 column"
+          "label": "t:labels.one_column"
         },
         {
           "value": "2",
-          "label": "2 columns"
+          "label": "t:labels.two_columns"
         }
       ],
       "default": "2",
@@ -521,12 +490,12 @@
     },
     {
       "type": "header",
-      "content": "Spacing"
+      "content": "t:labels.spacing"
     },
     {
       "type": "range",
       "id": "padding_top",
-      "label": "Top padding",
+      "label": "t:labels.padding_top",
       "min": 0,
       "max": 120,
       "step": 4,
@@ -536,7 +505,7 @@
     {
       "type": "range",
       "id": "padding_bottom",
-      "label": "Bottom padding",
+      "label": "t:labels.padding_bottom",
       "min": 0,
       "max": 120,
       "step": 4,
@@ -547,140 +516,140 @@
   "blocks": [
     {
       "type": "column",
-      "name": "Column",
+      "name": "t:general.column",
       "settings": [
         {
           "type": "header",
-          "content": "Image"
+          "content": "t:labels.image"
         },
         {
           "type": "select",
           "id": "icon",
-          "label": "Icon",
+          "label": "t:labels.icon",
           "options": [
             {
               "value": "none",
-              "label": "None"
+              "label": "t:labels.none"
             },
             {
               "value": "truck",
-              "label": "Truck"
+              "label": "t:options.icon.truck"
             },
             {
               "value": "package",
-              "label": "Package"
+              "label": "t:options.icon.package"
             },
             {
               "value": "globe",
-              "label": "Globe"
+              "label": "t:options.icon.globe"
             },
             {
               "value": "airplane",
-              "label": "Airplane"
+              "label": "t:options.icon.airplane"
             },
             {
               "value": "home",
-              "label": "Home"
+              "label": "t:options.icon.home"
             },
             {
               "value": "lock",
-              "label": "Lock"
+              "label": "t:options.icon.lock"
             },
             {
               "value": "shield-check",
-              "label": "Shield (check)"
+              "label": "t:options.icon.shield_check"
             },
             {
               "value": "check-circle",
-              "label": "Check circle"
+              "label": "t:options.icon.check_circle"
             },
             {
               "value": "award",
-              "label": "Award"
+              "label": "t:options.icon.award"
             },
             {
               "value": "star",
-              "label": "Star"
+              "label": "t:options.icon.star"
             },
             {
               "value": "sparkles",
-              "label": "Sparkles"
+              "label": "t:options.icon.sparkles"
             },
             {
               "value": "credit-card",
-              "label": "Credit card"
+              "label": "t:options.icon.credit_card"
             },
             {
               "value": "cash",
-              "label": "Cash"
+              "label": "t:options.icon.cash"
             },
             {
               "value": "tag",
-              "label": "Tag"
+              "label": "t:options.icon.tag"
             },
             {
               "value": "receipt",
-              "label": "Receipt"
+              "label": "t:options.icon.receipt"
             },
             {
               "value": "heart",
-              "label": "Heart"
+              "label": "t:options.icon.heart"
             },
             {
               "value": "chat",
-              "label": "Chat"
+              "label": "t:options.icon.chat"
             },
             {
               "value": "phone",
-              "label": "Phone"
+              "label": "t:options.icon.phone"
             },
             {
               "value": "question-circle",
-              "label": "Question"
+              "label": "t:options.icon.question"
             },
             {
               "value": "information-circle",
-              "label": "Information"
+              "label": "t:options.icon.information"
             },
             {
               "value": "leaf",
-              "label": "Leaf"
+              "label": "t:options.icon.leaf"
             },
             {
               "value": "recycle",
-              "label": "Recycle"
+              "label": "t:options.icon.recycle"
             },
             {
               "value": "fire",
-              "label": "Fire"
+              "label": "t:options.icon.fire"
             },
             {
               "value": "medal",
-              "label": "Medal"
+              "label": "t:options.icon.medal"
             },
             {
               "value": "ruler",
-              "label": "Ruler"
+              "label": "t:options.icon.ruler"
             },
             {
               "value": "scale",
-              "label": "Scale"
+              "label": "t:options.icon.scale"
             },
             {
               "value": "gift",
-              "label": "Gift"
+              "label": "t:options.icon.gift"
             },
             {
               "value": "clock",
-              "label": "Clock"
+              "label": "t:options.icon.clock"
             },
             {
               "value": "lightning",
-              "label": "Lightning"
+              "label": "t:options.icon.lightning"
             },
             {
               "value": "target",
-              "label": "Target"
+              "label": "t:options.icon.target"
             }
           ],
           "default": "truck"
@@ -706,7 +675,7 @@
         {
           "type": "inline_richtext",
           "id": "title",
-          "label": "Heading",
+          "label": "t:labels.heading",
           "default": "Column title"
         },
         {
@@ -716,7 +685,7 @@
         {
           "type": "richtext",
           "id": "text",
-          "label": "Text",
+          "label": "t:labels.text",
           "default": "<p>Pair this column with an icon to highlight a feature.</p>"
         },
         {
@@ -732,13 +701,13 @@
         {
           "type": "text",
           "id": "link_label",
-          "label": "Link label",
+          "label": "t:labels.link_label",
           "visible_if": "{{ block.settings.show_link }}"
         },
         {
           "type": "url",
           "id": "link",
-          "label": "Link",
+          "label": "t:labels.link",
           "visible_if": "{{ block.settings.show_link }}"
         }
       ]

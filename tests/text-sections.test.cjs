@@ -1,7 +1,16 @@
-const { test, before, after } = require("node:test");
+const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { engine, read } = require("./footer-fixture.cjs");
-const { model, schemas, markup, screen, sampleImage } = require("./section-render.cjs");
+const { read } = require("./footer-fixture.cjs");
+const {
+  sectionPages,
+  checkFields,
+  schemaLabel,
+  model,
+  schemas,
+  markup,
+  screen,
+  sampleImage,
+} = require("./section-render.cjs");
 const rich = "rich-text",
   image = "image-with-text",
   news = "newsletter",
@@ -11,22 +20,9 @@ const rich = "rich-text",
 const names = [rich, image, news];
 const opts = (s, type) => s.blocks.find((b) => b.type === type).settings;
 const directions = ["left", "center", "right"];
-let browser;
-before(async () => {
-  browser = await engine.launch();
-});
-after(async () => {
-  await Promise.race([browser?.close(), new Promise((resolve) => setTimeout(resolve, 5000).unref())]);
-});
-async function open(t) {
-  const page = await browser.newPage({ reducedMotion: "reduce" });
-  page.setDefaultTimeout(3000);
-  t.after(() => page.close());
-  return page;
-}
+const open = sectionPages(3000, false);
 
 test("editor groups stay populated, preserve saved alignment values and put both sizes with the text", () => {
-  const locale = JSON.parse(read("locales/en.default.schema.json"));
   for (const name of [...names, custom, text, group]) {
     const schema = schemas[name];
     assert.doesNotMatch(
@@ -37,22 +33,9 @@ test("editor groups stay populated, preserve saved alignment values and put both
       if (owner.type === "@theme") continue;
       let header;
       const fields = owner.settings;
-      assert.ok(fields?.length, name + " " + owner.type);
+      checkFields(name, fields);
       for (const [i, s] of fields.entries()) {
-        if (s.type === "header") {
-          header = s.content;
-          assert.ok(fields[i + 1]?.id && !fields[i + 1].visible_if, name + " " + header);
-        }
-        assert.ok(header, name + " " + s.id);
-        for (const str of [s.content, s.label, s.info, ...(s.options || []).map((o) => o.label)])
-          if (str?.startsWith("t:"))
-            assert.ok(
-              str
-                .slice(2)
-                .split(".")
-                .reduce((o, k) => o?.[k], locale),
-              str,
-            );
+        if (s.type === "header") header = s.content;
         if (/^(heading|text|caption|button_label|button_label_2|button_text|custom_liquid)$/.test(s.id)) {
           const id =
             {
@@ -94,8 +77,8 @@ test("editor groups stay populated, preserve saved alignment values and put both
     ["valor-text--title", "valor-text--normal"],
   );
   assert.equal(font.default, "valor-text--title");
-  assert.equal(locale.labels.text_style, "Font");
-  assert.equal(locale.options.text_style.normal, "Body");
+  assert.equal(schemaLabel("t:labels.text_style"), "Font");
+  assert.equal(schemaLabel("t:options.text_style.normal"), "Body");
 });
 
 test("saved alignments move the heading until overridden, including both phone choices and RTL", async (t) => {

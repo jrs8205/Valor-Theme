@@ -126,7 +126,7 @@
       {
         "type": "image_picker",
         "id": "logo",
-        "label": "Logo image",
+        "label": "t:labels.logo_image",
         "info": "Leave empty to show shop name as text"
       },
       {
@@ -216,13 +216,13 @@
       {
         "type": "checkbox",
         "id": "enable_discount_input",
-        "label": "Show discount code input",
+        "label": "t:labels.enable_discount_input",
         "default": true
       },
       {
         "type": "checkbox",
         "id": "enable_cart_note",
-        "label": "Show order note input",
+        "label": "t:labels.enable_cart_note",
         "default": false
       }
     ]
@@ -405,7 +405,7 @@
         "label": "Swatch shape",
         "options": [
           { "value": "circle", "label": "Circle" },
-          { "value": "square", "label": "Square" }
+          { "value": "square", "label": "t:labels.square" }
         ],
         "default": "circle",
         "info": "Used when Picker style is set to Swatches (here or per section)."
@@ -447,7 +447,7 @@
           { "value": "default", "label": "Default" },
           { "value": "underline", "label": "Minimal underline" },
           { "value": "pill", "label": "Soft pill" },
-          { "value": "fullwidth", "label": "Full width" }
+          { "value": "fullwidth", "label": "t:options.page_width.full" }
         ],
         "default": "default"
       }
@@ -539,11 +539,11 @@
         "options": [
           {
             "value": "right",
-            "label": "Bottom right"
+            "label": "t:options.position.bottom_right"
           },
           {
             "value": "left",
-            "label": "Bottom left"
+            "label": "t:options.position.bottom_left"
           }
         ],
         "default": "right"
@@ -555,11 +555,11 @@
         "options": [
           {
             "value": "right",
-            "label": "Bottom right"
+            "label": "t:options.position.bottom_right"
           },
           {
             "value": "left",
-            "label": "Bottom left"
+            "label": "t:options.position.bottom_left"
           },
           {
             "value": "center",
@@ -573,7 +573,7 @@
         "type": "text",
         "id": "back_to_top_text",
         "label": "Back to top label",
-        "info": "Leave empty to use the translated theme text.",
+        "info": "t:labels.translated_text_info",
         "visible_if": "{{ settings.enable_back_to_top and settings.back_to_top_position_mobile == 'center' }}"
       },
       {
@@ -610,7 +610,7 @@
           },
           {
             "type": "header",
-            "content": "t:labels.scheme_buttons_header"
+            "content": "t:labels.buttons"
           },
           {
             "type": "color",

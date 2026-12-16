@@ -1,18 +1,17 @@
 {%- liquid
   assign columns_desktop = section.settings.columns_desktop
-  assign content_alignment = section.settings.heading_alignment
 -%}
 
 <section
-  class="color-{{ section.settings.color_scheme }} valor-logo-list valor-logo-list--align-{{ content_alignment }}"
+  class="color-{{ section.settings.color_scheme }} valor-logo-list"
   style="--valor-section-padding-top: {{ section.settings.padding_top }}px; --valor-section-padding-bottom: {{ section.settings.padding_bottom }}px;"
 >
   <div class="valor-logo-list__inner">
     {%- render 'section-intro',
-      prefix: 'valor-logo-list',
+      header_class: 'valor-logo-list__header',
       options: section.settings,
       heading: section.settings.heading,
-      title_class: 'heading'
+      compact: true
     -%}
 
     {%- if section.blocks.size > 0 -%}
@@ -31,7 +30,7 @@
             {%- assign logo_tag = 'a' -%}
           {%- endif -%}
           <{{ logo_tag }}
-            class="valor-logo-list__item{% if block.settings.image == blank %} valor-logo-list__item--placeholder{% endif %}"
+            class="valor-logo-list__item"
             {% if block.settings.link != blank %}
               href="{{ block.settings.link | escape }}"
             {% endif %}
@@ -106,23 +105,6 @@
     grid-template-columns: repeat(6, 1fr);
   }
 
-  @media not all and (min-width: 990px) {
-    .valor-logo-list__grid--cols-5,
-    .valor-logo-list__grid--cols-6 {
-      grid-template-columns: repeat(4, 1fr);
-    }
-  }
-
-  @media not all and (min-width: 750px) {
-    .valor-logo-list__grid {
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1.25rem;
-    }
-    .valor-logo-list__grid--cols-3 {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-
   /* Items */
   .valor-logo-list__item {
     display: inline-flex;
@@ -137,7 +119,6 @@
   a.valor-logo-list__item:hover {
     opacity: 0.7;
   }
-
   .valor-logo-list__image {
     max-width: 100%;
     max-height: var(--valor-logo-max-height, 60px);
@@ -176,6 +157,23 @@
     filter: grayscale(0%);
     opacity: 1;
   }
+
+  @media not all and (min-width: 990px) {
+    .valor-logo-list__grid--cols-5,
+    .valor-logo-list__grid--cols-6 {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  @media not all and (min-width: 750px) {
+    .valor-logo-list__grid {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+    }
+    .valor-logo-list__grid--cols-3 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
 {% endstylesheet %}
 
 {% schema %}
@@ -196,7 +194,7 @@
     },
     {
       "type": "header",
-      "content": "Image"
+      "content": "t:labels.image"
     },
     {
       "type": "range",
@@ -222,7 +220,7 @@
     {
       "type": "inline_richtext",
       "id": "heading",
-      "label": "Heading",
+      "label": "t:labels.heading",
       "default": "As featured in"
     },
     {
@@ -272,7 +270,7 @@
     {
       "type": "text",
       "id": "caption",
-      "label": "Caption"
+      "label": "t:labels.caption"
     },
     {
       "type": "range",
@@ -333,12 +331,12 @@
     },
     {
       "type": "header",
-      "content": "Spacing"
+      "content": "t:labels.spacing"
     },
     {
       "type": "range",
       "id": "padding_top",
-      "label": "Top padding",
+      "label": "t:labels.padding_top",
       "min": 0,
       "max": 120,
       "step": 4,
@@ -348,7 +346,7 @@
     {
       "type": "range",
       "id": "padding_bottom",
-      "label": "Bottom padding",
+      "label": "t:labels.padding_bottom",
       "min": 0,
       "max": 120,
       "step": 4,
@@ -359,16 +357,16 @@
   "blocks": [
     {
       "type": "logo",
-      "name": "Logo",
+      "name": "t:labels.logo",
       "settings": [
         {
           "type": "header",
-          "content": "Image"
+          "content": "t:labels.image"
         },
         {
           "type": "image_picker",
           "id": "image",
-          "label": "Logo image",
+          "label": "t:labels.logo_image",
           "info": ".png or .svg with a transparent background recommended."
         },
         {
@@ -378,7 +376,7 @@
         {
           "type": "url",
           "id": "link",
-          "label": "Optional link"
+          "label": "t:labels.optional_link"
         }
       ]
     }

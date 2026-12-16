@@ -1,36 +1,34 @@
-{%- comment -%}
-  Repeated sections keep the same alignment until the merchant separates
-  the two fields. Pass the original heading class for each section.
-{%- endcomment -%}
+{%- comment -%}Heading and optional caption above repeated items.{%- endcomment -%}
 {%- if heading != blank or options.caption != blank -%}
   {%- liquid
     assign title_align = options.heading_alignment
-    assign caption_align = options.caption_alignment
-    if prefix == 'valor-testimonials'
-      assign caption_align = options.content_alignment
-      if title_align == 'text' or title_align == blank
-        assign title_align = caption_align
-      endif
-    elsif caption_align == 'heading' or caption_align == blank
+    assign caption_align = options.caption_alignment | default: options.content_alignment
+    if title_align == 'text' or title_align == blank
+      assign title_align = caption_align
+    endif
+    if caption_align == 'heading' or caption_align == blank
       assign caption_align = title_align
     endif
   -%}
-  <header class="{{ prefix }}__header valor-intro">
+  <header class="{{ header_class }} valor-intro{% if compact %} valor-intro--compact{% endif %}">
     {%- if options.caption != blank -%}
-      <div
-        class="{{ prefix }}__caption valor-intro__caption valor-intro--{{ caption_align }}"
-        style="{% render 'text-size', name: 'intro-caption', desktop: options.caption_px, mobile: options.caption_px_mobile %}"
-      >
-        {{- options.caption | escape -}}
-      </div>
+      {%- render 'section-copy',
+        role: 'caption',
+        options: options,
+        size_name: 'intro-caption',
+        field_class: 'valor-intro__caption',
+        caption_alignment: caption_align
+      -%}
     {%- endif -%}
     {%- if heading != blank -%}
-      <h2
-        class="{{ prefix }}__{{ title_class }} valor-heading valor-intro__heading valor-intro--{{ title_align }}"
-        style="{% render 'text-size', name: 'intro-heading', desktop: options.heading_px, mobile: options.heading_px_mobile %}"
-      >
-        {{- heading -}}
-      </h2>
+      {%- render 'section-copy',
+        role: 'heading',
+        options: options,
+        heading: heading,
+        size_name: 'intro-heading',
+        field_class: 'valor-intro__heading',
+        heading_alignment: title_align
+      -%}
     {%- endif -%}
   </header>
 {%- endif -%}
@@ -42,27 +40,14 @@
     gap: 0.5rem;
     overflow-wrap: anywhere;
   }
-  .valor-intro--left {
-    text-align: start;
-  }
-  .valor-intro--center {
-    text-align: center;
-  }
-  .valor-intro--right {
-    text-align: end;
-  }
   .valor-intro__caption {
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
     font-size: var(--valor-intro-caption-size-mobile, 0.8125rem);
-    font-weight: 500;
-    color: color-mix(in srgb, var(--color-foreground) 80%, transparent);
   }
   .valor-intro__heading {
     font-size: var(--valor-intro-heading-size-mobile, 1.5625rem);
     overflow-wrap: anywhere;
   }
-  .valor-logo-list__heading.valor-intro__heading {
+  .valor-intro--compact .valor-intro__heading {
     font-size: var(--valor-intro-heading-size-mobile, 1.125rem);
   }
   @media (min-width: 750px) {
@@ -72,7 +57,7 @@
     .valor-intro__heading {
       font-size: var(--valor-intro-heading-size, 2rem);
     }
-    .valor-logo-list__heading.valor-intro__heading {
+    .valor-intro--compact .valor-intro__heading {
       font-size: var(--valor-intro-heading-size, 1.5rem);
     }
   }

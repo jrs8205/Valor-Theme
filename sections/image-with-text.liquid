@@ -39,27 +39,27 @@
       {%- endif -%}
     </div>
 
-    <div class="valor-iwt__content valor-iwt__content--pos-{{ desktop_position }} valor-iwt__content--align-{{ desktop_alignment }} valor-iwt__content--mobile-{{ mobile_alignment }}">
+    <div class="valor-iwt__content valor-iwt__content--pos-{{ desktop_position }} valor-stack-{{ desktop_alignment }} valor-stack-mobile-{{ mobile_alignment }}">
       {%- for block in section.blocks -%}
         {%- case block.type -%}
           {%- when 'heading', 'caption', 'text' -%}
-            {%- render 'section-copy', block: block, prefix: 'valor-iwt' -%}
+            {%- render 'section-copy', block: block, alignment: desktop_alignment, mobile_alignment: mobile_alignment -%}
           {%- when 'button' -%}
-            {%- if block.settings.show_button
-              and block.settings.button_label != blank
-              and block.settings.button_link != blank
-            -%}
+            {%- capture action -%}
+              {%- render 'section-button',
+                enabled: block.settings.show_button,
+                label: block.settings.button_label,
+                url: block.settings.button_link,
+                style: block.settings.button_style
+              -%}
+            {%- endcapture -%}
+            {%- if action != blank -%}
               <div
                 class="valor-iwt__button-wrap"
                 style="{% render 'text-size', name: 'iwt-button', desktop: block.settings.button_px, mobile: block.settings.button_px_mobile %}"
                 {{ block.shopify_attributes }}
               >
-                <a
-                  href="{{ block.settings.button_link | escape }}"
-                  class="valor-button valor-button--{{ block.settings.button_style }}"
-                >
-                  {{ block.settings.button_label | escape }}
-                </a>
+                {{- action -}}
               </div>
             {%- endif -%}
         {%- endcase -%}
@@ -143,19 +143,6 @@
   .valor-iwt__content--pos-bottom {
     justify-content: flex-end;
   }
-  .valor-iwt__content--align-left {
-    text-align: start;
-    align-items: flex-start;
-  }
-  .valor-iwt__content--align-center {
-    text-align: center;
-    align-items: center;
-  }
-  .valor-iwt__content--align-right {
-    text-align: end;
-    align-items: flex-end;
-  }
-
   .valor-iwt__button-wrap {
     display: flex;
     max-width: 100%;
@@ -163,23 +150,14 @@
     margin-top: 0.5rem;
   }
   .valor-iwt__button-wrap .valor-button {
-    font-size: var(--valor-iwt-button-size-mobile, 0.9375rem);
-    max-width: 100%;
-    overflow-wrap: anywhere;
+    font-size: inherit;
     text-align: center;
   }
-  .valor-iwt__button-wrap .valor-button--link {
-    text-decoration-thickness: 0.1em;
-  }
-  .valor-iwt__button-wrap .valor-button--link:hover {
-    text-decoration-thickness: calc(2.5em / 15);
-  }
 
-  /* Desktop layout — side by side. The media-width settings explicitly
-     target the media column so they work the same regardless of order. */
   @media (min-width: 750px) {
-    .valor-iwt__button-wrap,
-    .valor-iwt__button-wrap .valor-button {
+    /* Desktop layout — side by side. The media-width settings explicitly target the media
+         column so they work the same regardless of order. */
+    .valor-iwt__button-wrap {
       font-size: var(--valor-iwt-button-size, 0.9375rem);
     }
     .valor-iwt__inner {
@@ -187,40 +165,18 @@
       gap: clamp(2rem, 5vw, 5rem);
       align-items: stretch;
     }
-    /* Image first (default DOM order): media in column 1 */
-    .valor-iwt--image-small.valor-iwt--image_first .valor-iwt__inner {
-      grid-template-columns: 1fr 2fr;
-    }
-    .valor-iwt--image-large.valor-iwt--image_first .valor-iwt__inner {
-      grid-template-columns: 2fr 1fr;
-    }
 
-    /* Text first: visually swap by reordering, AND swap the column widths so
-       "Small image" still means small image in either layout. */
-    .valor-iwt--text_first .valor-iwt__media {
-      order: 2;
-    }
-    .valor-iwt--image-small.valor-iwt--text_first .valor-iwt__inner {
-      grid-template-columns: 2fr 1fr;
-    }
+    /* Match the image track to the chosen width on either side. */
+    .valor-iwt--image-small.valor-iwt--image_first .valor-iwt__inner,
     .valor-iwt--image-large.valor-iwt--text_first .valor-iwt__inner {
       grid-template-columns: 1fr 2fr;
     }
-  }
-
-  /* Mobile alignment override */
-  @media not all and (min-width: 750px) {
-    .valor-iwt__content--mobile-left {
-      text-align: start;
-      align-items: flex-start;
+    .valor-iwt--image-large.valor-iwt--image_first .valor-iwt__inner,
+    .valor-iwt--image-small.valor-iwt--text_first .valor-iwt__inner {
+      grid-template-columns: 2fr 1fr;
     }
-    .valor-iwt__content--mobile-center {
-      text-align: center;
-      align-items: center;
-    }
-    .valor-iwt__content--mobile-right {
-      text-align: end;
-      align-items: flex-end;
+    .valor-iwt--text_first .valor-iwt__media {
+      order: 2;
     }
   }
 {% endstylesheet %}
@@ -259,12 +215,12 @@
     },
     {
       "type": "header",
-      "content": "Image"
+      "content": "t:labels.image"
     },
     {
       "type": "image_picker",
       "id": "image",
-      "label": "Image"
+      "label": "t:labels.image"
     },
     {
       "type": "select",
@@ -273,11 +229,11 @@
       "options": [
         {
           "value": "adapt",
-          "label": "Adapt to image"
+          "label": "t:labels.adapt_image"
         },
         {
           "value": "small",
-          "label": "Small (4:3)"
+          "label": "t:labels.small_4_3"
         },
         {
           "value": "medium",
@@ -285,7 +241,7 @@
         },
         {
           "value": "large",
-          "label": "Large (4:5)"
+          "label": "t:labels.large_4_5"
         }
       ],
       "default": "medium"
@@ -356,7 +312,7 @@
     },
     {
       "type": "paragraph",
-      "content": "Aligns the caption, text and buttons. Headings follow this alignment unless you choose another in the heading block."
+      "content": "t:labels.copy_alignment_info"
     },
     {
       "type": "header",
@@ -365,7 +321,7 @@
     {
       "type": "select",
       "id": "layout",
-      "label": "Layout",
+      "label": "t:general.layout",
       "options": [
         {
           "value": "image_first",
@@ -381,7 +337,7 @@
     {
       "type": "select",
       "id": "desktop_content_position",
-      "label": "Vertical position",
+      "label": "t:labels.vertical_position",
       "options": [
         {
           "value": "top",
@@ -400,12 +356,12 @@
     },
     {
       "type": "header",
-      "content": "Spacing"
+      "content": "t:labels.spacing"
     },
     {
       "type": "range",
       "id": "padding_top",
-      "label": "Top padding",
+      "label": "t:labels.padding_top",
       "min": 0,
       "max": 120,
       "step": 4,
@@ -415,7 +371,7 @@
     {
       "type": "range",
       "id": "padding_bottom",
-      "label": "Bottom padding",
+      "label": "t:labels.padding_bottom",
       "min": 0,
       "max": 120,
       "step": 4,
@@ -426,7 +382,7 @@
   "blocks": [
     {
       "type": "heading",
-      "name": "Heading",
+      "name": "t:labels.heading",
       "limit": 1,
       "settings": [
         {
@@ -436,7 +392,7 @@
         {
           "type": "inline_richtext",
           "id": "heading",
-          "label": "Heading",
+          "label": "t:labels.heading",
           "default": "Image with text"
         },
         {
@@ -511,7 +467,7 @@
     },
     {
       "type": "caption",
-      "name": "Caption",
+      "name": "t:labels.caption",
       "limit": 1,
       "settings": [
         {
@@ -521,7 +477,7 @@
         {
           "type": "text",
           "id": "caption",
-          "label": "Caption",
+          "label": "t:labels.caption",
           "default": "Add a tagline"
         },
         {
@@ -548,7 +504,7 @@
     },
     {
       "type": "text",
-      "name": "Text",
+      "name": "t:labels.text",
       "limit": 1,
       "settings": [
         {
@@ -585,7 +541,7 @@
     },
     {
       "type": "button",
-      "name": "Button",
+      "name": "t:labels.button",
       "limit": 1,
       "settings": [
         {
@@ -629,7 +585,7 @@
         {
           "type": "url",
           "id": "button_link",
-          "label": "t:labels.button_link",
+          "label": "t:labels.link",
           "visible_if": "{{ block.settings.show_button }}"
         },
         {
@@ -639,15 +595,15 @@
           "options": [
             {
               "value": "primary",
-              "label": "Solid"
+              "label": "t:labels.solid"
             },
             {
               "value": "secondary",
-              "label": "Outline"
+              "label": "t:labels.outline"
             },
             {
               "value": "link",
-              "label": "Text link"
+              "label": "t:labels.text_link"
             }
           ],
           "default": "primary",

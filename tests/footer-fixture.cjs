@@ -19,10 +19,9 @@ const THEME_VARIABLES = `
   :root {
     --font-body--family: Arial, sans-serif; --font-body--style: normal; --font-body--weight: 400; --font-body--weight-bold: 700;
     --font-heading--family: Georgia, serif; --font-heading--style: normal; --font-heading--weight: 600;
-    --font-size-heading-xs: clamp(0.875rem, 0.84rem + 0.18vw, 1rem);
-    --font-size-heading-sm: clamp(1rem, 0.96rem + 0.22vw, 1.125rem);
-    --font-size-body-2xs: 0.75rem; --font-size-body-xs: 0.8125rem; --font-size-body-sm: 0.875rem;
-    --font-size-body-md: 0.9375rem; --font-size-body-base: 1rem; --font-size-body-lg: 1.125rem;
+    ${read("snippets", "css-variables.liquid")
+      .match(/--font-size-[\w-]+:[^;]+;/g)
+      .join("\n    ")}
     --page-width: 75rem; --page-margin: 20px;
     --style-button-border-width: 1.5px; --style-border-radius-buttons: 4px; --style-border-radius-inputs: 4px;
     --valor-color-error: #b00020; --valor-color-success: #0a7a2f;

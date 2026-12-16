@@ -1,0 +1,84 @@
+{%- comment -%}
+  Two independently sized actions. Some schemas number both slots,
+  others number only the second. Keep each slot's settings when its
+  neighbour is hidden. Pass attributes only for a standalone block.
+{%- endcomment -%}
+{%- liquid
+  assign label = options.button_label_1 | default: options.button_label
+  assign url = options.button_link_1 | default: options.button_link
+  assign style = options.button_style_1 | default: options.button_style
+  assign first_size = first_size | default: 'overlay-button-first'
+  assign second_size = second_size | default: 'overlay-button-second'
+-%}
+{%- capture actions -%}
+  {%- render 'section-button',
+    enabled: options.show_button_1,
+    label: label,
+    url: url,
+    style: style,
+    size_name: first_size,
+    desktop: options.button_1_px,
+    mobile: options.button_1_px_mobile
+  -%}
+  {%- render 'section-button',
+    enabled: options.show_button_2,
+    label: options.button_label_2,
+    url: options.button_link_2,
+    style: options.button_style_2,
+    size_name: second_size,
+    desktop: options.button_2_px,
+    mobile: options.button_2_px_mobile
+  -%}
+{%- endcapture -%}
+{%- if actions != blank -%}
+  <div
+    class="valor-section-buttons {{ row_class }}{% if alignment != 'left' %} valor-actions-{{ alignment }}{% endif %}{% if mobile_alignment %} valor-actions-mobile-{{ mobile_alignment }}{% endif %}"
+    {{ attributes }}
+  >
+    {{- actions -}}
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .valor-section-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    max-width: 100%;
+    gap: 0.75rem;
+  }
+  .valor-actions-center {
+    justify-content: center;
+  }
+  .valor-actions-right {
+    justify-content: flex-end;
+  }
+  .valor-overlay-button-first,
+  .valor-overlay-button-second {
+    min-width: 0;
+  }
+  .valor-overlay-button-first {
+    font-size: var(--valor-overlay-button-first-size-mobile, 0.9375rem);
+  }
+  .valor-overlay-button-second {
+    font-size: var(--valor-overlay-button-second-size-mobile, 0.9375rem);
+  }
+  @media (min-width: 750px) {
+    .valor-overlay-button-first {
+      font-size: var(--valor-overlay-button-first-size, 0.9375rem);
+    }
+    .valor-overlay-button-second {
+      font-size: var(--valor-overlay-button-second-size, 0.9375rem);
+    }
+  }
+  @media not all and (min-width: 750px) {
+    .valor-actions-mobile-left {
+      justify-content: flex-start;
+    }
+    .valor-actions-mobile-center {
+      justify-content: center;
+    }
+    .valor-actions-mobile-right {
+      justify-content: flex-end;
+    }
+  }
+{% endstylesheet %}

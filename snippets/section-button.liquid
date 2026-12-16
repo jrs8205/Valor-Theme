@@ -1,0 +1,19 @@
+{%- comment -%}A labelled action needs both a destination and an enabled slot.{%- endcomment -%}
+{%- if enabled and label != blank and url != blank -%}
+  <a
+    href="{{ url | escape }}"
+    class="valor-button valor-button--{{ style }} valor-section-button valor-scaled-link{% if size_name %} valor-{{ size_name }}{% endif %}"
+    {% if size_name %}
+      style="{% render 'text-size', name: size_name, desktop: desktop, mobile: mobile %}"
+    {% endif %}
+  >
+    {{- label | escape -}}
+  </a>
+{%- endif -%}
+
+{% stylesheet %}
+  .valor-section-button {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+{% endstylesheet %}

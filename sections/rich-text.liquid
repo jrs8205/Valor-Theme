@@ -3,39 +3,24 @@
   assign content_alignment = section.settings.content_alignment
 -%}
 <section
-  class="color-{{ section.settings.color_scheme }} valor-rich-text valor-rich-text--pos-{{ desktop_position }} valor-rich-text--align-{{ content_alignment }}{% if section.settings.full_width %} valor-rich-text--full-width{% endif %}"
+  class="color-{{ section.settings.color_scheme }} valor-rich-text valor-rich-text--pos-{{ desktop_position }}{% if section.settings.full_width %} valor-rich-text--full-width{% endif %}"
   style="--valor-section-padding-top: {{ section.settings.padding_top }}px; --valor-section-padding-bottom: {{ section.settings.padding_bottom }}px;{% render 'button-colors', background: section.settings.button_background_color, text: section.settings.button_text_color, border: section.settings.button_border_color %}"
 >
   <div class="valor-rich-text__inner">
-    <div class="valor-rich-text__content">
+    <div class="valor-rich-text__content valor-stack-{{ content_alignment }}">
       {%- for block in section.blocks -%}
         {%- case block.type -%}
           {%- when 'heading', 'caption', 'text' -%}
-            {%- render 'section-copy', block: block, prefix: 'valor-rich-text' -%}
+            {%- render 'section-copy', block: block, alignment: content_alignment -%}
           {%- when 'buttons' -%}
-            {%- capture actions -%}
-              {%- if block.settings.show_button_1 and block.settings.button_label != blank and block.settings.button_link != blank -%}
-                <a
-                  href="{{ block.settings.button_link | escape }}"
-                  class="valor-button valor-button--{{ block.settings.button_style }} valor-rich-text__button-1"
-                  style="{% render 'text-size', name: 'rich-text-button-1', desktop: block.settings.button_1_px, mobile: block.settings.button_1_px_mobile %}"
-                >
-                  {{ block.settings.button_label | escape }}
-                </a>
-              {%- endif -%}
-              {%- if block.settings.show_button_2 and block.settings.button_label_2 != blank and block.settings.button_link_2 != blank -%}
-                <a
-                  href="{{ block.settings.button_link_2 | escape }}"
-                  class="valor-button valor-button--{{ block.settings.button_style_2 }} valor-rich-text__button-2"
-                  style="{% render 'text-size', name: 'rich-text-button-2', desktop: block.settings.button_2_px, mobile: block.settings.button_2_px_mobile %}"
-                >
-                  {{ block.settings.button_label_2 | escape }}
-                </a>
-              {%- endif -%}
-            {%- endcapture -%}
-            {%- if actions != blank -%}
-              <div class="valor-rich-text__buttons" {{ block.shopify_attributes }}>{{ actions }}</div>
-            {%- endif -%}
+            {%- render 'section-buttons',
+              options: block.settings,
+              row_class: 'valor-rich-text__buttons',
+              attributes: block.shopify_attributes,
+              first_size: 'rich-text-button-1',
+              second_size: 'rich-text-button-2',
+              alignment: content_alignment
+            -%}
         {%- endcase -%}
       {%- endfor -%}
     </div>
@@ -56,6 +41,7 @@
     padding: 0 clamp(1rem, 4vw, 3rem);
     display: flex;
   }
+
   /* Position the content block within the inner container */
   .valor-rich-text--pos-left .valor-rich-text__inner {
     justify-content: flex-start;
@@ -66,7 +52,6 @@
   .valor-rich-text--pos-right .valor-rich-text__inner {
     justify-content: flex-end;
   }
-
   .valor-rich-text__content {
     min-width: 0;
     max-width: 38rem;
@@ -78,58 +63,27 @@
     max-width: none;
     width: 100%;
   }
-
-  .valor-rich-text--align-left .valor-rich-text__content {
-    text-align: start;
-    align-items: flex-start;
-  }
-  .valor-rich-text--align-center .valor-rich-text__content {
-    text-align: center;
-    align-items: center;
-  }
-  .valor-rich-text--align-right .valor-rich-text__content {
-    text-align: end;
-    align-items: flex-end;
-  }
-
   .valor-rich-text__buttons {
-    display: flex;
-    max-width: 100%;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 0.75rem;
     margin-top: 0.5rem;
   }
   .valor-rich-text__buttons .valor-button {
-    max-width: 100%;
-    overflow-wrap: anywhere;
     text-align: center;
   }
-  .valor-rich-text__buttons .valor-button--link {
-    text-decoration-thickness: 0.1em;
-  }
-  .valor-rich-text__buttons .valor-button--link:hover {
-    text-decoration-thickness: calc(2.5em / 15);
-  }
-  .valor-rich-text__buttons .valor-rich-text__button-1 {
+  .valor-rich-text-button-1 {
     font-size: var(--valor-rich-text-button-1-size-mobile, 0.9375rem);
   }
-  .valor-rich-text__buttons .valor-rich-text__button-2 {
+  .valor-rich-text-button-2 {
     font-size: var(--valor-rich-text-button-2-size-mobile, 0.9375rem);
   }
+
   @media (min-width: 750px) {
-    .valor-rich-text__buttons .valor-rich-text__button-1 {
+    .valor-rich-text-button-1 {
       font-size: var(--valor-rich-text-button-1-size, 0.9375rem);
     }
-    .valor-rich-text__buttons .valor-rich-text__button-2 {
+    .valor-rich-text-button-2 {
       font-size: var(--valor-rich-text-button-2-size, 0.9375rem);
     }
-  }
-  .valor-rich-text--align-center .valor-rich-text__buttons {
-    justify-content: center;
-  }
-  .valor-rich-text--align-right .valor-rich-text__buttons {
-    justify-content: flex-end;
   }
 {% endstylesheet %}
 
@@ -191,7 +145,7 @@
     },
     {
       "type": "paragraph",
-      "content": "Aligns the caption, text and buttons. Headings follow this alignment unless you choose another in the heading block."
+      "content": "t:labels.copy_alignment_info"
     },
     {
       "type": "header",
@@ -200,19 +154,19 @@
     {
       "type": "select",
       "id": "desktop_content_position",
-      "label": "Position",
+      "label": "t:labels.position",
       "options": [
         {
           "value": "left",
-          "label": "Left"
+          "label": "t:options.alignment.left"
         },
         {
           "value": "center",
-          "label": "Center"
+          "label": "t:options.alignment.center"
         },
         {
           "value": "right",
-          "label": "Right"
+          "label": "t:options.alignment.right"
         }
       ],
       "default": "center"
@@ -220,17 +174,17 @@
     {
       "type": "checkbox",
       "id": "full_width",
-      "label": "Full width",
+      "label": "t:options.page_width.full",
       "default": false
     },
     {
       "type": "header",
-      "content": "Spacing"
+      "content": "t:labels.spacing"
     },
     {
       "type": "range",
       "id": "padding_top",
-      "label": "Top padding",
+      "label": "t:labels.padding_top",
       "min": 0,
       "max": 120,
       "step": 4,
@@ -240,7 +194,7 @@
     {
       "type": "range",
       "id": "padding_bottom",
-      "label": "Bottom padding",
+      "label": "t:labels.padding_bottom",
       "min": 0,
       "max": 120,
       "step": 4,
@@ -251,7 +205,7 @@
   "blocks": [
     {
       "type": "heading",
-      "name": "Heading",
+      "name": "t:labels.heading",
       "limit": 1,
       "settings": [
         {
@@ -261,7 +215,7 @@
         {
           "type": "inline_richtext",
           "id": "heading",
-          "label": "Heading",
+          "label": "t:labels.heading",
           "default": "Talk about your brand"
         },
         {
@@ -312,7 +266,7 @@
     },
     {
       "type": "caption",
-      "name": "Caption",
+      "name": "t:labels.caption",
       "limit": 1,
       "settings": [
         {
@@ -322,7 +276,7 @@
         {
           "type": "text",
           "id": "caption",
-          "label": "Caption",
+          "label": "t:labels.caption",
           "default": "Add a tagline"
         },
         {
@@ -349,7 +303,7 @@
     },
     {
       "type": "text",
-      "name": "Text",
+      "name": "t:labels.text",
       "limit": 1,
       "settings": [
         {
@@ -386,7 +340,7 @@
     },
     {
       "type": "buttons",
-      "name": "Buttons",
+      "name": "t:labels.buttons",
       "limit": 1,
       "settings": [
         {
@@ -430,7 +384,7 @@
         {
           "type": "url",
           "id": "button_link",
-          "label": "t:labels.button_link",
+          "label": "t:labels.link",
           "info": "The button is hidden until both a label and a link are set. Use the picker to choose a page, product, collection, or paste a custom URL.",
           "visible_if": "{{ block.settings.show_button_1 }}"
         },
@@ -441,15 +395,15 @@
           "options": [
             {
               "value": "primary",
-              "label": "Solid"
+              "label": "t:labels.solid"
             },
             {
               "value": "secondary",
-              "label": "Outline"
+              "label": "t:labels.outline"
             },
             {
               "value": "link",
-              "label": "Text link"
+              "label": "t:labels.text_link"
             }
           ],
           "default": "primary",
@@ -496,7 +450,7 @@
         {
           "type": "url",
           "id": "button_link_2",
-          "label": "t:labels.button_link",
+          "label": "t:labels.link",
           "info": "The button is hidden until both a label and a link are set.",
           "visible_if": "{{ block.settings.show_button_2 }}"
         },
@@ -507,15 +461,15 @@
           "options": [
             {
               "value": "primary",
-              "label": "Solid"
+              "label": "t:labels.solid"
             },
             {
               "value": "secondary",
-              "label": "Outline"
+              "label": "t:labels.outline"
             },
             {
               "value": "link",
-              "label": "Text link"
+              "label": "t:labels.text_link"
             }
           ],
           "default": "secondary",

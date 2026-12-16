@@ -130,9 +130,9 @@ valor-back-to-top {
 @media (prefers-reduced-motion: reduce) {
   .valor-back-to-top {
     transition: opacity 0.15s ease;
-    transform: none !important;
   }
+  .valor-back-to-top,
   .valor-back-to-top.is-visible {
-    transform: none !important;
+    transform: none;
   }
 }

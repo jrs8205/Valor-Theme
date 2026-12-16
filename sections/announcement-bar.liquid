@@ -32,7 +32,7 @@
       {%- if show_arrows -%}
         <button
           type="button"
-          class="valor-announcement-bar__arrow valor-announcement-bar__arrow--prev"
+          class="valor-announcement-bar__arrow"
           data-prev
           aria-label="{{ 'sections.announcement_bar.previous' | t }}"
         >
@@ -70,7 +70,7 @@
       {%- if show_arrows -%}
         <button
           type="button"
-          class="valor-announcement-bar__arrow valor-announcement-bar__arrow--next"
+          class="valor-announcement-bar__arrow"
           data-next
           aria-label="{{ 'sections.announcement_bar.next' | t }}"
         >
@@ -97,7 +97,8 @@
     color: var(--announcement-fg, inherit);
   }
   .valor-announcement-bar--separator {
-    border-bottom: var(--valor-announcement-bottom-width, 0px) solid var(--valor-announcement-bottom-color, var(--valor-border-default));
+    border-bottom: var(--valor-announcement-bottom-width, 0px) solid
+      var(--valor-announcement-bottom-color, var(--valor-border-default));
   }
   .valor-announcement-bar__inner {
     display: flex;
@@ -136,6 +137,7 @@
   .valor-announcement-bar__text {
     max-width: 100%;
     display: inline-block;
+    font-size: var(--valor-announcement-text-size-mobile, 0.875rem);
   }
   .valor-announcement-bar__arrow {
     background: none;
@@ -156,9 +158,9 @@
     display: block;
   }
 
-  /* Prepaint homepage announcement bar transparent before the hero has
-     rendered. Without this, the bar can briefly draw in its solid color,
-     then transition to transparent once :has() starts matching. */
+  /* Prepaint homepage announcement bar transparent before the hero has rendered. Without
+       this, the bar can briefly draw in its solid color, then transition to transparent once
+       :has() starts matching. */
   html.valor-page-index:not(.valor-transparent-header-ready) .valor-announcement-bar {
     position: fixed;
     top: 0;
@@ -184,19 +186,33 @@
     transition: none;
   }
 
-  /* Transparent homepage header support.
-     When the first homepage media section uses the transparent header, the
-     announcement bar becomes part of the same fixed header stack instead of
-     remaining in normal page flow. This prevents the transparent header from
-     sitting below a bar that has already scrolled away. The visual transition
-     uses the same ICIW-style background-position slide as the header so both
-     surfaces change state together. */
+  @media (min-width: 750px) {
+    .valor-announcement-bar__text {
+      font-size: var(--valor-announcement-text-size, 0.875rem);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .valor-announcement-bar,
+    .valor-announcement-bar__item {
+      transition: none;
+    }
+  }
+
   @supports selector(body:has(*)) {
-    body:has(:where(
-        #MainContent
-          > .shopify-section:first-child
-          .valor-transparent-header-trigger[data-transparent-header-behavior='always']
-      ))
+    /* Transparent homepage header support. When the first homepage media section uses the
+         transparent header, the announcement bar becomes part of the same fixed header stack
+         instead of remaining in normal page flow. This prevents the transparent header from
+         sitting below a bar that has already scrolled away. The visual transition uses the same
+         ICIW-style background-position slide as the header so both surfaces change state
+         together. */
+    body:has(
+        :where(
+          #MainContent
+            > .shopify-section:first-child
+            .valor-transparent-header-trigger[data-transparent-header-behavior='always']
+        )
+      )
       .valor-announcement-bar {
       position: fixed;
       top: 0;
@@ -221,13 +237,14 @@
       transition: none;
       will-change: transform, opacity, background-position, color;
     }
-
     html.valor-transparent-header-ready
-      body:has(:where(
-        #MainContent
-          > .shopify-section:first-child
-          .valor-transparent-header-trigger[data-transparent-header-behavior='always']
-      ))
+      body:has(
+        :where(
+          #MainContent
+            > .shopify-section:first-child
+            .valor-transparent-header-trigger[data-transparent-header-behavior='always']
+        )
+      )
       .valor-announcement-bar {
       transition:
         transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
@@ -237,16 +254,16 @@
         border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1),
         visibility 0s linear 0s;
     }
-
-    body:has(:where(
-        #MainContent
-          > .shopify-section:first-child
-          .valor-transparent-header-trigger[data-transparent-header-behavior='always']
-      ))
+    body:has(
+        :where(
+          #MainContent
+            > .shopify-section:first-child
+            .valor-transparent-header-trigger[data-transparent-header-behavior='always']
+        )
+      )
       .valor-announcement-bar--separator {
       border-bottom-color: var(--valor-announcement-bottom-color, rgba(255, 255, 255, 0.22));
     }
-
     body:has(.valor-section-header.valor-section-header--transparent-solid) .valor-announcement-bar {
       color: var(--announcement-fg, var(--color-foreground));
       background-position: 0 0;
@@ -262,7 +279,6 @@
         border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1),
         visibility 0s linear 0.3s;
     }
-
     body:has(.valor-section-header.valor-section-header--transparent-solid) .valor-announcement-bar__arrow {
       opacity: 0;
       visibility: hidden;
@@ -270,14 +286,13 @@
         opacity 80ms ease,
         visibility 0s linear 80ms;
     }
-
     body:has(.valor-section-header.valor-section-header--transparent-solid) .valor-announcement-bar--separator {
       border-bottom-color: transparent;
     }
 
-    /* When the mobile drawer is open, the drawer/backdrop is the active
-       surface. Hide the fixed announcement bar and its carousel controls so
-       an arrow cannot remain visible on the blurred side area. */
+    /* When the mobile drawer is open, the drawer/backdrop is the active surface. Hide the
+         fixed announcement bar and its carousel controls so an arrow cannot remain visible on
+         the blurred side area. */
     body.valor-drawer-open .valor-announcement-bar,
     body.valor-drawer-open .valor-announcement-bar__arrow {
       opacity: 0;
@@ -285,24 +300,6 @@
       pointer-events: none;
     }
   }
-
-  @media (prefers-reduced-motion: reduce) {
-    .valor-announcement-bar,
-    .valor-announcement-bar__item {
-      transition: none;
-    }
-  }
-
-  .valor-announcement-bar__text {
-    font-size: var(--valor-announcement-text-size-mobile, 0.875rem);
-  }
-
-  @media (min-width: 750px) {
-    .valor-announcement-bar__text {
-      font-size: var(--valor-announcement-text-size, 0.875rem);
-    }
-  }
-
 {% endstylesheet %}
 
 <script>
@@ -386,7 +383,7 @@
     {
       "type": "color",
       "id": "text_color",
-      "label": "Text color",
+      "label": "t:labels.text_color",
       "info": "Leave empty to inherit page text color"
     },
     {
@@ -416,11 +413,11 @@
     {
       "type": "select",
       "id": "text_alignment",
-      "label": "Text alignment",
+      "label": "t:labels.text_alignment",
       "options": [
-        { "value": "left", "label": "Left" },
-        { "value": "center", "label": "Center" },
-        { "value": "right", "label": "Right" }
+        { "value": "left", "label": "t:options.alignment.left" },
+        { "value": "center", "label": "t:options.alignment.center" },
+        { "value": "right", "label": "t:options.alignment.right" }
       ],
       "default": "center"
     },
@@ -442,7 +439,7 @@
     {
       "type": "color",
       "id": "bottom_line_color",
-      "label": "t:labels.line_color",
+      "label": "t:labels.color",
       "info": "t:labels.line_color_info",
       "visible_if": "{{ section.settings.bottom_line_width > 0 }}"
     },
@@ -483,13 +480,13 @@
         {
           "type": "text",
           "id": "text",
-          "label": "Text",
+          "label": "t:labels.text",
           "default": "Welcome to our store"
         },
         {
           "type": "url",
           "id": "link",
-          "label": "Link"
+          "label": "t:labels.link"
         }
       ]
     }

@@ -498,10 +498,10 @@ function page({
   </style></head><body>
     <section id="promo" class="color-scheme-x valor-promo-grid valor-promo-grid--columns-2">
       <div class="valor-promo-grid__grid">
-        <article class="valor-promo-card valor-promo-card--size-standard valor-promo-card--ratio-portrait valor-promo-card--content-bottom-left valor-promo-card--align-left valor-promo-card--text-${card} valor-buttons-on-media" style="--valor-promo-overlay: 0.2;${own}">
+        <article class="valor-promo-card valor-promo-card--size-standard valor-promo-card--ratio-portrait valor-promo-card--content-bottom-left valor-promo-card--text-${card} valor-buttons-on-media" style="--valor-promo-overlay: 0.2;${own}">
           <a class="valor-promo-card__link" href="#">
             <div class="valor-promo-card__media"></div>
-            <div class="valor-promo-card__content">
+            <div class="valor-promo-card__content valor-align-left">
               <h3 class="valor-promo-card__heading">Card</h3>
               ${cardButtons}
             </div>
@@ -512,10 +512,10 @@ function page({
     <section id="plain" class="color-scheme-x" style="padding: 20px;${own}">${BUTTONS}</section>
     <section id="banner" class="color-scheme-x valor-hero valor-hero--medium${below ? " valor-hero--text-below-mobile" : ""}" style="--valor-hero-overlay: 0.3;${own}">
       <div class="valor-hero__media" style="background: #222; height: 400px"></div>
-      <div class="valor-hero__content-wrapper valor-hero__content-wrapper--pos-middle-center valor-hero__content-wrapper--align-center">
+      <div class="valor-hero__content-wrapper valor-hero__content-wrapper--pos-middle-center valor-align-center">
         <div class="valor-hero__content${box ? " valor-hero__content--box" : " valor-buttons-on-media"}">
-          <h2 class="valor-hero__heading">Heading</h2>
-          <div class="valor-hero__buttons">${BUTTONS}</div>
+          <h2 class="valor-hero__heading valor-media-heading">Heading</h2>
+          <div class="valor-hero__buttons valor-section-buttons valor-actions-center">${BUTTONS}</div>
         </div>
       </div>
     </section>

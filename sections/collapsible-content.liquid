@@ -5,7 +5,6 @@
     assign image_loading = 'eager'
     assign image_fetchpriority = 'high'
   endif
-  assign heading_alignment = section.settings.heading_alignment
   assign image_layout = section.settings.desktop_layout
   assign has_image = false
   if section.settings.image != blank
@@ -14,15 +13,14 @@
 -%}
 
 <section
-  class="color-{{ section.settings.color_scheme }} valor-collapsible{% if has_image %} valor-collapsible--has-image valor-collapsible--{{ image_layout }}{% endif %} valor-collapsible--align-{{ heading_alignment }}"
+  class="color-{{ section.settings.color_scheme }} valor-collapsible{% if has_image %} valor-collapsible--has-image valor-collapsible--{{ image_layout }}{% endif %}"
   style="--valor-section-padding-top: {{ section.settings.padding_top }}px; --valor-section-padding-bottom: {{ section.settings.padding_bottom }}px;"
 >
   <div class="valor-collapsible__inner">
     {%- render 'section-intro',
-      prefix: 'valor-collapsible',
+      header_class: 'valor-collapsible__header',
       options: section.settings,
-      heading: section.settings.heading,
-      title_class: 'title'
+      heading: section.settings.heading
     -%}
 
     <div class="valor-collapsible__body">
@@ -128,16 +126,6 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 2rem;
   }
-  @media (min-width: 750px) {
-    .valor-collapsible--has-image .valor-collapsible__body {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: clamp(2rem, 4vw, 4rem);
-      align-items: start;
-    }
-    .valor-collapsible--image_second .valor-collapsible__media {
-      order: 2;
-    }
-  }
 
   /* Media */
   .valor-collapsible__media {
@@ -176,7 +164,6 @@
   .valor-collapsible-row:last-child {
     border-bottom: var(--row-rule);
   }
-
   .valor-collapsible-row__summary {
     list-style: none;
     cursor: pointer;
@@ -196,7 +183,6 @@
   .valor-collapsible-row__summary:hover {
     opacity: 0.75;
   }
-
   .valor-collapsible-row__icon {
     width: 1.375em;
     height: 1.375em;
@@ -210,13 +196,11 @@
     width: 100%;
     height: 100%;
   }
-
   .valor-collapsible-row__heading {
     min-width: 0;
     overflow-wrap: anywhere;
     line-height: 1.4;
   }
-
   .valor-collapsible-row__chevron {
     width: 1.125em;
     height: 1.125em;
@@ -233,7 +217,6 @@
   .valor-collapsible-row[open] .valor-collapsible-row__chevron {
     transform: rotate(180deg);
   }
-
   .valor-collapsible__rows--right .valor-collapsible-row__summary {
     justify-content: flex-end;
     text-align: end;
@@ -254,10 +237,49 @@
   .valor-collapsible__rows--center .valor-collapsible-row__icon {
     justify-self: end;
   }
+  .valor-collapsible-row__content,
+  .valor-collapsible-row__copy.rte {
+    font-size: var(--valor-collapsible-row-content-size-mobile, 1rem);
+    line-height: 1.65;
+  }
+  .valor-collapsible-row__content {
+    padding: 0 0 1.25rem;
+    color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
+  }
 
-  /* When the controls and a wide letter cannot share a line, place
-     the controls above the label, keeping one native summary. */
+  @media (min-width: 750px) {
+    .valor-collapsible--has-image .valor-collapsible__body {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(2rem, 4vw, 4rem);
+      align-items: start;
+    }
+    .valor-collapsible--image_second .valor-collapsible__media {
+      order: 2;
+    }
+    .valor-collapsible__rows {
+      font-size: var(--valor-collapsible-row-heading-size, 1rem);
+    }
+    .valor-collapsible-row__content,
+    .valor-collapsible-row__copy.rte {
+      font-size: var(--valor-collapsible-row-content-size, 1rem);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .valor-collapsible__rows {
+      --row-rule: var(--valor-collapsible-row-width, 1px) solid CanvasText;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .valor-collapsible-row__chevron {
+      transition: none;
+    }
+  }
+
   @container disclosure (width < 5.6em) {
+    /* When the controls and a wide letter cannot share a line, place the controls above the
+         label, keeping one native summary. */
     .valor-collapsible__rows .valor-collapsible-row__summary {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -280,43 +302,6 @@
       grid-area: 2/1/3/-1;
     }
   }
-
-  .valor-collapsible-row__content,
-  .valor-collapsible-row__copy.rte {
-    font-size: var(--valor-collapsible-row-content-size-mobile, 1rem);
-    line-height: 1.65;
-  }
-  @media (min-width: 750px) {
-    .valor-collapsible__rows {
-      font-size: var(--valor-collapsible-row-heading-size, 1rem);
-    }
-    .valor-collapsible-row__content,
-    .valor-collapsible-row__copy.rte {
-      font-size: var(--valor-collapsible-row-content-size, 1rem);
-    }
-  }
-  @media (forced-colors: active) {
-    .valor-collapsible__rows {
-      --valor-collapsible-row-color: CanvasText !important;
-    }
-  }
-
-  .valor-collapsible-row__content {
-    padding: 0 0 1.25rem;
-    color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
-  }
-  .valor-collapsible-row__content > .rte > *:first-child {
-    margin-top: 0;
-  }
-  .valor-collapsible-row__content > .rte > *:last-child {
-    margin-bottom: 0;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .valor-collapsible-row__chevron {
-      transition: none;
-    }
-  }
 {% endstylesheet %}
 
 {% schema %}
@@ -337,30 +322,30 @@
     },
     {
       "type": "header",
-      "content": "Image"
+      "content": "t:labels.image"
     },
     {
       "type": "image_picker",
       "id": "image",
-      "label": "Image",
+      "label": "t:labels.image",
       "info": "Adds a side image next to the rows on desktop."
     },
     {
       "type": "select",
       "id": "image_ratio",
-      "label": "Image ratio",
+      "label": "t:labels.image_ratio",
       "options": [
         {
           "value": "adapt",
-          "label": "Adapt to image"
+          "label": "t:labels.adapt_image"
         },
         {
           "value": "small",
-          "label": "Small (4:3)"
+          "label": "t:labels.small_4_3"
         },
         {
           "value": "large",
-          "label": "Large (4:5)"
+          "label": "t:labels.large_4_5"
         }
       ],
       "default": "adapt",
@@ -390,7 +375,7 @@
     {
       "type": "inline_richtext",
       "id": "heading",
-      "label": "Heading",
+      "label": "t:labels.heading",
       "default": "Collapsible content"
     },
     {
@@ -440,7 +425,7 @@
     {
       "type": "text",
       "id": "caption",
-      "label": "Caption"
+      "label": "t:labels.caption"
     },
     {
       "type": "range",
@@ -592,7 +577,7 @@
     {
       "type": "color",
       "id": "row_line_color",
-      "label": "t:labels.line_color",
+      "label": "t:labels.color",
       "info": "t:labels.line_color_info",
       "visible_if": "{{ section.settings.row_line_width > 0 }}"
     },
@@ -608,12 +593,12 @@
     },
     {
       "type": "header",
-      "content": "Spacing"
+      "content": "t:labels.spacing"
     },
     {
       "type": "range",
       "id": "padding_top",
-      "label": "Top padding",
+      "label": "t:labels.padding_top",
       "min": 0,
       "max": 120,
       "step": 4,
@@ -623,7 +608,7 @@
     {
       "type": "range",
       "id": "padding_bottom",
-      "label": "Bottom padding",
+      "label": "t:labels.padding_bottom",
       "min": 0,
       "max": 120,
       "step": 4,
@@ -638,136 +623,136 @@
       "settings": [
         {
           "type": "header",
-          "content": "Image"
+          "content": "t:labels.image"
         },
         {
           "type": "select",
           "id": "icon",
-          "label": "Icon",
+          "label": "t:labels.icon",
           "options": [
             {
               "value": "none",
-              "label": "None"
+              "label": "t:labels.none"
             },
             {
               "value": "truck",
-              "label": "Truck"
+              "label": "t:options.icon.truck"
             },
             {
               "value": "package",
-              "label": "Package"
+              "label": "t:options.icon.package"
             },
             {
               "value": "globe",
-              "label": "Globe"
+              "label": "t:options.icon.globe"
             },
             {
               "value": "airplane",
-              "label": "Airplane"
+              "label": "t:options.icon.airplane"
             },
             {
               "value": "home",
-              "label": "Home"
+              "label": "t:options.icon.home"
             },
             {
               "value": "lock",
-              "label": "Lock"
+              "label": "t:options.icon.lock"
             },
             {
               "value": "shield-check",
-              "label": "Shield (check)"
+              "label": "t:options.icon.shield_check"
             },
             {
               "value": "check-circle",
-              "label": "Check circle"
+              "label": "t:options.icon.check_circle"
             },
             {
               "value": "award",
-              "label": "Award"
+              "label": "t:options.icon.award"
             },
             {
               "value": "star",
-              "label": "Star"
+              "label": "t:options.icon.star"
             },
             {
               "value": "sparkles",
-              "label": "Sparkles"
+              "label": "t:options.icon.sparkles"
             },
             {
               "value": "credit-card",
-              "label": "Credit card"
+              "label": "t:options.icon.credit_card"
             },
             {
               "value": "cash",
-              "label": "Cash"
+              "label": "t:options.icon.cash"
             },
             {
               "value": "tag",
-              "label": "Tag"
+              "label": "t:options.icon.tag"
             },
             {
               "value": "receipt",
-              "label": "Receipt"
+              "label": "t:options.icon.receipt"
             },
             {
               "value": "heart",
-              "label": "Heart"
+              "label": "t:options.icon.heart"
             },
             {
               "value": "chat",
-              "label": "Chat"
+              "label": "t:options.icon.chat"
             },
             {
               "value": "phone",
-              "label": "Phone"
+              "label": "t:options.icon.phone"
             },
             {
               "value": "question-circle",
-              "label": "Question"
+              "label": "t:options.icon.question"
             },
             {
               "value": "information-circle",
-              "label": "Information"
+              "label": "t:options.icon.information"
             },
             {
               "value": "leaf",
-              "label": "Leaf"
+              "label": "t:options.icon.leaf"
             },
             {
               "value": "recycle",
-              "label": "Recycle"
+              "label": "t:options.icon.recycle"
             },
             {
               "value": "fire",
-              "label": "Fire"
+              "label": "t:options.icon.fire"
             },
             {
               "value": "medal",
-              "label": "Medal"
+              "label": "t:options.icon.medal"
             },
             {
               "value": "ruler",
-              "label": "Ruler"
+              "label": "t:options.icon.ruler"
             },
             {
               "value": "scale",
-              "label": "Scale"
+              "label": "t:options.icon.scale"
             },
             {
               "value": "gift",
-              "label": "Gift"
+              "label": "t:options.icon.gift"
             },
             {
               "value": "clock",
-              "label": "Clock"
+              "label": "t:options.icon.clock"
             },
             {
               "value": "lightning",
-              "label": "Lightning"
+              "label": "t:options.icon.lightning"
             },
             {
               "value": "target",
-              "label": "Target"
+              "label": "t:options.icon.target"
             }
           ],
           "default": "none"
@@ -779,7 +764,7 @@
         {
           "type": "text",
           "id": "heading",
-          "label": "Heading",
+          "label": "t:labels.heading",
           "default": "Collapsible row"
         },
         {
@@ -789,7 +774,7 @@
         {
           "type": "richtext",
           "id": "row_content",
-          "label": "Row content"
+          "label": "t:labels.row_content"
         },
         {
           "type": "page",

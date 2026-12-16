@@ -62,7 +62,7 @@
 
 {% schema %}
 {
-  "name": "Featured collection",
+  "name": "t:labels.featured_collection",
   "tag": "section",
   "class": "valor-section-featured-collection",
   "settings": [
@@ -102,7 +102,7 @@
     {
       "type": "inline_richtext",
       "id": "title",
-      "label": "Heading",
+      "label": "t:labels.heading",
       "default": "Featured products"
     },
     {
@@ -130,19 +130,19 @@
     {
       "type": "select",
       "id": "heading_alignment",
-      "label": "Heading alignment",
+      "label": "t:labels.heading_alignment",
       "options": [
         {
           "value": "left",
-          "label": "Left"
+          "label": "t:options.alignment.left"
         },
         {
           "value": "center",
-          "label": "Center"
+          "label": "t:options.alignment.center"
         },
         {
           "value": "right",
-          "label": "Right"
+          "label": "t:options.alignment.right"
         }
       ],
       "default": "left"
@@ -154,7 +154,7 @@
     {
       "type": "collection",
       "id": "collection",
-      "label": "Collection"
+      "label": "t:general.collection"
     },
     {
       "type": "range",
@@ -211,15 +211,15 @@
       "options": [
         {
           "value": "primary",
-          "label": "Solid"
+          "label": "t:labels.solid"
         },
         {
           "value": "secondary",
-          "label": "Outline"
+          "label": "t:labels.outline"
         },
         {
           "value": "link",
-          "label": "Text link"
+          "label": "t:labels.text_link"
         }
       ],
       "default": "secondary",
@@ -259,28 +259,28 @@
     },
     {
       "type": "header",
-      "content": "Product cards"
+      "content": "t:labels.product_cards"
     },
     {
       "type": "select",
       "id": "image_ratio",
-      "label": "Image ratio",
+      "label": "t:labels.image_ratio",
       "options": [
         {
           "value": "adapt",
-          "label": "Adapt to image"
+          "label": "t:labels.adapt_image"
         },
         {
           "value": "portrait",
-          "label": "Portrait"
+          "label": "t:labels.portrait"
         },
         {
           "value": "square",
-          "label": "Square"
+          "label": "t:labels.square"
         },
         {
           "value": "landscape",
-          "label": "Landscape"
+          "label": "t:labels.landscape"
         }
       ],
       "default": "portrait"
@@ -304,13 +304,13 @@
     {
       "type": "checkbox",
       "id": "full_width",
-      "label": "Full width",
+      "label": "t:options.page_width.full",
       "default": false
     },
     {
       "type": "range",
       "id": "columns_desktop",
-      "label": "Columns on desktop",
+      "label": "t:labels.columns_desktop",
       "min": 2,
       "max": 5,
       "step": 1,
@@ -319,15 +319,15 @@
     {
       "type": "select",
       "id": "columns_mobile",
-      "label": "Columns on mobile",
+      "label": "t:labels.columns_on_mobile",
       "options": [
         {
           "value": "1",
-          "label": "1 column"
+          "label": "t:labels.one_column"
         },
         {
           "value": "2",
-          "label": "2 columns"
+          "label": "t:labels.two_columns"
         }
       ],
       "default": "2"
@@ -335,14 +335,14 @@
     {
       "type": "checkbox",
       "id": "swipe_on_mobile",
-      "label": "Enable swipe on mobile",
+      "label": "t:labels.enable_swipe_on_mobile",
       "default": false
     },
     {
       "type": "range",
       "id": "mobile_card_width",
-      "label": "Mobile swipe card width",
-      "info": "Controls the card width when swipe on mobile is enabled.",
+      "label": "t:labels.mobile_swipe_card_width",
+      "info": "t:labels.swipe_width_info",
       "min": 50,
       "max": 90,
       "step": 5,
@@ -353,7 +353,7 @@
     {
       "type": "range",
       "id": "column_gap",
-      "label": "Gap between cards",
+      "label": "t:labels.gap_between_cards",
       "info": "Spacing between products in the grid. Set to 0 for an edge-to-edge look.",
       "min": 0,
       "max": 32,
@@ -364,7 +364,7 @@
     {
       "type": "range",
       "id": "column_gap_mobile",
-      "label": "Gap between cards on mobile",
+      "label": "t:labels.gap_between_cards_on_mobile",
       "info": "Spacing between products on mobile. Also applies to swipe-on-mobile layout.",
       "min": 0,
       "max": 24,
@@ -374,12 +374,12 @@
     },
     {
       "type": "header",
-      "content": "Spacing"
+      "content": "t:labels.spacing"
     },
     {
       "type": "range",
       "id": "padding_top",
-      "label": "Top padding",
+      "label": "t:labels.padding_top",
       "min": 0,
       "max": 120,
       "step": 4,
@@ -389,7 +389,7 @@
     {
       "type": "range",
       "id": "padding_bottom",
-      "label": "Bottom padding",
+      "label": "t:labels.padding_bottom",
       "min": 0,
       "max": 120,
       "step": 4,
@@ -399,7 +399,7 @@
   ],
   "presets": [
     {
-      "name": "Featured collection"
+      "name": "t:labels.featured_collection"
     }
   ]
 }

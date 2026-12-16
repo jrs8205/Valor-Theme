@@ -266,7 +266,7 @@ test("the colour scheme paints the row from edge to edge, and the text takes the
 test("menu and text have independent sizes", async (t) => {
   const size = async (style) => {
     const page = await open(browser, t, {
-      body: barMarkup({ items: [menuItem("m", LINKS), textItem("x", "Text", {style})] }),
+      body: barMarkup({ items: [menuItem("m", LINKS), textItem("x", "Text", { style })] }),
     });
     return page.evaluate(() => [
       getComputedStyle(document.querySelector("#m a")).fontSize,
@@ -467,7 +467,7 @@ const countryItem = (
       <details class="valor-localization__disclosure">
         <summary class="valor-localization__select" aria-describedby="FooterBarCountry-${id}Label">
           <span class="valor-localization__value">
-            ${label ? `<span class="valor-localization__label">${label}</span>` : ""}
+            ${label ? `<span>${label}</span>` : ""}
             ${flag ? `<img class="valor-localization__flag" src="${FLAG}" alt="" width="20" height="15" loading="lazy">` : ""}
             <span class="name">${name}${currency ? ` (${money})` : ""}</span>
           </span>
@@ -544,7 +544,7 @@ test("label, flag and no arrow: the button reads label, flag, country, at the ba
     const link = document.querySelector("#menu a");
     return {
       order:
-        left(".valor-localization__label") < left(".valor-localization__flag") &&
+        left(".valor-localization__value > span:first-child") < left(".valor-localization__flag") &&
         left(".valor-localization__flag") < left(".name"),
       text: button.textContent.replace(/\s+/g, " ").trim(),
       flag: [Math.round(flag.width * 100) / 100, Math.round(flag.height * 100) / 100],
@@ -947,7 +947,7 @@ const meetingLines = (page) =>
     const inner = (id) => {
       const el = document.querySelector(`#${id} .valor-footer-bar__inner`);
       if (!el) return null;
-      const line = node => [getComputedStyle(node).height, getComputedStyle(node, "::before").backgroundColor];
+      const line = (node) => [getComputedStyle(node).height, getComputedStyle(node, "::before").backgroundColor];
       return { above: line(el.previousElementSibling), below: line(el.nextElementSibling) };
     };
     return {
@@ -974,11 +974,7 @@ test("a bar with a line below, directly above the footer: one line, the bar's; n
     await open(browser, t, { body: barMarkup({ items: item(), lineBelow: false }) + footerMarkup() }),
   );
   assert.equal(without.footerLine, true, "without the bar's line the footer keeps its own");
-  assert.equal(
-    withLine.footerTop,
-    without.footerTop + 1,
-    "the bar gains exactly the pixel the footer gives up",
-  );
+  assert.equal(withLine.footerTop, without.footerTop + 1, "the bar gains exactly the pixel the footer gives up");
 });
 
 test("the footer first and a bar below it: each keeps its own line, they do not meet", async (t) => {
@@ -1183,7 +1179,9 @@ const barsFor = (visibility, count, options = {}) =>
   ).join("");
 const gapAboveFooter = (page) =>
   page.evaluate(
-    () => document.getElementById("footer").getBoundingClientRect().top - document.getElementById("bar").getBoundingClientRect().bottom,
+    () =>
+      document.getElementById("footer").getBoundingClientRect().top -
+      document.getElementById("bar").getBoundingClientRect().bottom,
   );
 
 for (const count of [1, 3]) {
@@ -1208,7 +1206,11 @@ test("a bar with a line below, a phone-only bar, then a bar with a line above: o
   assert.equal(desktop.second.above[0], "0px", "the lower bar's line above is not drawn");
   assert.notEqual(desktop.bar.below[1], CLEAR_LINE);
   const phone = await meetingLines(await open(browser, t, { width: 390, body }));
-  assert.notEqual(phone.second.above[1], CLEAR_LINE, "on a phone the bar between is drawn, and the lower bar keeps its line");
+  assert.notEqual(
+    phone.second.above[1],
+    CLEAR_LINE,
+    "on a phone the bar between is drawn, and the lower bar keeps its line",
+  );
 });
 
 test("a bar that is not drawn hands no line of its own to the footer, whatever stands above it", async (t) => {

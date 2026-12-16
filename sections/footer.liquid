@@ -1,8 +1,11 @@
 {% comment %}theme-check-disable UndefinedObject{% endcomment %}
 
 {%- liquid
+  capture social_icons
+    render 'social-icons', class: 'valor-footer__social'
+  endcapture
   assign has_social_icons = false
-  if settings.social_instagram_url != blank or settings.social_facebook_url != blank or settings.social_x_url != blank or settings.social_tiktok_url != blank or settings.social_pinterest_url != blank or settings.social_youtube_url != blank or settings.social_linkedin_url != blank or settings.social_threads_url != blank or settings.social_snapchat_url != blank or settings.social_whatsapp_url != blank
+  if social_icons contains 'valor-social-icons__item'
     assign has_social_icons = true
   endif
 
@@ -120,31 +123,35 @@
               text, shown on desktops, and inside a button that opens and
               closes the column, shown on phones (the stylesheet shows one).
             {%- endcomment -%}
-            {%- capture folding_heading -%}
-              {%- if column_folds -%}
+            {%- capture column_heading -%}
+              {%- if column_folds or block.type == 'link_list' -%}
                 <h3 class="valor-footer__heading">
                   {%- if block.settings.heading != blank -%}
                     <span class="valor-footer__heading-text">{{ block.settings.heading }}</span>
                   {%- endif -%}
-                  <button
-                    type="button"
-                    class="valor-footer__heading-button"
-                    aria-expanded="false"
-                    aria-controls="{{ column_id }}"
-                    {% if block.settings.heading == blank and block.type == 'link_list' %}
-                      aria-label="{{ block.settings.menu.title | escape }}"
-                    {% endif %}
-                  >
-                    {%- comment -%}
-                      The heading is rich text and may hold a link, which
-                      cannot stand inside a button: the button has the text.
-                    {%- endcomment -%}
-                    {%- if block.settings.heading != blank -%}
-                      <span>{{ block.settings.heading | strip_html }}</span>
-                    {%- endif -%}
-                    <span class="valor-footer__heading-toggle" aria-hidden="true"></span>
-                  </button>
+                  {%- if column_folds -%}
+                    <button
+                      type="button"
+                      class="valor-footer__heading-button"
+                      aria-expanded="false"
+                      aria-controls="{{ column_id }}"
+                      {% if block.settings.heading == blank and block.type == 'link_list' %}
+                        aria-label="{{ block.settings.menu.title | escape }}"
+                      {% endif %}
+                    >
+                      {%- comment -%}
+                        The heading is rich text and may hold a link, which
+                        cannot stand inside a button: the button has the text.
+                      {%- endcomment -%}
+                      {%- if block.settings.heading != blank -%}
+                        <span>{{ block.settings.heading | strip_html }}</span>
+                      {%- endif -%}
+                      <span class="valor-footer__heading-toggle" aria-hidden="true"></span>
+                    </button>
+                  {%- endif -%}
                 </h3>
+              {%- elsif block.settings.heading != blank -%}
+                <h3 class="valor-footer__block-heading">{{- block.settings.heading -}}</h3>
               {%- endif -%}
             {%- endcapture -%}
 
@@ -155,15 +162,7 @@
               {%- case block.type -%}
                 {%- when 'link_list' -%}
                   {%- if block.settings.menu != blank -%}
-                    {%- if column_folds -%}
-                      {{ folding_heading }}
-                    {%- else -%}
-                      <h3 class="valor-footer__heading">
-                        {%- if block.settings.heading != blank -%}
-                          <span class="valor-footer__heading-text">{{ block.settings.heading }}</span>
-                        {%- endif -%}
-                      </h3>
-                    {%- endif -%}
+                    {{ column_heading }}
                     <ul
                       class="valor-footer__menu{% if column_folds %} valor-footer__panel{% endif %}"
                       id="{{ column_id }}"
@@ -182,42 +181,20 @@
                     </ul>
                   {%- endif -%}
 
-                {%- when 'text' -%}
-                  {%- if column_folds -%}
-                    {{ folding_heading }}
-                    <div class="valor-footer__panel" id="{{ column_id }}">
-                      <div class="valor-footer__text rte">
-                        {{ block.settings.subtext }}
-                      </div>
-                    </div>
-                  {%- else -%}
-                    {%- if block.settings.heading != blank -%}
-                      <h3 class="valor-footer__block-heading">{{- block.settings.heading -}}</h3>
-                    {%- endif -%}
-                    <div class="valor-footer__text rte">
-                      {{ block.settings.subtext }}
-                    </div>
-                  {%- endif -%}
-
-                {%- when 'social' -%}
-                  {%- if has_social_icons -%}
-                    {%- if column_folds -%}
-                      {{ folding_heading }}
-                      <div class="valor-footer__panel" id="{{ column_id }}">
-                        {%- render 'social-icons', class: 'valor-footer__social valor-footer__social--column' -%}
-                      </div>
+                {%- when 'text', 'social' -%}
+                  {%- if block.type == 'text' or has_social_icons -%}
+                    {{ column_heading }}
+                    {%- if column_folds -%}<div class="valor-footer__panel" id="{{ column_id }}">{%- endif -%}
+                    {%- if block.type == 'text' -%}
+                      <div class="valor-footer__text rte">{{ block.settings.subtext }}</div>
                     {%- else -%}
-                      {%- if block.settings.heading != blank -%}
-                        <h3 class="valor-footer__block-heading">{{- block.settings.heading -}}</h3>
-                      {%- endif -%}
                       {%- render 'social-icons', class: 'valor-footer__social valor-footer__social--column' -%}
                     {%- endif -%}
+                    {%- if column_folds -%}</div>{%- endif -%}
                   {%- endif -%}
 
                 {%- when 'brand_information' -%}
-                  {%- if block.settings.heading != blank -%}
-                    <h3 class="valor-footer__block-heading">{{- block.settings.heading -}}</h3>
-                  {%- endif -%}
+                  {{ column_heading }}
                   <div class="valor-footer__brand"
                     style="{% render 'text-size', name: 'footer-brand-headline', desktop: block.settings.brand_headline_px, mobile: block.settings.brand_headline_px_mobile %}
                            {% render 'text-size', name: 'footer-brand-description', desktop: block.settings.brand_description_px, mobile: block.settings.brand_description_px_mobile %}"
@@ -248,14 +225,12 @@
                       <div class="valor-footer__brand-description rte">{{ settings.brand_description }}</div>
                     {%- endif -%}
                     {%- if block.settings.show_social and has_social_icons -%}
-                      {%- render 'social-icons', class: 'valor-footer__social' -%}
+                      {{- social_icons -}}
                     {%- endif -%}
                   </div>
 
                 {%- when 'image' -%}
-                  {%- if block.settings.heading != blank -%}
-                    <h3 class="valor-footer__block-heading">{{- block.settings.heading -}}</h3>
-                  {%- endif -%}
+                  {{ column_heading }}
                   <div class="valor-footer__image valor-footer__image--{{ block.settings.alignment | default: 'left' }}">
                     {%- if block.settings.image != blank -%}
                       {%- assign image_2x = block.settings.image_width | times: 2 | at_most: 5760 -%}
@@ -357,7 +332,7 @@
               {%- if section.settings.social_heading != blank -%}
                 <h3 class="valor-footer__block-heading">{{ section.settings.social_heading | escape }}</h3>
               {%- endif -%}
-              {%- render 'social-icons', class: 'valor-footer__social' -%}
+              {{- social_icons -}}
             </div>
           {%- endif -%}
         </div>
@@ -446,23 +421,29 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
   }
+  .valor-footer :is(p, h3) {
+    overflow-wrap: anywhere;
+  }
   .valor-footer__top-line {
     --valor-line-height: var(--valor-merged-top, var(--valor-footer-top-width, 1px));
     --valor-line-color: var(--valor-footer-top-color, var(--valor-border-default));
     --valor-line-length: var(--valor-footer-top-length, 100%);
+    margin-bottom: var(--valor-footer-padding-top, 36px);
   }
   .valor-footer__bottom-line {
     --valor-line-height: var(--valor-footer-bottom-width, 1px);
     --valor-line-color: var(--valor-footer-bottom-color, var(--valor-border-default));
     --valor-line-length: var(--valor-footer-bottom-length, var(--content-width));
+    margin-bottom: 1.25rem;
   }
-  .valor-footer__top-line {
-    margin-bottom: var(--valor-footer-padding-top, 36px);
-  }
-  /* A footer with just the lower area and no top padding has one seam.
-     The top line (or the preceding bar) already covers it. */
+
+  /* A footer with just the lower area and no top padding has one seam. The top line (or the
+       preceding bar) already covers it. */
   .valor-footer--joined .valor-footer__bottom-line {
-    --valor-line-height: var(--valor-merged-top, var(--valor-footer-joined-height, var(--valor-footer-bottom-width, 1px)));
+    --valor-line-height: var(
+      --valor-merged-top,
+      var(--valor-footer-joined-height, var(--valor-footer-bottom-width, 1px))
+    );
   }
 
   /* TOP: blocks + newsletter (newsletter centered below blocks) */
@@ -475,12 +456,6 @@
     flex-direction: column;
     gap: 2.5rem;
   }
-  @media (min-width: 750px) {
-    .valor-footer__top {
-      gap: 3rem;
-      padding-bottom: 3rem;
-    }
-  }
 
   /* Blocks grid */
   .valor-footer__blocks {
@@ -488,36 +463,27 @@
     grid-template-columns: 1fr;
     gap: 2.5rem;
   }
-  @media (min-width: 550px) {
-    .valor-footer__blocks {
-      grid-template-columns: repeat(2, 1fr);
-      gap: 2.5rem 3rem;
-    }
+  .valor-footer__block {
+    min-width: 0;
+    text-align: var(--valor-footer-content-alignment, start);
   }
-  @media (min-width: 990px) {
-    .valor-footer__blocks--cols-3 {
-      grid-template-columns: repeat(3, 1fr);
-    }
-    .valor-footer__blocks--cols-4 {
-      grid-template-columns: repeat(4, 1fr);
-    }
-  }
-
   .valor-footer__block-heading {
     margin: 0 0 1rem;
+  }
+  :is(.valor-footer__heading, .valor-footer__block-heading) {
     font-family: var(--font-heading--family);
     font-style: var(--font-heading--style);
     font-weight: var(--font-heading--weight);
     letter-spacing: 0.02em;
+    font-size: var(--valor-footer-heading-size-mobile, 0.9375rem);
   }
 
   /* The heading of a menu column, and of any column that folds on phones. */
   .valor-footer__heading {
     margin: 0;
-    font-family: var(--font-heading--family);
-    font-style: var(--font-heading--style);
-    font-weight: var(--font-heading--weight);
-    letter-spacing: 0.02em;
+  }
+  .valor-footer__blocks :is(.valor-footer__heading, .valor-footer__block-heading, .valor-footer__brand-heading) {
+    text-align: var(--valor-footer-heading-alignment, start);
   }
 
   /* Plus / minus icon (drawn with CSS) */
@@ -553,18 +519,450 @@
     opacity: 0;
   }
 
-  /* A heading that folds its column holds its text twice: as plain text for
-     desktops, and inside a button for phones. Only one of them is shown. */
+  /* A heading that folds its column holds its text twice: as plain text for desktops, and
+       inside a button for phones. Only one of them is shown. */
   .valor-footer__heading-button {
     display: none;
   }
+  .valor-footer__heading-button > span:first-child:not(.valor-footer__heading-toggle) {
+    flex: 1;
+    min-width: 0;
+  }
 
-  /* Mobile (< 750px): a folding column's heading is a button, and its panel
-     collapses with max-height. Folded, the panel is hidden as well, so its
-     links cannot be reached with the keyboard or read out. */
+  /* A heading that does not fold (every heading on a desktop) is plain, with the gap below
+       it that the other column headings have. */
+  .valor-footer__block:not(.valor-footer__block--foldable) .valor-footer__heading {
+    margin: 0 0 1rem;
+  }
+
+  /* Menu */
+  .valor-footer__menu {
+    list-style: none;
+    /* A 15 px link occupies a 24 px line. */
+    line-height: 1.6;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    font-size: var(--valor-footer-menu-link-size-mobile, 0.9375rem);
+  }
+  .valor-footer__menu-link {
+    color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
+    text-decoration: none;
+    transition: color 0.12s ease;
+  }
+  .valor-footer__menu-link:hover,
+  .valor-footer__menu-link--active {
+    color: var(--color-foreground);
+  }
+
+  /* Text block */
+  .valor-footer__text,
+  .valor-footer__brand-description {
+    color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
+    line-height: 1.5;
+  }
+  .valor-footer__text,
+  .valor-footer__text.rte :is(h1, h2, h3, h4, h5, h6) {
+    font-size: var(--valor-footer-text-size-mobile, 0.9375rem);
+  }
+  .valor-footer__text p {
+    margin: 0 0 0.5rem;
+  }
+  .valor-footer__text a {
+    color: var(--color-foreground);
+    text-decoration: underline;
+  }
+
+  /* Brand block */
+  .valor-footer__brand {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+  }
+  .valor-footer__brand-image {
+    width: 100%;
+    align-self: var(--valor-footer-content-alignment, start);
+  }
+  .valor-footer__brand-image img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .valor-footer__brand-heading {
+    margin: 0;
+    font-family: var(--font-heading--family);
+    font-style: var(--font-heading--style);
+    font-weight: var(--font-heading--weight);
+    font-size: var(--valor-footer-brand-headline-size-mobile, 1rem);
+  }
+  .valor-footer__brand-description,
+  .valor-footer__brand-description.rte :is(h1, h2, h3, h4, h5, h6) {
+    font-size: var(--valor-footer-brand-description-size-mobile, 0.9375rem);
+  }
+  .valor-footer__brand-description p {
+    margin: 0 0 0.5rem;
+  }
+  .valor-footer__brand .valor-social-icons {
+    justify-content: var(--valor-footer-content-alignment, start);
+  }
+
+  /* Image block */
+  .valor-footer__image--left {
+    text-align: start;
+  }
+  .valor-footer__image--center {
+    text-align: center;
+  }
+  .valor-footer__image--right {
+    text-align: end;
+  }
+  .valor-footer__image-wrapper {
+    display: inline-block;
+  }
+  .valor-footer__image img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* Newsletter side column — centered below blocks */
+  .valor-footer__newsletter-side {
+    display: flex;
+    flex-direction: column;
+    align-items: var(--valor-footer-newsletter-alignment, center);
+    text-align: var(--valor-footer-newsletter-alignment, center);
+    gap: 1.25rem;
+    width: 100%;
+    align-self: center;
+    max-width: 32rem;
+  }
+  .valor-footer__newsletter-side--wide {
+    max-width: none;
+  }
+  .valor-footer__newsletter-side > .valor-footer__block-heading {
+    width: 100%;
+    text-align: var(--valor-footer-newsletter-heading-alignment, center);
+    font-size: var(--valor-footer-newsletter-heading-size-mobile, 0.9375rem);
+  }
+  .valor-footer__newsletter-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: 100%;
+    font-size: var(--valor-footer-newsletter-field-size-mobile, 0.9375rem);
+  }
+  .valor-footer__newsletter-form,
+  .valor-footer__follow-on-shop {
+    max-width: min(100%, 32rem);
+  }
+  .valor-footer__newsletter-field {
+    display: flex;
+    justify-content: var(--valor-footer-newsletter-alignment, center);
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    width: 100%;
+  }
+  .valor-footer__newsletter-input {
+    flex: 1 1 8em;
+    max-width: 100%;
+    padding: 0.625rem 0.75rem;
+    background: transparent;
+    color: var(--color-foreground);
+    border: 1px solid var(--valor-border-strong);
+    border-radius: var(--style-border-radius-inputs, 4px);
+    font: inherit;
+    min-width: 0;
+  }
+  .valor-footer__newsletter-input:focus {
+    outline: none;
+    border-color: var(--color-foreground);
+  }
+
+  /* The button is the theme's shared button (valor-button, critical.css); only its size
+       inside the field is its own. */
+  .valor-footer__newsletter-field .valor-footer__newsletter-button {
+    flex: 0 1 auto;
+    max-width: 100%;
+    min-height: 2.75rem;
+    white-space: normal;
+    padding: max(0px, (1em - 0.9375rem) * 0.4) 1rem;
+    font-size: var(--valor-footer-newsletter-button-size-mobile, 0.9375rem);
+  }
+  .valor-footer__newsletter-message {
+    display: block;
+    margin: 0;
+    font-size: max(0.5rem, calc(13em / 15));
+  }
+  .valor-footer__newsletter-message--error {
+    color: var(--valor-color-error);
+  }
+  .valor-footer__newsletter-message--success {
+    color: var(--valor-color-success);
+  }
+
+  /* Follow on Shop button (Shop Pay rendered) */
+  .valor-footer__follow-on-shop > * {
+    width: 100%;
+  }
+
+  /* Social icons. The Small / Medium / Large size setting is applied as one footer-level
+       multiplier, so both newsletter social icons and brand-block social icons update
+       consistently without duplicating the mobile/desktop sizing rules. */
+  .valor-footer__social-group {
+    display: flex;
+    flex-direction: column;
+    align-items: var(--valor-footer-social-alignment, center);
+    align-self: var(--valor-footer-social-alignment, center);
+    max-width: 100%;
+    gap: 0.4rem;
+  }
+  .valor-footer__social-group:has(.valor-footer__block-heading) {
+    width: 100%;
+  }
+  .valor-footer__social-group .valor-footer__block-heading {
+    margin: 0;
+    width: 100%;
+    text-align: var(--valor-footer-social-heading-alignment, center);
+    font-size: var(--valor-footer-social-heading-size-mobile, 0.9375rem);
+  }
+  .valor-footer__social-group .valor-social-icons {
+    justify-content: var(--valor-footer-social-alignment, center);
+  }
+  .valor-social-icons {
+    --valor-social-size: var(--valor-footer-social-size, 1);
+
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem;
+  }
+  .valor-social-icons.valor-footer__social--column {
+    justify-content: var(--valor-footer-content-alignment, start);
+  }
+  .valor-social-icons__link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: calc(2.25rem * var(--valor-social-size));
+    height: calc(2.25rem * var(--valor-social-size));
+    color: var(--color-foreground);
+    border-radius: 50%;
+    transition: background-color 0.12s ease;
+  }
+  .valor-social-icons__link:hover {
+    background-color: color-mix(in srgb, var(--color-foreground) 8%, transparent);
+  }
+  .valor-social-icons__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .valor-social-icons__icon svg {
+    width: calc(1.125rem * var(--valor-social-size));
+    height: calc(1.125rem * var(--valor-social-size));
+  }
+
+  /* BOTTOM: localization, payment, copyright */
+  .valor-footer__bottom {
+    width: 100%;
+    max-width: var(--page-width, 75rem);
+    margin: 0 auto;
+    padding: 0 clamp(1rem, 4vw, 3rem) 1.25rem;
+    text-align: var(--valor-footer-bottom-alignment, center);
+  }
+
+  /* Bottom row stacks localization above payment icons in a single centered column, on every
+       screen size. They share a row on desktop, but at narrower viewports the row crowded as
+       soon as more than a couple of selectors or many payment methods were enabled. */
+  .valor-footer__bottom-row {
+    display: flex;
+    flex-direction: column;
+    align-items: var(--valor-footer-bottom-alignment, center);
+    gap: 1rem;
+  }
+  .valor-footer__localization {
+    max-width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    justify-content: var(--valor-footer-bottom-alignment, center);
+    /* Use a 16px line box for the default 14px selector.
+      Below that, shrink it in proportion so the summary can set the height. */
+    --valor-footer-row-size: min(1rem, var(--valor-selector-size-mobile, 0.875rem) * 16 / 14);
+    font-size: var(--valor-footer-row-size, 1rem);
+  }
+
+  /* Payment icons */
+  .valor-footer__payment {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    align-items: center;
+    justify-content: var(--valor-footer-bottom-alignment, center);
+  }
+  .valor-footer__payment-item {
+    display: flex;
+  }
+  .valor-footer__payment-item svg {
+    height: 1.5rem;
+    width: auto;
+  }
+
+  /* Copyright row. All children share the same line-height so the center-axis alignment
+       lines up baselines, not just box centers. */
+  .valor-footer__copyright {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: var(--valor-footer-bottom-alignment, center);
+    gap: 0.75rem;
+    margin-top: 1rem;
+    line-height: 1.5;
+    color: color-mix(in srgb, var(--color-foreground) 80%, transparent);
+    text-align: inherit;
+  }
+  .valor-footer__copyright-text {
+    font-size: var(--valor-footer-copyright-size-mobile, 0.8125rem);
+  }
+  .valor-footer__copyright a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .valor-footer__copyright a:hover {
+    color: var(--color-foreground);
+    text-decoration: underline;
+  }
+  .valor-footer__legal-guarantee {
+    color: inherit;
+    font-size: var(--valor-footer-legal-link-size-mobile, 0.8125rem);
+  }
+  .valor-footer__legal-guarantee:hover {
+    color: var(--color-foreground);
+  }
+  .valor-footer__policies {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    justify-content: var(--valor-footer-bottom-alignment, center);
+    line-height: inherit;
+    font-size: var(--valor-footer-policy-size-mobile, 0.8125rem);
+  }
+
+  @media (min-width: 550px) {
+    .valor-footer__blocks {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 2.5rem 3rem;
+    }
+  }
+
+  @media (min-width: 750px) {
+    .valor-footer__top {
+      gap: 3rem;
+      padding-bottom: 3rem;
+    }
+    .valor-footer__heading {
+      margin: 0 0 1rem;
+    }
+
+    /* Uppercase applies only to desktop columns. The signup and social headings below the
+         columns keep the theme's style. */
+    .valor-footer--headings-uppercase .valor-footer__blocks :is(.valor-footer__heading, .valor-footer__block-heading) {
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .valor-footer__social-group {
+      gap: 0.5rem;
+    }
+    .valor-social-icons {
+      gap: 0.5rem;
+    }
+    .valor-social-icons__link {
+      width: calc(2.5rem * var(--valor-social-size));
+      height: calc(2.5rem * var(--valor-social-size));
+    }
+    .valor-social-icons__icon svg {
+      width: calc(1.25rem * var(--valor-social-size));
+      height: calc(1.25rem * var(--valor-social-size));
+    }
+    .valor-footer__bottom {
+      padding-bottom: 0;
+    }
+    .valor-footer__bottom-line {
+      margin-bottom: 1.5rem;
+    }
+    .valor-footer__bottom-row {
+      gap: 1.25rem;
+    }
+    .valor-footer__localization {
+      --valor-footer-row-size: min(1rem, var(--valor-selector-size, 0.875rem) * 16 / 14);
+    }
+    :is(.valor-footer__heading, .valor-footer__block-heading) {
+      font-size: var(--valor-footer-heading-size, 0.9375rem);
+    }
+    .valor-footer__menu {
+      font-size: var(--valor-footer-menu-link-size, 0.9375rem);
+    }
+    .valor-footer__text,
+    .valor-footer__text.rte :is(h1, h2, h3, h4, h5, h6) {
+      font-size: var(--valor-footer-text-size, 0.9375rem);
+    }
+    .valor-footer__newsletter-side > .valor-footer__block-heading {
+      font-size: var(--valor-footer-newsletter-heading-size, 0.9375rem);
+    }
+    .valor-footer__newsletter-form {
+      font-size: var(--valor-footer-newsletter-field-size, 0.9375rem);
+    }
+    .valor-footer__newsletter-field .valor-footer__newsletter-button {
+      font-size: var(--valor-footer-newsletter-button-size, 0.9375rem);
+    }
+    .valor-footer__social-group .valor-footer__block-heading {
+      font-size: var(--valor-footer-social-heading-size, 0.9375rem);
+    }
+    .valor-footer__copyright-text {
+      font-size: var(--valor-footer-copyright-size, 0.8125rem);
+    }
+    .valor-footer__policies {
+      font-size: var(--valor-footer-policy-size, 0.8125rem);
+    }
+    .valor-footer__legal-guarantee {
+      font-size: var(--valor-footer-legal-link-size, 0.8125rem);
+    }
+    .valor-footer__brand-heading {
+      font-size: var(--valor-footer-brand-headline-size, 1rem);
+    }
+    .valor-footer__brand-description,
+    .valor-footer__brand-description.rte :is(h1, h2, h3, h4, h5, h6) {
+      font-size: var(--valor-footer-brand-description-size, 0.9375rem);
+    }
+  }
+
+  @media (min-width: 990px) {
+    .valor-footer__blocks--cols-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .valor-footer__blocks--cols-4 {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
   @media (max-width: 749px) {
+    /* Mobile (< 750px): a folding column's heading is a button, and its panel collapses with
+         max-height. Folded, the panel is hidden as well, so its links cannot be reached with the
+         keyboard or read out. */
     .valor-footer__block--foldable {
-      border-bottom: var(--valor-footer-fold-width, 1px) solid var(--valor-footer-fold-color, var(--valor-border-strong));
+      border-bottom: var(--valor-footer-fold-width, 1px) solid
+        var(--valor-footer-fold-color, var(--valor-border-strong));
     }
     .valor-footer__block--foldable .valor-footer__heading-text {
       display: none;
@@ -611,10 +1009,10 @@
     }
   }
 
-  /* "Fold all columns": on a narrow phone, where the columns stand one
-     below the other, the folding columns are one list of rows without the
-     gap that stands between columns. A column that does not fold keeps it. */
   @media (max-width: 549px) {
+    /* "Fold all columns": on a narrow phone, where the columns stand one below the other, the
+         folding columns are one list of rows without the gap that stands between columns. A
+         column that does not fold keeps it. */
     .valor-footer--fold-all .valor-footer__blocks {
       row-gap: 0;
     }
@@ -630,477 +1028,6 @@
       transform: none;
     }
   }
-
-  /* A heading that does not fold (every heading on a desktop) is plain, with
-     the gap below it that the other column headings have. */
-  .valor-footer__block:not(.valor-footer__block--foldable) .valor-footer__heading {
-    margin: 0 0 1rem;
-  }
-  @media (min-width: 750px) {
-    .valor-footer__heading {
-      margin: 0 0 1rem;
-    }
-  }
-
-  /* Uppercase applies only to desktop columns. The signup and social
-     headings below the columns keep the theme's style. */
-  @media (min-width: 750px) {
-    .valor-footer--headings-uppercase .valor-footer__blocks :is(.valor-footer__heading, .valor-footer__block-heading) {
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-    }
-  }
-
-  /* Menu */
-  .valor-footer__menu {
-    list-style: none;
-    /* Preserve the original 24px row at the default link size of 15px. */
-    line-height: 1.6;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.625rem;
-  }
-  .valor-footer__menu-link {
-    color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
-    text-decoration: none;
-    transition: color 0.12s ease;
-  }
-  .valor-footer__menu-link:hover,
-  .valor-footer__menu-link--active {
-    color: var(--color-foreground);
-  }
-
-  /* Text block */
-  .valor-footer__text {
-    color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
-    line-height: 1.5;
-  }
-  .valor-footer__text p {
-    margin: 0 0 0.5rem;
-  }
-  .valor-footer__text a {
-    color: var(--color-foreground);
-    text-decoration: underline;
-  }
-
-  /* Brand block */
-  .valor-footer__brand {
-    display: flex;
-    flex-direction: column;
-    gap: 0.875rem;
-  }
-  .valor-footer__brand-image img {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-  .valor-footer__brand-heading {
-    margin: 0;
-    font-family: var(--font-heading--family);
-    font-style: var(--font-heading--style);
-    font-weight: var(--font-heading--weight);
-  }
-  .valor-footer__brand-description {
-    color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
-    line-height: 1.5;
-  }
-  .valor-footer__brand-description p {
-    margin: 0 0 0.5rem;
-  }
-
-  /* Image block */
-  .valor-footer__image--left {
-    text-align: start;
-  }
-  .valor-footer__image--center {
-    text-align: center;
-  }
-  .valor-footer__image--right {
-    text-align: end;
-  }
-  .valor-footer__image-wrapper {
-    display: inline-block;
-  }
-  .valor-footer__image img {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-
-  /* Newsletter side column — centered below blocks */
-  .valor-footer__newsletter-side {
-    display: flex;
-    flex-direction: column;
-    align-items: var(--valor-footer-newsletter-alignment, center);
-    text-align: var(--valor-footer-newsletter-alignment, center);
-    gap: 1.25rem;
-    width: 100%;
-    align-self: center;
-    max-width: 32rem;
-  }
-  .valor-footer__newsletter-side--wide {
-    max-width: none;
-  }
-  .valor-footer__newsletter-form {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    width: 100%;
-  }
-  .valor-footer__newsletter-field {
-    display: flex;
-    justify-content: var(--valor-footer-newsletter-alignment, center);
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    width: 100%;
-  }
-  .valor-footer__newsletter-input {
-    flex: 1 1 8em;
-    max-width: 100%;
-    padding: 0.625rem 0.75rem;
-    background: transparent;
-    color: var(--color-foreground);
-    border: 1px solid var(--valor-border-strong);
-    border-radius: var(--style-border-radius-inputs, 4px);
-    font: inherit;
-    min-width: 0;
-  }
-  .valor-footer__newsletter-input:focus {
-    outline: none;
-    border-color: var(--color-foreground);
-  }
-  /* The button is the theme's shared button (valor-button, critical.css);
-     only its size inside the field is its own. */
-  .valor-footer__newsletter-field .valor-footer__newsletter-button {
-    flex: 0 1 auto;
-    max-width: 100%;
-    min-height: 2.75rem;
-    white-space: normal;
-    padding: max(0px, (1em - 0.9375rem) * 0.4) 1rem;
-  }
-  .valor-footer__newsletter-message {
-    display: block;
-    margin: 0;
-    font-size: max(0.5rem, calc(13em / 15));
-  }
-  .valor-footer__newsletter-message--error {
-    color: var(--valor-color-error);
-  }
-  .valor-footer__newsletter-message--success {
-    color: var(--valor-color-success);
-  }
-
-  /* Follow on Shop button (Shop Pay rendered) */
-  .valor-footer__follow-on-shop > * {
-    width: 100%;
-  }
-
-  /* Social icons.
-     The Small / Medium / Large size setting is applied as one footer-level
-     multiplier, so both newsletter social icons and brand-block social icons
-     update consistently without duplicating the mobile/desktop sizing rules. */
-  .valor-footer__social-group {
-    display: flex;
-    flex-direction: column;
-    align-items: var(--valor-footer-social-alignment, center);
-    align-self: var(--valor-footer-social-alignment, center);
-    max-width: 100%;
-    gap: 0.4rem;
-  }
-  .valor-footer__social-group:has(.valor-footer__block-heading) {
-    width: 100%;
-  }
-  .valor-footer__social-group .valor-footer__block-heading {
-    margin: 0;
-  }
-  @media (min-width: 750px) {
-    .valor-footer__social-group {
-      gap: 0.5rem;
-    }
-  }
-
-  .valor-social-icons {
-    --valor-social-size: var(--valor-footer-social-size, 1);
-
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.25rem;
-  }
-
-  .valor-social-icons.valor-footer__social--column {
-    justify-content: var(--valor-footer-content-alignment, start);
-  }
-
-  .valor-social-icons__link {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: calc(2.25rem * var(--valor-social-size));
-    height: calc(2.25rem * var(--valor-social-size));
-    color: var(--color-foreground);
-    border-radius: 50%;
-    transition: background-color 0.12s ease;
-  }
-  @media (min-width: 750px) {
-    .valor-social-icons {
-      gap: 0.5rem;
-    }
-    .valor-social-icons__link {
-      width: calc(2.5rem * var(--valor-social-size));
-      height: calc(2.5rem * var(--valor-social-size));
-    }
-  }
-  .valor-social-icons__link:hover {
-    background-color: color-mix(in srgb, var(--color-foreground) 8%, transparent);
-  }
-  .valor-social-icons__icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .valor-social-icons__icon svg {
-    width: calc(1.125rem * var(--valor-social-size));
-    height: calc(1.125rem * var(--valor-social-size));
-  }
-  @media (min-width: 750px) {
-    .valor-social-icons__icon svg {
-      width: calc(1.25rem * var(--valor-social-size));
-      height: calc(1.25rem * var(--valor-social-size));
-    }
-  }
-
-  /* BOTTOM: localization, payment, copyright */
-  .valor-footer__bottom {
-    width: 100%;
-    max-width: var(--page-width, 75rem);
-    margin: 0 auto;
-    padding: 0 clamp(1rem, 4vw, 3rem) 1.25rem;
-    text-align: var(--valor-footer-bottom-alignment, center);
-  }
-  .valor-footer__bottom-line {
-    margin-bottom: 1.25rem;
-  }
-  @media (min-width: 750px) {
-    .valor-footer__bottom {
-      padding-bottom: 0;
-    }
-    .valor-footer__bottom-line {
-      margin-bottom: 1.5rem;
-    }
-  }
-  /* Bottom row stacks localization above payment icons in a single
-     centered column, on every screen size. They share a row on
-     desktop, but at narrower viewports the row crowded as soon as more
-     than a couple of selectors or many payment methods were enabled. */
-  .valor-footer__bottom-row {
-    display: flex;
-    flex-direction: column;
-    align-items: var(--valor-footer-bottom-alignment, center);
-    gap: 1rem;
-  }
-  @media (min-width: 750px) {
-    .valor-footer__bottom-row {
-      gap: 1.25rem;
-    }
-  }
-
-  .valor-footer__localization {
-    max-width: 100%;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    justify-content: var(--valor-footer-bottom-alignment, center);
-    /* Keep the original 16px line-box font at the 14px selector default.
-       Below that, shrink it in proportion so the summary can set the height. */
-    --valor-footer-row-size: min(1rem, var(--valor-selector-size-mobile, 0.875rem) * 16 / 14);
-    font-size: var(--valor-footer-row-size, 1rem);
-  }
-  @media (min-width: 750px) {
-    .valor-footer__localization {
-      --valor-footer-row-size: min(1rem, var(--valor-selector-size, 0.875rem) * 16 / 14);
-    }
-  }
-
-  /* Payment icons */
-  .valor-footer__payment {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.375rem;
-    align-items: center;
-    justify-content: var(--valor-footer-bottom-alignment, center);
-  }
-  .valor-footer__payment-item {
-    display: flex;
-  }
-  .valor-footer__payment-item svg {
-    height: 1.5rem;
-    width: auto;
-  }
-
-  /* Copyright row.
-     All children share the same line-height so the center-axis
-     alignment lines up baselines, not just box centers. */
-  .valor-footer__copyright {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: var(--valor-footer-bottom-alignment, center);
-    gap: 0.75rem;
-    margin-top: 1rem;
-    line-height: 1.5;
-    color: color-mix(in srgb, var(--color-foreground) 80%, transparent);
-    text-align: inherit;
-  }
-  .valor-footer__copyright a {
-    color: inherit;
-    text-decoration: none;
-  }
-  .valor-footer__copyright a:hover {
-    color: var(--color-foreground);
-    text-decoration: underline;
-  }
-  .valor-footer__legal-guarantee {
-    color: inherit;
-  }
-  .valor-footer__legal-guarantee:hover {
-    color: var(--color-foreground);
-  }
-  .valor-footer__policies {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    justify-content: var(--valor-footer-bottom-alignment, center);
-    line-height: inherit;
-  }
-
-  .valor-footer :is(p, h3) {
-    overflow-wrap: anywhere;
-  }
-  .valor-footer__block {
-    min-width: 0;
-    text-align: var(--valor-footer-content-alignment, start);
-  }
-  .valor-footer__blocks :is(.valor-footer__heading, .valor-footer__block-heading, .valor-footer__brand-heading) {
-    text-align: var(--valor-footer-heading-alignment, start);
-  }
-  .valor-footer__heading-button > span:first-child:not(.valor-footer__heading-toggle) {
-    flex: 1;
-    min-width: 0;
-  }
-  .valor-footer__brand-image {
-    width: 100%;
-    align-self: var(--valor-footer-content-alignment, start);
-  }
-  .valor-footer__brand .valor-social-icons {
-    justify-content: var(--valor-footer-content-alignment, start);
-  }
-  .valor-footer__newsletter-side > .valor-footer__block-heading {
-    width: 100%;
-    text-align: var(--valor-footer-newsletter-heading-alignment, center);
-  }
-  .valor-footer__newsletter-form, .valor-footer__follow-on-shop {
-    max-width: min(100%, 32rem);
-  }
-  .valor-footer__social-group .valor-footer__block-heading {
-    width: 100%;
-    text-align: var(--valor-footer-social-heading-alignment, center);
-  }
-  .valor-footer__social-group .valor-social-icons {
-    justify-content: var(--valor-footer-social-alignment, center);
-  }
-
-  :is(.valor-footer__heading, .valor-footer__block-heading) {
-    font-size: var(--valor-footer-heading-size-mobile, 0.9375rem);
-  }
-  .valor-footer__menu {
-    font-size: var(--valor-footer-menu-link-size-mobile, 0.9375rem);
-  }
-  .valor-footer__text,
-  .valor-footer__text.rte :is(h1, h2, h3, h4, h5, h6) {
-    font-size: var(--valor-footer-text-size-mobile, 0.9375rem);
-  }
-  .valor-footer__newsletter-side > .valor-footer__block-heading {
-    font-size: var(--valor-footer-newsletter-heading-size-mobile, 0.9375rem);
-  }
-  .valor-footer__newsletter-form {
-    font-size: var(--valor-footer-newsletter-field-size-mobile, 0.9375rem);
-  }
-  .valor-footer__newsletter-field .valor-footer__newsletter-button {
-    font-size: var(--valor-footer-newsletter-button-size-mobile, 0.9375rem);
-  }
-  .valor-footer__social-group .valor-footer__block-heading {
-    font-size: var(--valor-footer-social-heading-size-mobile, 0.9375rem);
-  }
-  .valor-footer__copyright-text {
-    font-size: var(--valor-footer-copyright-size-mobile, 0.8125rem);
-  }
-  .valor-footer__policies {
-    font-size: var(--valor-footer-policy-size-mobile, 0.8125rem);
-  }
-  .valor-footer__legal-guarantee {
-    font-size: var(--valor-footer-legal-link-size-mobile, 0.8125rem);
-  }
-  .valor-footer__brand-heading {
-    font-size: var(--valor-footer-brand-headline-size-mobile, 1rem);
-  }
-  .valor-footer__brand-description,
-  .valor-footer__brand-description.rte :is(h1, h2, h3, h4, h5, h6) {
-    font-size: var(--valor-footer-brand-description-size-mobile, 0.9375rem);
-  }
-
-  @media (min-width: 750px) {
-    :is(.valor-footer__heading, .valor-footer__block-heading) {
-      font-size: var(--valor-footer-heading-size, 0.9375rem);
-    }
-    .valor-footer__menu {
-      font-size: var(--valor-footer-menu-link-size, 0.9375rem);
-    }
-    .valor-footer__text,
-    .valor-footer__text.rte :is(h1, h2, h3, h4, h5, h6) {
-      font-size: var(--valor-footer-text-size, 0.9375rem);
-    }
-    .valor-footer__newsletter-side > .valor-footer__block-heading {
-      font-size: var(--valor-footer-newsletter-heading-size, 0.9375rem);
-    }
-    .valor-footer__newsletter-form {
-      font-size: var(--valor-footer-newsletter-field-size, 0.9375rem);
-    }
-    .valor-footer__newsletter-field .valor-footer__newsletter-button {
-      font-size: var(--valor-footer-newsletter-button-size, 0.9375rem);
-    }
-    .valor-footer__social-group .valor-footer__block-heading {
-      font-size: var(--valor-footer-social-heading-size, 0.9375rem);
-    }
-    .valor-footer__copyright-text {
-      font-size: var(--valor-footer-copyright-size, 0.8125rem);
-    }
-    .valor-footer__policies {
-      font-size: var(--valor-footer-policy-size, 0.8125rem);
-    }
-    .valor-footer__legal-guarantee {
-      font-size: var(--valor-footer-legal-link-size, 0.8125rem);
-    }
-    .valor-footer__brand-heading {
-      font-size: var(--valor-footer-brand-headline-size, 1rem);
-    }
-    .valor-footer__brand-description,
-    .valor-footer__brand-description.rte :is(h1, h2, h3, h4, h5, h6) {
-      font-size: var(--valor-footer-brand-description-size, 0.9375rem);
-    }
-  }
-
 {% endstylesheet %}
 
 <script>
@@ -1261,24 +1188,24 @@
 
 {% schema %}
 {
-  "name": "Footer",
+  "name": "t:general.footer",
   "blocks": [
     {
       "type": "link_list",
-      "name": "Menu",
+      "name": "t:labels.menu",
       "settings": [
         {
           "type": "inline_richtext",
           "id": "heading",
           "default": "Quick links",
-          "label": "Heading"
+          "label": "t:labels.heading"
         },
         {
           "type": "link_list",
           "id": "menu",
           "default": "footer",
-          "label": "Menu",
-          "info": "Displays only top-level menu items."
+          "label": "t:labels.menu",
+          "info": "t:labels.menu_top_level_info"
         }
       ]
     },
@@ -1345,13 +1272,13 @@
     },
     {
       "type": "text",
-      "name": "Text",
+      "name": "t:labels.text",
       "settings": [
         {
           "type": "inline_richtext",
           "id": "heading",
           "default": "Heading",
-          "label": "Heading"
+          "label": "t:labels.heading"
         },
         {
           "type": "richtext",
@@ -1363,12 +1290,12 @@
     },
     {
       "type": "image",
-      "name": "Image",
+      "name": "t:labels.image",
       "settings": [
         {
           "type": "image_picker",
           "id": "image",
-          "label": "Image"
+          "label": "t:labels.image"
         },
         {
           "type": "range",
@@ -1377,17 +1304,17 @@
           "max": 550,
           "step": 5,
           "unit": "px",
-          "label": "Width",
+          "label": "t:labels.width",
           "default": 100
         },
         {
           "type": "select",
           "id": "alignment",
-          "label": "Alignment",
+          "label": "t:labels.alignment",
           "options": [
-            { "value": "left", "label": "Left" },
-            { "value": "center", "label": "Center" },
-            { "value": "right", "label": "Right" }
+            { "value": "left", "label": "t:options.alignment.left" },
+            { "value": "center", "label": "t:options.alignment.center" },
+            { "value": "right", "label": "t:options.alignment.right" }
           ],
           "default": "center"
         }
@@ -1395,18 +1322,18 @@
     },
     {
       "type": "social",
-      "name": "Social icons",
+      "name": "t:labels.social_icons",
       "limit": 1,
       "settings": [
         {
           "type": "inline_richtext",
           "id": "heading",
           "default": "Follow us",
-          "label": "Heading"
+          "label": "t:labels.heading"
         },
         {
           "type": "paragraph",
-          "content": "Manage social account URLs in Theme settings > Social media."
+          "content": "t:labels.social_accounts_info"
         }
       ]
     }
@@ -1528,11 +1455,11 @@
     {
       "type": "select",
       "id": "heading_alignment",
-      "label": "Heading alignment",
+      "label": "t:labels.heading_alignment",
       "options": [
-        { "value": "left", "label": "Left" },
-        { "value": "center", "label": "Center" },
-        { "value": "right", "label": "Right" }
+        { "value": "left", "label": "t:options.alignment.left" },
+        { "value": "center", "label": "t:options.alignment.center" },
+        { "value": "right", "label": "t:options.alignment.right" }
       ],
       "default": "left"
     },
@@ -1541,9 +1468,9 @@
       "id": "content_alignment",
       "label": "Content alignment",
       "options": [
-        { "value": "left", "label": "Left" },
-        { "value": "center", "label": "Center" },
-        { "value": "right", "label": "Right" }
+        { "value": "left", "label": "t:options.alignment.left" },
+        { "value": "center", "label": "t:options.alignment.center" },
+        { "value": "right", "label": "t:options.alignment.right" }
       ],
       "default": "left"
     },
@@ -1561,7 +1488,7 @@
       "type": "inline_richtext",
       "id": "newsletter_heading",
       "default": "Subscribe to our emails",
-      "label": "Heading",
+      "label": "t:labels.heading",
       "visible_if": "{{ section.settings.newsletter_enable }}"
     },
     {
@@ -1591,9 +1518,9 @@
       "id": "newsletter_heading_alignment",
       "label": "Signup heading alignment",
       "options": [
-        { "value": "left", "label": "Left" },
-        { "value": "center", "label": "Center" },
-        { "value": "right", "label": "Right" }
+        { "value": "left", "label": "t:options.alignment.left" },
+        { "value": "center", "label": "t:options.alignment.center" },
+        { "value": "right", "label": "t:options.alignment.right" }
       ],
       "default": "center",
       "visible_if": "{{ section.settings.newsletter_enable and section.settings.newsletter_heading != blank }}"
@@ -1608,7 +1535,7 @@
       "label": "t:labels.newsletter_field_px",
       "default": 15,
       "visible_if": "{{ section.settings.newsletter_enable }}",
-      "info": "The placeholder follows this size. Form messages scale with the field at 13/15 of its size."
+      "info": "t:labels.signup_field_info"
     },
     {
       "type": "range",
@@ -1620,13 +1547,13 @@
       "label": "t:labels.newsletter_field_px_mobile",
       "default": 15,
       "visible_if": "{{ section.settings.newsletter_enable }}",
-      "info": "The placeholder follows this size. Form messages scale with the field at 13/15 of its size."
+      "info": "t:labels.signup_field_info"
     },
     {
       "type": "text",
       "id": "newsletter_button_text",
-      "label": "Button text",
-      "info": "Leave empty to use the translated theme text.",
+      "label": "t:labels.button_text",
+      "info": "t:labels.translated_text_info",
       "visible_if": "{{ section.settings.newsletter_enable }}"
     },
     {
@@ -1656,9 +1583,9 @@
       "id": "newsletter_alignment",
       "label": "Signup area alignment",
       "options": [
-        { "value": "left", "label": "Left" },
-        { "value": "center", "label": "Center" },
-        { "value": "right", "label": "Right" }
+        { "value": "left", "label": "t:options.alignment.left" },
+        { "value": "center", "label": "t:options.alignment.center" },
+        { "value": "right", "label": "t:options.alignment.right" }
       ],
       "default": "center",
       "visible_if": "{{ section.settings.newsletter_enable or section.settings.enable_follow_on_shop }}"
@@ -1679,7 +1606,7 @@
       "id": "show_social",
       "default": true,
       "label": "Show social media icons",
-      "info": "Manage social account URLs in Theme settings > Social media."
+      "info": "t:labels.social_accounts_info"
     },
     {
       "type": "text",
@@ -1715,9 +1642,9 @@
       "id": "social_heading_alignment",
       "label": "Social heading alignment",
       "options": [
-        { "value": "left", "label": "Left" },
-        { "value": "center", "label": "Center" },
-        { "value": "right", "label": "Right" }
+        { "value": "left", "label": "t:options.alignment.left" },
+        { "value": "center", "label": "t:options.alignment.center" },
+        { "value": "right", "label": "t:options.alignment.right" }
       ],
       "default": "center",
       "visible_if": "{{ section.settings.show_social and section.settings.social_heading != blank }}"
@@ -1727,9 +1654,9 @@
       "id": "social_alignment",
       "label": "Social icons alignment",
       "options": [
-        { "value": "left", "label": "Left" },
-        { "value": "center", "label": "Center" },
-        { "value": "right", "label": "Right" }
+        { "value": "left", "label": "t:options.alignment.left" },
+        { "value": "center", "label": "t:options.alignment.center" },
+        { "value": "right", "label": "t:options.alignment.right" }
       ],
       "default": "center",
       "visible_if": "{{ section.settings.show_social }}"
@@ -1740,23 +1667,23 @@
       "label": "Social icon size",
       "default": "medium",
       "options": [
-        { "value": "small", "label": "Small" },
-        { "value": "medium", "label": "Medium" },
-        { "value": "large", "label": "Large" }
+        { "value": "small", "label": "t:options.size.small" },
+        { "value": "medium", "label": "t:options.size.medium" },
+        { "value": "large", "label": "t:options.size.large" }
       ]
     },
     {
       "type": "checkbox",
       "id": "enable_country_selector",
       "default": true,
-      "label": "Show country/region selector",
+      "label": "t:labels.enable_country_selector",
       "info": "Manage countries in Markets settings."
     },
     {
       "type": "checkbox",
       "id": "enable_language_selector",
       "default": true,
-      "label": "Show language selector",
+      "label": "t:labels.enable_language_selector",
       "info": "Manage languages in Languages settings."
     },
     {
@@ -1807,7 +1734,7 @@
       "type": "checkbox",
       "id": "payment_enable",
       "default": true,
-      "label": "Show payment icons"
+      "label": "t:labels.show_payment_icons"
     },
     {
       "type": "checkbox",
@@ -1899,9 +1826,9 @@
       "id": "bottom_alignment",
       "label": "Bottom area alignment",
       "options": [
-        { "value": "left", "label": "Left" },
-        { "value": "center", "label": "Center" },
-        { "value": "right", "label": "Right" }
+        { "value": "left", "label": "t:options.alignment.left" },
+        { "value": "center", "label": "t:options.alignment.center" },
+        { "value": "right", "label": "t:options.alignment.right" }
       ],
       "default": "center"
     },
@@ -1923,17 +1850,17 @@
     {
       "type": "color",
       "id": "top_line_color",
-      "label": "t:labels.line_color",
+      "label": "t:labels.color",
       "info": "t:labels.line_color_info",
       "visible_if": "{{ section.settings.top_line_width > 0 }}"
     },
     {
       "type": "select",
       "id": "top_line_length",
-      "label": "t:labels.line_length",
+      "label": "t:labels.width",
       "options": [
-        { "value": "content", "label": "t:labels.line_content" },
-        { "value": "page", "label": "t:labels.line_page" },
+        { "value": "content", "label": "t:general.content" },
+        { "value": "page", "label": "t:general.page" },
         { "value": "full", "label": "t:labels.line_full" }
       ],
       "default": "full",
@@ -1957,17 +1884,17 @@
     {
       "type": "color",
       "id": "bottom_line_color",
-      "label": "t:labels.line_color",
+      "label": "t:labels.color",
       "info": "t:labels.line_color_info",
       "visible_if": "{{ section.settings.bottom_line_width > 0 }}"
     },
     {
       "type": "select",
       "id": "bottom_line_length",
-      "label": "t:labels.line_length",
+      "label": "t:labels.width",
       "options": [
-        { "value": "content", "label": "t:labels.line_content" },
-        { "value": "page", "label": "t:labels.line_page" },
+        { "value": "content", "label": "t:general.content" },
+        { "value": "page", "label": "t:general.page" },
         { "value": "full", "label": "t:labels.line_full" }
       ],
       "default": "page",
@@ -1993,7 +1920,7 @@
     {
       "type": "color",
       "id": "fold_line_color",
-      "label": "t:labels.line_color",
+      "label": "t:labels.color",
       "info": "t:labels.line_color_info",
       "visible_if": "{{ section.settings.mobile_columns != 'none' and section.settings.fold_line_width > 0 }}"
     },
@@ -2017,13 +1944,13 @@
     {
       "type": "color",
       "id": "selector_line_color",
-      "label": "t:labels.line_color",
+      "label": "t:labels.color",
       "info": "t:labels.line_color_info",
       "visible_if": "{{ section.settings.enable_country_selector and section.settings.selector_line_width > 0 }}"
     },
     {
       "type": "header",
-      "content": "Spacing"
+      "content": "t:labels.spacing"
     },
     {
       "type": "range",
@@ -2042,7 +1969,7 @@
       "max": 100,
       "step": 4,
       "unit": "px",
-      "label": "Top padding",
+      "label": "t:labels.padding_top",
       "default": 36
     },
     {
@@ -2052,7 +1979,7 @@
       "max": 100,
       "step": 4,
       "unit": "px",
-      "label": "Bottom padding",
+      "label": "t:labels.padding_bottom",
       "default": 36
     }
   ],

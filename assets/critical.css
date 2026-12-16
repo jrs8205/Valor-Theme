@@ -8,9 +8,18 @@
 
 html {
   font-size: 100%;
+  /* Keep focus and anchor targets clear of the sticky header. */
+  scroll-padding-top: var(--valor-sticky-header-height, 0px);
 }
 
 body {
+  font-family: var(--font-body--family);
+  font-style: var(--font-body--style);
+  font-weight: var(--font-body--weight);
+  font-size: 1rem;
+  line-height: 1.5;
+  background-color: var(--color-background);
+  color: var(--color-foreground);
   display: flex;
   flex-direction: column;
   margin: 0;
@@ -88,17 +97,6 @@ p:empty {
 :is(p, h1, h2, h3, h4, h5, h6):last-child,
 :where(p, h1, h2, h3, h4, h5, h6) + :has(+ :empty:last-child) {
   margin-block-end: 0;
-}
-
-/** Theme styles below */
-body {
-  font-family: var(--font-body--family);
-  font-style: var(--font-body--style);
-  font-weight: var(--font-body--weight);
-  font-size: 1rem;
-  line-height: 1.5;
-  background-color: var(--color-background);
-  color: var(--color-foreground);
 }
 
 /** Section layout utilities */
@@ -201,13 +199,6 @@ body {
   }
 }
 
-/* Keep focused elements and anchor targets clear of the sticky header
-   (WCAG 2.4.11). header.liquid keeps the variable at the header's height
-   while the header is sticky. */
-html {
-  scroll-padding-top: var(--valor-sticky-header-height, 0px);
-}
-
 /* A cropped image (object-fit: cover) keeps the focal point the merchant set
    on it in view. snippets/focal-point.liquid writes the point on the image
    as --valor-focal and, when the same <picture> shows another image on
@@ -238,6 +229,70 @@ html {
 
 .valor-skip-to-content-link:focus {
   transform: translateY(0);
+}
+
+/* Text, a vertical stack, or one item in a stack. Use logical edges in RTL. */
+.valor-align-text {
+  text-align: inherit;
+}
+.valor-align-left,
+.valor-stack-left,
+.valor-self-left {
+  text-align: start;
+}
+.valor-stack-left {
+  align-items: flex-start;
+}
+.valor-self-left {
+  align-self: flex-start;
+}
+.valor-align-center,
+.valor-stack-center,
+.valor-self-center {
+  text-align: center;
+}
+.valor-stack-center {
+  align-items: center;
+}
+.valor-self-center {
+  align-self: center;
+}
+.valor-align-right,
+.valor-stack-right,
+.valor-self-right {
+  text-align: end;
+}
+.valor-stack-right {
+  align-items: flex-end;
+}
+.valor-self-right {
+  align-self: flex-end;
+}
+@media not all and (min-width: 750px) {
+  .valor-align-mobile-text {
+    text-align: inherit;
+  }
+  .valor-align-mobile-left,
+  .valor-stack-mobile-left {
+    text-align: start;
+  }
+  .valor-stack-mobile-left {
+    align-items: flex-start;
+  }
+  .valor-align-mobile-center,
+  .valor-stack-mobile-center {
+    text-align: center;
+  }
+  .valor-stack-mobile-center {
+    align-items: center;
+  }
+  .valor-align-mobile-right,
+  .valor-stack-mobile-right {
+    text-align: end;
+  }
+  .valor-stack-mobile-right {
+    align-items: flex-end;
+  }
 }
 
 /* Reusable button styles — used by every .valor-button in the theme. */
@@ -338,6 +393,16 @@ html {
   background-color: transparent;
   border-color: transparent;
   text-decoration-thickness: 2.5px;
+}
+/* Scale the underline with the label, leaving the optional arrow clear. */
+.valor-scaled-link.valor-button--link,
+.valor-action-label--link .valor-action-label__text,
+a:hover .valor-action-label--hover .valor-action-label__text {
+  text-decoration-thickness: 0.1em;
+}
+.valor-scaled-link.valor-button--link:hover,
+.valor-button--link:hover .valor-action-label__text {
+  text-decoration-thickness: calc(2.5em / 15);
 }
 /* Buttons that stand over a picture or a video (Image banner, Video, a
    Promo grid card). The text there is not in the color scheme's text color,
@@ -452,6 +517,28 @@ html {
 .rte ol {
   list-style: decimal;
 }
+/* Only centered or end-aligned copy brings the marker into the line.
+   Keep room for one wide glyph beside a hanging marker at maximum size. */
+.valor-prose:not(.valor-sized-copy) :is(ul, ol) {
+  padding-inline-start: clamp(1em, 100% - 1em, 1.5em);
+}
+:is(.valor-list, .valor-prose):is(.valor-align-center, .valor-align-right) :is(ul, ol) {
+  padding-inline-start: 0;
+  list-style-position: inside;
+}
+@media not all and (min-width: 750px) {
+  .valor-prose.valor-align-mobile-left :is(ul, ol) {
+    padding-inline-start: clamp(1em, 100% - 1em, 1.5em);
+    list-style-position: outside;
+  }
+  .valor-sized-copy.valor-align-mobile-left :is(ul, ol) {
+    padding-inline-start: 1.5em;
+  }
+  .valor-prose:is(.valor-align-mobile-center, .valor-align-mobile-right) :is(ul, ol) {
+    padding-inline-start: 0;
+    list-style-position: inside;
+  }
+}
 .rte li {
   margin: 0.25em 0;
 }
@@ -528,6 +615,25 @@ html {
    semantics: a section's <h2> may visually be heading-md, while a
    hero's <h1> may be heading-display. Visual hierarchy and DOM
    hierarchy are separate concerns. */
+.valor-media-heading {
+  margin: 0 0 1rem;
+  font-family: var(--font-heading--family);
+  font-style: var(--font-heading--style);
+  font-weight: var(--font-heading--weight);
+  line-height: 1.1;
+  letter-spacing: 0;
+}
+.valor-media-subheading {
+  line-height: 1.5;
+  margin: 0 0 1.75rem;
+  opacity: 0.95;
+}
+@media (min-width: 750px) {
+  .valor-media-subheading {
+    --prose-base: 18;
+  }
+}
+
 .valor-heading {
   margin: 0;
   font-family: var(--font-heading--family);

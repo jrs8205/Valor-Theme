@@ -17,13 +17,13 @@
     overflow-wrap: anywhere;
   }
   /* Only the label may wrap. Keep the arrow on that last line even
-     when the browser rounds the available width to a fractional pixel. */
+       when the browser rounds the available width to a fractional pixel. */
   .valor-action-label--arrow {
     white-space: nowrap;
   }
   /* Inline end padding belongs to the last line, even when a long word
-     breaks. Keep the arrow at its static position just after that span
-     and move it back into the reserved space, leaving a 0.25em gap. */
+       breaks. Keep the arrow at its static position just after that span
+       and move it back into the reserved space, leaving a 0.25em gap. */
   .valor-action-label--arrow .valor-action-label__text {
     white-space: normal;
     padding-inline-end: 1.25em;
@@ -38,11 +38,7 @@
   }
   .valor-action-label--link .valor-action-label__text,
   a:hover .valor-action-label--hover .valor-action-label__text {
-    text-decoration: underline;
-    text-decoration-thickness: 0.1em;
+    text-decoration-line: underline;
     text-underline-offset: 0.25em;
-  }
-  .valor-button--link:hover .valor-action-label__text {
-    text-decoration-thickness: calc(2.5em / 15);
   }
 {% endstylesheet %}

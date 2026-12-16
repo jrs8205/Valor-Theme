@@ -1,47 +1,53 @@
 {%- comment -%}
-  Heading, caption or rich copy in a composed section. The section sets
-  text alignment. A heading can override it at either supported width.
+  A heading, caption or rich text block. Standalone fields pass their role,
+  size name and class. A block carries its own settings and editor attributes.
 {%- endcomment -%}
-{%- case block.type -%}
+{%- liquid
+  assign role = role | default: block.type
+  assign options = options | default: block.settings
+-%}
+{%- case role -%}
   {%- when 'heading' -%}
     {%- liquid
-      if prefix == 'valor-iwt'
-        assign desktop = block.settings.desktop_heading_alignment
-        assign mobile = block.settings.mobile_heading_alignment
-      else
-        assign desktop = block.settings.heading_alignment
-        assign mobile = desktop
+      assign desktop = heading_alignment | default: options.desktop_heading_alignment | default: options.heading_alignment
+      assign mobile = options.mobile_heading_alignment
+      assign alignment_class = 'valor-align-'
+      if align_self
+        assign alignment_class = 'valor-self-'
       endif
+      assign size_name = size_name | default: 'copy-heading'
     -%}
     <h2
-      class="{{ prefix }}__heading valor-heading valor-copy-heading valor-copy-heading--{{ desktop | default: 'text' }} valor-copy-heading--mobile-{{ mobile | default: 'text' }}"
-      style="{% render 'text-size', name: 'copy-heading', desktop: block.settings.heading_px, mobile: block.settings.heading_px_mobile %}"
+      class="valor-heading {{ field_class | default: 'valor-copy-heading' }}{% if desktop != 'text' and desktop != blank %} {{ alignment_class }}{{ desktop }}{% endif %}{% if mobile %} valor-align-mobile-{{ mobile }}{% endif %}"
+      style="{% render 'text-size', name: size_name, desktop: options.heading_px, mobile: options.heading_px_mobile %}"
       {{ block.shopify_attributes }}
     >
-      {{- block.settings.heading -}}
+      {{- heading | default: options.heading -}}
     </h2>
   {%- when 'caption' -%}
+    {%- assign size_name = size_name | default: 'copy-caption' -%}
     <div
-      class="{{ prefix }}__caption valor-copy-caption"
-      style="{% render 'text-size', name: 'copy-caption', desktop: block.settings.caption_px, mobile: block.settings.caption_px_mobile %}"
+      class="valor-caption {{ field_class | default: 'valor-copy-caption' }}{% if caption_alignment %} valor-align-{{ caption_alignment }}{% endif %}"
+      style="{% render 'text-size', name: size_name, desktop: options.caption_px, mobile: options.caption_px_mobile %}"
       {{ block.shopify_attributes }}
     >
-      {{- block.settings.caption | escape -}}
+      {{- options.caption | escape -}}
     </div>
   {%- when 'text', 'paragraph' -%}
-    <div
-      class="{{ prefix }}__text rte valor-sized-copy"
-      style="{% render 'text-size', name: 'copy-text', desktop: block.settings.text_px, mobile: block.settings.text_px_mobile %}"
-      {{ block.shopify_attributes }}
-    >
-      {{- block.settings.text -}}
-    </div>
+    {%- render 'section-prose',
+      copy: options.text,
+      copy_class: 'valor-sized-copy',
+      alignment: alignment,
+      mobile_alignment: mobile_alignment,
+      desktop_size: options.text_px,
+      mobile_size: options.text_px_mobile,
+      attributes: block.shopify_attributes
+    -%}
 {%- endcase -%}
 
 {% stylesheet %}
   .valor-copy-heading,
-  .valor-copy-caption,
-  .rte.valor-sized-copy {
+  .valor-copy-caption {
     max-width: 100%;
     overflow-wrap: anywhere;
   }
@@ -49,110 +55,21 @@
     width: 100%;
     font-size: var(--valor-copy-heading-size-mobile, 1.5625rem);
   }
-  .valor-copy-heading--mobile-left {
-    text-align: start;
-  }
-  .valor-copy-heading--mobile-center {
-    text-align: center;
-  }
-  .valor-copy-heading--mobile-right {
-    text-align: end;
-  }
-  .valor-copy-caption {
-    font-size: var(--valor-copy-caption-size-mobile, 0.875rem);
+  .valor-caption {
     text-transform: uppercase;
     letter-spacing: 0.08em;
     color: color-mix(in srgb, var(--color-foreground) 80%, transparent);
     font-weight: 500;
   }
-  .rte.valor-sized-copy {
-    font-size: var(--valor-copy-text-size-mobile, 1rem);
-    line-height: 1.6;
-    color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
+  .valor-copy-caption {
+    font-size: var(--valor-copy-caption-size-mobile, 0.875rem);
   }
-  .rte.valor-sized-copy > :first-child {
-    margin-top: 0;
-  }
-  .rte.valor-sized-copy > :last-child {
-    margin-bottom: 0;
-  }
-  /* Keep the normal .rte hanging indent at the start. Only centered and
-     end-aligned copy needs the marker to travel with the first line. */
-  :is(
-      .valor-rich-text--align-center,
-      .valor-rich-text--align-right,
-      .valor-newsletter--align-center,
-      .valor-newsletter--align-right
-    )
-    .rte.valor-sized-copy
-    :is(ul, ol) {
-    padding-inline-start: 0;
-    list-style-position: inside;
-  }
-  @media not all and (min-width: 750px) {
-    :is(.valor-iwt__content--mobile-center, .valor-iwt__content--mobile-right) .rte.valor-sized-copy :is(ul, ol) {
-      padding-inline-start: 0;
-      list-style-position: inside;
-    }
-  }
-  .rte.valor-sized-copy :is(h1, h2, h3, h4, h5, h6, p) {
-    overflow-wrap: anywhere;
-  }
-  /* The field's default is 16 px. Preserve each heading's endpoint
-     relative to that field, leaving other .rte content alone. */
-  .rte.valor-sized-copy h1 {
-    font-size: 1.75em;
-  }
-  .rte.valor-sized-copy h2 {
-    font-size: 1.5em;
-  }
-  .rte.valor-sized-copy h3 {
-    font-size: 1.25em;
-  }
-  .rte.valor-sized-copy h4 {
-    font-size: 1.125em;
-  }
-  .rte.valor-sized-copy h5 {
-    font-size: 1em;
-  }
-  .rte.valor-sized-copy h6 {
-    font-size: 0.9375em;
-  }
-
   @media (min-width: 750px) {
-    :is(.valor-iwt__content--align-center, .valor-iwt__content--align-right) .rte.valor-sized-copy :is(ul, ol) {
-      padding-inline-start: 0;
-      list-style-position: inside;
-    }
     .valor-copy-heading {
       font-size: var(--valor-copy-heading-size, 2rem);
     }
-    .valor-copy-heading--text {
-      text-align: inherit;
-    }
-    .valor-copy-heading--left {
-      text-align: start;
-    }
-    .valor-copy-heading--center {
-      text-align: center;
-    }
-    .valor-copy-heading--right {
-      text-align: end;
-    }
     .valor-copy-caption {
       font-size: var(--valor-copy-caption-size, 0.875rem);
-    }
-    .rte.valor-sized-copy {
-      font-size: var(--valor-copy-text-size, 1rem);
-    }
-    .rte.valor-sized-copy h1 {
-      font-size: 2.25em;
-    }
-    .rte.valor-sized-copy h2 {
-      font-size: 1.875em;
-    }
-    .rte.valor-sized-copy h3 {
-      font-size: 1.5em;
     }
   }
 {% endstylesheet %}

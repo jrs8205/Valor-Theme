@@ -1,9 +1,11 @@
 // Render theme Liquid locally. Only the platform tags, filters and store data
 // below stand in for hosted output. Do not copy component markup or sizes here.
+const { before, after } = require("node:test");
+const assert = require("node:assert/strict");
 const path = require("node:path");
 const fs = require("node:fs");
 const { Liquid } = require("liquidjs");
-const { read, stylesheetOf, schemaOf } = require("./footer-fixture.cjs");
+const { engine, read, stylesheetOf, schemaOf } = require("./footer-fixture.cjs");
 
 const sections = [
   "announcement-bar",
@@ -129,8 +131,6 @@ function source(s) {
       .replace(/{%-?\s*content_for 'blocks'\s*-?%}/g, "{{ children }}")
       .replace(/{%-?\s*endform\s*-?%}/g, "</form>")
       .replace(/{%-?\s*(end)?style\s*-?%}/g, (_, end) => (end ? "</style>" : "<style>"))
-      // Local blank drops compare unequal to blank when assigned to a variable.
-      .replaceAll("assign mega_menu_block = blank", "assign mega_menu_block = ''")
       .replace(/<script\b(?! data-video-copy)[^>]*>[\s\S]*?<\/script>/g, "")
   );
 }
@@ -388,7 +388,8 @@ const css = [
   stylesheetOf("snippets/locale-picker.liquid"),
   stylesheetOf("snippets/collection-heading.liquid"),
   stylesheetOf("snippets/action-label.liquid"),
-  stylesheetOf("snippets/overlay-buttons.liquid"),
+  stylesheetOf("snippets/section-button.liquid"),
+  stylesheetOf("snippets/section-buttons.liquid"),
   stylesheetOf("snippets/section-copy.liquid"),
   stylesheetOf("snippets/section-intro.liquid"),
   stylesheetOf("snippets/section-prose.liquid"),
@@ -411,7 +412,57 @@ async function screen(page, width, body = "", style = "") {
       "</body></html>",
   );
 }
+// Each file owns its browser. Tests get fresh pages and fail on page errors.
+function sectionPages(timeout, scrollbars = true) {
+  let browser;
+  before(async () => {
+    browser = await engine.launch(scrollbars ? { ignoreDefaultArgs: ["--hide-scrollbars"] } : {});
+  });
+  after(async () => {
+    await Promise.race([browser?.close(), new Promise((resolve) => setTimeout(resolve, 5000).unref())]);
+  });
+  return async (t, options = {}) => {
+    const page = await browser.newPage({ reducedMotion: "reduce", ...options });
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    page.setDefaultTimeout(timeout);
+    t.after(async () => {
+      await page.close();
+      assert.deepEqual(errors, []);
+    });
+    return page;
+  };
+}
+
+const schemaLocale = JSON.parse(read("locales/en.default.schema.json"));
+function schemaLabel(value) {
+  if (!value?.startsWith("t:")) return value;
+  return value
+    .slice(2)
+    .split(".")
+    .reduce((o, key) => o?.[key], schemaLocale);
+}
+function checkFields(name, fields, expected) {
+  assert.ok(fields?.length, name);
+  assert.equal(fields[0].type, "header", name);
+  const headers = [];
+  for (const [i, field] of fields.entries()) {
+    if (field.type === "header") {
+      const first = fields[i + 1];
+      assert.ok(first?.id && !first.visible_if, name + " " + field.content);
+      headers.push(schemaLabel(field.content));
+    }
+    for (const value of [field.content, field.label, field.info, ...(field.options || []).map((o) => o.label)]) {
+      if (value) assert.ok(schemaLabel(value), value);
+    }
+  }
+  if (expected) assert.deepEqual(headers, expected, name);
+}
+
 module.exports = {
+  sectionPages,
+  schemaLabel,
+  checkFields,
   schemas,
   themeSettings,
   groups,

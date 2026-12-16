@@ -1,7 +1,9 @@
-const { test, before, after } = require("node:test");
+const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { engine, read, stylesheetOf, pixel } = require("./footer-fixture.cjs");
 const {
+  sectionPages,
+  schemaLabel,
   schemas,
   themeSettings,
   groups,
@@ -13,17 +15,9 @@ const {
   themeBlocks,
 } = require("./section-render.cjs");
 
-let browser;
-before(async () => {
-  browser = await engine.launch({ headless: true });
-});
-after(async () => {
-  await Promise.race([browser?.close(), new Promise((resolve) => setTimeout(resolve, 5000).unref())]);
-});
+const newPage = sectionPages(4000, false);
 async function open(t, width, html, style) {
-  const page = await browser.newPage({ reducedMotion: "reduce" });
-  t.after(() => page.close());
-  page.setDefaultTimeout(4000);
+  const page = await newPage(t);
   await screen(page, width, html, style);
   return page;
 }
@@ -63,39 +57,45 @@ const inventory = {
     button: [15, "article:first-child .valor-promo-card__button"],
   },
   "icon-columns": {
-    heading: [32, ".valor-icon-columns__title", 25],
+    heading: [32, ".valor-icon-columns .valor-intro__heading", 25],
     column_heading: [16, ".valor-icon-column__title"],
     column_text: [15, ".valor-icon-column__text p"],
     link: [14, ".valor-icon-column__link"],
   },
   testimonials: {
-    heading: [32, ".valor-testimonials__heading", 25],
-    caption: [13, ".valor-testimonials__caption"],
+    heading: [32, ".valor-testimonials .valor-intro__heading", 25],
+    caption: [13, ".valor-testimonials .valor-intro__caption"],
     quote: [15, ".valor-testimonial__quote p"],
     author: [14, ".valor-testimonial__author"],
     role: [13, ".valor-testimonial__role"],
   },
-  "logo-list": { heading: [24, ".valor-logo-list__heading", 18], caption: [13, ".valor-logo-list__caption"] },
-  marquee: { text: [15, ":is(.valor-marquee__text,.valor-marquee__link)"], separator: [15, ".valor-marquee__sep"] },
+  "logo-list": {
+    heading: [24, ".valor-logo-list .valor-intro__heading", 18],
+    caption: [13, ".valor-logo-list .valor-intro__caption"],
+  },
+  marquee: {
+    text: [15, ".valor-marquee__item > :is(span:not(.valor-marquee__icon),.valor-marquee__link)"],
+    separator: [15, ".valor-marquee__sep"],
+  },
   "collapsible-content": {
-    heading: [32, ".valor-collapsible__title", 25],
-    caption: [13, ".valor-collapsible__caption"],
+    heading: [32, ".valor-collapsible .valor-intro__heading", 25],
+    caption: [13, ".valor-collapsible .valor-intro__caption"],
     row_heading: [16, ".valor-collapsible-row__heading"],
     row_content: [16, ".valor-collapsible-row__content p"],
   },
-  "rich-text.heading": { heading: [32, ".valor-rich-text__heading", 25] },
-  "rich-text.caption": { caption: [14, ".valor-rich-text__caption"] },
-  "rich-text.text": { text: [16, ".valor-rich-text__text p"] },
+  "rich-text.heading": { heading: [32, ".valor-rich-text .valor-copy-heading", 25] },
+  "rich-text.caption": { caption: [14, ".valor-rich-text .valor-copy-caption"] },
+  "rich-text.text": { text: [16, ".valor-rich-text .valor-sized-copy p"] },
   "rich-text.buttons": {
     button_1: [15, ".valor-rich-text__buttons a[href='#shop']"],
     button_2: [15, ".valor-rich-text__buttons a[href='#story']"],
   },
-  "image-with-text.heading": { heading: [32, ".valor-iwt__heading", 25] },
-  "image-with-text.caption": { caption: [14, ".valor-iwt__caption"] },
-  "image-with-text.text": { text: [16, ".valor-iwt__text p"] },
+  "image-with-text.heading": { heading: [32, ".valor-iwt .valor-copy-heading", 25] },
+  "image-with-text.caption": { caption: [14, ".valor-iwt .valor-copy-caption"] },
+  "image-with-text.text": { text: [16, ".valor-iwt .valor-sized-copy p"] },
   "image-with-text.button": { button: [15, ".valor-iwt__button-wrap a"] },
-  "newsletter.heading": { heading: [32, ".valor-newsletter__heading", 25] },
-  "newsletter.paragraph": { text: [16, ".valor-newsletter__text p"] },
+  "newsletter.heading": { heading: [32, ".valor-newsletter .valor-copy-heading", 25] },
+  "newsletter.paragraph": { text: [16, ".valor-newsletter .valor-sized-copy p"] },
   "newsletter.email_form": { field: [15, ".valor-newsletter__input"], button: [14, ".valor-newsletter__button"] },
   "custom-liquid": { text: [16, ".valor-custom-liquid__inner p"] },
   "blocks/text": { text: [32, ".valor-text"] },
@@ -256,7 +256,8 @@ test("every font-size in finished components is bound or explicitly accounted fo
     "snippets/locale-picker.liquid",
     "snippets/collection-heading.liquid",
     "snippets/action-label.liquid",
-    "snippets/overlay-buttons.liquid",
+    "snippets/section-button.liquid",
+    "snippets/section-buttons.liquid",
     "snippets/section-copy.liquid",
     "snippets/section-intro.liquid",
     "snippets/section-prose.liquid",
@@ -288,13 +289,9 @@ test("every font-size in finished components is bound or explicitly accounted fo
       ...[28, 24, 20, 18, 16, 15, 36, 30, 24].map((size, i) => [
         "snippets/section-prose.liquid",
         ".rte.valor-prose h" + ((i % 6) + 1),
-        "calc(" + size + "em / var(--prose-base))",
+        "calc(" + size + "em / var(--prose-base, 16))",
       ]),
-      ...["1.75em", "1.5em", "1.25em", "1.125em", "1em", "0.9375em", "2.25em", "1.875em", "1.5em"].map((size, i) => [
-        "snippets/section-copy.liquid",
-        ".rte.valor-sized-copy h" + ((i % 6) + 1),
-        size,
-      ]),
+      ["sections/image-with-text.liquid", ".valor-iwt__button-wrap .valor-button", "inherit"],
     ].sort(),
   );
 });
@@ -995,7 +992,7 @@ test("in a bottom-only footer with no padding, adjacent positive rules paint onc
   }
 });
 
-test("R1 correction 1 | ordinary menus give way to a single row of header controls", async (t) => {
+test("ordinary menus give way to a single row of header controls", async (t) => {
   const page = await open(t, 990);
   for (const position of ["left", "center"]) {
     for (const count of [6, 8]) {
@@ -1044,7 +1041,7 @@ test("R1 correction 1 | ordinary menus give way to a single row of header contro
   }
 });
 
-test("R1 correction 2 | logo, cart and menu alignment survive the two-row threshold in both directions", async (t) => {
+test("logo, cart and menu alignment survive the two-row threshold in both directions", async (t) => {
   const page = await open(t, 990);
   for (const position of ["center", "left"]) {
     for (const sizes of [
@@ -1103,7 +1100,7 @@ test("R1 correction 2 | logo, cart and menu alignment survive the two-row thresh
   }
 });
 
-test("R1 correction 3 | all nine footer image and content alignment pairs are independent", async (t) => {
+test("all nine footer image and content alignment pairs are independent", async (t) => {
   const page = await open(t, 1440);
   const choices = ["left", "center", "right"];
   const f = model("footer");
@@ -1140,7 +1137,7 @@ test("R1 correction 3 | all nine footer image and content alignment pairs are in
   }
 });
 
-test("R1 correction 4 | bar items and footer menu rows keep their default heights and shrink at 8 px", async (t) => {
+test("bar items and footer menu rows keep their default heights and shrink at 8 px", async (t) => {
   const page = await open(t, 390);
   for (const width of [390, 1440]) {
     for (const small of [false, true]) {
@@ -1170,7 +1167,7 @@ test("R1 correction 4 | bar items and footer menu rows keep their default height
   }
 });
 
-test("R1 correction 5 | end-aligned folding headings leave a scalable gap before the plus", async (t) => {
+test("end-aligned folding headings leave a scalable gap before the plus", async (t) => {
   const f = model("footer");
   const page = await open(t, 390);
   for (const size of [15, 40]) {
@@ -1187,7 +1184,7 @@ test("R1 correction 5 | end-aligned folding headings leave a scalable gap before
   }
 });
 
-test("R1 correction 6 | a phone selector keeps its chevron beside the wrapped country", async (t) => {
+test("a phone selector keeps its chevron beside the wrapped country", async (t) => {
   const bar = model("footer-bar");
   const f = model("footer");
   const h = model("header");
@@ -1220,7 +1217,7 @@ test("R1 correction 6 | a phone selector keeps its chevron beside the wrapped co
   }
 });
 
-test("R1 correction 7 | signup button gains vertical breathing room above the default size", async (t) => {
+test("signup button gains vertical breathing room above the default size", async (t) => {
   const page = await open(t, 1440);
   for (const size of [15, 40, 108]) {
     const f = model("footer");
@@ -1238,7 +1235,7 @@ test("R1 correction 7 | signup button gains vertical breathing room above the de
   }
 });
 
-test("R1 correction 8 | the filter stays in view while only the country list scrolls in short windows", async (t) => {
+test("the filter stays in view while only the country list scrolls in short windows", async (t) => {
   const page = await open(t, 1440);
   for (const width of [1440, 390]) {
     const name = width === 390 ? "footer" : "header";
@@ -1268,15 +1265,14 @@ test("R1 correction 8 | the filter stays in view while only the country list scr
   }
 });
 
-test("R1 correction 9 | placement, phone alignment and account controls have the right headings", () => {
-  const labels = JSON.parse(read("locales/en.default.schema.json")).labels;
+test("placement, phone alignment and account controls have the right headings", () => {
   const before = (settings, id) => settings[settings.findIndex((s) => s.id === id) - 1];
   const bar = schemas["footer-bar"];
   assert.equal(before(bar.settings, "phone_alignment").id, "width");
   for (const block of bar.blocks) {
     const title = before(block.settings, "position");
     assert.equal(title.type, "header", block.type);
-    assert.equal(labels[title.content.split(".").pop()], "Placement", block.type);
+    assert.equal(schemaLabel(title.content), "Placement", block.type);
   }
   const logo = bar.blocks.find((block) => block.type === "logo");
   assert.equal(
@@ -1285,10 +1281,10 @@ test("R1 correction 9 | placement, phone alignment and account controls have the
   );
   const account = before(schemas.header.settings, "customer_account_menu");
   assert.equal(account.type, "header");
-  assert.equal(labels[account.content.split(".").pop()], "Account");
+  assert.equal(schemaLabel(account.content), "Account");
 });
 
-test("R1 correction 10 | forced colors use CanvasText for dividers and both solid header states", async (t) => {
+test("forced colors use CanvasText for dividers and both solid header states", async (t) => {
   const page = await open(t, 1440);
   if (engine.name() === "chromium") await page.emulateMedia({ forcedColors: "active" });
   const h = model("header");
@@ -1335,7 +1331,7 @@ test("R1 correction 10 | forced colors use CanvasText for dividers and both soli
   }
 });
 
-test("R1 selector | large header pickers wrap as units before splitting words", async (t) => {
+test("large header pickers wrap as units before splitting words", async (t) => {
   const page = await open(t, 1440);
   for (const [width, size, column] of [
     [1440, 40, "75rem"],
@@ -1398,7 +1394,7 @@ test("R1 selector | large header pickers wrap as units before splitting words", 
   }
 });
 
-test("R1 selector | footer and drawer rows follow 8 px text and retain their default heights", async (t) => {
+test("footer and drawer rows follow 8 px text and retain their default heights", async (t) => {
   const page = await open(t, 390);
   for (const width of [390, 800, 1440]) {
     for (const small of [false, true]) {

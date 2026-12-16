@@ -6,7 +6,7 @@
 {% enddoc %}
 
 <div
-  class="valor-text {% if block.settings.text_style == 'valor-text--title' %}valor-text--title{% else %}valor-text--normal{% endif %} valor-text--{{ block.settings.alignment }}"
+  class="valor-text {% if block.settings.text_style == 'valor-text--title' %}valor-text--title{% else %}valor-text--normal{% endif %} valor-align-{{ block.settings.alignment }}"
   style="{% render 'text-size', name: 'block-text', desktop: block.settings.text_px, mobile: block.settings.text_px_mobile %}"
   {{ block.shopify_attributes }}
 >
@@ -20,20 +20,6 @@
     overflow-wrap: anywhere;
     font-size: var(--valor-block-text-size-mobile, 2rem);
   }
-  .valor-text--left {
-    text-align: start;
-  }
-  .valor-text--center {
-    text-align: center;
-  }
-  .valor-text--right {
-    text-align: end;
-  }
-  @media (min-width: 750px) {
-    .valor-text {
-      font-size: var(--valor-block-text-size, 2rem);
-    }
-  }
   .valor-text--title {
     font-family: var(--font-heading--family);
     font-style: var(--font-heading--style);
@@ -45,11 +31,17 @@
     font-style: var(--font-body--style);
     font-weight: var(--font-body--weight);
   }
+
+  @media (min-width: 750px) {
+    .valor-text {
+      font-size: var(--valor-block-text-size, 2rem);
+    }
+  }
 {% endstylesheet %}
 
 {% schema %}
 {
-  "name": "t:general.text",
+  "name": "t:labels.text",
   "settings": [
     {
       "type": "header",
@@ -107,7 +99,7 @@
   ],
   "presets": [
     {
-      "name": "t:general.text"
+      "name": "t:labels.text"
     }
   ]
 }

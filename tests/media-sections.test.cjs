@@ -1,24 +1,23 @@
-const { test, before, after } = require("node:test");
+const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { engine, read } = require("./footer-fixture.cjs");
-const { model, schemas, markup, screen, sampleImage, ordinaryHeader } = require("./section-render.cjs");
+const { read } = require("./footer-fixture.cjs");
+const {
+  sectionPages,
+  checkFields,
+  schemaLabel,
+  model,
+  schemas,
+  markup,
+  screen,
+  sampleImage,
+  ordinaryHeader,
+} = require("./section-render.cjs");
 const banner = "image-banner",
   slides = "slideshow",
   promo = "promo-grid",
   names = [banner, slides, promo];
-let browser;
-before(async () => {
-  browser = await engine.launch({ ignoreDefaultArgs: ["--hide-scrollbars"] });
-});
-after(async () => {
-  await Promise.race([browser.close(), new Promise((resolve) => setTimeout(resolve, 5000).unref())]);
-});
-async function open(t, motion = "reduce") {
-  const p = await browser.newPage({ reducedMotion: motion });
-  p.setDefaultTimeout(4500);
-  t.after(() => p.close());
-  return p;
-}
+const open = sectionPages(4500);
+
 function campaign(name, size, adapt = false) {
   const s = model(name);
   Object.assign(s.settings, {
@@ -48,14 +47,6 @@ function campaign(name, size, adapt = false) {
 const draw = (s) => markup(s.id, s);
 
 test("media groups, translations, saved alignment paths and the home template", () => {
-  const locale = JSON.parse(read("locales/en.default.schema.json"));
-  const translate = (k) =>
-    k?.startsWith("t:")
-      ? k
-          .slice(2)
-          .split(".")
-          .reduce((o, id) => o?.[id], locale)
-      : k;
   const groups = [
     [["Colors", "Image", "Text", "Layout"], ["Heading"], ["Subheading"], ["Button 1", "Button 2"]],
     [
@@ -72,14 +63,8 @@ test("media groups, translations, saved alignment paths and the home template", 
     assert.doesNotMatch(read("sections/" + name + ".liquid"), /heading_size/);
     for (const [j, owner] of [schema, ...schema.blocks].entries()) {
       const fields = owner.settings;
-      assert.deepEqual(
-        fields.filter((x) => x.type === "header").map((h) => translate(h.content)),
-        groups[i][j],
-      );
-      for (const [k, f] of fields.entries()) {
-        if (f.type === "header") assert.ok(fields[k + 1]?.id && !fields[k + 1].visible_if, name + " " + f.content);
-        for (const str of [f.content, f.info, f.label, ...(f.options || []).map((o) => o.label)])
-          if (str) assert.ok(translate(str), str);
+      checkFields(name, fields, groups[i][j]);
+      for (const f of fields) {
         if (f.id?.endsWith("alignment")) {
           const same =
             name === promo && !j
@@ -95,7 +80,7 @@ test("media groups, translations, saved alignment paths and the home template", 
           );
           if (same) {
             assert.equal(f.default, same);
-            assert.equal(translate(f.options[0].label), "Same as " + same);
+            assert.equal(schemaLabel(f.options[0].label), "Same as " + same);
           }
         }
         if (f.id?.startsWith("show_button")) assert.equal(f.default, true);
@@ -492,7 +477,7 @@ test("unequal slides keep the same frame through startup, line buttons, keyboard
     }
 });
 test("autoplay advances, stays paused through focus and hover and responds to reduced motion", async (t) => {
-  const p = await open(t, "no-preference"),
+  const p = await open(t, { reducedMotion: "no-preference" }),
     s = model(slides);
   Object.assign(s.settings, { autoplay: true, autoplay_interval: 3 });
   await screen(p, 390, draw(s) + '<button id="outside">Other</button>');
@@ -808,8 +793,7 @@ for (const name of [banner, slides]) {
 
 for (const action of ["mouse", "tap", "swipe"]) {
   test("automatic change resumes a full interval after " + action, async (t) => {
-    const p = await browser.newPage({ hasTouch: action !== "mouse", reducedMotion: "no-preference" });
-    t.after(() => p.close());
+    const p = await open(t, { hasTouch: action !== "mouse", reducedMotion: "no-preference" });
     const s = model(slides);
     s.blocks = Array.from({ length: 4 }, (_, i) => ({ ...structuredClone(s.blocks[0]), id: "s" + i }));
     Object.assign(s.settings, { autoplay: true, autoplay_interval: 3, pause_on_hover: true });
@@ -850,7 +834,7 @@ for (const action of ["mouse", "tap", "swipe"]) {
 }
 
 test("a mouse already over the picture at startup and a keyboard after a click both pause automatic change", async (t) => {
-  const p = await open(t, "no-preference");
+  const p = await open(t, { reducedMotion: "no-preference" });
   const s = model(slides);
   Object.assign(s.settings, { autoplay: true, pause_on_hover: true });
   await screen(p, 390, draw(s) + '<button id="outside">Outside</button>');
