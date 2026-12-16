@@ -291,11 +291,8 @@
       {%- endif -%}
 
       {%- comment -%}
-        Shopify's account component. Shown on desktop AND mobile (a Theme
-        Store requirement since 30 July 2026), so buyers can sign in and
-        reach their account from the header on any device. The signed-out
-        avatar uses Valor's own icon through the component's documented
-        "signed-out-avatar" slot.
+        Buyers can sign in or reach their account on any device.
+        The signed-out avatar uses the theme icon.
       {%- endcomment -%}
       {% if shop.customer_accounts_enabled %}
         <shopify-account menu="{{ section.settings.customer_account_menu }}">
@@ -465,19 +462,18 @@
     grid-template-areas: 'navigation heading icons';
     grid-template-columns: minmax(0, 1fr) fit-content(40%) minmax(0, 1fr);
     /* Bottom border: thickness and colour are header settings (0 removes the
-      line; no colour follows the colour scheme). */
+       line; no colour follows the colour scheme). */
     border-bottom: var(--valor-header-border-width, 1px) solid transparent;
     /* Smooth color transitions so transparent and solid state changes
-      (top of banner, scrolled, drawer-open) blend instead of snapping. */
+       (top of banner, scrolled, drawer-open) blend instead of snapping. */
     transition:
       background-color 0.22s ease,
       color 0.22s ease,
       border-color 0.22s ease;
   }
 
-  /* The header's own links. The search panel stands inside the header, and its results are
-       laid out by assets/component-predictive-search.css: this rule would centre every result
-       in its row. :where() leaves the rule's weight as it was. */
+  /* Search results have their own row layout inside the header. Keep the
+     header's link alignment out of the search panel. */
   .valor-header a:where(:not(.valor-search-modal *)) {
     position: relative;
     text-decoration: none;
@@ -553,7 +549,7 @@
   }
 
   /* Transparent logo is hidden by default; the transparent-header CSS swaps it in only when
-       the conditions for transparency are met. */
+     the conditions for transparency are met. */
   .valor-header__logo-wrapper--transparent {
     display: none;
   }
@@ -564,8 +560,8 @@
   }
 
   /* Text logo: explicit size so it stays identical on every page regardless of the parent
-       <h1> (homepage) vs <div> (other pages). Uses the heading font because it represents the
-       brand identity. */
+     <h1> (homepage) vs <div> (other pages). Uses the heading font because it represents the
+     brand identity. */
   .valor-header__logo-text {
     display: block;
     line-height: 1;
@@ -648,14 +644,14 @@
   }
 
   /* Desktop submenu: hidden by default, shown on hover/focus. The gap between the link and
-       the box is a see-through border. It is part of the list, so the pointer crosses it
-       without the submenu closing (a margin or a top offset would be dead space), and it lies
-       outside the part that scrolls. The box is the list's own background, kept inside the
-       borders, with its line drawn as an inset shadow: neither moves when the links scroll. A
-       list longer than the room under the header scrolls inside itself. The room is measured
-       when the list opens ("Menu panel room", the script at the end of this section); the
-       value here is for the moment before. The same script moves a list that would run past
-       the window's edge back inside the window (--valor-menu-panel-shift). */
+     the box is a see-through border. It is part of the list, so the pointer crosses it
+     without the submenu closing (a margin or a top offset would be dead space), and it lies
+     outside the part that scrolls. The box is the list's own background, kept inside the
+     borders, with its line drawn as an inset shadow: neither moves when the links scroll. A
+     list longer than the room under the header scrolls inside itself. The room is measured
+     when the list opens ("Menu panel room", the script at the end of this section); the
+     value here is for the moment before. The same script moves a list that would run past
+     the window's edge back inside the window (--valor-menu-panel-shift). */
   .valor-header__submenu {
     position: absolute;
     top: 100%;
@@ -694,7 +690,7 @@
   }
 
   /* A list whose longest name is wider than the window (the script marks it): it takes the
-       window's width, and its names break into lines. */
+     window's width, and its names break into lines. */
   .valor-header__submenu[data-wraps] {
     width: var(--valor-menu-panel-width);
   }
@@ -704,15 +700,15 @@
   }
 
   /* The list clips what lies outside it, and its links are as wide as it is: their focus
-       ring is drawn inside them. */
+     ring is drawn inside them. */
   .valor-header__submenu a:focus-visible {
     outline: 2px solid var(--color-foreground);
     outline-offset: -2px;
   }
 
   /* A menu's third level: listed under its second-level link, set in. The text keeps the
-       colour scheme's text colour as it is: the indent tells the level, and a dimmed colour
-       could fall under the contrast a merchant chose their colours for. */
+     colour scheme's text colour as it is: the indent tells the level, and a dimmed colour
+     could fall under the contrast a merchant chose their colours for. */
   .valor-header__submenu-sublist {
     list-style: none;
     margin: 0;
@@ -747,7 +743,7 @@
   }
 
   /* A panel longer than the room under the header scrolls inside itself, like the plain
-       submenu above. */
+     submenu above. */
   .valor-header__mega-inner {
     box-sizing: border-box;
     width: min(100%, 75rem);
@@ -937,7 +933,7 @@
   }
 
   /* Hamburger button: hidden on desktop, shown on mobile. Contains both hamburger and close
-       icons; CSS swaps them based on aria-expanded */
+     icons; CSS swaps them based on aria-expanded */
   .valor-header__menu-toggle {
     grid-area: left-icons;
     display: none;
@@ -979,7 +975,7 @@
     top: 0;
     inset-inline-start: 0;
     /* Side panel, not full-width. min() keeps it usable on tablets while
-      still capping at a comfortable phone width. */
+       still capping at a comfortable phone width. */
     width: min(90vw, 420px);
     height: 100vh;
     height: 100dvh;
@@ -1084,9 +1080,9 @@
   }
 
   /* Backdrop behind the drawer — dims and blurs the page underneath so the drawer panel
-       reads as the focused surface. The element exists in the DOM permanently (just hidden) so
-       its transition can be driven entirely by attribute toggles, with no extra JS for
-       animation. */
+     reads as the focused surface. The element exists in the DOM permanently (just hidden) so
+     its transition can be driven entirely by attribute toggles, with no extra JS for
+     animation. */
   .valor-mobile-drawer-backdrop {
     position: fixed;
     inset: 0;
@@ -1101,8 +1097,8 @@
     opacity: 0;
     visibility: hidden;
     /* Same timing curve as the drawer panel so the two motions feel like
-      one. Visibility is delayed on close so clicks register through the
-      last frame of the fade-out. */
+       one. Visibility is delayed on close so clicks register through the
+       last frame of the fade-out. */
     transition:
       opacity 0.24s ease,
       visibility 0s linear 0.24s;
@@ -1248,9 +1244,9 @@
   }
 
   /* Drawer social row reuses snippets/social-icons.liquid. The footer styles the shared
-       .valor-social-icons* classes too, so the drawer rules use two-class selectors to keep
-       the drawer's own size and spacing whatever the footer settings are (and to stand alone
-       without a footer). */
+     .valor-social-icons* classes too, so the drawer rules use two-class selectors to keep
+     the drawer's own size and spacing whatever the footer settings are (and to stand alone
+     without a footer). */
   .valor-social-icons.valor-mobile-drawer__social {
     display: flex;
     flex-wrap: wrap;
@@ -1290,7 +1286,7 @@
   .valor-header__localization {
     display: flex;
     /* Let names wrap beside the controls. Keep a fallback line when even
-      the shortest possible text cannot fit, for example at high zoom. */
+       the shortest possible text cannot fit, for example at high zoom. */
     flex: 1 1 min-content;
     min-width: 0;
     align-items: center;
@@ -1339,15 +1335,14 @@
   }
 
   /* The panel: the field with the results under it, and the close button in the top corner
-       on the field's row, where it stays however many results show. --valor-search-row is the
-       height the field and the close button share; --valor-search-bleed is how far a result's
-       highlight reaches past the text on either side. */
+     on the field's row, where it stays however many results show. --valor-search-row is the
+     height the field and the close button share; --valor-search-bleed is how far a result's
+     highlight reaches past the text on either side. */
   .valor-search-modal__inner {
     --valor-search-row: 3.5rem;
     --valor-search-close: 2.75rem;
     --valor-search-bleed: 0.75rem;
     --valor-search-inset: clamp(1rem, 4vw, 3rem);
-
     position: relative;
     background-color: var(--color-background);
     color: var(--color-foreground);
@@ -1361,7 +1356,7 @@
   }
 
   /* Phones: the close button stands beside the field, and the results below have the panel's
-       whole width. */
+     whole width. */
   .valor-search-modal__field {
     position: relative;
     display: flex;
@@ -1430,7 +1425,7 @@
   }
 
   /* The close button: in the panel's top corner, as tall as the field, its icon ending on
-       the panel's content edge. */
+     the panel's content edge. */
   .valor-search-modal__close {
     position: absolute;
     inset-block-start: 1.5rem;
@@ -1459,10 +1454,10 @@
   }
 
   /* The results in the panel (assets/component-predictive-search.css draws them, here and on
-       the search page). In the panel one line stands between the field and the results, the
-       field's own; every result starts on the field's left edge, and a row's highlight reaches
-       a little past the text into the room the list's side padding gives it, so the list never
-       scrolls sideways. */
+     the search page). In the panel one line stands between the field and the results, the
+     field's own; every result starts on the field's left edge, and a row's highlight reaches
+     a little past the text into the room the list's side padding gives it, so the list never
+     scrolls sideways. */
   .valor-search-modal .valor-psearch__panel {
     width: auto;
     margin-block-start: 0;
@@ -1482,28 +1477,27 @@
     width: calc(100% + 2 * var(--valor-search-bleed));
   }
 
-  /* A product's name and price stay level with the middle of its image, as they were while
-       the header's link rule reached them. */
+  /* Center the product name and price beside the image, even on a single line. */
   .valor-search-modal .valor-psearch__item--product {
     align-items: center;
   }
 
   /* ===== Sticky header ===== Sticky class is applied to Shopify's section-wrapper
-       (.valor-section-header) because that element is a child of <body>, giving sticky enough
-       room to work. Also acts as the positioned ancestor for the absolutely-positioned drawer. */
+     (.valor-section-header) because that element is a child of <body>, giving sticky enough
+     room to work. Also acts as the positioned ancestor for the absolutely-positioned drawer. */
   .valor-section-header {
     position: relative;
     /* The header's colour scheme applies to the whole header section
-      (snippets/css-variables.liquid), so the section paints the header's
-      background and text colour from edge to edge (the account component
-      inherits its colour); the transparent header states below override
-      them. */
+       (snippets/css-variables.liquid), so the section paints the header's
+       background and text colour from edge to edge (the account component
+       inherits its colour); the transparent header states below override
+       them. */
     background-color: var(--color-background);
     color: var(--color-foreground);
     /* Raised above other sections (which can create their own stacking
-      contexts via transforms, sticky positioning, or video embeds) so the
-      absolutely-positioned mobile drawer (z-index: 100) always overlays
-      page content correctly. */
+       contexts via transforms, sticky positioning, or video embeds) so the
+       absolutely-positioned mobile drawer (z-index: 100) always overlays
+       page content correctly. */
     z-index: 60;
   }
   .valor-section-header::after {
@@ -1531,9 +1525,9 @@
   }
 
   /* ===== <shopify-account> theming ===== The account sheet is rendered by Shopify; these
-       documented custom properties make it follow Valor's fonts, colours and corner radii. The
-       sheet opens from the bottom edge of the account button (the offset is measured on open
-       by the script at the end of this section). */
+     documented custom properties make it follow Valor's fonts, colours and corner radii. The
+     sheet opens from the bottom edge of the account button (the offset is measured on open
+     by the script at the end of this section). */
   .valor-header shopify-account {
     --shopify-account-font-heading: var(--font-heading--family);
     --shopify-account-font-heading-weight: var(--font-heading--weight);
@@ -1594,8 +1588,8 @@
 
   @media (min-width: 750px) {
     /* Desktop: the field and the results are one centred column, as wide as the field of the
-         search page (assets/search.css), and clear of the close button with the room a row's
-         highlight takes. */
+       search page (assets/search.css), and clear of the close button with the room a row's
+       highlight takes. */
     .valor-search-modal__form {
       max-width: min(36rem, 100% - 2 * (var(--valor-search-close) + var(--valor-search-bleed)));
       margin-inline: auto;
@@ -1666,18 +1660,12 @@
     .valor-header--logo-left .valor-header__title {
       justify-self: start;
     }
-    .valor-header--logo-left .valor-header__menu {
-      justify-self: start;
-    }
-    .valor-header--logo-left .valor-header__icons {
-      justify-self: end;
-    }
 
     /* Drawer menu on desktop (header setting "Use drawer menu on desktop"): on desktop too the
-         menu sits behind the menu button, at the inline start, which opens the same drawer as on
-         phones. The menu links leave the header; the logo and the icons (search, account, cart,
-         selectors) keep their places. The button takes the menu's grid cell; with the logo on
-         the left the logo follows the button. */
+       menu sits behind the menu button, at the inline start, which opens the same drawer as on
+       phones. The menu links leave the header; the logo and the icons (search, account, cart,
+       selectors) keep their places. The button takes the menu's grid cell; with the logo on
+       the left the logo follows the button. */
     .valor-header--desktop-menu-button .valor-header__menu {
       display: none;
     }
@@ -1694,7 +1682,7 @@
     }
 
     /* On desktop the side panel holds only the menu: account, localization and social links
-         stay in the header. */
+       stay in the header. */
     .valor-mobile-drawer__footer {
       display: none;
     }
@@ -1726,9 +1714,9 @@
     }
 
     /* Mobile: menu + search on the left, account + cart on the right, logo centred between two
-         equal-width icon pairs. The icon container dissolves (display: contents) so each icon
-         takes its own fixed-width cell; a cell stays empty when its icon is turned off, which
-         keeps the logo centred in every combination. */
+       equal-width icon pairs. The icon container dissolves (display: contents) so each icon
+       takes its own fixed-width cell; a cell stays empty when its icon is turned off, which
+       keeps the logo centred in every combination. */
     .valor-header {
       grid-template-areas: 'left-icons mobile-search heading mobile-account mobile-cart';
       grid-template-columns: 2.75rem 2.75rem minmax(0, 1fr) 2.75rem 2.75rem;
@@ -1736,7 +1724,6 @@
     }
     .valor-header .valor-header__icons {
       display: contents;
-      justify-self: end;
       gap: 0.25rem;
     }
     .valor-header .valor-header__icons > .valor-header__search-toggle {
@@ -1757,7 +1744,6 @@
       display: none;
     }
     .valor-header__title {
-      justify-self: center;
       text-align: center;
     }
 
@@ -1841,7 +1827,7 @@
       left: 0;
       right: 0;
       /* The full-bleed shadow includes the browser's scrollbar width.
-        Clip only its horizontal overhang, leaving dropdowns free below. */
+         Clip only its horizontal overhang, leaving dropdowns free below. */
       overflow-x: clip;
       z-index: 60;
       color: #fff;
@@ -1858,7 +1844,7 @@
     }
 
     /* Soft full-bleed top shadow for image readability. It lives behind the header content and
-         fades out when the pinned header becomes solid. */
+       fades out when the pinned header becomes solid. */
     body:has(#MainContent > .shopify-section:first-child .valor-transparent-header-trigger)
       .valor-section-header
       > valor-sticky-header::before {
@@ -1890,11 +1876,9 @@
       border-bottom-color: transparent;
     }
 
-    /* Inherit the wrapper color so links, buttons and SVG icons change in one pass with the
-         header instead of each element animating separately. */
-    body:has(#MainContent > .shopify-section:first-child .valor-transparent-header-trigger) .valor-header a,
-    body:has(#MainContent > .shopify-section:first-child .valor-transparent-header-trigger) .valor-header button,
-    body:has(#MainContent > .shopify-section:first-child .valor-transparent-header-trigger) .valor-header svg {
+    /* Follow the header through the whole transition. Open lists have their own foreground. */
+    body:has(#MainContent > .shopify-section:first-child .valor-transparent-header-trigger)
+      .valor-header :is(a, button, svg, summary:where(.valor-localization__select)) {
       color: inherit;
     }
 
@@ -1921,8 +1905,8 @@
     }
 
     /* Solid-state divider. Use a pseudo-element instead of border so the transparent top state
-         remains completely clean and no layout height changes occur when the header becomes
-         solid. */
+       remains completely clean and no layout height changes occur when the header becomes
+       solid. */
     body:has(#MainContent > .shopify-section:first-child .valor-transparent-header-trigger)
       .valor-section-header.valor-section-header--transparent-pinned::after {
       z-index: 2;
@@ -1983,8 +1967,8 @@
     }
 
     /* Logo swap — only applies when --has-transparent-logo modifier is on <header>, which is
-         set in Liquid only if settings.transparent_logo is non-blank. Top/transparent state:
-         show transparent logo. */
+       set in Liquid only if settings.transparent_logo is non-blank. Top/transparent state:
+       show transparent logo. */
     body:has(#MainContent > .shopify-section:first-child .valor-transparent-header-trigger)
       .valor-header--has-transparent-logo
       .valor-header__logo-wrapper--default {

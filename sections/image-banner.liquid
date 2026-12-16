@@ -158,7 +158,7 @@
   }
 
   /* An empty ratio box and the copy share the same grid cell. Keep the picture covering that
-       cell when the copy is taller. */
+     cell when the copy is taller. */
   .valor-hero--adapt {
     min-height: 0;
     display: grid;
@@ -204,7 +204,7 @@
   }
 
   /* Use a single <picture> when possible so the browser only prioritizes the image candidate
-       for the active viewport. */
+     for the active viewport. */
   .valor-hero__picture--mobile-only,
   .valor-hero__placeholder--mobile {
     display: none;
@@ -229,7 +229,7 @@
     display: flex;
     flex-direction: column;
     /* A definite width makes WebKit recalculate the column height when
-      the two buttons change between one line and two on resize. */
+       the two buttons change between one line and two on resize. */
     width: 100%;
     width: 100cqi;
     min-height: inherit;
@@ -288,10 +288,6 @@
     /* On hero overlays, foreground/background flip — text is light on dark image */
   }
 
-  /* Preserve the list indent and leave space for a wide glyph at 108px. */
-  .valor-hero__content--box:has(.valor-prose :is(ul, ol, h1)) {
-    padding-inline: clamp(0.25rem, 50% - 6.75rem, clamp(1.5rem, 3vw, 2.5rem));
-  }
   .valor-hero__content--box {
     background-color: color-mix(in srgb, var(--color-background) 92%, transparent);
     color: var(--color-foreground);
@@ -299,6 +295,11 @@
     border-radius: 0.25rem;
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
+  }
+
+  /* Preserve the list indent and leave space for a wide glyph at 108px. */
+  .valor-hero__content--box:has(.valor-prose :is(ul, ol, h1)) {
+    padding-inline: clamp(0.25rem, 50% - 6.75rem, clamp(1.5rem, 3vw, 2.5rem));
   }
   .valor-hero__heading {
     color: var(--valor-hero-heading-color, currentColor);
@@ -369,18 +370,11 @@
       inset: auto;
       aspect-ratio: 4 / 5;
     }
-    .valor-hero--text-below-mobile .valor-hero__picture,
-    .valor-hero--text-below-mobile .valor-hero__image,
-    .valor-hero--text-below-mobile .valor-hero__placeholder {
-      height: 100%;
-    }
     .valor-hero--text-below-mobile .valor-hero__overlay {
       display: none;
     }
     .valor-hero--text-below-mobile .valor-hero__content-wrapper {
       --hero-clearance: 0px;
-      position: relative;
-      inset: auto;
       padding: 1.5rem clamp(1rem, 4vw, 3rem) 2.5rem;
     }
     .valor-hero--text-below-mobile .valor-hero__content {

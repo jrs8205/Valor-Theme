@@ -1,5 +1,12 @@
-{%- comment -%}Heading and optional caption above repeated items.{%- endcomment -%}
-{%- if heading != blank or options.caption != blank -%}
+{%- comment -%}Heading with a caption or a full introduction above a section's items.{%- endcomment -%}
+{%- liquid
+  if with_text
+    assign eyebrow = options.eyebrow
+    assign subheading = options.subheading
+    assign text = options.text
+  endif
+-%}
+{%- if heading != blank or options.caption != blank or eyebrow != blank or subheading != blank or text != blank -%}
   {%- liquid
     assign title_align = options.heading_alignment
     assign caption_align = options.caption_alignment | default: options.content_alignment
@@ -10,7 +17,15 @@
       assign caption_align = title_align
     endif
   -%}
-  <header class="{{ header_class }} valor-intro{% if compact %} valor-intro--compact{% endif %}">
+  <header class="{{ header_class }} valor-intro{% if compact %} valor-intro--compact{% endif %}{% if with_text %} valor-intro--copy valor-stack-{{ options.content_alignment }}{% endif %}">
+    {%- if eyebrow != blank -%}
+      <p
+        class="valor-intro__eyebrow"
+        style="{% render 'text-size', name: 'intro-eyebrow', desktop: options.eyebrow_px, mobile: options.eyebrow_px_mobile %}"
+      >
+        {{- eyebrow | escape -}}
+      </p>
+    {%- endif -%}
     {%- if options.caption != blank -%}
       {%- render 'section-copy',
         role: 'caption',
@@ -27,7 +42,26 @@
         heading: heading,
         size_name: 'intro-heading',
         field_class: 'valor-intro__heading',
+        align_self: with_text,
         heading_alignment: title_align
+      -%}
+    {%- endif -%}
+    {%- if subheading != blank -%}
+      {%- render 'section-prose',
+        copy: subheading,
+        copy_class: 'valor-intro__subheading',
+        alignment: options.content_alignment,
+        desktop_size: options.subheading_px,
+        mobile_size: options.subheading_px_mobile
+      -%}
+    {%- endif -%}
+    {%- if text != blank -%}
+      {%- render 'section-prose',
+        copy: text,
+        copy_class: 'valor-intro__text',
+        alignment: options.content_alignment,
+        desktop_size: options.text_px,
+        mobile_size: options.text_px_mobile
       -%}
     {%- endif -%}
   </header>
@@ -40,6 +74,24 @@
     gap: 0.5rem;
     overflow-wrap: anywhere;
   }
+  .valor-intro--copy {
+    --prose-width: min(100%, 42rem);
+    gap: 0.85rem;
+  }
+  .valor-intro--copy > * {
+    max-width: var(--prose-width);
+  }
+  .valor-intro__eyebrow {
+    margin: 0;
+    font-size: var(--valor-intro-eyebrow-size-mobile, 0.75rem);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 600;
+  }
+  .valor-intro__subheading,
+  .valor-intro__text {
+    font-size: var(--valor-copy-text-size-mobile, 1rem);
+  }
   .valor-intro__caption {
     font-size: var(--valor-intro-caption-size-mobile, 0.8125rem);
   }
@@ -51,6 +103,13 @@
     font-size: var(--valor-intro-heading-size-mobile, 1.125rem);
   }
   @media (min-width: 750px) {
+    .valor-intro__eyebrow {
+      font-size: var(--valor-intro-eyebrow-size, 0.75rem);
+    }
+    .valor-intro__subheading,
+    .valor-intro__text {
+      font-size: var(--valor-copy-text-size, 1rem);
+    }
     .valor-intro__caption {
       font-size: var(--valor-intro-caption-size, 0.8125rem);
     }

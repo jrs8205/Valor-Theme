@@ -29,6 +29,39 @@ const picker = (root, closed) => ({
   selector_list: [14, root + " :is(.valor-localization__link, .valor-localization__filter-input)"],
 });
 const inventory = {
+  "countdown-timer": {
+    badge: [12, ".valor-countdown__badge"],
+    heading: [32, ".valor-copy-heading", 25],
+    text: [16, ".valor-countdown__text p"],
+    button: [15, ".valor-button"],
+    number: [26, ".valor-countdown__number"],
+    unit: [12, ".valor-countdown__label"],
+    expired_message: [16, "[data-countdown-expired]"],
+  },
+  "shop-the-look": {
+    eyebrow: [12, ".valor-intro__eyebrow"],
+    heading: [32, ".valor-intro__heading", 25],
+    subheading: [16, ".valor-intro__subheading p"],
+    text: [16, ".valor-intro__text p"],
+    popover_title: [16, ".valor-stl__popover-title"],
+    popover_price: [14, ".valor-stl__popover-price"],
+    view_product: [14, ".valor-stl__popover-link"],
+    list_title: [16, ".valor-stl__mobile-product-title"],
+    list_price: [14, ".valor-stl__mobile-product-price"],
+  },
+  lookbook: {
+    eyebrow: [12, ".valor-intro__eyebrow"],
+    heading: [32, ".valor-intro__heading", 25],
+    text: [16, ".valor-intro__text p"],
+    card_title: [15, ".valor-lookbook__card-title"],
+    card_variant: [13, ".valor-lookbook__card-variant"],
+    card_price: [15, ".valor-lookbook__price-current"],
+    card_compare_price: [14, ".valor-lookbook__price-compare s"],
+    card_compare_label: [12, ".valor-lookbook__compare-label"],
+    card_unit_price: [12, ".valor-lookbook__unit-price [data-unit-price]"],
+    card_status: [13, ".valor-lookbook__card-status"],
+    card_error: [13, ".valor-lookbook__card-error"],
+  },
   video: { heading: [32, ".valor-video__heading", 25] },
   "video.heading": { heading: [60, ".valor-video__content-heading", 32] },
   "video.subheading": { subheading: [18, ".valor-video__content-subheading p", 16] },
@@ -187,6 +220,7 @@ const desktopOnly = new Set([
   "selector_list",
 ]);
 // Only the phone center position displays the Back to top text.
+const popoverRoles = new Set(["popover_title", "popover_price", "view_product"]);
 const mobileOnly = new Set(["buttons.back_to_top"]);
 const owners = { buttons: themeSettings };
 for (const [name, section] of Object.entries(schemas)) {
@@ -199,7 +233,7 @@ function ranges(owner) {
   const result = [];
   for (const [role, [desktop, target, mobile = desktop]] of Object.entries(inventory[owner] || {})) {
     if (!mobileOnly.has(owner + "." + role)) result.push({ id: role + "_px", value: desktop, target, role });
-    if (owner !== "header" || !desktopOnly.has(role))
+    if (!(owner === "header" && desktopOnly.has(role)) && !popoverRoles.has(role))
       result.push({ id: role + "_px_mobile", value: mobile, target, role });
   }
   return result;
@@ -220,6 +254,7 @@ test("every finished section, local block and Buttons has precisely the sized ro
     }
   }
   for (const owner of Object.keys(inventory)) assert.ok(owners[owner], owner);
+  assert.equal(Object.keys(owners).flatMap(ranges).length, 260);
 });
 
 test("no old scales, checkbox or size reads and release metadata moves together", () => {
@@ -233,6 +268,17 @@ test("no old scales, checkbox or size reads and release metadata moves together"
     for (const file of fs.readdirSync(path.join(__dirname, "..", dir), { recursive: true })) {
       if (!/\.(liquid|css|json|js)$/.test(file)) continue;
       assert.doesNotMatch(read(dir, file), /heading_scale|body_scale|--font-(?:body|heading)-scale/, file);
+    }
+  }
+  const retired = /\b(?:heading_size|text_size|font_size)\b/;
+  for (const file of [...sections.map((name) => "sections/" + name), ...themeBlocks, "snippets/lookbook-card"]) {
+    assert.doesNotMatch(read(file + ".liquid"), retired, file);
+  }
+  for (const file of fs.readdirSync(path.join(__dirname, "../templates"), { recursive: true })) {
+    if (!file.endsWith(".json")) continue;
+    const template = JSON.parse(read("templates", file).replace(/^\s*\/\*[\s\S]*?\*\//, ""));
+    for (const entry of Object.values(template.sections || {})) {
+      if (sections.includes(entry.type)) assert.doesNotMatch(JSON.stringify(entry), retired, file + " " + entry.type);
     }
   }
   for (const name of ["footer", "footer-bar", "announcement-bar"]) {
@@ -266,6 +312,8 @@ test("every font-size in finished components is bound or explicitly accounted fo
     "assets/back-to-top.css",
     "assets/footer-bar.css",
     "assets/featured-collection.css",
+    "assets/lookbook.css",
+    "snippets/lookbook-card.liquid",
   ];
   const exceptions = [];
   for (const file of files) {
@@ -280,6 +328,7 @@ test("every font-size in finished components is bound or explicitly accounted fo
   assert.deepEqual(
     exceptions.sort(),
     [
+      ["assets/lookbook.css", ".valor-lookbook__card-note", "0.8125rem"], // Editor only.
       ["sections/header.liquid", ".valor-cart-count", "0.6875rem"],
       ["assets/featured-collection.css", ".valor-featured-collection__view-all", "0.9375rem"], // Cart recommendations still own this link.
       ["sections/header.liquid", ".valor-search-modal__input", "1.125rem"],
@@ -304,6 +353,10 @@ async function measure(page, html, target) {
       document.body.innerHTML = html;
       const all = (s) => [...document.querySelectorAll(s)];
       all("details").forEach((e) => (e.open = true));
+      all("[data-countdown-expired],.valor-lookbook__card-error").forEach((e) => {
+        e.hidden = false;
+        if (!e.textContent) e.textContent = "No stock";
+      });
       all("valor-marquee").forEach((e) => e.setAttribute("data-moving", ""));
       all("[data-locale-filter], .valor-back-to-top, #MobileDrawer").forEach((e) => (e.hidden = false));
       all(".valor-header__submenu, .valor-header__mega").forEach((e) => (e.style.display = "block"));
@@ -321,7 +374,7 @@ async function measure(page, html, target) {
             visible(e) &&
             !e.closest(target) &&
             (!e.closest(".visually-hidden,.valor-back-to-top__action,[aria-hidden=true]") ||
-              e.closest(".valor-marquee__track,[data-slide]")) &&
+              e.closest(".valor-marquee__track,[data-slide],[data-countdown-values]")) &&
             !(target.includes("newsletter-input") && e.matches(".valor-footer__newsletter-message")) &&
             !(target.includes("newsletter__input") && e.matches(".valor-newsletter__message")) &&
             (e.matches("input") || [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())),
@@ -337,7 +390,9 @@ for (const name of [...sections, ...themeBlocks, "buttons"]) {
   if (!cases.some((k) => ranges(k).length)) continue;
   test(name + ": each range changes visible text at its own breakpoint and nothing unrelated", async (t) => {
     const page = await open(t, 1440);
-    for (const width of name === "header" ? [1440, 800, 390] : [1440, 390]) {
+    const widths =
+      name === "shop-the-look" ? [1440, 990, 800, 390] : name === "header" ? [1440, 800, 390] : [1440, 390];
+    for (const width of widths) {
       await page.setViewportSize({ width, height: 900 });
       const section = model(name);
       const withControl = [
@@ -354,14 +409,18 @@ for (const name of [...sections, ...themeBlocks, "buttons"]) {
         "image-banner",
         "slideshow",
         "video",
+        "lookbook",
+        "shop-the-look",
+        "countdown-timer",
         ...themeBlocks,
       ].includes(name);
       const render = () => {
-        const html = markup(name, section);
+        const extra = name === "lookbook" ? { request: { design_mode: true } } : {};
+        const html = markup(name, section, extra);
         if (!withControl) return html;
         const other = model(name);
         other.id = "control";
-        return '<div id="subject">' + html + "</div>" + markup(name, other);
+        return '<div id="subject">' + html + "</div>" + markup(name, other, extra);
       };
       const base = render();
       for (const owner of cases) {
@@ -374,6 +433,7 @@ for (const name of [...sections, ...themeBlocks, "buttons"]) {
             if (desktopOnly.has(role) && width < 990) continue;
             if (role.startsWith("drawer_") && width >= 990) continue;
           }
+          if (name === "shop-the-look" && (width < 990 ? popoverRoles.has(role) : role.startsWith("list_"))) continue;
           if (name === "buttons" && width >= 750) continue;
           const label = owner + "." + id + " at " + width;
           const before = await measure(page, base, target);
@@ -1422,6 +1482,90 @@ test("footer and drawer rows follow 8 px text and retain their default heights",
       }
       const defaultHeight = engine.name() === "webkit" ? 24.9 : 24.8;
       assert.ok(Math.abs(heights.footer - (small ? 17.6 : defaultHeight)) < 0.05, msg);
+    }
+  }
+});
+
+test("header controls use the scheme until a first picture is known and follow the menu when pinned", async (t) => {
+  const page = await newPage(t, { reducedMotion: "no-preference" });
+  await screen(
+    page,
+    1440,
+    '<script>document.documentElement.className="valor-page-index"</script>' + markup("header", model("header")),
+  );
+  await page.keyboard.press("Tab");
+  const states = await page.evaluate(async () => {
+    const paint = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const root = document.documentElement,
+      bar = document.querySelector(".valor-section-header");
+    const color = (e) => getComputedStyle(e).color;
+    const items = [...bar.querySelectorAll(".valor-header__localization summary")];
+    const sample = () => {
+      const reference = color(bar.querySelector(".valor-header__menu-link"));
+      return {
+        reference,
+        button: color(bar.querySelector(".valor-header__search-toggle")),
+        icon: color(bar.querySelector(".valor-header__cart svg")),
+        controls: items.map((e) => {
+          e.focus();
+          const c = getComputedStyle(e);
+          e.parentNode.open = true;
+          const list = e.nextElementSibling;
+          const scheme = color(list);
+          const link = color(list.querySelector(".valor-localization__link"));
+          e.parentNode.open = false;
+          return {
+            closed: [e, ...e.querySelectorAll("span,svg")].every((x) => color(x) === reference),
+            ring: c.outlineStyle === "solid" && c.outlineColor === reference,
+            scheme,
+            link,
+          };
+        }),
+      };
+    };
+    const first = sample();
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      '<main id="MainContent"><div class="shopify-section"></div><div class="shopify-section"><div class="valor-transparent-header-trigger"></div></div></main>',
+    );
+    const plain = sample();
+    document.querySelector("#MainContent").firstElementChild.remove();
+    const picture = sample();
+    bar.classList.add("valor-section-header--transparent-pinned");
+    root.classList.add("valor-transparent-header-ready");
+    const top = sample();
+    bar.classList.add("valor-section-header--transparent-solid");
+    void bar.offsetWidth;
+    for (const a of document.getAnimations())
+      if (a instanceof CSSTransition) {
+        a.pause();
+        a.currentTime = a.effect.getTiming().duration / 2;
+      }
+    await paint();
+    const mid = sample();
+    for (const a of document.getAnimations()) if (a instanceof CSSTransition) a.play();
+    const deadline = performance.now() + 2000;
+    while (
+      color(bar.querySelector(".valor-header__menu-link")) !== first.controls[0].scheme &&
+      performance.now() < deadline
+    )
+      await paint();
+    return [first, plain, picture, top, mid, sample()];
+  });
+  const [first, plain, picture, top, mid, solid] = states;
+  const scheme = first.controls[0].scheme;
+  assert.notEqual(scheme, "rgb(255, 255, 255)");
+  for (const state of [first, plain, solid]) assert.equal(state.reference, scheme);
+  for (const state of [picture, top]) assert.equal(state.reference, "rgb(255, 255, 255)");
+  assert.ok(![top.reference, solid.reference].includes(mid.reference), JSON.stringify(states));
+  for (const state of states) {
+    assert.equal(state.button, state.reference);
+    assert.equal(state.icon, state.reference);
+    assert.equal(state.controls.length, 2);
+    for (const item of state.controls) {
+      assert.ok(item.closed && item.ring, JSON.stringify(state));
+      assert.equal(item.scheme, scheme);
+      assert.equal(item.link, item.scheme);
     }
   }
 });

@@ -97,7 +97,7 @@
   }
 
   /* The last separator completes the loop only while moving. Retain its line height for a
-       single item with a larger separator. */
+     single item with a larger separator. */
   .valor-marquee__viewport:not([data-moving]) .valor-marquee__sep:last-child {
     visibility: hidden;
     width: 0;
@@ -106,7 +106,7 @@
   }
 
   /* All copies move as one. The final separator and gap complete the pitch of one track,
-       including on the last frame before the seam. */
+     including on the last frame before the seam. */
   .valor-marquee__viewport[data-moving] {
     overflow: hidden;
     -webkit-mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);

@@ -16,8 +16,6 @@
 {%- liquid
   assign show_cards = section.settings.show_product_card
   assign desktop_layout = section.settings.desktop_layout | default: 'centered'
-  assign content_alignment = section.settings.content_alignment | default: 'center'
-  assign heading_size = section.settings.heading_size | default: 'medium'
 
   assign section_priority = false
   if section.location == 'template' and section.index == 1
@@ -44,24 +42,26 @@
 -%}
 
 <section
-  class="color-{{ section.settings.color_scheme }} valor-lookbook valor-full-width valor-lookbook--align-{{ content_alignment }}"
-  style="--valor-section-padding-top: {{ section.settings.padding_top }}px; --valor-section-padding-bottom: {{ section.settings.padding_bottom }}px;{% render 'button-colors', background: section.settings.button_background_color, text: section.settings.button_text_color, border: section.settings.button_border_color %}"
+  class="color-{{ section.settings.color_scheme }} valor-lookbook valor-full-width"
+  style="
+    --valor-section-padding-top: {{ section.settings.padding_top }}px;
+    --valor-section-padding-bottom: {{ section.settings.padding_bottom }}px;
+    {% if show_cards %}
+      {% render 'button-colors', background: section.settings.button_background_color, text: section.settings.button_text_color, border: section.settings.button_border_color %}
+      --lb-title-align: {{ section.settings.card_title_alignment | replace: 'left', 'start' | replace: 'right', 'end' }};
+      --lb-text-align: {{ section.settings.card_text_alignment | replace: 'left', 'start' | replace: 'right', 'end' }};
+      {% render 'text-size', name: 'lb-card-title', desktop: section.settings.card_title_px, mobile: section.settings.card_title_px_mobile %}
+      {% render 'text-size', name: 'lb-card-variant', desktop: section.settings.card_variant_px, mobile: section.settings.card_variant_px_mobile %}
+      {% render 'text-size', name: 'lb-card-price', desktop: section.settings.card_price_px, mobile: section.settings.card_price_px_mobile %}
+      {% render 'text-size', name: 'lb-card-compare-price', desktop: section.settings.card_compare_price_px, mobile: section.settings.card_compare_price_px_mobile %}
+      {% render 'text-size', name: 'lb-card-compare-label', desktop: section.settings.card_compare_label_px, mobile: section.settings.card_compare_label_px_mobile %}
+      {% render 'text-size', name: 'lb-card-unit-price', desktop: section.settings.card_unit_price_px, mobile: section.settings.card_unit_price_px_mobile %}
+      {% render 'text-size', name: 'lb-card-status', desktop: section.settings.card_status_px, mobile: section.settings.card_status_px_mobile %}
+      {% render 'text-size', name: 'lb-card-error', desktop: section.settings.card_error_px, mobile: section.settings.card_error_px_mobile %}
+    {% endif %}
+  "
 >
-  {%- if section.settings.eyebrow != blank or section.settings.heading != blank or section.settings.text != blank -%}
-    <div class="valor-lookbook__header">
-      {%- if section.settings.eyebrow != blank -%}
-        <p class="valor-lookbook__eyebrow">{{ section.settings.eyebrow | escape }}</p>
-      {%- endif -%}
-      {%- if section.settings.heading != blank -%}
-        <h2 class="valor-lookbook__heading valor-heading valor-heading--{{ heading_size }}">
-          {{ section.settings.heading }}
-        </h2>
-      {%- endif -%}
-      {%- if section.settings.text != blank -%}
-        <div class="valor-lookbook__text rte">{{ section.settings.text }}</div>
-      {%- endif -%}
-    </div>
-  {%- endif -%}
+  {%- render 'section-intro', heading: section.settings.heading, options: section.settings, header_class: 'valor-lookbook__header', with_text: true -%}
 
   {%- if section.blocks.size > 0 -%}
     <valor-lookbook
@@ -197,6 +197,10 @@
   "max_blocks": 50,
   "settings": [
     {
+      "type": "header",
+      "content": "t:general.colors"
+    },
+    {
       "type": "color_scheme",
       "id": "color_scheme",
       "label": "t:labels.color_scheme",
@@ -206,61 +210,163 @@
       "type": "color",
       "id": "button_background_color",
       "label": "t:labels.button_background",
-      "info": "t:labels.button_colors_info"
+      "info": "t:labels.button_colors_info",
+      "visible_if": "{{ section.settings.show_product_card }}"
     },
     {
       "type": "color",
       "id": "button_text_color",
-      "label": "t:labels.button_text"
+      "label": "t:labels.button_text",
+      "visible_if": "{{ section.settings.show_product_card }}"
     },
     {
       "type": "color",
       "id": "button_border_color",
-      "label": "t:labels.button_border"
+      "label": "t:labels.button_border",
+      "visible_if": "{{ section.settings.show_product_card }}"
     },
-    { "type": "text", "id": "eyebrow", "label": "t:sections.lookbook.settings.eyebrow.label" },
+    {
+      "type": "header",
+      "content": "t:labels.eyebrow"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:labels.eyebrow"
+    },
+    {
+      "type": "range",
+      "id": "eyebrow_px",
+      "label": "t:labels.eyebrow_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 12,
+      "visible_if": "{{ section.settings.eyebrow != blank }}"
+    },
+    {
+      "type": "range",
+      "id": "eyebrow_px_mobile",
+      "label": "t:labels.eyebrow_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 12,
+      "visible_if": "{{ section.settings.eyebrow != blank }}"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.heading"
+    },
     {
       "type": "inline_richtext",
       "id": "heading",
-      "label": "t:sections.lookbook.settings.heading.label",
+      "label": "t:labels.heading",
       "default": "Lookbook"
     },
     {
-      "type": "select",
-      "id": "heading_size",
-      "label": "t:sections.lookbook.settings.heading_size.label",
-      "options": [
-        { "value": "small", "label": "t:sections.lookbook.settings.heading_size.options.small" },
-        { "value": "medium", "label": "t:sections.lookbook.settings.heading_size.options.medium" },
-        { "value": "large", "label": "t:sections.lookbook.settings.heading_size.options.large" }
-      ],
-      "default": "medium"
+      "type": "range",
+      "id": "heading_px",
+      "label": "t:labels.heading_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 32,
+      "visible_if": "{{ section.settings.heading != blank }}"
     },
-    { "type": "richtext", "id": "text", "label": "t:sections.lookbook.settings.text.label" },
+    {
+      "type": "range",
+      "id": "heading_px_mobile",
+      "label": "t:labels.heading_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 25,
+      "visible_if": "{{ section.settings.heading != blank }}"
+    },
+    {
+      "type": "select",
+      "id": "heading_alignment",
+      "label": "t:labels.heading_alignment",
+      "options": [
+        {
+          "value": "text",
+          "label": "t:labels.same_as_text"
+        },
+        {
+          "value": "left",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        },
+        {
+          "value": "right",
+          "label": "t:options.alignment.right"
+        }
+      ],
+      "default": "text",
+      "visible_if": "{{ section.settings.heading != blank }}"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.text"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "t:labels.text"
+    },
+    {
+      "type": "range",
+      "id": "text_px",
+      "label": "t:labels.text_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16,
+      "visible_if": "{{ section.settings.text != blank }}"
+    },
+    {
+      "type": "range",
+      "id": "text_px_mobile",
+      "label": "t:labels.text_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16,
+      "visible_if": "{{ section.settings.text != blank }}"
+    },
     {
       "type": "select",
       "id": "content_alignment",
-      "label": "t:sections.lookbook.settings.content_alignment.label",
+      "label": "t:labels.text_alignment",
       "options": [
-        { "value": "left", "label": "t:sections.lookbook.settings.content_alignment.options.left" },
-        { "value": "center", "label": "t:sections.lookbook.settings.content_alignment.options.center" },
-        { "value": "right", "label": "t:sections.lookbook.settings.content_alignment.options.right" }
+        {
+          "value": "left",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        },
+        {
+          "value": "right",
+          "label": "t:options.alignment.right"
+        }
       ],
       "default": "center"
     },
-    { "type": "header", "content": "t:sections.lookbook.settings.layout_header.content" },
     {
-      "type": "select",
-      "id": "desktop_layout",
-      "label": "t:sections.lookbook.settings.desktop_layout.label",
-      "info": "t:sections.lookbook.settings.desktop_layout.info",
-      "options": [
-        { "value": "centered", "label": "t:sections.lookbook.settings.desktop_layout.options.centered" },
-        { "value": "4", "label": "t:sections.lookbook.settings.desktop_layout.options.four" },
-        { "value": "5", "label": "t:sections.lookbook.settings.desktop_layout.options.five" },
-        { "value": "6", "label": "t:sections.lookbook.settings.desktop_layout.options.six" }
-      ],
-      "default": "centered"
+      "type": "header",
+      "content": "Product card"
     },
     {
       "type": "checkbox",
@@ -269,11 +375,301 @@
       "info": "t:sections.lookbook.settings.show_product_card.info",
       "default": true
     },
-    { "type": "header", "content": "t:sections.lookbook.settings.section_padding.content" },
+    {
+      "type": "select",
+      "id": "card_text_alignment",
+      "label": "Card text alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        },
+        {
+          "value": "right",
+          "label": "t:options.alignment.right"
+        }
+      ],
+      "default": "left",
+      "visible_if": "{{ section.settings.show_product_card }}"
+    },
+    {
+      "type": "header",
+      "content": "Product title",
+      "visible_if": "{{ section.settings.show_product_card }}"
+    },
+    {
+      "type": "range",
+      "id": "card_title_px",
+      "label": "t:labels.product_title_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 15,
+      "visible_if": "{{ section.settings.show_product_card }}"
+    },
+    {
+      "type": "range",
+      "id": "card_title_px_mobile",
+      "label": "t:labels.product_title_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 15,
+      "visible_if": "{{ section.settings.show_product_card }}"
+    },
+    {
+      "type": "select",
+      "id": "card_title_alignment",
+      "label": "Product title alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        },
+        {
+          "value": "right",
+          "label": "t:options.alignment.right"
+        }
+      ],
+      "default": "left",
+      "visible_if": "{{ section.settings.show_product_card }}"
+    },
+    {
+      "type": "header",
+      "content": "Variant",
+      "visible_if": "{{ section.settings.show_product_card }}"
+    },
+    {
+      "type": "range",
+      "id": "card_variant_px",
+      "label": "Variant size (desktop)",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 13,
+      "visible_if": "{{ section.settings.show_product_card }}"
+    },
+    {
+      "type": "range",
+      "id": "card_variant_px_mobile",
+      "label": "Variant size (mobile)",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 13,
+      "visible_if": "{{ section.settings.show_product_card }}"
+    },
+    {
+      "type": "header",
+      "content": "Price",
+      "visible_if": "{{ section.settings.show_product_card }}"
+    },
+    {
+      "type": "range",
+      "id": "card_price_px",
+      "label": "Price size (desktop)",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 15,
+      "visible_if": "{{ section.settings.show_product_card }}"
+    },
+    {
+      "type": "range",
+      "id": "card_price_px_mobile",
+      "label": "Price size (mobile)",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 15,
+      "visible_if": "{{ section.settings.show_product_card }}"
+    },
+    {
+      "type": "header",
+      "content": "Compare-at price",
+      "visible_if": "{{ section.settings.show_product_card }}"
+    },
+    {
+      "type": "range",
+      "id": "card_compare_price_px",
+      "label": "Compare-at price size (desktop)",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 14,
+      "visible_if": "{{ section.settings.show_product_card }}"
+    },
+    {
+      "type": "range",
+      "id": "card_compare_price_px_mobile",
+      "label": "Compare-at price size (mobile)",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 14,
+      "visible_if": "{{ section.settings.show_product_card }}"
+    },
+    {
+      "type": "header",
+      "content": "Compare-at label",
+      "visible_if": "{{ section.settings.show_product_card and settings.compare_at_price_label != blank }}"
+    },
+    {
+      "type": "range",
+      "id": "card_compare_label_px",
+      "label": "Compare-at label size (desktop)",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 12,
+      "visible_if": "{{ section.settings.show_product_card and settings.compare_at_price_label != blank }}"
+    },
+    {
+      "type": "range",
+      "id": "card_compare_label_px_mobile",
+      "label": "Compare-at label size (mobile)",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 12,
+      "visible_if": "{{ section.settings.show_product_card and settings.compare_at_price_label != blank }}"
+    },
+    {
+      "type": "header",
+      "content": "Unit price",
+      "visible_if": "{{ section.settings.show_product_card }}"
+    },
+    {
+      "type": "range",
+      "id": "card_unit_price_px",
+      "label": "Unit price size (desktop)",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 12,
+      "visible_if": "{{ section.settings.show_product_card }}"
+    },
+    {
+      "type": "range",
+      "id": "card_unit_price_px_mobile",
+      "label": "Unit price size (mobile)",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 12,
+      "visible_if": "{{ section.settings.show_product_card }}"
+    },
+    {
+      "type": "header",
+      "content": "Sold out",
+      "visible_if": "{{ section.settings.show_product_card }}"
+    },
+    {
+      "type": "range",
+      "id": "card_status_px",
+      "label": "Sold out size (desktop)",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 13,
+      "visible_if": "{{ section.settings.show_product_card }}"
+    },
+    {
+      "type": "range",
+      "id": "card_status_px_mobile",
+      "label": "Sold out size (mobile)",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 13,
+      "visible_if": "{{ section.settings.show_product_card }}"
+    },
+    {
+      "type": "header",
+      "content": "Cart error",
+      "visible_if": "{{ section.settings.show_product_card }}"
+    },
+    {
+      "type": "range",
+      "id": "card_error_px",
+      "label": "Cart error size (desktop)",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 13,
+      "visible_if": "{{ section.settings.show_product_card }}"
+    },
+    {
+      "type": "range",
+      "id": "card_error_px_mobile",
+      "label": "Cart error size (mobile)",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 13,
+      "visible_if": "{{ section.settings.show_product_card }}"
+    },
+    {
+      "type": "header",
+      "content": "t:general.layout"
+    },
+    {
+      "type": "select",
+      "id": "desktop_layout",
+      "label": "t:sections.lookbook.settings.desktop_layout.label",
+      "info": "t:sections.lookbook.settings.desktop_layout.info",
+      "options": [
+        {
+          "value": "centered",
+          "label": "t:sections.lookbook.settings.desktop_layout.options.centered"
+        },
+        {
+          "value": "4",
+          "label": "t:sections.lookbook.settings.desktop_layout.options.four"
+        },
+        {
+          "value": "5",
+          "label": "t:sections.lookbook.settings.desktop_layout.options.five"
+        },
+        {
+          "value": "6",
+          "label": "t:sections.lookbook.settings.desktop_layout.options.six"
+        }
+      ],
+      "default": "centered"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.spacing"
+    },
     {
       "type": "range",
       "id": "padding_top",
-      "label": "t:sections.lookbook.settings.padding_top.label",
+      "label": "t:labels.padding_top",
       "min": 0,
       "max": 120,
       "step": 4,
@@ -283,7 +679,7 @@
     {
       "type": "range",
       "id": "padding_bottom",
-      "label": "t:sections.lookbook.settings.padding_bottom.label",
+      "label": "t:labels.padding_bottom",
       "min": 0,
       "max": 120,
       "step": 4,
@@ -297,10 +693,18 @@
       "name": "t:sections.lookbook.blocks.look.name",
       "settings": [
         {
+          "type": "header",
+          "content": "t:labels.image"
+        },
+        {
           "type": "image_picker",
           "id": "image",
-          "label": "t:sections.lookbook.blocks.look.settings.image.label",
+          "label": "t:labels.image",
           "info": "t:sections.lookbook.blocks.look.settings.image.info"
+        },
+        {
+          "type": "header",
+          "content": "Product"
         },
         {
           "type": "product",
@@ -311,7 +715,8 @@
           "type": "text",
           "id": "variant",
           "label": "t:sections.lookbook.blocks.look.settings.variant.label",
-          "info": "t:sections.lookbook.blocks.look.settings.variant.info"
+          "info": "t:sections.lookbook.blocks.look.settings.variant.info",
+          "visible_if": "{{ section.settings.show_product_card and block.settings.product != blank }}"
         }
       ]
     }
@@ -320,14 +725,30 @@
     {
       "name": "t:sections.lookbook.presets.name",
       "blocks": [
-        { "type": "look" },
-        { "type": "look" },
-        { "type": "look" },
-        { "type": "look" },
-        { "type": "look" },
-        { "type": "look" },
-        { "type": "look" },
-        { "type": "look" }
+        {
+          "type": "look"
+        },
+        {
+          "type": "look"
+        },
+        {
+          "type": "look"
+        },
+        {
+          "type": "look"
+        },
+        {
+          "type": "look"
+        },
+        {
+          "type": "look"
+        },
+        {
+          "type": "look"
+        },
+        {
+          "type": "look"
+        }
       ]
     }
   ]

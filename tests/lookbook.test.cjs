@@ -3,6 +3,8 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const playwright = require("playwright");
+const { render } = require("./section-render.cjs");
+const { stylesheetOf } = require("./footer-fixture.cjs");
 
 // VALOR_BROWSER=webkit|firefox runs the same tests on another engine
 // (webkit = Safari's engine); chromium by default.
@@ -101,13 +103,20 @@ function sectionMarkup({
   rootUrl = "/",
 } = {}) {
   const list = typeof looks === "number" ? Array.from({ length: looks }, () => ({})) : looks;
+  const intro = render("snippets/section-intro.liquid", {
+    heading: "Lookbook",
+    options: {
+      eyebrow: "Ready to wear",
+      text: "<p>Styled by our team.</p>",
+      content_alignment: align,
+      heading_alignment: "text",
+    },
+    header_class: "valor-lookbook__header",
+    with_text: true,
+  });
   return `<div class="shopify-section valor-section-lookbook">
-    <section class="color-scheme-1 valor-lookbook valor-full-width valor-lookbook--align-${align}" style="--valor-section-padding-top: 56px; --valor-section-padding-bottom: 56px;">
-      <div class="valor-lookbook__header">
-        <p class="valor-lookbook__eyebrow">Ready to wear</p>
-        <h2 class="valor-lookbook__heading valor-heading valor-heading--medium">Lookbook</h2>
-        <div class="valor-lookbook__text rte"><p>Styled by our team.</p></div>
-      </div>
+    <section class="color-scheme-1 valor-lookbook valor-full-width" style="--valor-section-padding-top: 56px; --valor-section-padding-bottom: 56px;">
+      ${intro}
       <valor-lookbook class="valor-lookbook__carousel" id="${prefix}lookbook" data-layout="${layout}" data-cards="${cards}" data-root-url="${rootUrl}">
         <ul class="valor-lookbook__track" role="list" tabindex="0" aria-label="Lookbook">
           ${list.map((look, index) => slide(prefix, index + 1, look, cards)).join("\n")}
@@ -139,6 +148,8 @@ function pageMarkup(options = {}) {
       body { margin: 0; font-family: sans-serif; }
       .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
       ${read("assets", "critical.css")}
+      ${stylesheetOf("snippets/section-intro.liquid")}
+      ${stylesheetOf("snippets/section-prose.liquid")}
       ${read("assets", "lookbook.css")}
     </style></head><body>
     <script>
@@ -518,7 +529,7 @@ for (const [align, expected] of [
     const page = await lookbook(t, { align, width: 2560, script: false });
     const r = await page.evaluate(() => {
       const header = document.querySelector(".valor-lookbook__header").getBoundingClientRect();
-      const heading = document.querySelector(".valor-lookbook__heading");
+      const heading = document.querySelector(".valor-intro__heading");
       return {
         align: getComputedStyle(heading).textAlign,
         left: header.left,

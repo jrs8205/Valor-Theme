@@ -520,37 +520,6 @@
     "shop_the_look": {
       "name": "Shop the look",
       "settings": {
-        "eyebrow": {
-          "label": "Eyebrow"
-        },
-        "heading": {
-          "label": "Heading"
-        },
-        "text": {
-          "label": "Text"
-        },
-        "heading_size": {
-          "label": "Heading size",
-          "options": {
-            "small": "Small",
-            "medium": "Medium",
-            "large": "Large"
-          }
-        },
-        "subheading": {
-          "label": "Subheading"
-        },
-        "content_alignment": {
-          "label": "Text alignment",
-          "options": {
-            "left": "Left",
-            "center": "Center",
-            "right": "Right"
-          }
-        },
-        "image": {
-          "label": "Desktop image"
-        },
         "mobile_image": {
           "label": "Mobile image",
           "info": "Optional. Falls back to desktop image if empty."
@@ -569,15 +538,6 @@
             "wide": "Wide",
             "left": "Image left in side-by-side layout"
           }
-        },
-        "section_padding": {
-          "content": "Section padding"
-        },
-        "padding_top": {
-          "label": "Top padding"
-        },
-        "padding_bottom": {
-          "label": "Bottom padding"
         }
       },
       "blocks": {
@@ -606,34 +566,6 @@
     "lookbook": {
       "name": "Lookbook",
       "settings": {
-        "eyebrow": {
-          "label": "Eyebrow"
-        },
-        "heading": {
-          "label": "Heading"
-        },
-        "heading_size": {
-          "label": "Heading size",
-          "options": {
-            "small": "Small",
-            "medium": "Medium",
-            "large": "Large"
-          }
-        },
-        "text": {
-          "label": "Text"
-        },
-        "content_alignment": {
-          "label": "Text alignment",
-          "options": {
-            "left": "Left",
-            "center": "Center",
-            "right": "Right"
-          }
-        },
-        "layout_header": {
-          "content": "Layout"
-        },
         "desktop_layout": {
           "label": "Desktop layout",
           "info": "How many images show side by side on screens 990px and wider. This is not the number of looks: add one block for each look, and the row scrolls through them all. Phones and tablets always show the centered row.",
@@ -647,15 +579,6 @@
         "show_product_card": {
           "label": "Show product card",
           "info": "Shows each look's product with its price and a buy button. Turn off to show the images only."
-        },
-        "section_padding": {
-          "content": "Section padding"
-        },
-        "padding_top": {
-          "label": "Top padding"
-        },
-        "padding_bottom": {
-          "label": "Bottom padding"
         }
       },
       "blocks": {
@@ -663,7 +586,6 @@
           "name": "Look",
           "settings": {
             "image": {
-              "label": "Image",
               "info": "Portrait images work best. Images are cropped to 4:5 around the focal point."
             },
             "product": {

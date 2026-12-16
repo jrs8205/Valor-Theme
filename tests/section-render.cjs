@@ -28,6 +28,9 @@ const sections = [
   "slideshow",
   "promo-grid",
   "video",
+  "countdown-timer",
+  "shop-the-look",
+  "lookbook",
 ];
 const themeBlocks = ["blocks/text", "blocks/group"];
 const schemas = Object.fromEntries(sections.map((name) => [name, schemaOf("sections/" + name + ".liquid")]));
@@ -158,6 +161,7 @@ const settings = {
   type_header_font: { family: "Arial", fallback_families: "sans-serif", style: "normal", weight: 600 },
   type_body_font: { family: "Arial", fallback_families: "sans-serif", style: "normal", weight: 400 },
   color_schemes: [],
+  compare_at_price_label: "Regular price",
   brand_headline: "Brand",
   brand_description: "<p>Description</p>",
   legal_guarantee_show_in_footer: true,
@@ -183,6 +187,10 @@ liquid.registerFilter("inline_asset_content", (name) => read("assets", name));
 liquid.registerFilter("link_to", (x) => '<a href="#">' + x + "</a>");
 liquid.registerFilter("payment_type_svg_tag", () => '<svg width="38" height="24" aria-hidden="true"></svg>');
 liquid.registerFilter("money", (price) => "EUR " + price / 100);
+liquid.registerFilter(
+  "unit_price_with_measurement",
+  (price, unit) => "EUR " + price / 100 + " / " + unit.reference_unit,
+);
 liquid.registerFilter("image_url", (image) => image?.src ?? image);
 liquid.registerFilter("image_tag", (src, ...args) => {
   const { class: cls, alt } = Object.fromEntries(args);
@@ -205,11 +213,38 @@ function render(file, ctx = {}) {
   return liquid.renderSync(templates.get(file), { ...globals, ...ctx });
 }
 
+function lookProduct(i) {
+  const product = structuredClone(products[i]);
+  const variant = product.variants[0];
+  Object.assign(variant, {
+    id: 100 + i,
+    options: ["Slate", "Medium"],
+    url: product.url + "?variant=" + (100 + i),
+    unit_price: 450,
+    unit_price_measurement: { reference_unit: "kg" },
+    quantity_rule: { min: 1, increment: 1, max: null },
+  });
+  Object.assign(product, { id: 10 + i, variants: [variant], has_only_default_variant: false });
+  if (i === 1) {
+    product.available = variant.available = false;
+    delete product.featured_media;
+  }
+  return product;
+}
+
 function model(name) {
   const actions = { button_label_2: "Read our story", button_link_2: "#story" };
   const slide = { eyebrow: "New", button_label: "Shop the collection", button_link: "#shop", ...actions };
   const promo = { eyebrow: "Selected", text: "<p>New for winter.</p>", link: "#shop", button_label: "Shop now" };
   const blockSets = {
+    "shop-the-look": [0, 1, 2].map((i) => [
+      "hotspot",
+      { product: lookProduct(i), x_position: [55, 5, 92][i], y_position: [32, 95, 20][i] },
+    ]),
+    lookbook: products.map((_, i) => [
+      "look",
+      { product: lookProduct(i), image: sampleImage(i), variant: i === 2 ? "999" : String(100 + i) },
+    ]),
     "image-banner": [
       ["heading"],
       ["subheading"],
@@ -313,14 +348,25 @@ function model(name) {
   if (name === "featured-collection") {
     return { id: name, settings: { ...defaults(schema.settings), collection: "all" }, blocks: [] };
   }
+  if (name === "countdown-timer")
+    return {
+      id: name,
+      settings: { ...defaults(schema.settings), button_link: "#shop", end_date: "2030-07-01" },
+      blocks: [],
+    };
+  const intro = { eyebrow: "Winter edit", text: "<p>Warm layers for cold mornings.</p>" };
   const options =
-    name === "promo-grid"
-      ? { text: "<p>Our latest collections.</p>" }
-      : name === "header"
-        ? { menu, show_menu_view_all: true }
-        : name === "footer"
-          ? { social_heading: "Social" }
-          : {};
+    name === "shop-the-look"
+      ? { ...intro, image: sampleImage(0), subheading: "<p>New arrivals</p>" }
+      : name === "lookbook"
+        ? intro
+        : name === "promo-grid"
+          ? { text: "<p>Our latest collections.</p>" }
+          : name === "header"
+            ? { menu, show_menu_view_all: true }
+            : name === "footer"
+              ? { social_heading: "Social" }
+              : {};
   return {
     id: name,
     settings: { ...defaults(schema.settings), ...options },
@@ -396,6 +442,7 @@ const css = [
   read("assets/footer-bar.css"),
   read("assets/product-card.css"),
   read("assets/featured-collection.css"),
+  read("assets/lookbook.css"),
 ].join("\n");
 async function screen(page, width, body = "", style = "") {
   Object.assign(globals, { settings, translations: {} });
@@ -449,7 +496,7 @@ function checkFields(name, fields, expected) {
   for (const [i, field] of fields.entries()) {
     if (field.type === "header") {
       const first = fields[i + 1];
-      assert.ok(first?.id && !first.visible_if, name + " " + field.content);
+      assert.ok(first?.id && first.visible_if === field.visible_if, name + " " + field.content);
       headers.push(schemaLabel(field.content));
     }
     for (const value of [field.content, field.label, field.info, ...(field.options || []).map((o) => o.label)]) {
@@ -476,4 +523,5 @@ module.exports = {
   collectionBlocks,
   themeBlocks,
   sampleImage,
+  render,
 };

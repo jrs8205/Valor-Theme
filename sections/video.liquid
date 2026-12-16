@@ -50,29 +50,20 @@
     <div class="valor-video__stage">
       {%- for device in devices -%}
         {%- liquid
-          assign frame_title = section.settings.video_alt
           if device == 'mobile'
             assign shopify_video = section.settings.mobile_video
             assign external_url = section.settings.mobile_video_url
             assign cover = section.settings.mobile_cover_image
             assign cover_width = 1100
             assign widths = '400, 600, 800, 1100, 1500'
-            if frame_title == blank
-              assign frame_title = section.settings.cover_image.alt
-            endif
-            if frame_title == blank
-              assign frame_title = section.settings.heading
-            endif
           else
             assign shopify_video = section.settings.video
             assign external_url = section.settings.video_url
             assign cover = section.settings.cover_image
             assign cover_width = 1500
             assign widths = '400, 600, 800, 1100, 1500, 2000'
-            assign frame_title = frame_title | default: section.settings.heading
           endif
           assign preview_size = cover_width | append: 'x'
-          assign frame_title = frame_title | escape
           assign cover_alt = section.settings.video_alt
           if cover_alt == blank
             assign cover_alt = cover.alt
@@ -81,6 +72,11 @@
             assign cover_alt = section.settings.heading
           endif
           assign cover_alt = cover_alt | escape
+          if device == 'mobile'
+            assign frame_title = cover_alt
+          else
+            assign frame_title = section.settings.video_alt | default: section.settings.heading | escape
+          endif
           assign use_cover = false
           if section.settings.show_play_button and cover != blank
             assign use_cover = true
@@ -173,7 +169,7 @@
                 endif
               -%}
               <iframe
-                class="valor-video__el valor-video__el--iframe"
+                class="valor-video__el"
                 src="https://www.youtube.com/embed/{{ yt_id }}?{{ yt_params }}"
                 title="{{ frame_title }}"
                 frameborder="0"
@@ -192,7 +188,7 @@
                 endif
               -%}
               <iframe
-                class="valor-video__el valor-video__el--iframe"
+                class="valor-video__el"
                 src="https://player.vimeo.com/video/{{ vimeo_id }}?{{ vimeo_params }}"
                 title="{{ frame_title }}"
                 frameborder="0"
@@ -360,7 +356,7 @@
   /* Video frame — 16:9 by default, full-bleed image fills it */
   .valor-video__frame {
     /* display: block because <valor-video> is an autonomous custom element,
-      which defaults to display: inline. */
+       which defaults to display: inline. */
     display: block;
     grid-area: 1 / 1;
     position: relative;
@@ -385,8 +381,8 @@
   }
 
   /* Hide the mobile frame on desktop, hide the desktop frame on mobile — but only when a
-       separate mobile video is configured. Otherwise the desktop frame is shown on every
-       viewport (no mobile video set). */
+     separate mobile video is configured. Otherwise the desktop frame is shown on every
+     viewport (no mobile video set). */
   .valor-video__frame--mobile {
     display: none;
   }
@@ -401,7 +397,6 @@
     display: none;
   }
   .valor-video__el,
-  .valor-video__el--iframe,
   .valor-video__cover-img {
     width: 100%;
     height: 100%;
@@ -491,7 +486,7 @@
   }
 
   /* Only the visible frame sizes row one. Without script the copy is ordinary flow in row
-       two. The dim always ends with the frame. */
+     two. The dim always ends with the frame. */
   .valor-video__stage {
     position: relative;
     display: grid;
@@ -542,7 +537,7 @@
   }
 
   /* Only the leading spacer needs header clearance. Both can give up their padding on a
-       short fixed-ratio frame. */
+     short fixed-ratio frame. */
   .valor-video__content-wrapper:defined::before,
   .valor-video__content-wrapper:defined::after {
     content: '';
@@ -596,14 +591,6 @@
     color: var(--color-background);
   }
 
-  /* Base this on the frame. A percentage of the shrink-to-fit slot can change the slot's own
-       width on a second layout pass in WebKit. */
-  .valor-video__content-wrapper:has(.valor-prose :is(ul, ol, h1)) {
-    --video-inset: clamp(0px, 50cqi - 6.75rem, clamp(1rem, 4vw, 3rem));
-  }
-  .valor-video__content--box:has(.valor-prose :is(ul, ol, h1)) {
-    padding-inline: clamp(0px, 50cqi - var(--video-inset) - 6.75rem, clamp(1.5rem, 3vw, 2.5rem));
-  }
   .valor-video__content--box {
     background-color: color-mix(in srgb, var(--color-background) 92%, transparent);
     color: var(--color-foreground);
@@ -611,6 +598,15 @@
     border-radius: 0.25rem;
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
+  }
+
+  /* Base this on the frame. A percentage of the shrink-to-fit slot can change the slot's own
+     width on a second layout pass in WebKit. */
+  .valor-video__content-wrapper:has(.valor-prose :is(ul, ol, h1)) {
+    --video-inset: clamp(0px, 50cqi - 6.75rem, clamp(1rem, 4vw, 3rem));
+  }
+  .valor-video__content--box:has(.valor-prose :is(ul, ol, h1)) {
+    padding-inline: clamp(0px, 50cqi - var(--video-inset) - 6.75rem, clamp(1.5rem, 3vw, 2.5rem));
   }
   valor-video-copy[data-on-video] .valor-video__content-heading {
     color: var(--valor-video-overlay-heading-color, currentColor);
@@ -626,10 +622,8 @@
     font-size: var(--valor-video-subheading-size-mobile, 1rem);
     color: inherit;
   }
-  /* The action row owns explicit alignment in either stylesheet order. */
-  :where(.valor-video__buttons) {
+  .valor-video__buttons {
     margin-top: 1rem;
-    justify-content: flex-start;
   }
 
   /* Full-width on desktop — escape the theme-shell grid both viewports */

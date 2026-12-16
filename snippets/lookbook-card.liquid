@@ -22,7 +22,7 @@
 {%- enddoc -%}
 
 {%- if example -%}
-  <div class="valor-lookbook__card valor-lookbook__card--example">
+  <div class="valor-lookbook__card">
     <div class="valor-lookbook__card-info">
       <span class="valor-lookbook__card-title">{{ 'sections.lookbook.example_product' | t }}</span>
       <div class="valor-lookbook__price">
@@ -108,7 +108,7 @@
       </a>
     {%- endif -%}
     <div class="valor-lookbook__card-info">
-      <a class="valor-lookbook__card-title" href="{{ card_url }}">{{ product.title | escape }}</a>
+      <a class="valor-lookbook__card-title valor-scaled-link" href="{{ card_url }}">{{ product.title | escape }}</a>
       {%- if variant_text != blank -%}
         <p class="valor-lookbook__card-variant">{{ variant_text | escape }}</p>
       {%- endif -%}
@@ -119,7 +119,7 @@
               ><span class="visually-hidden">{{ 'product.sale_price' | t }}</span>{{ card_variant.price | money -}}
             </span>
             <span class="valor-lookbook__price-compare">
-              {%- render 'price-compare-label' -%}
+              {%- render 'price-compare-label', class_name: 'valor-lookbook__compare-label' -%}
               <s>{{ card_variant.compare_at_price | money }}</s></span
             >
           {%- else -%}
@@ -135,7 +135,7 @@
           {%- endcomment -%}
           {%- unless product.price_varies == false and product.compare_at_price_varies -%}
             <span class="valor-lookbook__price-compare">
-              {%- render 'price-compare-label' -%}
+              {%- render 'price-compare-label', class_name: 'valor-lookbook__compare-label' -%}
               <s>{{ product.compare_at_price | money }}</s></span
             >
           {%- endunless -%}

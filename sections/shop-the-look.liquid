@@ -1,12 +1,13 @@
 {%- liquid
   assign section_image = section.settings.image
   assign section_mobile_image = section.settings.mobile_image
-  assign content_alignment = section.settings.content_alignment | default: 'left'
-  assign heading_size = section.settings.heading_size | default: 'medium'
-  if heading_size == 'h1'
-    assign heading_size = 'large'
-  elsif heading_size == 'h2'
-    assign heading_size = 'medium'
+  assign inline_price = false
+  if section.settings.product_title_alignment == section.settings.product_text_alignment
+    assign inline_price = true
+  endif
+  assign view_label = section.settings.view_product_text
+  if view_label == blank
+    assign view_label = 'sections.shop_the_look.view_product' | t
   endif
   if section_image == blank and section_mobile_image != blank
     assign section_image = section_mobile_image
@@ -24,26 +25,21 @@
 -%}
 
 <section
-  class="color-{{ section.settings.color_scheme }} valor-stl valor-stl--layout-{{ section.settings.layout }} valor-stl--image-{{ section.settings.image_width }} valor-stl--align-{{ content_alignment }}"
-  style="--valor-section-padding-top: {{ section.settings.padding_top }}px; --valor-section-padding-bottom: {{ section.settings.padding_bottom }}px;"
+  class="color-{{ section.settings.color_scheme }} valor-stl valor-stl--layout-{{ section.settings.layout }} valor-stl--image-{{ section.settings.image_width }}"
+  style="
+    --valor-section-padding-top: {{ section.settings.padding_top }}px;
+    --valor-section-padding-bottom: {{ section.settings.padding_bottom }}px;
+    {% render 'text-size', name: 'stl-popover-title', desktop: section.settings.popover_title_px %}
+    {% render 'text-size', name: 'stl-popover-price', desktop: section.settings.popover_price_px %}
+    {% if section.settings.show_view_product %}
+      {% render 'text-size', name: 'stl-view-product', desktop: section.settings.view_product_px %}
+    {% endif %}
+    {% render 'text-size', name: 'stl-list-title', desktop: section.settings.list_title_px, mobile: section.settings.list_title_px_mobile %}
+    {% render 'text-size', name: 'stl-list-price', desktop: section.settings.list_price_px, mobile: section.settings.list_price_px_mobile %}
+  "
 >
   <div class="valor-stl__inner">
-    <div class="valor-stl__content">
-      {%- if section.settings.eyebrow != blank -%}
-        <p class="valor-stl__eyebrow">{{ section.settings.eyebrow | escape }}</p>
-      {%- endif -%}
-      {%- if section.settings.heading != blank -%}
-        <h2 class="valor-stl__heading valor-heading valor-heading--{{ heading_size }}">
-          {{ section.settings.heading }}
-        </h2>
-      {%- endif -%}
-      {%- if section.settings.subheading != blank -%}
-        <div class="valor-stl__subheading rte">{{ section.settings.subheading }}</div>
-      {%- endif -%}
-      {%- if section.settings.text != blank -%}
-        <div class="valor-stl__text rte">{{ section.settings.text }}</div>
-      {%- endif -%}
-    </div>
+    {%- render 'section-intro', heading: section.settings.heading, options: section.settings, header_class: 'valor-stl__content', with_text: true -%}
 
     <div class="valor-stl__look">
       <div class="valor-stl__image-wrap">
@@ -92,7 +88,8 @@
             endif
           -%}
           <details
-            class="valor-stl__hotspot"
+            class="valor-stl__hotspot{% if block.settings.y_position > 50 %} valor-stl__hotspot--above{% endif %}"
+            name="look-{{ section.id }}"
             style="--valor-hotspot-x: {{ block.settings.x_position }}%; --valor-hotspot-y: {{ block.settings.y_position }}%;"
             {{ block.shopify_attributes }}
           >
@@ -112,15 +109,17 @@
                       loading="lazy"
                     >
                   {%- endif -%}
-                  <span class="valor-stl__popover-info">
-                    <span class="valor-stl__popover-title">{{ hotspot_product.title | escape }}</span>
+                  <span class="valor-stl__popover-info valor-align-{{ section.settings.product_text_alignment }}">
+                    <span class="valor-stl__popover-title valor-align-{{ section.settings.product_title_alignment }}">{{ hotspot_product.title | escape }}</span>
                     <span class="valor-stl__popover-price">{{ hotspot_product.price | money }}</span>
-                    <span class="valor-stl__popover-link">{{ 'sections.shop_the_look.view_product' | t }}</span>
+                    {%- if section.settings.show_view_product -%}
+                      <span class="valor-stl__popover-link valor-scaled-link">{{ view_label | escape }}</span>
+                    {%- endif -%}
                   </span>
                 </a>
               {%- else -%}
-                <div class="valor-stl__popover-card valor-stl__popover-card--placeholder">
-                  <span class="valor-stl__popover-title">{{ placeholder_title | escape }}</span>
+                <div class="valor-stl__popover-card">
+                  <span class="valor-stl__popover-title valor-align-{{ section.settings.product_title_alignment }}">{{ placeholder_title | escape }}</span>
                 </div>
               {%- endif -%}
             </div>
@@ -144,8 +143,8 @@
                     loading="lazy"
                   >
                 {%- endif -%}
-                <span>
-                  <span class="valor-stl__mobile-product-title">{{ mobile_product.title | escape }}</span>
+                <span class="valor-stl__mobile-product-info valor-align-{{ section.settings.product_text_alignment }}{% if inline_price %} valor-stl__mobile-product-info--inline{% endif %}">
+                  <span class="valor-stl__mobile-product-title valor-align-{{ section.settings.product_title_alignment }}">{{ mobile_product.title | escape }}</span>
                   <span class="valor-stl__mobile-product-price">{{ mobile_product.price | money }}</span>
                 </span>
               </a>
@@ -170,62 +169,19 @@
     margin: 0 auto;
     padding: 0 clamp(1rem, 4vw, 3rem);
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: clamp(2rem, 5vw, 4rem);
   }
-  .valor-stl__content {
-    width: 100%;
-    max-width: 42rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.85rem;
-  }
-  .valor-stl--align-left .valor-stl__content {
-    text-align: start;
-    align-items: flex-start;
-    margin-inline: 0 auto;
-  }
-  .valor-stl--align-center .valor-stl__content {
-    text-align: center;
-    align-items: center;
-    margin-inline: auto;
-  }
-  .valor-stl--align-right .valor-stl__content {
-    text-align: end;
-    align-items: flex-end;
-    margin-inline: auto 0;
-  }
-  .valor-stl__eyebrow {
-    margin: 0;
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    font-weight: 600;
-  }
-  .valor-stl__heading {
-    margin: 0;
-  }
-  .valor-stl__subheading {
-    font-size: 1rem;
+  .valor-stl__content .valor-intro__subheading {
     line-height: 1.55;
     color: color-mix(in srgb, var(--color-foreground) 86%, transparent);
   }
-  .valor-stl__subheading > *:first-child {
-    margin-top: 0;
-  }
-  .valor-stl__subheading > *:last-child {
-    margin-bottom: 0;
-  }
-  .valor-stl__text {
+  .valor-stl__content .valor-intro__text {
     color: color-mix(in srgb, var(--color-foreground) 78%, transparent);
-  }
-  .valor-stl__text > *:first-child {
-    margin-top: 0;
-  }
-  .valor-stl__text > *:last-child {
-    margin-bottom: 0;
   }
   .valor-stl__look {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
   }
   .valor-stl__image-wrap {
@@ -243,17 +199,40 @@
     display: block;
   }
   .valor-stl__placeholder-svg {
+    aspect-ratio: auto 1;
     width: 100%;
     height: auto;
   }
+  /* The point and its panel share the image as their containing block. Only
+     the two controls take pointer events, so neighboring points remain usable. */
   .valor-stl__hotspot {
+    --point-x: clamp(1.5rem, var(--valor-hotspot-x), 100% - 1.5rem);
+    --point-y: clamp(1.5rem, var(--valor-hotspot-y), 100% - 1.5rem);
+    --panel-width: min(
+      100% - 1rem,
+      max(
+        17rem,
+        14 * var(--valor-stl-popover-title-size, 1rem),
+        12 * var(--valor-stl-popover-price-size, 0.875rem),
+        12 * var(--valor-stl-view-product-size, 0.875rem)
+      )
+    );
     position: absolute;
-    left: var(--valor-hotspot-x, 50%);
-    top: var(--valor-hotspot-y, 50%);
-    transform: translate(-50%, -50%);
+    inset: 0;
+    pointer-events: none;
+  }
+  .valor-stl__hotspot[open] {
+    z-index: 1;
+  }
+  .valor-stl__hotspot:focus-within {
     z-index: 2;
   }
   .valor-stl__hotspot-button {
+    pointer-events: auto;
+    position: absolute;
+    left: var(--point-x);
+    top: var(--point-y);
+    transform: translate(-50%, -50%);
     width: 2rem;
     height: 2rem;
     border-radius: 999px;
@@ -285,72 +264,115 @@
   .valor-stl__hotspot[open] .valor-stl__hotspot-button span::before {
     display: none;
   }
+  .valor-stl__hotspot-button:focus-visible {
+    outline: 2px solid var(--color-foreground);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 0.4rem var(--color-background);
+  }
+  /* Use the longer side of the image. Extremely tall copy scrolls inside
+     the card, with a focus ring that stays in view throughout the scroll. */
   .valor-stl__popover {
+    pointer-events: auto;
     position: absolute;
-    left: 50%;
-    top: calc(100% + 0.75rem);
-    transform: translateX(-50%);
-    width: min(17rem, 80vw);
-    padding: 0.75rem;
+    width: var(--panel-width);
+    left: clamp(0.5rem, var(--point-x) - var(--panel-width) / 2, 100% - var(--panel-width) - 0.5rem);
+    max-height: calc(max(var(--point-y), 100% - var(--point-y)) - 1.875rem);
+    overflow: auto;
     background: var(--color-background);
     color: var(--color-foreground);
     box-shadow: 0 1rem 3rem rgb(0 0 0 / 0.16);
   }
-  .valor-stl__popover-card {
-    display: grid;
-    grid-template-columns: 4rem 1fr;
+  .valor-stl__hotspot:not(.valor-stl__hotspot--above) .valor-stl__popover {
+    top: calc(var(--point-y) + 1.75rem);
+  }
+  .valor-stl__hotspot--above .valor-stl__popover {
+    bottom: calc(100% - var(--point-y) + 1.75rem);
+  }
+  .valor-stl__popover:focus-within,
+  .valor-stl__popover-card:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -3px;
+  }
+  .valor-stl__popover-card,
+  .valor-stl__mobile-product {
+    display: flex;
     gap: 0.75rem;
     align-items: center;
+    padding: 0.75rem;
     color: inherit;
     text-decoration: none;
+    overflow-wrap: anywhere;
   }
-  .valor-stl__popover-card--placeholder {
-    display: block;
-  }
-  .valor-stl__popover-image {
+  .valor-stl__popover-image,
+  .valor-stl__mobile-product-image {
     width: 4rem;
-    aspect-ratio: 1 / 1;
+    flex: none;
+    aspect-ratio: 1;
     height: auto;
     object-fit: cover;
-    background: color-mix(in srgb, var(--color-foreground) 5%, transparent);
+  }
+  .valor-stl__popover-info,
+  .valor-stl__mobile-product-info,
+  .valor-stl__popover-card > .valor-stl__popover-title {
+    flex: 1;
+    min-width: 0;
   }
   .valor-stl__popover-info {
     display: grid;
     gap: 0.2rem;
   }
-  .valor-stl__popover-title,
-  .valor-stl__mobile-product-title {
+  .valor-stl__popover-title {
     font-weight: 600;
+    font-size: var(--valor-stl-popover-title-size, 1rem);
   }
-  .valor-stl__popover-price,
-  .valor-stl__mobile-product-price {
+  .valor-stl__popover-price {
+    font-size: var(--valor-stl-popover-price-size, 0.875rem);
     color: color-mix(in srgb, var(--color-foreground) 72%, transparent);
-    font-size: 0.9rem;
   }
   .valor-stl__popover-link {
-    font-size: 0.85rem;
-    text-decoration: underline;
+    font-size: var(--valor-stl-view-product-size, 0.875rem);
+    text-decoration-line: underline;
     text-underline-offset: 0.2em;
   }
   .valor-stl__mobile-products {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.75rem;
   }
   .valor-stl__mobile-product {
-    display: grid;
-    grid-template-columns: 4rem 1fr;
-    gap: 0.75rem;
-    align-items: center;
-    padding: 0.75rem;
     border: 1px solid color-mix(in srgb, var(--color-foreground) 12%, transparent);
-    color: inherit;
-    text-decoration: none;
   }
-  .valor-stl__mobile-product-image {
-    width: 4rem;
-    aspect-ratio: 1 / 1;
-    height: auto;
-    object-fit: cover;
+  /* When the two alignments agree, the price can stay beside the name. */
+  .valor-stl__mobile-product-info--inline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0.25rem;
+  }
+  .valor-stl__mobile-product-info--inline.valor-align-center {
+    justify-content: center;
+  }
+  .valor-stl__mobile-product-info--inline.valor-align-right {
+    justify-content: flex-end;
+  }
+  .valor-stl__mobile-product-title {
+    display: block;
+    font-weight: 600;
+    font-size: var(--valor-stl-list-title-size-mobile, 1rem);
+  }
+  .valor-stl__mobile-product-price {
+    display: block;
+    font-size: var(--valor-stl-list-price-size-mobile, 0.875rem);
+    color: color-mix(in srgb, var(--color-foreground) 72%, transparent);
+  }
+
+  @media (min-width: 750px) {
+    .valor-stl__mobile-product-title {
+      font-size: var(--valor-stl-list-title-size, 1rem);
+    }
+    .valor-stl__mobile-product-price {
+      font-size: var(--valor-stl-list-price-size, 0.875rem);
+    }
   }
   @media (min-width: 990px) {
     .valor-stl--layout-side_by_side .valor-stl__inner {
@@ -366,11 +388,22 @@
     .valor-stl--image-narrow .valor-stl__inner {
       max-width: 64rem;
     }
+    /* Even a panoramic image needs room beside a centered point for an
+       ordinary card or one full line at the largest selected size. */
+    .valor-stl__image-wrap:has(.valor-stl__hotspot) .valor-stl__image {
+      min-height: max(
+        16rem,
+        4 * var(--valor-stl-popover-title-size, 1rem),
+        4 * var(--valor-stl-popover-price-size, 0.875rem),
+        4 * var(--valor-stl-view-product-size, 0.875rem)
+      );
+      object-fit: cover;
+    }
     .valor-stl__mobile-products {
       display: none;
     }
   }
-  @media (max-width: 989px) {
+  @media not all and (min-width: 990px) {
     .valor-stl__hotspot {
       display: none;
     }
@@ -384,52 +417,24 @@
   "class": "valor-section-shop-the-look",
   "settings": [
     {
+      "type": "header",
+      "content": "t:general.colors"
+    },
+    {
       "type": "color_scheme",
       "id": "color_scheme",
       "label": "t:labels.color_scheme",
       "default": "scheme-1"
     },
-    { "type": "text", "id": "eyebrow", "label": "t:sections.shop_the_look.settings.eyebrow.label" },
     {
-      "type": "inline_richtext",
-      "id": "heading",
-      "label": "t:sections.shop_the_look.settings.heading.label",
-      "default": "Shop the look"
+      "type": "header",
+      "content": "t:labels.image"
     },
     {
-      "type": "richtext",
-      "id": "subheading",
-      "label": "t:sections.shop_the_look.settings.subheading.label"
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:labels.image"
     },
-    {
-      "type": "richtext",
-      "id": "text",
-      "label": "t:sections.shop_the_look.settings.text.label",
-      "default": "<p>Connect lifestyle imagery with the products featured in it.</p>"
-    },
-    {
-      "type": "select",
-      "id": "heading_size",
-      "label": "t:sections.shop_the_look.settings.heading_size.label",
-      "options": [
-        { "value": "small", "label": "t:sections.shop_the_look.settings.heading_size.options.small" },
-        { "value": "medium", "label": "t:sections.shop_the_look.settings.heading_size.options.medium" },
-        { "value": "large", "label": "t:sections.shop_the_look.settings.heading_size.options.large" }
-      ],
-      "default": "medium"
-    },
-    {
-      "type": "select",
-      "id": "content_alignment",
-      "label": "t:sections.shop_the_look.settings.content_alignment.label",
-      "options": [
-        { "value": "left", "label": "t:sections.shop_the_look.settings.content_alignment.options.left" },
-        { "value": "center", "label": "t:sections.shop_the_look.settings.content_alignment.options.center" },
-        { "value": "right", "label": "t:sections.shop_the_look.settings.content_alignment.options.right" }
-      ],
-      "default": "left"
-    },
-    { "type": "image_picker", "id": "image", "label": "t:sections.shop_the_look.settings.image.label" },
     {
       "type": "image_picker",
       "id": "mobile_image",
@@ -437,12 +442,329 @@
       "info": "t:sections.shop_the_look.settings.mobile_image.info"
     },
     {
+      "type": "header",
+      "content": "t:labels.eyebrow"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:labels.eyebrow"
+    },
+    {
+      "type": "range",
+      "id": "eyebrow_px",
+      "label": "t:labels.eyebrow_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 12,
+      "visible_if": "{{ section.settings.eyebrow != blank }}"
+    },
+    {
+      "type": "range",
+      "id": "eyebrow_px_mobile",
+      "label": "t:labels.eyebrow_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 12,
+      "visible_if": "{{ section.settings.eyebrow != blank }}"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.heading"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "t:labels.heading",
+      "default": "Shop the look"
+    },
+    {
+      "type": "range",
+      "id": "heading_px",
+      "label": "t:labels.heading_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 32,
+      "visible_if": "{{ section.settings.heading != blank }}"
+    },
+    {
+      "type": "range",
+      "id": "heading_px_mobile",
+      "label": "t:labels.heading_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 25,
+      "visible_if": "{{ section.settings.heading != blank }}"
+    },
+    {
+      "type": "select",
+      "id": "heading_alignment",
+      "label": "t:labels.heading_alignment",
+      "options": [
+        {
+          "value": "text",
+          "label": "t:labels.same_as_text"
+        },
+        {
+          "value": "left",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        },
+        {
+          "value": "right",
+          "label": "t:options.alignment.right"
+        }
+      ],
+      "default": "text",
+      "visible_if": "{{ section.settings.heading != blank }}"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.subheading"
+    },
+    {
+      "type": "richtext",
+      "id": "subheading",
+      "label": "t:labels.subheading"
+    },
+    {
+      "type": "range",
+      "id": "subheading_px",
+      "label": "t:labels.subheading_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16,
+      "visible_if": "{{ section.settings.subheading != blank }}"
+    },
+    {
+      "type": "range",
+      "id": "subheading_px_mobile",
+      "label": "t:labels.subheading_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16,
+      "visible_if": "{{ section.settings.subheading != blank }}"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.text"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "t:labels.text",
+      "default": "<p>Connect lifestyle imagery with the products featured in it.</p>"
+    },
+    {
+      "type": "range",
+      "id": "text_px",
+      "label": "t:labels.text_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16,
+      "visible_if": "{{ section.settings.text != blank }}"
+    },
+    {
+      "type": "range",
+      "id": "text_px_mobile",
+      "label": "t:labels.text_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16,
+      "visible_if": "{{ section.settings.text != blank }}"
+    },
+    {
+      "type": "select",
+      "id": "content_alignment",
+      "label": "t:labels.text_alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        },
+        {
+          "value": "right",
+          "label": "t:options.alignment.right"
+        }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "header",
+      "content": "Product title"
+    },
+    {
+      "type": "range",
+      "id": "popover_title_px",
+      "label": "Pop-over product title size (desktop)",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "list_title_px",
+      "label": "List product title size (desktop)",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "list_title_px_mobile",
+      "label": "List product title size (mobile)",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "select",
+      "id": "product_title_alignment",
+      "label": "Product title alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        },
+        {
+          "value": "right",
+          "label": "t:options.alignment.right"
+        }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "header",
+      "content": "Product price"
+    },
+    {
+      "type": "range",
+      "id": "popover_price_px",
+      "label": "Pop-over price size (desktop)",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "list_price_px",
+      "label": "List price size (desktop)",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "list_price_px_mobile",
+      "label": "List price size (mobile)",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "select",
+      "id": "product_text_alignment",
+      "label": "Price and link alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        },
+        {
+          "value": "right",
+          "label": "t:options.alignment.right"
+        }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "header",
+      "content": "View product"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_view_product",
+      "label": "t:labels.show_link",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "view_product_text",
+      "label": "t:labels.link_label",
+      "info": "t:labels.translated_text_info",
+      "visible_if": "{{ section.settings.show_view_product }}"
+    },
+    {
+      "type": "range",
+      "id": "view_product_px",
+      "label": "t:labels.link_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 14,
+      "visible_if": "{{ section.settings.show_view_product }}"
+    },
+    {
+      "type": "header",
+      "content": "t:general.layout"
+    },
+    {
       "type": "select",
       "id": "layout",
       "label": "t:sections.shop_the_look.settings.layout.label",
       "options": [
-        { "value": "stacked", "label": "t:sections.shop_the_look.settings.layout.options.stacked" },
-        { "value": "side_by_side", "label": "t:sections.shop_the_look.settings.layout.options.side_by_side" }
+        {
+          "value": "stacked",
+          "label": "t:sections.shop_the_look.settings.layout.options.stacked"
+        },
+        {
+          "value": "side_by_side",
+          "label": "t:sections.shop_the_look.settings.layout.options.side_by_side"
+        }
       ],
       "default": "stacked"
     },
@@ -451,17 +773,29 @@
       "id": "image_width",
       "label": "t:sections.shop_the_look.settings.image_width.label",
       "options": [
-        { "value": "narrow", "label": "t:sections.shop_the_look.settings.image_width.options.narrow" },
-        { "value": "wide", "label": "t:sections.shop_the_look.settings.image_width.options.wide" },
-        { "value": "left", "label": "t:sections.shop_the_look.settings.image_width.options.left" }
+        {
+          "value": "narrow",
+          "label": "t:sections.shop_the_look.settings.image_width.options.narrow"
+        },
+        {
+          "value": "wide",
+          "label": "t:sections.shop_the_look.settings.image_width.options.wide"
+        },
+        {
+          "value": "left",
+          "label": "t:sections.shop_the_look.settings.image_width.options.left"
+        }
       ],
       "default": "wide"
     },
-    { "type": "header", "content": "t:sections.shop_the_look.settings.section_padding.content" },
+    {
+      "type": "header",
+      "content": "t:labels.spacing"
+    },
     {
       "type": "range",
       "id": "padding_top",
-      "label": "t:sections.shop_the_look.settings.padding_top.label",
+      "label": "t:labels.padding_top",
       "min": 0,
       "max": 120,
       "step": 4,
@@ -471,7 +805,7 @@
     {
       "type": "range",
       "id": "padding_bottom",
-      "label": "t:sections.shop_the_look.settings.padding_bottom.label",
+      "label": "t:labels.padding_bottom",
       "min": 0,
       "max": 120,
       "step": 4,
@@ -485,17 +819,29 @@
       "name": "t:sections.shop_the_look.blocks.hotspot.name",
       "settings": [
         {
+          "type": "header",
+          "content": "Product"
+        },
+        {
           "type": "product",
           "id": "product",
           "label": "t:sections.shop_the_look.blocks.hotspot.settings.product.label"
         },
-        { "type": "text", "id": "label", "label": "t:sections.shop_the_look.blocks.hotspot.settings.label.label" },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "t:sections.shop_the_look.blocks.hotspot.settings.label.label"
+        },
+        {
+          "type": "header",
+          "content": "t:labels.position"
+        },
         {
           "type": "range",
           "id": "x_position",
           "label": "t:sections.shop_the_look.blocks.hotspot.settings.x_position.label",
-          "min": 5,
-          "max": 95,
+          "min": 0,
+          "max": 100,
           "step": 1,
           "unit": "%",
           "default": 50
@@ -504,8 +850,8 @@
           "type": "range",
           "id": "y_position",
           "label": "t:sections.shop_the_look.blocks.hotspot.settings.y_position.label",
-          "min": 5,
-          "max": 95,
+          "min": 0,
+          "max": 100,
           "step": 1,
           "unit": "%",
           "default": 50
@@ -516,7 +862,14 @@
   "presets": [
     {
       "name": "t:sections.shop_the_look.presets.name",
-      "blocks": [{ "type": "hotspot" }, { "type": "hotspot" }]
+      "blocks": [
+        {
+          "type": "hotspot"
+        },
+        {
+          "type": "hotspot"
+        }
+      ]
     }
   ]
 }

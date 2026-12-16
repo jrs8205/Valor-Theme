@@ -1,8 +1,17 @@
 <script src="{{ 'countdown-timer.js' | asset_url }}" defer></script>
 
 <valor-countdown-timer
-  class="color-{{ section.settings.color_scheme }} valor-countdown valor-countdown--align-{{ section.settings.alignment }}"
-  style="--valor-section-padding-top: {{ section.settings.padding_top }}px; --valor-section-padding-bottom: {{ section.settings.padding_bottom }}px;{% render 'button-colors', background: section.settings.button_background_color, text: section.settings.button_text_color, border: section.settings.button_border_color %}"
+  class="color-{{ section.settings.color_scheme }} valor-countdown valor-align-{{ section.settings.alignment }}"
+  style="
+    --valor-section-padding-top: {{ section.settings.padding_top }}px;
+    --valor-section-padding-bottom: {{ section.settings.padding_bottom }}px;
+    {% render 'button-colors', background: section.settings.button_background_color, text: section.settings.button_text_color, border: section.settings.button_border_color %}
+    {% render 'text-size', name: 'countdown-badge', desktop: section.settings.badge_px, mobile: section.settings.badge_px_mobile %}
+    {% render 'text-size', name: 'countdown-text', desktop: section.settings.text_px, mobile: section.settings.text_px_mobile %}
+    {% render 'text-size', name: 'countdown-number', desktop: section.settings.number_px, mobile: section.settings.number_px_mobile %}
+    {% render 'text-size', name: 'countdown-unit', desktop: section.settings.unit_px, mobile: section.settings.unit_px_mobile %}
+    {% render 'text-size', name: 'countdown-expired-message', desktop: section.settings.expired_message_px, mobile: section.settings.expired_message_px_mobile %}
+  "
   data-end-date="{{ section.settings.end_date | escape }}"
   data-end-time="{{ section.settings.end_time | escape }}"
   data-timezone-offset="{{ section.settings.timezone_offset | escape }}"
@@ -23,48 +32,54 @@
   {% endif %}
 >
   <div class="valor-countdown__inner">
-    <div class="valor-countdown__copy">
+    <div class="valor-countdown__copy valor-stack-{{ section.settings.alignment }}">
       {%- if section.settings.badge != blank -%}
         <p class="valor-countdown__badge">{{ section.settings.badge | escape }}</p>
       {%- endif -%}
       {%- if section.settings.title != blank -%}
-        <h2 class="valor-countdown__title valor-heading valor-heading--{{ section.settings.heading_size }}">
-          {{ section.settings.title }}
-        </h2>
+        {%- render 'section-copy', role: 'heading', options: section.settings, heading: section.settings.title -%}
       {%- endif -%}
       {%- if section.settings.text != blank -%}
-        <div class="valor-countdown__text rte">{{ section.settings.text }}</div>
+        {%- render 'section-prose', copy: section.settings.text, copy_class: 'valor-countdown__text', alignment: section.settings.alignment -%}
       {%- endif -%}
-      {%- if section.settings.button_label != blank and section.settings.button_link != blank -%}
-        <a href="{{ section.settings.button_link }}" class="valor-button valor-button--primary valor-countdown__button">
-          {{ section.settings.button_label | escape }}
-        </a>
-      {%- endif -%}
+      {%- render 'section-button',
+        enabled: section.settings.show_button,
+        label: section.settings.button_label,
+        url: section.settings.button_link,
+        style: 'primary',
+        size_name: 'countdown-button',
+        desktop: section.settings.button_px,
+        mobile: section.settings.button_px_mobile
+      -%}
     </div>
 
     <div class="valor-countdown__timer">
-      {%- if section.settings.end_date == blank and request.design_mode -%}
-        <p class="valor-countdown__editor-info">Set an end date to start the countdown.</p>
+      {%- if request.design_mode -%}
+        <p class="valor-countdown__editor-info" data-countdown-instruction hidden>Set an end date to start the countdown.</p>
       {%- endif -%}
       <div class="valor-countdown__values" data-countdown-values aria-hidden="true">
+        {%- assign days_label = 'sections.countdown_timer.units.days' | t -%}
         <span class="valor-countdown__unit">
           <span class="valor-countdown__number" data-countdown-days>00</span>
-          <span class="valor-countdown__label">{{ 'sections.countdown_timer.units.days' | t }}</span>
+          <span class="valor-countdown__label">{{ section.settings.days_text | default: days_label | escape }}</span>
         </span>
+        {%- assign hours_label = 'sections.countdown_timer.units.hours' | t -%}
         <span class="valor-countdown__unit">
           <span class="valor-countdown__number" data-countdown-hours>00</span>
-          <span class="valor-countdown__label">{{ 'sections.countdown_timer.units.hours' | t }}</span>
+          <span class="valor-countdown__label">{{ section.settings.hours_text | default: hours_label | escape }}</span>
         </span>
+        {%- assign minutes_label = 'sections.countdown_timer.units.minutes' | t -%}
         <span class="valor-countdown__unit">
           <span class="valor-countdown__number" data-countdown-minutes>00</span>
-          <span class="valor-countdown__label">{{ 'sections.countdown_timer.units.minutes' | t }}</span>
+          <span class="valor-countdown__label">{{ section.settings.minutes_text | default: minutes_label | escape }}</span>
         </span>
+        {%- assign seconds_label = 'sections.countdown_timer.units.seconds' | t -%}
         <span class="valor-countdown__unit">
           <span class="valor-countdown__number" data-countdown-seconds>00</span>
-          <span class="valor-countdown__label">{{ 'sections.countdown_timer.units.seconds' | t }}</span>
+          <span class="valor-countdown__label">{{ section.settings.seconds_text | default: seconds_label | escape }}</span>
         </span>
       </div>
-      <p class="valor-countdown__summary visually-hidden" data-countdown-summary aria-live="polite"></p>
+      <p class="visually-hidden" data-countdown-summary aria-live="polite"></p>
       <p class="valor-countdown__expired" data-countdown-expired hidden>
         {{ section.settings.expired_message | escape }}
       </p>
@@ -79,105 +94,139 @@
     padding-bottom: var(--valor-section-padding-bottom, 48px);
     background-color: var(--color-background);
     color: var(--color-foreground);
+    overflow-wrap: anywhere;
+  }
+  .valor-countdown[hidden],
+  .valor-countdown__values[hidden] {
+    display: none;
   }
   .valor-countdown__inner {
     width: min(100%, 75rem);
     margin: 0 auto;
     padding: 0 clamp(1rem, 4vw, 3rem);
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
     align-items: center;
-    gap: 2rem;
-  }
-  .valor-countdown--align-center .valor-countdown__inner {
-    grid-template-columns: 1fr;
-    justify-items: center;
-    text-align: center;
-  }
-  .valor-countdown--align-right .valor-countdown__inner {
-    text-align: end;
+    container-type: inline-size;
   }
   .valor-countdown__copy {
-    display: grid;
+    display: flex;
+    flex-direction: column;
     gap: 0.75rem;
-    justify-items: start;
-  }
-  .valor-countdown--align-center .valor-countdown__copy,
-  .valor-countdown--align-center .valor-countdown__timer {
-    justify-items: center;
-  }
-  .valor-countdown--align-right .valor-countdown__copy {
-    justify-items: end;
+    min-width: 0;
   }
   .valor-countdown__badge {
     margin: 0;
-    font-size: 0.78rem;
+    max-width: 100%;
+    font-size: var(--valor-countdown-badge-size-mobile, 0.75rem);
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: color-mix(in srgb, var(--color-foreground) 68%, transparent);
   }
-  .valor-countdown__title {
-    margin: 0;
-  }
   .valor-countdown__text {
-    max-width: 40rem;
+    --prose-width: min(100%, 40rem);
     color: color-mix(in srgb, var(--color-foreground) 82%, transparent);
   }
-  .valor-countdown__text p,
-  .valor-countdown__expired,
-  .valor-countdown__editor-info {
+  .valor-countdown__text p {
     margin: 0;
   }
-  .valor-countdown__button {
+  .valor-countdown__text,
+  .valor-countdown__editor-info {
+    font-size: var(--valor-countdown-text-size-mobile, 1rem);
+  }
+  .valor-countdown-button {
     margin-top: 0.25rem;
+    font-size: var(--valor-countdown-button-size-mobile, 0.9375rem);
   }
   .valor-countdown__timer {
-    display: grid;
-    gap: 0.75rem;
-    justify-items: end;
+    min-width: 0;
   }
   .valor-countdown__values {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(4.25rem, 1fr));
+    display: flex;
+    flex-wrap: wrap;
     gap: 0.5rem;
   }
+  /* A unit wraps as a whole. Reserve three digits in every cell, even at 00. */
   .valor-countdown__unit {
-    min-width: 0;
+    --valor-clock-label-size: var(--valor-countdown-unit-size-mobile, 0.75rem);
+    --valor-clock-unit-width: calc(max(2.625rem, 2em, 4 * var(--valor-clock-label-size)) + 1.5rem + 2px);
+    flex: 1 1 calc(50% - 0.25rem);
+    min-width: min(var(--valor-clock-limit, 100cqi), var(--valor-clock-unit-width));
     padding: 0.85rem 0.75rem;
     display: grid;
-    justify-items: center;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    text-align: center;
     gap: 0.2rem;
     border: 1px solid color-mix(in srgb, var(--color-foreground) 12%, transparent);
+    font-size: var(--valor-countdown-number-size-mobile, 1.625rem);
   }
   .valor-countdown__number {
     font-family: var(--font-heading--family);
     font-weight: var(--font-heading--weight-bold);
-    font-size: 1.65rem;
     line-height: 1;
     font-variant-numeric: tabular-nums;
   }
   .valor-countdown__label {
-    font-size: 0.72rem;
+    font-size: var(--valor-clock-label-size, 0.75rem);
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: color-mix(in srgb, var(--color-foreground) 64%, transparent);
   }
   .valor-countdown__expired,
   .valor-countdown__editor-info {
+    margin: 0;
     color: color-mix(in srgb, var(--color-foreground) 75%, transparent);
   }
-  @media (max-width: 749px) {
+  .valor-countdown__expired {
+    font-size: var(--valor-countdown-expired-message-size-mobile, 1rem);
+  }
+
+  @media (min-width: 750px) {
     .valor-countdown__inner {
-      grid-template-columns: 1fr;
-      gap: 1.5rem;
+      gap: 2rem;
     }
-    .valor-countdown__copy,
-    .valor-countdown__timer {
-      justify-items: stretch;
-      text-align: inherit;
+    .valor-countdown:not(.valor-align-center) .valor-countdown__inner {
+      display: flex;
+      flex-wrap: wrap;
     }
+    .valor-countdown__copy {
+      flex: 1 1 min-content;
+    }
+    .valor-countdown:not(.valor-align-center) .valor-countdown__timer {
+      --valor-clock-limit: min(100cqi, max(25rem, 55cqi));
+      max-width: var(--valor-clock-limit);
+    }
+    .valor-countdown.valor-align-right .valor-countdown__timer {
+      margin-inline-start: auto;
+    }
+    .valor-countdown.valor-align-center .valor-countdown__timer {
+      justify-self: center;
+      max-width: 100%;
+    }
+    /* Four default labels need 94px apiece plus the gaps. */
     .valor-countdown__values {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      min-width: min(25rem, 100cqi);
+    }
+    .valor-countdown__unit {
+      --valor-clock-label-size: var(--valor-countdown-unit-size, 0.75rem);
+      /* Count a gap after each cell. Round to whole quarters of the row plus that last gap. */
+      flex-basis: calc(round(up, var(--valor-clock-unit-width) + 0.5rem, 25% + 0.125rem) - 0.5rem);
+      font-size: var(--valor-countdown-number-size, 1.625rem);
+    }
+    .valor-countdown__badge {
+      font-size: var(--valor-countdown-badge-size, 0.75rem);
+    }
+    .valor-countdown__text,
+    .valor-countdown__editor-info {
+      font-size: var(--valor-countdown-text-size, 1rem);
+    }
+    .valor-countdown-button {
+      font-size: var(--valor-countdown-button-size, 0.9375rem);
+    }
+    .valor-countdown__expired {
+      font-size: var(--valor-countdown-expired-message-size, 1rem);
     }
   }
 {% endstylesheet %}
@@ -189,6 +238,10 @@
   "class": "valor-section-countdown-timer",
   "settings": [
     {
+      "type": "header",
+      "content": "t:general.colors"
+    },
+    {
       "type": "color_scheme",
       "id": "color_scheme",
       "label": "t:labels.color_scheme",
@@ -198,17 +251,24 @@
       "type": "color",
       "id": "button_background_color",
       "label": "t:labels.button_background",
-      "info": "t:labels.button_colors_info"
+      "info": "t:labels.button_colors_info",
+      "visible_if": "{{ section.settings.show_button and section.settings.button_label != blank and section.settings.button_link != blank }}"
     },
     {
       "type": "color",
       "id": "button_text_color",
-      "label": "t:labels.button_text"
+      "label": "t:labels.button_text",
+      "visible_if": "{{ section.settings.show_button and section.settings.button_label != blank and section.settings.button_link != blank }}"
     },
     {
       "type": "color",
       "id": "button_border_color",
-      "label": "t:labels.button_border"
+      "label": "t:labels.button_border",
+      "visible_if": "{{ section.settings.show_button and section.settings.button_label != blank and section.settings.button_link != blank }}"
+    },
+    {
+      "type": "header",
+      "content": "Badge"
     },
     {
       "type": "text",
@@ -217,27 +277,137 @@
       "default": "Limited time"
     },
     {
+      "type": "range",
+      "id": "badge_px",
+      "label": "Badge size (desktop)",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 12,
+      "visible_if": "{{ section.settings.badge != blank }}"
+    },
+    {
+      "type": "range",
+      "id": "badge_px_mobile",
+      "label": "Badge size (mobile)",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 12,
+      "visible_if": "{{ section.settings.badge != blank }}"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.heading"
+    },
+    {
       "type": "inline_richtext",
       "id": "title",
-      "label": "Heading",
+      "label": "t:labels.heading",
       "default": "Promotion ends soon"
     },
     {
+      "type": "range",
+      "id": "heading_px",
+      "label": "t:labels.heading_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 32,
+      "visible_if": "{{ section.settings.title != blank }}"
+    },
+    {
+      "type": "range",
+      "id": "heading_px_mobile",
+      "label": "t:labels.heading_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 25,
+      "visible_if": "{{ section.settings.title != blank }}"
+    },
+    {
       "type": "select",
-      "id": "heading_size",
-      "label": "Heading size",
+      "id": "heading_alignment",
+      "label": "t:labels.heading_alignment",
       "options": [
-        { "value": "small", "label": "Small" },
-        { "value": "medium", "label": "Medium" },
-        { "value": "large", "label": "Large" }
+        {
+          "value": "text",
+          "label": "t:labels.same_as_text"
+        },
+        {
+          "value": "left",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        },
+        {
+          "value": "right",
+          "label": "t:options.alignment.right"
+        }
       ],
-      "default": "medium"
+      "default": "text",
+      "visible_if": "{{ section.settings.title != blank }}"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.text"
     },
     {
       "type": "richtext",
       "id": "text",
-      "label": "Text",
+      "label": "t:labels.text",
       "default": "<p>Add a short promo message for the campaign.</p>"
+    },
+    {
+      "type": "range",
+      "id": "text_px",
+      "label": "t:labels.text_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "text_px_mobile",
+      "label": "t:labels.text_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "t:labels.text_alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        },
+        {
+          "value": "right",
+          "label": "t:options.alignment.right"
+        }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "header",
+      "content": "Countdown"
     },
     {
       "type": "text",
@@ -260,12 +430,90 @@
       "default": "+00:00"
     },
     {
+      "type": "range",
+      "id": "number_px",
+      "label": "Number size (desktop)",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 26
+    },
+    {
+      "type": "range",
+      "id": "number_px_mobile",
+      "label": "Number size (mobile)",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 26
+    },
+    {
+      "type": "header",
+      "content": "Unit labels"
+    },
+    {
+      "type": "text",
+      "id": "days_text",
+      "label": "Days",
+      "info": "t:labels.translated_text_info"
+    },
+    {
+      "type": "text",
+      "id": "hours_text",
+      "label": "Hours",
+      "info": "t:labels.translated_text_info"
+    },
+    {
+      "type": "text",
+      "id": "minutes_text",
+      "label": "Minutes",
+      "info": "t:labels.translated_text_info"
+    },
+    {
+      "type": "text",
+      "id": "seconds_text",
+      "label": "Seconds",
+      "info": "t:labels.translated_text_info"
+    },
+    {
+      "type": "range",
+      "id": "unit_px",
+      "label": "Unit label size (desktop)",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "unit_px_mobile",
+      "label": "Unit label size (mobile)",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "header",
+      "content": "Expiry"
+    },
+    {
       "type": "select",
       "id": "expired_behavior",
       "label": "When timer ends",
       "options": [
-        { "value": "message", "label": "Show expired message" },
-        { "value": "hide", "label": "Hide section" }
+        {
+          "value": "message",
+          "label": "Show expired message"
+        },
+        {
+          "value": "hide",
+          "label": "Hide section"
+        }
       ],
       "default": "message"
     },
@@ -273,33 +521,79 @@
       "type": "text",
       "id": "expired_message",
       "label": "Expired message",
-      "default": "This promotion has ended."
+      "default": "This promotion has ended.",
+      "visible_if": "{{ section.settings.expired_behavior == 'message' }}"
+    },
+    {
+      "type": "range",
+      "id": "expired_message_px",
+      "label": "Expired message size (desktop)",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16,
+      "visible_if": "{{ section.settings.expired_behavior == 'message' and section.settings.expired_message != blank }}"
+    },
+    {
+      "type": "range",
+      "id": "expired_message_px_mobile",
+      "label": "Expired message size (mobile)",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16,
+      "visible_if": "{{ section.settings.expired_behavior == 'message' and section.settings.expired_message != blank }}"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.button"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_button",
+      "label": "t:labels.show_button",
+      "default": true
     },
     {
       "type": "text",
       "id": "button_label",
-      "label": "Button label",
-      "default": "Shop now"
+      "label": "t:labels.button_label",
+      "default": "Shop now",
+      "visible_if": "{{ section.settings.show_button }}"
+    },
+    {
+      "type": "range",
+      "id": "button_px",
+      "label": "t:labels.button_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 15,
+      "visible_if": "{{ section.settings.show_button and section.settings.button_label != blank and section.settings.button_link != blank }}"
+    },
+    {
+      "type": "range",
+      "id": "button_px_mobile",
+      "label": "t:labels.button_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 15,
+      "visible_if": "{{ section.settings.show_button and section.settings.button_label != blank and section.settings.button_link != blank }}"
     },
     {
       "type": "url",
       "id": "button_link",
-      "label": "Button link"
-    },
-    {
-      "type": "select",
-      "id": "alignment",
-      "label": "Content alignment",
-      "options": [
-        { "value": "left", "label": "Left" },
-        { "value": "center", "label": "Center" },
-        { "value": "right", "label": "Right" }
-      ],
-      "default": "left"
+      "label": "t:labels.link",
+      "visible_if": "{{ section.settings.show_button }}"
     },
     {
       "type": "header",
-      "content": "Section padding"
+      "content": "t:labels.spacing"
     },
     {
       "type": "range",
@@ -308,7 +602,7 @@
       "max": 120,
       "step": 4,
       "unit": "px",
-      "label": "Top padding",
+      "label": "t:labels.padding_top",
       "default": 48
     },
     {
@@ -318,7 +612,7 @@
       "max": 120,
       "step": 4,
       "unit": "px",
-      "label": "Bottom padding",
+      "label": "t:labels.padding_bottom",
       "default": 48
     }
   ],

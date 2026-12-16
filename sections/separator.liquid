@@ -55,11 +55,11 @@
 
   /* Width modes.
      - full        → section spans the viewport (.valor-full-width on parent grid),
-                     line fills 100% of section.
+     line fills 100% of section.
      - container   → section is constrained to --content-width by the
-                     Shopify section grid, line fills 100% of that.
+     Shopify section grid, line fills 100% of that.
      - custom      → section is constrained to --content-width, line is
-                     a percentage of it set by --valor-separator-custom-width.
+     a percentage of it set by --valor-separator-custom-width.
      The first two share the same line behaviour, so only custom needs an override. */
   .valor-separator--width-custom .valor-separator__line {
     width: var(--valor-separator-custom-width, 50%);

@@ -349,7 +349,7 @@
           {%- assign footer_picker_position = footer_picker_position | append: ' valor-localization--align-left' -%}
         {%- endunless -%}
         <div class="valor-footer__localization">
-          {%- if section.settings.enable_country_selector and localization.available_countries.size > 1 -%}
+          {%- if show_country -%}
             {%- render 'locale-picker',
               kind: 'country',
               position: 'FooterCountry',
@@ -357,7 +357,7 @@
             -%}
           {%- endif -%}
 
-          {%- if section.settings.enable_language_selector and localization.available_languages.size > 1 -%}
+          {%- if show_language -%}
             {%- render 'locale-picker',
               kind: 'language',
               position: 'FooterLanguage',
@@ -366,7 +366,7 @@
           {%- endif -%}
         </div>
 
-        {%- if section.settings.payment_enable and shop.enabled_payment_types.size > 0 -%}
+        {%- if show_payment -%}
           <ul class="valor-footer__payment" role="list">
             {%- for type in shop.enabled_payment_types -%}
               <li class="valor-footer__payment-item">
@@ -388,11 +388,11 @@
                   | replace: '[shop_name]', footer_shop_name
                 -}}
               {%- else -%}
-                &copy; {{ 'now' | date: '%Y' }}, {{ shop.name | link_to: routes.root_url -}}
+                &copy; {{ footer_year }}, {{ shop.name | link_to: routes.root_url -}}
               {%- endif -%}
             </span>
           {%- endif -%}
-          {%- if section.settings.show_policy -%}
+          {%- if show_policies -%}
             <ul class="valor-footer__policies" role="list">
               {%- for policy in shop.policies -%}
                 {%- if policy != blank -%}
@@ -403,7 +403,7 @@
               {%- endfor -%}
             </ul>
           {%- endif -%}
-          {%- if settings.legal_guarantee_show_in_footer -%}
+          {%- if show_legal -%}
             {%- render 'legal-guarantee-notice', mode: 'trigger', class: 'valor-footer__legal-guarantee' -%}
           {%- endif -%}
         </div>
@@ -438,7 +438,7 @@
   }
 
   /* A footer with just the lower area and no top padding has one seam. The top line (or the
-       preceding bar) already covers it. */
+     preceding bar) already covers it. */
   .valor-footer--joined .valor-footer__bottom-line {
     --valor-line-height: var(
       --valor-merged-top,
@@ -520,7 +520,7 @@
   }
 
   /* A heading that folds its column holds its text twice: as plain text for desktops, and
-       inside a button for phones. Only one of them is shown. */
+     inside a button for phones. Only one of them is shown. */
   .valor-footer__heading-button {
     display: none;
   }
@@ -530,7 +530,7 @@
   }
 
   /* A heading that does not fold (every heading on a desktop) is plain, with the gap below
-       it that the other column headings have. */
+     it that the other column headings have. */
   .valor-footer__block:not(.valor-footer__block--foldable) .valor-footer__heading {
     margin: 0 0 1rem;
   }
@@ -681,7 +681,7 @@
   }
 
   /* The button is the theme's shared button (valor-button, critical.css); only its size
-       inside the field is its own. */
+     inside the field is its own. */
   .valor-footer__newsletter-field .valor-footer__newsletter-button {
     flex: 0 1 auto;
     max-width: 100%;
@@ -708,8 +708,8 @@
   }
 
   /* Social icons. The Small / Medium / Large size setting is applied as one footer-level
-       multiplier, so both newsletter social icons and brand-block social icons update
-       consistently without duplicating the mobile/desktop sizing rules. */
+     multiplier, so both newsletter social icons and brand-block social icons update
+     consistently without duplicating the mobile/desktop sizing rules. */
   .valor-footer__social-group {
     display: flex;
     flex-direction: column;
@@ -732,7 +732,6 @@
   }
   .valor-social-icons {
     --valor-social-size: var(--valor-footer-social-size, 1);
-
     list-style: none;
     margin: 0;
     padding: 0;
@@ -777,8 +776,8 @@
   }
 
   /* Bottom row stacks localization above payment icons in a single centered column, on every
-       screen size. They share a row on desktop, but at narrower viewports the row crowded as
-       soon as more than a couple of selectors or many payment methods were enabled. */
+     screen size. They share a row on desktop, but at narrower viewports the row crowded as
+     soon as more than a couple of selectors or many payment methods were enabled. */
   .valor-footer__bottom-row {
     display: flex;
     flex-direction: column;
@@ -792,7 +791,7 @@
     gap: 0.75rem;
     justify-content: var(--valor-footer-bottom-alignment, center);
     /* Use a 16px line box for the default 14px selector.
-      Below that, shrink it in proportion so the summary can set the height. */
+       Below that, shrink it in proportion so the summary can set the height. */
     --valor-footer-row-size: min(1rem, var(--valor-selector-size-mobile, 0.875rem) * 16 / 14);
     font-size: var(--valor-footer-row-size, 1rem);
   }
@@ -817,7 +816,7 @@
   }
 
   /* Copyright row. All children share the same line-height so the center-axis alignment
-       lines up baselines, not just box centers. */
+     lines up baselines, not just box centers. */
   .valor-footer__copyright {
     display: flex;
     flex-wrap: wrap;
@@ -876,7 +875,7 @@
     }
 
     /* Uppercase applies only to desktop columns. The signup and social headings below the
-         columns keep the theme's style. */
+       columns keep the theme's style. */
     .valor-footer--headings-uppercase .valor-footer__blocks :is(.valor-footer__heading, .valor-footer__block-heading) {
       text-transform: uppercase;
       letter-spacing: 0.08em;
@@ -958,8 +957,8 @@
 
   @media (max-width: 749px) {
     /* Mobile (< 750px): a folding column's heading is a button, and its panel collapses with
-         max-height. Folded, the panel is hidden as well, so its links cannot be reached with the
-         keyboard or read out. */
+       max-height. Folded, the panel is hidden as well, so its links cannot be reached with the
+       keyboard or read out. */
     .valor-footer__block--foldable {
       border-bottom: var(--valor-footer-fold-width, 1px) solid
         var(--valor-footer-fold-color, var(--valor-border-strong));
@@ -1011,8 +1010,8 @@
 
   @media (max-width: 549px) {
     /* "Fold all columns": on a narrow phone, where the columns stand one below the other, the
-         folding columns are one list of rows without the gap that stands between columns. A
-         column that does not fold keeps it. */
+       folding columns are one list of rows without the gap that stands between columns. A
+       column that does not fold keeps it. */
     .valor-footer--fold-all .valor-footer__blocks {
       row-gap: 0;
     }

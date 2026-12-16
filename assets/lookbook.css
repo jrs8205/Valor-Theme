@@ -10,7 +10,7 @@
    - below 750px: 1.6 images, the middle one centred;
    - from 750px: 3.6 images, the middle one centred;
    - from 990px with the layout set to 4, 5 or 6: that many images across the
-     whole row, every one with its own card ("tiles").
+   whole row, every one with its own card ("tiles").
    An image is (row width - gap * (count - 1)) / count wide, at 313:389. */
 
 .valor-lookbook {
@@ -23,48 +23,13 @@
 /* The heading block keeps the theme's page width and page margins; the image
    row under it spans the screen. */
 .valor-lookbook__header {
-  display: flex;
-  flex-direction: column;
-  gap: 0.85rem;
   width: min(calc(var(--page-width, 75rem) - var(--page-margin, 20px) * 2), calc(100% - var(--page-margin, 20px) * 2));
   margin-inline: auto;
   margin-block-end: clamp(1.75rem, 3vw, 3rem);
 }
-.valor-lookbook__header > * {
-  max-width: 42rem;
-}
-.valor-lookbook--align-left .valor-lookbook__header {
-  align-items: flex-start;
-  text-align: start;
-}
-.valor-lookbook--align-center .valor-lookbook__header {
-  align-items: center;
-  text-align: center;
-}
-.valor-lookbook--align-right .valor-lookbook__header {
-  align-items: flex-end;
-  text-align: end;
-}
-.valor-lookbook__eyebrow {
-  margin: 0;
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  font-weight: 600;
-}
-.valor-lookbook__heading {
-  margin: 0;
-}
-.valor-lookbook__text {
-  font-size: 1rem;
+.valor-lookbook__header .valor-intro__text {
   line-height: 1.55;
   color: color-mix(in srgb, var(--color-foreground) 86%, transparent);
-}
-.valor-lookbook__text > *:first-child {
-  margin-top: 0;
-}
-.valor-lookbook__text > *:last-child {
-  margin-bottom: 0;
 }
 
 /* --- The row ---------------------------------------------------------------- */
@@ -82,29 +47,6 @@
   display: block;
   position: relative;
   container-type: inline-size;
-}
-@media screen and (min-width: 750px) {
-  .valor-lookbook__carousel {
-    --lb-count: 3.6;
-    --lb-card-gap: 2rem;
-  }
-}
-@media screen and (min-width: 990px) {
-  .valor-lookbook__carousel[data-layout="4"] {
-    --lb-count: 4;
-    --lb-mode: tiles;
-    --lb-card-gap: 0.75rem;
-  }
-  .valor-lookbook__carousel[data-layout="5"] {
-    --lb-count: 5;
-    --lb-mode: tiles;
-    --lb-card-gap: 0.75rem;
-  }
-  .valor-lookbook__carousel[data-layout="6"] {
-    --lb-count: 6;
-    --lb-mode: tiles;
-    --lb-card-gap: 0.75rem;
-  }
 }
 
 .valor-lookbook__track {
@@ -159,25 +101,14 @@
      against the carousel instead, they would widen the page. */
   position: relative;
   flex: 0 0 var(--lb-slide);
-  /* The row makes every look as tall as the tallest one; a column, so that
-     the card can take up what is left under the image. */
+  /* Stretch the card to fill the space under the image in every column. */
   display: flex;
   flex-direction: column;
-  /* A long product name must wrap in its card, not widen the image. */
+  /* Let long product names wrap inside the image width. */
   min-width: 0;
   scroll-snap-align: center;
   /* One look per swipe, as the centred card follows the look. */
   scroll-snap-stop: always;
-}
-@media screen and (min-width: 990px) {
-  .valor-lookbook__carousel:is([data-layout="4"], [data-layout="5"], [data-layout="6"]) .valor-lookbook__track::before,
-  .valor-lookbook__carousel:is([data-layout="4"], [data-layout="5"], [data-layout="6"]) .valor-lookbook__track::after {
-    content: none;
-  }
-  .valor-lookbook__carousel:is([data-layout="4"], [data-layout="5"], [data-layout="6"]) .valor-lookbook__slide {
-    scroll-snap-align: start;
-    scroll-snap-stop: normal;
-  }
 }
 
 .valor-lookbook__media {
@@ -232,7 +163,8 @@
   border: 1px solid var(--valor-border-default);
   border-radius: var(--style-border-radius-inputs, 0px);
   background: var(--color-background);
-  text-align: start;
+  text-align: var(--lb-text-align, start);
+  overflow-wrap: anywhere;
 }
 .valor-lookbook__card-thumb {
   flex: 0 0 4rem;
@@ -251,21 +183,22 @@
   display: flex;
   flex-direction: column;
   gap: 0.125rem;
-  min-width: 0;
-  overflow-wrap: anywhere;
+  /* Keep room for the widest glyph. The action can wrap below a very large name. */
+  max-width: 100%;
 }
 /* The product name reads like the theme's product card titles. */
 .valor-lookbook__card-title {
   color: inherit;
   font-family: var(--font-heading--family);
   font-style: var(--font-heading--style);
-  font-size: 0.9375rem;
+  font-size: var(--valor-lb-card-title-size-mobile, 0.9375rem);
+  text-align: var(--lb-title-align, start);
   font-weight: var(--font-heading--weight);
   line-height: 1.4;
   text-decoration: none;
 }
 a.valor-lookbook__card-title:hover {
-  text-decoration: underline;
+  text-decoration-line: underline;
   text-underline-offset: 0.2em;
 }
 .valor-lookbook__card-title:focus-visible,
@@ -279,34 +212,51 @@ a.valor-lookbook__card-title:hover {
 .valor-lookbook__card-status,
 .valor-lookbook__card-note {
   margin: 0;
-  font-size: 0.8125rem;
   line-height: 1.4;
+}
+.valor-lookbook__card-variant,
+.valor-lookbook__unit-price,
+.valor-lookbook__card-status {
   color: color-mix(in srgb, var(--color-foreground) 72%, transparent);
 }
-.valor-lookbook__unit-price {
-  font-size: 0.75rem;
+.valor-lookbook__card-variant {
+  font-size: var(--valor-lb-card-variant-size-mobile, 0.8125rem);
 }
-.valor-lookbook__card-note,
-.valor-lookbook__card-error {
+.valor-lookbook__unit-price {
+  font-size: var(--valor-lb-card-unit-price-size-mobile, 0.75rem);
+}
+.valor-lookbook__card-status {
+  font-size: var(--valor-lb-card-status-size-mobile, 0.8125rem);
+}
+.valor-lookbook__card-note {
+  font-size: 0.8125rem;
   color: var(--valor-color-error);
 }
-/* The price reads like the theme's product card prices. */
 .valor-lookbook__price {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
+  justify-content: var(--lb-text-align, start);
   gap: 0.5rem;
-  font-size: 0.9375rem;
 }
 .valor-lookbook__price-current {
+  font-size: var(--valor-lb-card-price-size-mobile, 0.9375rem);
   font-weight: 500;
 }
 .valor-lookbook__price-current--sale {
   color: var(--valor-color-sale);
 }
 .valor-lookbook__price-compare {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: var(--lb-text-align, start);
+  column-gap: 0.25em;
   color: color-mix(in srgb, var(--color-foreground) 70%, transparent);
-  font-size: 0.875rem;
+  font-size: var(--valor-lb-card-compare-price-size-mobile, 0.875rem);
+}
+.valor-lookbook__compare-label {
+  font-size: var(--valor-lb-card-compare-label-size-mobile, 0.75rem);
 }
 /* The form is only a wrapper: its button sits in the card's row and a failed
    add writes its message on a line of its own under it. */
@@ -315,7 +265,9 @@ a.valor-lookbook__card-title:hover {
 }
 .valor-lookbook__card-error {
   flex: 0 0 100%;
-  font-size: 0.8125rem;
+  min-width: 0;
+  font-size: var(--valor-lb-card-error-size-mobile, 0.8125rem);
+  color: var(--valor-color-error);
 }
 .valor-lookbook__card-button {
   flex: 0 0 auto;
@@ -353,18 +305,7 @@ a.valor-lookbook__card-title:hover {
 [dir="rtl"] .valor-lookbook__card-button--link svg {
   transform: rotate(90deg);
 }
-@media screen and (min-width: 990px) {
-  /* Six across leaves a narrow card: the look's image is right above it. */
-  .valor-lookbook__carousel[data-layout="6"] .valor-lookbook__card-thumb {
-    display: none;
-  }
-  .valor-lookbook__carousel[data-layout="6"] .valor-lookbook__card {
-    padding-inline-start: 0.75rem;
-  }
-}
-/* The same in any layout when the card is too narrow to hold the thumbnail
-   and still leave the name and the price their room (a small tablet's
-   centred row, five across on a small desktop, a narrow phone). */
+/* A narrow card gives the space of the thumbnail to the name and price. */
 @container (max-width: 14rem) {
   .valor-lookbook__card-thumb {
     display: none;
@@ -383,24 +324,13 @@ a.valor-lookbook__card-title:hover {
   display: none;
 }
 .valor-lookbook__carousel[data-enhanced] .valor-lookbook__nav {
-  display: block;
+  display: var(--lb-nav, block);
 }
 /* With the script the centred row shows one card, the centred look's. The
    others keep their place (the row's height does not change) but are out of
    sight, out of the tab order and unannounced. */
 .valor-lookbook__carousel[data-enhanced] .valor-lookbook__slide:not(.is-active) .valor-lookbook__card-slot {
-  visibility: hidden;
-}
-@media screen and (min-width: 990px) {
-  .valor-lookbook__carousel:is([data-layout="4"], [data-layout="5"], [data-layout="6"])[data-enhanced]
-    .valor-lookbook__slide
-    .valor-lookbook__card-slot {
-    visibility: visible;
-  }
-  .valor-lookbook__carousel:is([data-layout="4"], [data-layout="5"], [data-layout="6"])[data-enhanced]
-    .valor-lookbook__nav {
-    display: none;
-  }
+  visibility: var(--lb-inactive, hidden);
 }
 /* Fewer images than the row holds: nothing to scroll, so centre them. */
 .valor-lookbook__carousel[data-static] .valor-lookbook__track {
@@ -448,7 +378,36 @@ a.valor-lookbook__card-title:hover {
 [dir="rtl"] .valor-lookbook__arrow--next svg {
   transform: rotate(90deg);
 }
+
 @media screen and (min-width: 750px) {
+  .valor-lookbook__carousel {
+    --lb-count: 3.6;
+    --lb-card-gap: 2rem;
+  }
+  .valor-lookbook__card-title {
+    font-size: var(--valor-lb-card-title-size, 0.9375rem);
+  }
+  .valor-lookbook__card-variant {
+    font-size: var(--valor-lb-card-variant-size, 0.8125rem);
+  }
+  .valor-lookbook__price-current {
+    font-size: var(--valor-lb-card-price-size, 0.9375rem);
+  }
+  .valor-lookbook__price-compare {
+    font-size: var(--valor-lb-card-compare-price-size, 0.875rem);
+  }
+  .valor-lookbook__compare-label {
+    font-size: var(--valor-lb-card-compare-label-size, 0.75rem);
+  }
+  .valor-lookbook__unit-price {
+    font-size: var(--valor-lb-card-unit-price-size, 0.75rem);
+  }
+  .valor-lookbook__card-status {
+    font-size: var(--valor-lb-card-status-size, 0.8125rem);
+  }
+  .valor-lookbook__card-error {
+    font-size: var(--valor-lb-card-error-size, 0.8125rem);
+  }
   /* Beside the card, level with its middle: the card reaches from under the
      image to the bottom of the row, and the arrow is centred in that. */
   .valor-lookbook__arrow {
@@ -461,5 +420,38 @@ a.valor-lookbook__card-title:hover {
   }
   .valor-lookbook__arrow--next {
     inset-inline-end: calc(50% - var(--lb-slide) / 2 - 2.625rem);
+  }
+}
+
+@media screen and (min-width: 990px) {
+  .valor-lookbook__carousel[data-layout="4"] {
+    --lb-count: 4;
+  }
+  .valor-lookbook__carousel[data-layout="5"] {
+    --lb-count: 5;
+  }
+  .valor-lookbook__carousel[data-layout="6"] {
+    --lb-count: 6;
+  }
+  .valor-lookbook__carousel:is([data-layout="4"], [data-layout="5"], [data-layout="6"]) {
+    --lb-mode: tiles;
+    --lb-card-gap: 0.75rem;
+    --lb-nav: none;
+    --lb-inactive: visible;
+  }
+  .valor-lookbook__carousel:is([data-layout="4"], [data-layout="5"], [data-layout="6"]) .valor-lookbook__track::before,
+  .valor-lookbook__carousel:is([data-layout="4"], [data-layout="5"], [data-layout="6"]) .valor-lookbook__track::after {
+    content: none;
+  }
+  .valor-lookbook__carousel:is([data-layout="4"], [data-layout="5"], [data-layout="6"]) .valor-lookbook__slide {
+    scroll-snap-align: start;
+    scroll-snap-stop: normal;
+  }
+  /* Six across leaves a narrow card: the look's image is right above it. */
+  .valor-lookbook__carousel[data-layout="6"] .valor-lookbook__card-thumb {
+    display: none;
+  }
+  .valor-lookbook__carousel[data-layout="6"] .valor-lookbook__card {
+    padding-inline-start: 0.75rem;
   }
 }

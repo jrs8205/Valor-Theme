@@ -10,6 +10,7 @@ class ValorCountdownTimer extends HTMLElement {
     this.expiredEl = this.querySelector("[data-countdown-expired]");
     this.timerEl = this.querySelector("[data-countdown-values]");
     this.summaryEl = this.querySelector("[data-countdown-summary]");
+    this.instruction = this.querySelector("[data-countdown-instruction]");
     this.lastSummaryText = "";
     this.targetDate = this.parseTargetDate();
 
@@ -18,8 +19,8 @@ class ValorCountdownTimer extends HTMLElement {
       return;
     }
 
-    this.update();
     this.interval = window.setInterval(() => this.update(), 1000);
+    this.update();
   }
 
   disconnectedCallback() {
@@ -100,14 +101,12 @@ class ValorCountdownTimer extends HTMLElement {
       this.interval = null;
     }
 
-    if (this.dataset.expiredBehavior === "hide") {
-      this.hidden = true;
-      return;
-    }
-
     if (this.timerEl) this.timerEl.hidden = true;
     if (this.summaryEl) this.summaryEl.textContent = "";
-    if (this.expiredEl) this.expiredEl.hidden = false;
+    const hide = this.dataset.expiredBehavior === "hide";
+    if (this.instruction) this.instruction.hidden = !hide && !!this.targetDate;
+    else if (hide) this.hidden = true;
+    if (!hide && this.expiredEl) this.expiredEl.hidden = false;
   }
 }
 

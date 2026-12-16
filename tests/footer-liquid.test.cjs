@@ -422,7 +422,7 @@ test("footer: default column visibility and presets", () => {
 
 test("footer: the default copyright line is the released one, and an own text fills in its tokens", () => {
   const source = footer();
-  assert.match(source, /&copy; {{ 'now' \| date: '%Y' }}, {{ shop\.name \| link_to: routes\.root_url -}}/);
+  assert.match(source, /&copy; {{ footer_year }}, {{ shop\.name \| link_to: routes\.root_url -}}/);
   assert.match(source, /if section\.settings\.copyright_text != blank/);
   assert.match(
     source,
@@ -645,19 +645,11 @@ test("footer bar: a line below merges with the line above of the section that fo
     const bar = `\\.shopify-section:has\\(\\.valor-footer-bar--line-below:not\\(\\.valor-footer-bar--${hidden}\\)\\)`;
     const notDrawn = `\\s*\\+ \\.shopify-section:has\\(\\.valor-footer-bar--${hidden}\\)`;
     const above = `:is\\(\\s*${[0, 1, 2, 3].map((count) => bar + notDrawn.repeat(count)).join(",\\s*")}\\s*\\)`;
+    // A footer with a top margin stands apart from the bar.
+    const next = ":is\\(\\.valor-footer:not\\(\\.valor-footer--margin-top\\),\\s*\\.valor-footer-bar--line-above\\)";
     assert.match(
       css,
-      // A footer with a top margin stands apart from the bar and is left out.
-      new RegExp(
-        `${above}\\s*\\+ \\.shopify-section\\s*\\.valor-footer:not\\(\\.valor-footer--margin-top\\) \\{\\s*--valor-merged-top: 0px;`,
-      ),
-      hidden,
-    );
-    assert.match(
-      css,
-      new RegExp(
-        `${above}\\s*\\+ \\.shopify-section\\s*\\.valor-footer-bar--line-above \\{\\s*--valor-merged-top: 0px;`,
-      ),
+      new RegExp(`${above}\\s*\\+ \\.shopify-section\\s*${next} \\{\\s*--valor-merged-top: 0px;`),
       hidden,
     );
   }
@@ -672,7 +664,7 @@ test("footer: a top margin is a class on its root, and a bar's line below merges
     "a margin other than 0 puts the class on the footer's root (the setting starts at 0)",
   );
   const css = read("assets", "footer-bar.css");
-  const merged = css.match(/\+ \.shopify-section\s*\.valor-footer[^-\w][^{]*\{\s*--valor-merged-top: 0px;/g) || [];
+  const merged = css.match(/\+ \.shopify-section\s*:is\(\.valor-footer[^-\w][^{]*\{\s*--valor-merged-top: 0px;/g) || [];
   assert.equal(merged.length, 2, "one rule for computers, one for phones");
   for (const rule of merged) assert.match(rule, /\.valor-footer:not\(\.valor-footer--margin-top\)/);
 });

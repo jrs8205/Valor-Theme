@@ -7,11 +7,13 @@
 
   @param {boolean} [visually_hidden] - Keep the label for screen readers only, for compact spots such as the sticky add-to-cart bar. Defaults to false.
 
+  @param {string} [class_name] - Class for the visible label when the price group supplies its own size and spacing.
+
   @example
   {% render 'price-compare-label' %}<s>{{ product.compare_at_price | money }}</s>
 {%- enddoc -%}
 {%- if settings.compare_at_price_label != blank -%}
-  <span class="{% if visually_hidden %}visually-hidden{% else %}valor-price-compare-label{% endif %}">
+  <span class="{% if visually_hidden %}visually-hidden{% else %}{{ class_name | default: 'valor-price-compare-label' }}{% endif %}">
     {{- settings.compare_at_price_label | escape -}}
   </span>
 {%- else -%}

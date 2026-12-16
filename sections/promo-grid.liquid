@@ -264,7 +264,7 @@
   }
 
   /* Prefer the normal insets. Shrink them only once the copy reaches its longest word. Even
-       an unbroken label is capped by the picture. */
+     an unbroken label is capped by the picture. */
   .valor-promo-card__content::before,
   .valor-promo-card__content::after {
     content: '';
@@ -285,7 +285,6 @@
     overflow-wrap: break-word;
     font-size: var(--valor-promo-card-heading-size-mobile, 1.5rem);
     margin: 0;
-
     line-height: 1.05;
   }
   .valor-promo-card__text a {
@@ -350,7 +349,6 @@
   .valor-promo-card__eyebrow {
     font-size: var(--valor-promo-card-eyebrow-size-mobile, 0.75rem);
     margin: 0;
-
     letter-spacing: 0.1em;
     text-transform: uppercase;
     font-weight: 600;
@@ -412,7 +410,7 @@
 
   @media (750px <= width < 990px) {
     /* Leave room for an ordinary title and its side insets. A wide card must not create an
-         implicit second track in a one-column grid. */
+       implicit second track in a one-column grid. */
     .valor-promo-grid__items {
       --minimum: max(12rem, 8 * var(--promo-largest-heading));
     }
@@ -438,16 +436,10 @@
     }
   }
 
-  @media (max-width: 749px) {
+  @media not all and (min-width: 750px) {
     .valor-promo-grid__header {
       margin-bottom: 1.5rem;
     }
-    .valor-promo-card {
-      min-height: 18rem;
-    }
-  }
-
-  @media not all and (min-width: 750px) {
     .valor-promo-card__content:has(.valor-promo-card__text :is(h1, ol, ul)) {
       padding-inline: clamp(0.1875rem, 50% - var(--valor-promo-card-text-size-mobile, 1rem), 1rem);
     }

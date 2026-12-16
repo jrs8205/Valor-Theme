@@ -23,22 +23,27 @@ test("the lookbook schema has the agreed settings", () => {
   assert.equal(s.name, "t:sections.lookbook.name");
   assert.equal(s.max_blocks, 50, "Shopify's limit, and the section's");
   const ids = s.settings.filter((setting) => setting.id).map((setting) => setting.id);
-  assert.deepEqual(ids, [
-    "color_scheme",
-    // The card's button: the section's own button colours (tests/button-colors.test.cjs).
-    "button_background_color",
-    "button_text_color",
-    "button_border_color",
-    "eyebrow",
-    "heading",
-    "heading_size",
-    "text",
-    "content_alignment",
-    "desktop_layout",
-    "show_product_card",
-    "padding_top",
-    "padding_bottom",
-  ]);
+  assert.deepEqual(
+    ids.filter((id) => !/_px(_mobile)?$/.test(id)),
+    [
+      "color_scheme",
+      // The card's button: the section's own button colours (tests/button-colors.test.cjs).
+      "button_background_color",
+      "button_text_color",
+      "button_border_color",
+      "eyebrow",
+      "heading",
+      "heading_alignment",
+      "text",
+      "content_alignment",
+      "show_product_card",
+      "card_text_alignment",
+      "card_title_alignment",
+      "desktop_layout",
+      "padding_top",
+      "padding_bottom",
+    ],
+  );
   const byId = Object.fromEntries(s.settings.filter((setting) => setting.id).map((setting) => [setting.id, setting]));
   assert.deepEqual(
     byId.desktop_layout.options.map((option) => option.value),
@@ -47,10 +52,7 @@ test("the lookbook schema has the agreed settings", () => {
   assert.equal(byId.desktop_layout.default, "centered");
   assert.equal(byId.show_product_card.default, true);
   assert.equal(byId.content_alignment.default, "center");
-  assert.deepEqual(
-    byId.heading_size.options.map((option) => option.value),
-    ["small", "medium", "large"],
-  );
+  assert.equal(byId.heading_alignment.default, "text");
 });
 
 test("a look is an image, a product and an optional variant", () => {
@@ -58,7 +60,7 @@ test("a look is an image, a product and an optional variant", () => {
   assert.equal(s.blocks.length, 1);
   assert.equal(s.blocks[0].type, "look");
   assert.deepEqual(
-    s.blocks[0].settings.map((setting) => [setting.id, setting.type]),
+    s.blocks[0].settings.filter((x) => x.id).map((setting) => [setting.id, setting.type]),
     [
       ["image", "image_picker"],
       ["product", "product"],
@@ -178,7 +180,7 @@ test("a product with one variant is added straight away, whatever its option is 
 
 test("the heading uses the theme's shared heading classes and settings", () => {
   const source = markup();
-  assert.match(source, /class="valor-lookbook__heading valor-heading valor-heading--\{\{ heading_size \}\}"/);
+  assert.match(source, /render 'section-intro', heading: section\.settings\.heading, options: section\.settings/);
   assert.match(source, /class="color-\{\{ section\.settings\.color_scheme \}\} /);
   assert.match(source, /--valor-section-padding-top: \{\{ section\.settings\.padding_top \}\}px/);
   assert.match(source, /--valor-section-padding-bottom: \{\{ section\.settings\.padding_bottom \}\}px/);

@@ -262,12 +262,12 @@
     outline: none;
   }
   .valor-localization__select:focus-visible {
-    outline: 2px solid var(--color-foreground);
+    outline: 2px solid currentColor;
     outline-offset: 2px;
   }
 
   /* The label, flag and country can wrap together. The arrow remains beside the entire
-       value, even when it occupies several lines. */
+     value, even when it occupies several lines. */
   .valor-localization__value {
     display: flex;
     flex-wrap: wrap;
@@ -313,7 +313,7 @@
   }
 
   /* The country filter stays above the scrolling list. Language panels have no inner scroll
-       area and scroll as a whole. */
+     area and scroll as a whole. */
   .valor-localization__panel--country {
     display: flex;
     flex-direction: column;
@@ -487,10 +487,10 @@
 
   @media (max-width: 749px) {
     /* Mobile: when localization sits in the footer (uses both align-left + align-up
-         modifiers), show the panel as a full-width bottom-anchored sheet so long
-         country/language names fit and the panel doesn't push the page horizontally. A footer
-         bar's selector asks for the sheet by name (--sheet), since on a desktop its list may
-         open to either side. */
+       modifiers), show the panel as a full-width bottom-anchored sheet so long
+       country/language names fit and the panel doesn't push the page horizontally. A footer
+       bar's selector asks for the sheet by name (--sheet), since on a desktop its list may
+       open to either side. */
     .valor-localization--align-left.valor-localization--align-up .valor-localization__panel,
     .valor-localization--sheet .valor-localization__panel {
       position: fixed;

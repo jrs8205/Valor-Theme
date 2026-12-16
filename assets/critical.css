@@ -320,8 +320,8 @@ p:empty {
 }
 /* Buttons inside .rte content (Page, Policy, Article body) need to
    override two global .rte a rules:
-     1. text-decoration: underline  → visible underline through the button
-     2. color: inherit              → blanks out the button's own color.
+   1. text-decoration: underline  → visible underline through the button
+   2. color: inherit              → blanks out the button's own color.
    Re-assert each variant's color so buttons keep the global button look
    regardless of which content wrapper they live in. */
 .rte a.valor-button {
@@ -396,6 +396,7 @@ p:empty {
 }
 /* Scale the underline with the label, leaving the optional arrow clear. */
 .valor-scaled-link.valor-button--link,
+.valor-scaled-link:where(:not(.valor-button)),
 .valor-action-label--link .valor-action-label__text,
 a:hover .valor-action-label--hover .valor-action-label__text {
   text-decoration-thickness: 0.1em;
@@ -604,17 +605,6 @@ a:hover .valor-action-label--hover .valor-action-label__text {
   font-weight: var(--font-body--weight-bold);
 }
 
-/* Centralised heading utility classes — used across all sections so the
-   typography scale stays consistent. Lives in critical.css (rather than
-   inline css-variables) because sections render their own <style> blocks
-   inside <body>, which would otherwise override these by source order.
-   Critical.css is loaded in <head>, so any same-specificity rule here
-   loses to a later one in a section — we don't want that for sizing.
-
-   The modifier names intentionally decouple visual size from HTML
-   semantics: a section's <h2> may visually be heading-md, while a
-   hero's <h1> may be heading-display. Visual hierarchy and DOM
-   hierarchy are separate concerns. */
 .valor-media-heading {
   margin: 0 0 1rem;
   font-family: var(--font-heading--family);
@@ -634,6 +624,7 @@ a:hover .valor-action-label--hover .valor-action-label__text {
   }
 }
 
+/* Heading utilities set the visual size independently of the heading level. */
 .valor-heading {
   margin: 0;
   font-family: var(--font-heading--family);

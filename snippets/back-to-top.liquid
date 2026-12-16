@@ -11,22 +11,22 @@
       style="{% render 'text-size', name: 'back-to-top', mobile: settings.back_to_top_px_mobile %}"
       hidden
     >
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <line x1="12" y1="19" x2="12" y2="5"></line>
-      <polyline points="5 12 12 5 19 12"></polyline>
-    </svg>
-    {%- assign short_label = 'accessibility.back_to_top_short' | t -%}
-    <span class="valor-back-to-top__label">{{ settings.back_to_top_text | default: short_label | escape }}</span>
-    <span class="valor-back-to-top__action">{{ 'accessibility.back_to_top' | t | escape }}</span>
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <line x1="12" y1="19" x2="12" y2="5"></line>
+        <polyline points="5 12 12 5 19 12"></polyline>
+      </svg>
+      {%- assign short_label = 'accessibility.back_to_top_short' | t -%}
+      <span class="valor-back-to-top__label">{{ settings.back_to_top_text | default: short_label | escape }}</span>
+      <span class="valor-back-to-top__action">{{ 'accessibility.back_to_top' | t | escape }}</span>
     </button>
   </valor-back-to-top>
 {%- endif -%}

@@ -94,7 +94,7 @@
   }
 
   /* Keep the requested columns until even one letter and its optional arrow would not fit.
-       Reserve the same space in the swipe row. */
+     Reserve the same space in the swipe row. */
   .valor-collection-list__grid {
     --list-title: var(--valor-collection-list-card-title-size-mobile, 1.125rem);
     --list-caption: var(--valor-collection-list-shop-now-size-mobile, 0.875rem);
@@ -225,16 +225,16 @@
     .valor-collection-list__grid--cols-5 {
       --list-columns: 5;
       /* Ease the side insets on the narrowest five-up cards. Keep room
-        for a typical long word at the desktop default. */
+         for a typical long word at the desktop default. */
       --list-copy-width: 9rem;
     }
   }
 
   @media (max-width: 749px) {
     /* When swipe-on-mobile is enabled, escape the theme's centered content column so the
-         carousel can run edge-to-edge on the left. The header, grid and view-all stay inside the
-         section, but the section itself spans the full viewport — the swipe grid then resets its
-         own left padding to 0 to start at the very edge. */
+       carousel can run edge-to-edge on the left. The header, grid and view-all stay inside the
+       section, but the section itself spans the full viewport — the swipe grid then resets its
+       own left padding to 0 to start at the very edge. */
     .shopify-section > .valor-collection-list--mobile-full-bleed {
       grid-column: 1 / -1;
     }
@@ -243,8 +243,8 @@
     }
 
     /* Swipe-on-mobile: horizontal scroll. Asymmetric padding makes the first card start flush
-         with the viewport's left edge while keeping a comfortable gutter on the right so the
-         last card never sticks to the screen edge. scroll-padding aligns snap points to match. */
+       with the viewport's left edge while keeping a comfortable gutter on the right so the
+       last card never sticks to the screen edge. scroll-padding aligns snap points to match. */
     .valor-collection-list__grid--swipe-mobile {
       grid-template-columns: none;
       display: flex;
@@ -264,7 +264,7 @@
     }
 
     /* Card width is merchant-controlled; lower values show more of the next card as a swipe
-         affordance, higher values feel more immersive. */
+       affordance, higher values feel more immersive. */
     .valor-collection-list__grid--swipe-mobile > * {
       flex: 0 0 min(100%, max(var(--list-min), var(--valor-mobile-card-width, 65%)));
       scroll-snap-align: start;

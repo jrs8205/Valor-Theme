@@ -119,7 +119,7 @@
   }
 
   /* At the single-column limit a scrollbar can leave less than one wide letter for a 2em
-       heading. Give back only the inset it needs. */
+     heading. Give back only the inset it needs. */
   .valor-testimonial:has(.valor-testimonial__quote h1) {
     padding-inline: clamp(0.25rem, 50% - var(--quote), var(--inset));
   }
@@ -203,10 +203,10 @@
 
   @media not all and (min-width: 750px) {
     /* When swipe-on-mobile is enabled, escape the theme's centered content column so the
-         carousel can run edge-to-edge on the left. The header and grid stay inside the section,
-         but the section itself spans the full viewport — the swipe grid then resets its own left
-         padding to 0 to start at the very edge. Same pattern as collection-list and
-         featured-collection. */
+       carousel can run edge-to-edge on the left. The header and grid stay inside the section,
+       but the section itself spans the full viewport — the swipe grid then resets its own left
+       padding to 0 to start at the very edge. Same pattern as collection-list and
+       featured-collection. */
     .shopify-section > .valor-testimonials--mobile-full-bleed {
       grid-column: 1 / -1;
     }
@@ -215,8 +215,8 @@
     }
 
     /* Asymmetric padding: first card starts flush with the viewport's left edge while a
-         comfortable gutter on the right keeps the last card off the screen edge. scroll-padding
-         mirrors this so snap points line up with the visible padding. */
+       comfortable gutter on the right keeps the last card off the screen edge. scroll-padding
+       mirrors this so snap points line up with the visible padding. */
     .valor-testimonials__grid--swipe-mobile {
       grid-template-columns: none;
       display: flex;

@@ -20,7 +20,7 @@
 }
 
 /* Full width: the bar spans the screen (valor-full-width) and its content keeps the
-theme's page margin. */
+   theme's page margin. */
 .valor-footer-bar.valor-full-width .valor-footer-bar__inner {
   max-width: none;
   padding-inline: var(--page-margin);
@@ -37,9 +37,9 @@ theme's page margin. */
 }
 
 /* Equal side columns keep the centre zone in the middle; a zone that is too narrow for its
-items wraps them. The centre takes at most half the row, so a long centre cannot squeeze
-the sides to nothing; in a row whose sides hold nothing on a desktop (--center-only) it
-has the whole row. */
+   items wraps them. The centre takes at most half the row, so a long centre cannot squeeze
+   the sides to nothing; in a row whose sides hold nothing on a desktop (--center-only) it
+   has the whole row. */
 .valor-footer-bar__row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) fit-content(50%) minmax(0, 1fr);
@@ -133,8 +133,8 @@ has the whole row. */
 }
 
 /* Logo: at the theme's logo heights (Theme settings > Brand), which change at 990px as
-they do in the header, or at a width of its own. Without a logo the shop's name stands
-in, in the heading font. */
+   they do in the header, or at a width of its own. Without a logo the shop's name stands
+   in, in the heading font. */
 .valor-footer-bar__logo {
   display: inline-flex;
   max-width: 100%;
@@ -166,11 +166,10 @@ in, in the heading font. */
 }
 
 /* Social icons: the theme's own list (snippets/social-icons.liquid), sized by the item's
---valor-footer-social-size. The bar styles the list in full, as the header's menu drawer
-does: the Footer section's rules for it are only on a page that has that section. */
+   --valor-footer-social-size. The bar styles the list in full, as the header's menu drawer
+   does: the Footer section's rules for it are only on a page that has that section. */
 .valor-footer-bar .valor-social-icons {
   --valor-social-size: var(--valor-footer-social-size, 1);
-
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem;
@@ -224,8 +223,8 @@ does: the Footer section's rules for it are only on a page that has that section
 }
 
 /* Country and language selectors: the theme's own selector (styled in
-snippets/locale-picker.liquid), at the bar's text size and colour. Its list is read from
-the start whatever zone the selector is in. */
+   snippets/locale-picker.liquid), at the bar's text size and colour. Its list is read from
+   the start whatever zone the selector is in. */
 .valor-footer-bar .valor-localization__select {
   justify-content: inherit;
   max-width: 100%;
@@ -270,23 +269,7 @@ the start whatever zone the selector is in. */
         + .shopify-section:has(.valor-footer-bar--no-desktop)
     )
     + .shopify-section
-    .valor-footer:not(.valor-footer--margin-top) {
-    --valor-merged-top: 0px;
-  }
-  :is(
-      .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-desktop)),
-      .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-desktop))
-        + .shopify-section:has(.valor-footer-bar--no-desktop),
-      .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-desktop))
-        + .shopify-section:has(.valor-footer-bar--no-desktop)
-        + .shopify-section:has(.valor-footer-bar--no-desktop),
-      .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-desktop))
-        + .shopify-section:has(.valor-footer-bar--no-desktop)
-        + .shopify-section:has(.valor-footer-bar--no-desktop)
-        + .shopify-section:has(.valor-footer-bar--no-desktop)
-    )
-    + .shopify-section
-    .valor-footer-bar--line-above {
+    :is(.valor-footer:not(.valor-footer--margin-top), .valor-footer-bar--line-above) {
     --valor-merged-top: 0px;
   }
   .valor-footer-bar__item--phone-only,
@@ -354,23 +337,7 @@ the start whatever zone the selector is in. */
         + .shopify-section:has(.valor-footer-bar--no-phone)
     )
     + .shopify-section
-    .valor-footer:not(.valor-footer--margin-top) {
-    --valor-merged-top: 0px;
-  }
-  :is(
-      .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-phone)),
-      .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-phone))
-        + .shopify-section:has(.valor-footer-bar--no-phone),
-      .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-phone))
-        + .shopify-section:has(.valor-footer-bar--no-phone)
-        + .shopify-section:has(.valor-footer-bar--no-phone),
-      .shopify-section:has(.valor-footer-bar--line-below:not(.valor-footer-bar--no-phone))
-        + .shopify-section:has(.valor-footer-bar--no-phone)
-        + .shopify-section:has(.valor-footer-bar--no-phone)
-        + .shopify-section:has(.valor-footer-bar--no-phone)
-    )
-    + .shopify-section
-    .valor-footer-bar--line-above {
+    :is(.valor-footer:not(.valor-footer--margin-top), .valor-footer-bar--line-above) {
     --valor-merged-top: 0px;
   }
   .valor-footer-bar__row,

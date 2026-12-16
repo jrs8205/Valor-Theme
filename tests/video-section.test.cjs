@@ -44,7 +44,7 @@ function frame({ kind = "hosted", cover = true, playButton = true, mute = false 
     media = `<video class="valor-video__el" playsinline${playButton ? " controls" : " autoplay muted"}></video>`;
   } else {
     const auto = kind === "youtube" ? "&autoplay=1&mute=1&controls=0" : "&autoplay=1&muted=1&background=1";
-    media = `<iframe class="valor-video__el valor-video__el--iframe" src="${SOURCES[kind]}${playButton ? "" : auto}" title="Video"></iframe>`;
+    media = `<iframe class="valor-video__el" src="${SOURCES[kind]}${playButton ? "" : auto}" title="Video"></iframe>`;
   }
   const toggle =
     playButton && kind === "hosted"

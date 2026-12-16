@@ -52,6 +52,30 @@ function position() {
     overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
   };
 }
+test("portrait frames use the description, their own cover or the heading", () => {
+  const s = model("video");
+  Object.assign(s.settings, {
+    video: "",
+    mobile_video: "",
+    video_url: "https://youtu.be/abcd",
+    mobile_video_url: "https://vimeo.com/1234",
+    heading: "Our story",
+    cover_image: { ...sampleImage(0), alt: "Landscape" },
+    mobile_cover_image: { ...sampleImage(1), alt: "Portrait" },
+  });
+  for (const [description, alt, expected] of [
+    ["", "Portrait", "Portrait"],
+    ["Film", "Portrait", "Film"],
+    ["", "", "Our story"],
+  ]) {
+    s.settings.video_alt = description;
+    s.settings.mobile_cover_image.alt = alt;
+    const frame = [...draw(s).matchAll(/<iframe[^>]+>/g)].find(([html]) => html.includes("vimeo"));
+    assert.ok(frame);
+    assert.ok(frame[0].includes('title="' + expected + '"'), frame[0]);
+  }
+});
+
 test("Video editor groups, saved alignment paths and both preset defaults", () => {
   const groups = [
     ["Colors", "Video source", "Mobile video (optional)", "Playback", "Heading", "Text", "Layout", "Spacing"],
@@ -172,7 +196,7 @@ test("heading follows saved text separately on each side of 750, list indents an
         text,
         mobile ? "inside" : "outside",
         !mobile,
-        mobile ? "flex-end" : "flex-start",
+        mobile ? "flex-end" : "normal",
         mobile ? "20px" : "34px",
         1,
       ]);

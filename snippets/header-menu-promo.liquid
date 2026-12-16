@@ -34,17 +34,17 @@
   <div
     class="valor-header-promo {{ class }}"
     style="
-      {% render 'text-size', name: 'promo-badge', desktop: block.settings.promo_badge_px, mobile: block.settings.promo_badge_px_mobile %}
-      {% render 'text-size', name: 'promo-heading', desktop: block.settings.promo_heading_px, mobile: block.settings.promo_heading_px_mobile %}
-      {% render 'text-size', name: 'promo-text', desktop: block.settings.promo_text_px, mobile: block.settings.promo_text_px_mobile %}
-      {% render 'text-size', name: 'promo-link', desktop: block.settings.promo_link_px, mobile: block.settings.promo_link_px_mobile %}
-      {% render 'text-size', name: 'product-label', desktop: block.settings.product_label_px, mobile: block.settings.product_label_px_mobile %}
-      {% render 'text-size', name: 'product-title', desktop: block.settings.product_title_px, mobile: block.settings.product_title_px_mobile %}
-      {% render 'text-size', name: 'product-price', desktop: block.settings.product_price_px, mobile: block.settings.product_price_px_mobile %}
-      {% render 'text-size', name: 'collection-label', desktop: block.settings.collection_label_px, mobile: block.settings.collection_label_px_mobile %}
-      {% render 'text-size', name: 'collection-title', desktop: block.settings.collection_title_px, mobile: block.settings.collection_title_px_mobile %}
-      --valor-promo-alignment: {{ block.settings.promo_alignment | replace: 'left', 'start' | replace: 'right', 'end' }};
-      {% render 'divider-line', name: 'promo', width: block.settings.promo_line_width, color: block.settings.promo_line_color %}
+      {% render 'text-size', name: 'promo-badge', desktop: block_settings.promo_badge_px, mobile: block_settings.promo_badge_px_mobile %}
+      {% render 'text-size', name: 'promo-heading', desktop: block_settings.promo_heading_px, mobile: block_settings.promo_heading_px_mobile %}
+      {% render 'text-size', name: 'promo-text', desktop: block_settings.promo_text_px, mobile: block_settings.promo_text_px_mobile %}
+      {% render 'text-size', name: 'promo-link', desktop: block_settings.promo_link_px, mobile: block_settings.promo_link_px_mobile %}
+      {% render 'text-size', name: 'product-label', desktop: block_settings.product_label_px, mobile: block_settings.product_label_px_mobile %}
+      {% render 'text-size', name: 'product-title', desktop: block_settings.product_title_px, mobile: block_settings.product_title_px_mobile %}
+      {% render 'text-size', name: 'product-price', desktop: block_settings.product_price_px, mobile: block_settings.product_price_px_mobile %}
+      {% render 'text-size', name: 'collection-label', desktop: block_settings.collection_label_px, mobile: block_settings.collection_label_px_mobile %}
+      {% render 'text-size', name: 'collection-title', desktop: block_settings.collection_title_px, mobile: block_settings.collection_title_px_mobile %}
+      --valor-promo-alignment: {{ block_settings.promo_alignment | replace: 'left', 'start' | replace: 'right', 'end' }};
+      {% render 'divider-line', name: 'promo', width: block_settings.promo_line_width, color: block_settings.promo_line_color %}
     "
     {% if include_attributes %}
       {{ block.shopify_attributes }}

@@ -159,8 +159,8 @@
   }
 
   /* Prepaint homepage announcement bar transparent before the hero has rendered. Without
-       this, the bar can briefly draw in its solid color, then transition to transparent once
-       :has() starts matching. */
+     this, the bar can briefly draw in its solid color, then transition to transparent once
+     :has() starts matching. */
   html.valor-page-index:not(.valor-transparent-header-ready) .valor-announcement-bar {
     position: fixed;
     top: 0;
@@ -201,11 +201,10 @@
 
   @supports selector(body:has(*)) {
     /* Transparent homepage header support. When the first homepage media section uses the
-         transparent header, the announcement bar becomes part of the same fixed header stack
-         instead of remaining in normal page flow. This prevents the transparent header from
-         sitting below a bar that has already scrolled away. The visual transition uses the same
-         ICIW-style background-position slide as the header so both surfaces change state
-         together. */
+       transparent header, the announcement bar becomes part of the same fixed header stack
+       instead of remaining in normal page flow. This prevents the transparent header from
+       sitting below a bar that has already scrolled away. The background slides into place in
+       step with the header. */
     body:has(
         :where(
           #MainContent
@@ -291,8 +290,8 @@
     }
 
     /* When the mobile drawer is open, the drawer/backdrop is the active surface. Hide the
-         fixed announcement bar and its carousel controls so an arrow cannot remain visible on
-         the blurred side area. */
+       fixed announcement bar and its carousel controls so an arrow cannot remain visible on
+       the blurred side area. */
     body.valor-drawer-open .valor-announcement-bar,
     body.valor-drawer-open .valor-announcement-bar__arrow {
       opacity: 0;
