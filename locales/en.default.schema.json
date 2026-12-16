@@ -250,7 +250,13 @@
     "row_heading_px": "Row heading size (desktop)",
     "row_heading_px_mobile": "Row heading size (mobile)",
     "row_content_px": "Row content size (desktop)",
-    "row_content_px_mobile": "Row content size (mobile)"
+    "row_content_px_mobile": "Row content size (mobile)",
+    "eyebrow": "Eyebrow",
+    "eyebrow_px": "Eyebrow size (desktop)",
+    "eyebrow_px_mobile": "Eyebrow size (mobile)",
+    "subheading": "Subheading",
+    "subheading_px": "Subheading size (desktop)",
+    "subheading_px_mobile": "Subheading size (mobile)"
   },
   "options": {
     "alignment": {
@@ -507,14 +513,6 @@
             "heading": {
               "label": "Heading"
             },
-            "heading_size": {
-              "label": "Heading size",
-              "options": {
-                "extra_large": "Extra large",
-                "large": "Large",
-                "medium": "Medium"
-              }
-            },
             "text": {
               "label": "Text"
             },
@@ -548,14 +546,6 @@
         },
         "text": {
           "label": "Text"
-        },
-        "heading_size": {
-          "label": "Heading size",
-          "options": {
-            "small": "Small",
-            "medium": "Medium",
-            "large": "Large"
-          }
         },
         "heading_alignment": {
           "label": "Heading alignment",
@@ -633,14 +623,18 @@
                 "middle_left": "Middle left",
                 "middle_center": "Middle center",
                 "bottom_left": "Bottom left",
-                "bottom_center": "Bottom center"
+                "bottom_center": "Bottom center",
+                "top_right": "Top right",
+                "middle_right": "Middle right",
+                "bottom_right": "Bottom right"
               }
             },
             "content_alignment": {
               "label": "Text alignment",
               "options": {
                 "left": "Left",
-                "center": "Center"
+                "center": "Center",
+                "right": "Right"
               }
             },
             "text_color": {

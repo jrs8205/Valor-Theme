@@ -1,8 +1,10 @@
 {%- comment -%}
-  Rich column and disclosure content. Preserve the 2.4.0 heading sizes
+  Rich section content. Preserve the 2.4.0 heading sizes
   at the field's default, then scale all six levels with that field.
 {%- endcomment -%}
-<div class="rte valor-prose {{ copy_class }} valor-prose--{{ alignment }}">{{- copy -}}</div>
+<div class="rte valor-prose {{ copy_class }} valor-prose--{{ alignment }}{% if mobile_alignment %} valor-prose--mobile-{{ mobile_alignment }}{% endif %}">
+  {{- copy -}}
+</div>
 
 {% stylesheet %}
   .rte.valor-prose {
@@ -29,6 +31,25 @@
   .valor-prose:is(.valor-prose--center, .valor-prose--right) :is(ul, ol) {
     padding-inline-start: 0;
     list-style-position: inside;
+  }
+  @media not all and (min-width: 750px) {
+    .valor-prose.valor-prose--mobile-left {
+      text-align: start;
+    }
+    .valor-prose.valor-prose--mobile-center {
+      text-align: center;
+    }
+    .valor-prose.valor-prose--mobile-right {
+      text-align: end;
+    }
+    .valor-prose.valor-prose--mobile-left :is(ul, ol) {
+      padding-inline-start: clamp(1em, 100% - 1em, 1.5em);
+      list-style-position: outside;
+    }
+    .valor-prose:is(.valor-prose--mobile-center, .valor-prose--mobile-right) :is(ul, ol) {
+      padding-inline-start: 0;
+      list-style-position: inside;
+    }
   }
   .rte.valor-prose.valor-icon-column__text {
     --prose-base: 15;

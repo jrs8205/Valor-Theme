@@ -22,6 +22,9 @@ const sections = [
   "logo-list",
   "marquee",
   "collapsible-content",
+  "image-banner",
+  "slideshow",
+  "promo-grid",
 ];
 const themeBlocks = ["blocks/text", "blocks/group"];
 const schemas = Object.fromEntries(sections.map((name) => [name, schemaOf("sections/" + name + ".liquid")]));
@@ -55,7 +58,13 @@ function sampleImage(i) {
     <rect width="600" height="750" fill="${background}"/>
     <path d="M75 210L230 120Q300 220 370 120L525 210L460 340L410 310V590H190V310L140 340Z" fill="#ffffff50"/>
   </svg>`;
-  return { src: "data:image/svg+xml;base64," + Buffer.from(svg).toString("base64"), width: 600, height: 750, alt: "" };
+  return {
+    src: "data:image/svg+xml;base64," + Buffer.from(svg).toString("base64"),
+    width: 600,
+    height: 750,
+    aspect_ratio: 0.8,
+    alt: "",
+  };
 }
 const products = [
   "Merino wool coat",
@@ -187,7 +196,24 @@ function render(file, ctx = {}) {
 }
 
 function model(name) {
+  const actions = { button_label_2: "Read our story", button_link_2: "#story" };
+  const slide = { eyebrow: "New", button_label: "Shop the collection", button_link: "#shop", ...actions };
+  const promo = { eyebrow: "Selected", text: "<p>New for winter.</p>", link: "#shop", button_label: "Shop now" };
   const blockSets = {
+    "image-banner": [
+      ["heading"],
+      ["subheading"],
+      ["buttons", { button_label_1: "Shop the collection", button_link_1: "#shop", ...actions }],
+    ],
+    slideshow: [
+      ["slide", slide],
+      ["slide", slide],
+    ],
+    "promo-grid": [
+      ["promo", promo],
+      ["promo", promo],
+      ["promo", promo],
+    ],
     "rich-text": [
       ["heading"],
       ["caption"],
@@ -278,7 +304,13 @@ function model(name) {
     return { id: name, settings: { ...defaults(schema.settings), collection: "all" }, blocks: [] };
   }
   const options =
-    name === "header" ? { menu, show_menu_view_all: true } : name === "footer" ? { social_heading: "Social" } : {};
+    name === "promo-grid"
+      ? { text: "<p>Our latest collections.</p>" }
+      : name === "header"
+        ? { menu, show_menu_view_all: true }
+        : name === "footer"
+          ? { social_heading: "Social" }
+          : {};
   return {
     id: name,
     settings: { ...defaults(schema.settings), ...options },
@@ -312,7 +344,14 @@ function renderBlock(block) {
 function markup(name, section = model(name), extra = {}) {
   Object.assign(
     globals,
-    { settings, translations: {}, customer: null, collections, form: { "posted_successfully?": true } },
+    {
+      settings,
+      request: { page_type: "index", locale: { iso_code: "en" } },
+      translations: {},
+      customer: null,
+      collections,
+      form: { "posted_successfully?": true },
+    },
     extra,
   );
   if (themeBlocks.includes(name)) return renderBlock(section);
@@ -339,6 +378,7 @@ const css = [
   stylesheetOf("snippets/locale-picker.liquid"),
   stylesheetOf("snippets/collection-heading.liquid"),
   stylesheetOf("snippets/action-label.liquid"),
+  stylesheetOf("snippets/overlay-buttons.liquid"),
   stylesheetOf("snippets/section-copy.liquid"),
   stylesheetOf("snippets/section-intro.liquid"),
   stylesheetOf("snippets/section-prose.liquid"),

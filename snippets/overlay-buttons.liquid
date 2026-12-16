@@ -1,0 +1,72 @@
+{%- comment -%}
+  Banner uses numbered fields for both buttons. Slide uses an unsuffixed
+  first action. Keep the two size bindings independent of visible order.
+{%- endcomment -%}
+{%- liquid
+  if banner
+    assign label = block.settings.button_label_1
+    assign url = block.settings.button_link_1
+    assign style = block.settings.button_style_1
+  else
+    assign label = block.settings.button_label
+    assign url = block.settings.button_link
+    assign style = block.settings.button_style
+  endif
+-%}
+{%- capture actions -%}
+  {%- if block.settings.show_button_1 and label != blank and url != blank -%}
+    <a class="valor-button valor-button--{{ style }} valor-overlay-buttons__first" href="{{ url | escape }}"
+       style="{% render 'text-size', name: 'overlay-button-first', desktop: block.settings.button_1_px, mobile: block.settings.button_1_px_mobile %}">
+      {{- label | escape -}}
+    </a>
+  {%- endif -%}
+  {%- if block.settings.show_button_2 and block.settings.button_label_2 != blank and block.settings.button_link_2 != blank -%}
+    <a class="valor-button valor-button--{{ block.settings.button_style_2 }} valor-overlay-buttons__second" href="{{ block.settings.button_link_2 | escape }}"
+       style="{% render 'text-size', name: 'overlay-button-second', desktop: block.settings.button_2_px, mobile: block.settings.button_2_px_mobile %}">
+      {{- block.settings.button_label_2 | escape -}}
+    </a>
+  {%- endif -%}
+{%- endcapture -%}
+{%- if actions != blank -%}
+  <div
+    class="valor-overlay-buttons {% if banner %}valor-hero__buttons{% else %}valor-slideshow__buttons{% endif %}"
+    {% if banner %}
+      {{- block.shopify_attributes -}}
+    {% endif %}
+  >
+    {{- actions -}}
+  </div>
+{%- endif -%}
+{% stylesheet %}
+  .valor-overlay-buttons {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+  .valor-overlay-buttons .valor-button {
+    max-width: 100%;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .valor-overlay-buttons__first {
+    font-size: var(--valor-overlay-button-first-size-mobile, 0.9375rem);
+  }
+  .valor-overlay-buttons__second {
+    font-size: var(--valor-overlay-button-second-size-mobile, 0.9375rem);
+  }
+  @media (min-width: 750px) {
+    .valor-overlay-buttons__first {
+      font-size: var(--valor-overlay-button-first-size, 0.9375rem);
+    }
+    .valor-overlay-buttons__second {
+      font-size: var(--valor-overlay-button-second-size, 0.9375rem);
+    }
+  }
+  .valor-overlay-buttons .valor-button--link {
+    text-decoration-thickness: 0.1em;
+  }
+  .valor-overlay-buttons .valor-button--link:hover {
+    text-decoration-thickness: calc(2.5em / 15);
+  }
+{% endstylesheet %}

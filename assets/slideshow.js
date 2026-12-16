@@ -5,6 +5,12 @@
 
   class ValorSlideshow extends HTMLElement {
     connectedCallback() {
+      // A second section can connect before the parser reaches its slides.
+      if (document.readyState === "loading") {
+        this.ready = () => this.connectedCallback();
+        document.addEventListener("DOMContentLoaded", this.ready, { once: true });
+        return;
+      }
       if (this.initialized) return;
       this.initialized = true;
 
@@ -25,6 +31,9 @@
       this.touchStartY = 0;
       this.touchStartIndex = this.currentIndex;
       this.timer = null;
+      this.blockSelected = false;
+      this.keyboardFocus = this.contains(document.activeElement) && document.activeElement.matches(":focus-visible");
+      this.mouseInside = this.pauseOnHover && window.matchMedia("(hover: hover)").matches && this.matches(":hover");
       this.scrollFrame = null;
       this.reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
       this.abortController = new AbortController();
@@ -49,6 +58,7 @@
     }
 
     disconnectedCallback() {
+      document.removeEventListener("DOMContentLoaded", this.ready);
       this.stopAutoplay();
       if (this.abortController) this.abortController.abort();
       if (this.resizeObserver) this.resizeObserver.disconnect();
@@ -79,12 +89,44 @@
       window.addEventListener("load", this.onResize, { signal: signal });
       document.addEventListener("visibilitychange", this.onVisibilityChange, { signal: signal });
       this.addEventListener("keydown", this.onKeydown, { signal: signal });
-      this.addEventListener("focusin", this.stopAutoplay, { signal: signal });
-      this.addEventListener("focusout", this.startAutoplay, { signal: signal });
+      this.addEventListener(
+        "focusin",
+        (event) => {
+          this.keyboardFocus = event.target.matches(":focus-visible");
+          if (this.keyboardFocus) this.stopAutoplay();
+        },
+        { signal: signal },
+      );
+      this.addEventListener(
+        "pointerdown",
+        () => {
+          this.keyboardFocus = false;
+        },
+        { signal: signal },
+      );
+      this.addEventListener(
+        "focusout",
+        (event) => {
+          if (!this.contains(event.relatedTarget)) {
+            this.keyboardFocus = false;
+            this.startAutoplay();
+          }
+        },
+        { signal: signal },
+      );
+      this.reducedMotionQuery.addEventListener("change", () => this.restartAutoplay(), { signal: signal });
 
       if (this.pauseOnHover) {
-        this.addEventListener("mouseenter", this.stopAutoplay, { signal: signal });
-        this.addEventListener("mouseleave", this.startAutoplay, { signal: signal });
+        // A tap can leave :hover and mouse compatibility events behind.
+        // Only a real mouse pointer should keep the slides paused.
+        const hover = (event) => {
+          if (event.pointerType !== "mouse") return;
+          this.mouseInside = event.type === "pointerenter";
+          if (this.mouseInside) this.stopAutoplay();
+          else this.startAutoplay();
+        };
+        this.addEventListener("pointerenter", hover, { signal: signal });
+        this.addEventListener("pointerleave", hover, { signal: signal });
       }
 
       if (window.ResizeObserver) {
@@ -103,6 +145,8 @@
     }
 
     onKeydown(event) {
+      this.keyboardFocus = true;
+      this.stopAutoplay();
       // Arrow keys follow the reading direction: in right-to-left stores
       // ArrowLeft moves forward.
       var forwardKey = this.isRtl() ? "ArrowLeft" : "ArrowRight";
@@ -139,11 +183,11 @@
       var forwardSwipe = this.isRtl() ? deltaX > 0 : deltaX < 0;
       if (this.touchStartIndex === this.slides.length - 1 && forwardSwipe) {
         this.show(0);
-        this.restartAutoplay();
       } else if (this.touchStartIndex === 0 && !forwardSwipe) {
         this.show(this.slides.length - 1);
-        this.restartAutoplay();
       }
+      // Interior slides use native scroll snap and need a new interval too.
+      this.restartAutoplay();
     }
 
     previous(event) {
@@ -265,6 +309,7 @@
       var index = this.slides.indexOf(slide);
 
       if (index < 0 || !this.contains(slide)) return;
+      this.blockSelected = true;
       this.stopAutoplay();
       this.show(index, true);
     }
@@ -273,11 +318,24 @@
       var slide = event.target && event.target.closest ? event.target.closest("[data-slide]") : null;
 
       if (!slide || !this.contains(slide)) return;
+      this.blockSelected = false;
       this.startAutoplay();
     }
 
     startAutoplay() {
-      if (!this.autoplay || this.reducedMotionQuery.matches || this.slides.length < 2 || this.timer) return;
+      if (this.timer) return;
+      if (
+        !this.autoplay ||
+        this.reducedMotionQuery.matches ||
+        this.slides.length < 2 ||
+        document.hidden ||
+        this.blockSelected ||
+        this.keyboardFocus ||
+        this.mouseInside
+      ) {
+        this.viewport.setAttribute("aria-live", "polite");
+        return;
+      }
       this.viewport.setAttribute("aria-live", "off");
       this.timer = window.setInterval(
         function () {

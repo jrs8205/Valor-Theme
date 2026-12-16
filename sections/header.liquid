@@ -1695,6 +1695,13 @@
      the banner takes its natural height. Announcement-bar height is read
      from a CSS variable that the announcement-bar section sets via JS. */
   @supports selector(body:has(*)) {
+    /* A wrapped desktop menu until the first pre-paint measurement.
+       Below the desktop menu breakpoint the header is normally 5rem. */
+    @media (min-width: 990px) {
+      :root {
+        --valor-measured-header-height: 5.5625rem;
+      }
+    }
     /* Prepaint the homepage header in transparent mode before the first
        image-banner script has had time to add the runtime classes. This
        prevents the solid white header flash on pages using the transparent
@@ -1738,6 +1745,9 @@
       top: var(--valor-announcement-height, 0px);
       left: 0;
       right: 0;
+      /* The full-bleed shadow includes the browser's scrollbar width.
+         Clip only its horizontal overhang, leaving dropdowns free below. */
+      overflow-x: clip;
       z-index: 60;
       color: #fff;
       background: transparent;
@@ -2164,6 +2174,9 @@
           this.sectionEl = this.closest('.valor-section-header');
           if (!this.sectionEl) return;
 
+          // Measure before paint, even while the first section is still
+          // parsing. An unpinned transparent header also overlaps the copy.
+          this.trackHeight();
           this.onScroll = this.onScroll.bind(this);
           this.init = this.init.bind(this);
 
@@ -2177,10 +2190,9 @@
         disconnectedCallback() {
           document.removeEventListener('DOMContentLoaded', this.init);
           window.removeEventListener('scroll', this.onScroll);
-          if (this.heightObserver) {
-            this.heightObserver.disconnect();
-            this.heightObserver = null;
-          }
+          this.untrackHeight();
+          this.initialized = false;
+          this.transparentPinned = false;
         }
 
         init() {
@@ -2221,6 +2233,7 @@
 
           if (this.type === 'none') {
             this.clearStickyState();
+            this.untrackHeight();
             return;
           }
 
@@ -2232,7 +2245,7 @@
           var root = document.documentElement;
           this.heightObserver = new ResizeObserver(
             function () {
-              root.style.setProperty('--valor-sticky-header-height', this.sectionEl.offsetHeight + 'px');
+              root.style.setProperty('--valor-measured-header-height', this.sectionEl.offsetHeight + 'px');
             }.bind(this),
           );
           this.heightObserver.observe(this.sectionEl);
@@ -2243,11 +2256,12 @@
             this.heightObserver.disconnect();
             this.heightObserver = null;
           }
+          document.documentElement.style.removeProperty('--valor-measured-header-height');
           document.documentElement.style.removeProperty('--valor-sticky-header-height');
         }
 
         clearStickyState() {
-          this.untrackHeight();
+          document.documentElement.style.removeProperty('--valor-sticky-header-height');
           this.sectionEl.classList.remove(
             'valor-section-header--sticky',
             'valor-section-header--animate',
@@ -2258,11 +2272,11 @@
 
         setStickyState() {
           this.sectionEl.classList.add('valor-section-header--sticky', 'valor-section-header--animate');
-          this.trackHeight();
+          document.documentElement.style.setProperty('--valor-sticky-header-height', 'var(--valor-measured-header-height, 0px)');
         }
 
         setTransparentPinnedState() {
-          this.trackHeight();
+          document.documentElement.style.setProperty('--valor-sticky-header-height', 'var(--valor-measured-header-height, 0px)');
           this.sectionEl.classList.remove('valor-section-header--sticky');
           this.sectionEl.classList.add('valor-section-header--transparent-pinned', 'valor-section-header--animate');
         }

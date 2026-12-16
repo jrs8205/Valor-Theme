@@ -6,6 +6,9 @@
   assign desktop_image = section.settings.image_desktop
   assign mobile_image = section.settings.image_mobile
 
+  assign desktop_ratio = desktop_image.aspect_ratio | default: 1.777777
+  assign mobile_ratio = mobile_image.aspect_ratio | default: desktop_ratio
+
   assign hero_loading = 'lazy'
   assign hero_fetchpriority = 'auto'
   if section.location == 'template' and section.index == 1
@@ -26,7 +29,7 @@
 -%}
 <section
   class="color-{{ section.settings.color_scheme }} valor-hero valor-hero--{{ image_height }}{% if section.settings.show_text_below %} valor-hero--text-below-mobile{% endif %}{% if section.settings.full_width_desktop or use_transparent_header_trigger %} valor-hero--full-desktop{% endif %}{% if section.settings.full_width_mobile or use_transparent_header_trigger %} valor-hero--full-mobile{% endif %}{% if use_transparent_header_trigger %} valor-transparent-header-trigger{% endif %}"
-  style="--valor-hero-overlay: {{ section.settings.image_overlay_opacity | times: 0.01 }};{% render 'button-colors', background: section.settings.button_background_color, text: section.settings.button_text_color, border: section.settings.button_border_color %}"
+  style="--valor-hero-ratio: {{ desktop_ratio }}; --valor-hero-ratio-mobile: {{ mobile_ratio }}; --valor-hero-overlay: {{ section.settings.image_overlay_opacity | times: 0.01 }};{% render 'button-colors', background: section.settings.button_background_color, text: section.settings.button_text_color, border: section.settings.button_border_color %}"
   {% if use_transparent_header_trigger %}
     data-transparent-header-behavior="{{ section.settings.transparent_header_behavior | default: 'always' }}"
   {% endif %}
@@ -101,43 +104,26 @@
         {%- case block.type -%}
           {%- when 'heading' -%}
             <h2
-              class="valor-hero__heading valor-hero__heading--{{ block.settings.heading_size }}"
-              {% if block.settings.heading_color != blank %}
-                style="--valor-hero-heading-color: {{ block.settings.heading_color }};"
-              {% endif %}
+              class="valor-hero__heading valor-hero__heading--{{ block.settings.desktop_heading_alignment }} valor-hero__heading--mobile-{{ block.settings.mobile_heading_alignment }}"
+              style="{% render 'text-size', name: 'hero-heading', desktop: block.settings.heading_px, mobile: block.settings.heading_px_mobile %}{% if block.settings.heading_color != blank %}--valor-hero-heading-color: {{ block.settings.heading_color }};{% endif %}"
               {{ block.shopify_attributes }}
             >
               {{ block.settings.heading }}
             </h2>
           {%- when 'subheading' -%}
             <div
-              class="valor-hero__subheading rte"
-              {% if block.settings.subheading_color != blank %}
-                style="--valor-hero-subheading-color: {{ block.settings.subheading_color }};"
-              {% endif %}
+              style="{% render 'text-size', name: 'hero-subheading', desktop: block.settings.subheading_px, mobile: block.settings.subheading_px_mobile %}{% if block.settings.subheading_color != blank %}--valor-hero-subheading-color: {{ block.settings.subheading_color }};{% endif %}"
               {{ block.shopify_attributes }}
             >
-              {{ block.settings.subheading }}
+              {% render 'section-prose',
+                copy: block.settings.subheading,
+                copy_class: 'valor-hero__subheading',
+                alignment: content_alignment,
+                mobile_alignment: mobile_alignment
+              %}
             </div>
           {%- when 'buttons' -%}
-            <div class="valor-hero__buttons" {{ block.shopify_attributes }}>
-              {%- if block.settings.button_label_1 != blank and block.settings.button_link_1 != blank -%}
-                <a
-                  href="{{ block.settings.button_link_1 }}"
-                  class="valor-button valor-button--{{ block.settings.button_style_1 }}"
-                >
-                  {{ block.settings.button_label_1 | escape }}
-                </a>
-              {%- endif -%}
-              {%- if block.settings.button_label_2 != blank and block.settings.button_link_2 != blank -%}
-                <a
-                  href="{{ block.settings.button_link_2 }}"
-                  class="valor-button valor-button--{{ block.settings.button_style_2 }}"
-                >
-                  {{ block.settings.button_label_2 | escape }}
-                </a>
-              {%- endif -%}
-            </div>
+            {% render 'overlay-buttons', block: block, banner: true %}
         {%- endcase -%}
       {%- endfor -%}
     </div>
@@ -147,6 +133,7 @@
 {% stylesheet %}
   .valor-hero {
     position: relative;
+    container-type: inline-size;
     background-color: var(--color-background);
     width: 100%;
     overflow: hidden;
@@ -164,7 +151,7 @@
       grid-column: 1 / -1;
     }
   }
-  @media (max-width: 749px) {
+  @media not all and (min-width: 750px) {
     .shopify-section > .valor-hero--full-mobile {
       grid-column: 1 / -1;
     }
@@ -184,7 +171,7 @@
     min-height: 0;
   }
 
-  @media (max-width: 749px) {
+  @media not all and (min-width: 750px) {
     .valor-hero--small {
       min-height: 22rem;
     }
@@ -202,10 +189,22 @@
     inset: 0;
     z-index: -1;
   }
-  .valor-hero--adapt .valor-hero__media {
-    position: relative;
-    inset: auto;
-    z-index: auto;
+  /* An empty ratio box and the copy share the same grid cell.
+     Keep the picture covering that cell when the copy is taller. */
+  .valor-hero--adapt {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .valor-hero--adapt::before {
+    content: '';
+    width: 100%;
+    grid-area: 1/1;
+    aspect-ratio: var(--valor-hero-ratio-mobile);
+  }
+  @media (min-width: 750px) {
+    .valor-hero--adapt::before {
+      aspect-ratio: var(--valor-hero-ratio);
+    }
   }
 
   .valor-hero__picture,
@@ -221,11 +220,6 @@
   .valor-hero__image,
   .valor-hero__placeholder {
     object-fit: cover;
-  }
-  .valor-hero--adapt .valor-hero__picture,
-  .valor-hero--adapt .valor-hero__image {
-    width: 100%;
-    height: auto;
   }
 
   .valor-hero__placeholder {
@@ -246,7 +240,7 @@
   .valor-hero__placeholder--mobile {
     display: none;
   }
-  @media (max-width: 749px) {
+  @media not all and (min-width: 750px) {
     .valor-hero__placeholder--desktop {
       display: none;
     }
@@ -275,52 +269,64 @@
     position: relative;
     z-index: 2;
     display: flex;
+    flex-direction: column;
+    /* A definite width makes WebKit recalculate the column height when
+       the two buttons change between one line and two on resize. */
     width: 100%;
+    width: 100cqi;
     min-height: inherit;
-    padding: clamp(2rem, 5vw, 5rem) clamp(1rem, 4vw, 3rem);
+    --hero-pad: clamp(2rem, 5vw, 5rem);
+    padding: var(--hero-pad) clamp(1rem, 4vw, 3rem);
   }
   .valor-hero--adapt .valor-hero__content-wrapper {
-    position: absolute;
-    inset: 0;
+    grid-area: 1/1;
+  }
+  /* Divide spare space as before. Only the leading spacer has to clear
+     the header, and the original top padding already covers part of it. */
+  .valor-hero__content-wrapper::before,
+  .valor-hero__content-wrapper::after {
+    content: '';
+    flex: 1 0 0px;
+  }
+  #MainContent > .shopify-section:first-child .valor-hero.valor-transparent-header-trigger {
+    --hero-clearance: var(--valor-measured-header-height, 5rem);
+  }
+  .valor-hero__content-wrapper::before {
+    min-height: max(0px, var(--hero-clearance, 0px) - var(--hero-pad));
   }
 
-  /* Desktop content position (vertical alignment of content block within wrapper) */
-  .valor-hero__content-wrapper--pos-top-left,
-  .valor-hero__content-wrapper--pos-top-center,
-  .valor-hero__content-wrapper--pos-top-right {
-    align-items: flex-start;
-  }
-  .valor-hero__content-wrapper--pos-middle-left,
-  .valor-hero__content-wrapper--pos-middle-center,
-  .valor-hero__content-wrapper--pos-middle-right {
-    align-items: center;
-  }
-  .valor-hero__content-wrapper--pos-bottom-left,
-  .valor-hero__content-wrapper--pos-bottom-center,
-  .valor-hero__content-wrapper--pos-bottom-right {
-    align-items: flex-end;
+  .valor-hero__content-wrapper--pos-top-left::before,
+  .valor-hero__content-wrapper--pos-top-center::before,
+  .valor-hero__content-wrapper--pos-top-right::before,
+  .valor-hero__content-wrapper--pos-bottom-left::after,
+  .valor-hero__content-wrapper--pos-bottom-center::after,
+  .valor-hero__content-wrapper--pos-bottom-right::after {
+    flex-grow: 0;
   }
 
   /* Desktop content position (horizontal) */
   .valor-hero__content-wrapper--pos-top-left,
   .valor-hero__content-wrapper--pos-middle-left,
   .valor-hero__content-wrapper--pos-bottom-left {
-    justify-content: flex-start;
+    align-items: flex-start;
   }
   .valor-hero__content-wrapper--pos-top-center,
   .valor-hero__content-wrapper--pos-middle-center,
   .valor-hero__content-wrapper--pos-bottom-center {
-    justify-content: center;
+    align-items: center;
   }
   .valor-hero__content-wrapper--pos-top-right,
   .valor-hero__content-wrapper--pos-middle-right,
   .valor-hero__content-wrapper--pos-bottom-right {
-    justify-content: flex-end;
+    align-items: flex-end;
   }
 
   /* Content block */
   .valor-hero__content {
-    max-width: 38rem;
+    flex: none;
+    max-width: min(38rem, 100%);
+    min-width: 0;
+    overflow-wrap: anywhere;
     color: var(--color-background);
     /* On hero overlays, foreground/background flip — text is light on dark image */
   }
@@ -334,6 +340,10 @@
     text-align: end;
   }
 
+  /* Preserve the list indent and leave space for a wide glyph at 108px. */
+  .valor-hero__content--box:has(.valor-prose :is(ul, ol, h1)) {
+    padding-inline: clamp(0.25rem, 50% - 6.75rem, clamp(1.5rem, 3vw, 2.5rem));
+  }
   .valor-hero__content--box {
     background-color: color-mix(in srgb, var(--color-background) 92%, transparent);
     color: var(--color-foreground);
@@ -353,29 +363,67 @@
     line-height: 1.1;
     letter-spacing: 0;
   }
-  .valor-hero__heading--h0 {
-    font-size: clamp(2.5rem, 6vw, 5rem);
+  .valor-hero__heading {
+    font-size: var(--valor-hero-heading-size-mobile, 2rem);
   }
-  .valor-hero__heading--h1 {
-    font-size: clamp(2rem, 5vw, 3.75rem);
-  }
-  .valor-hero__heading--h2 {
-    font-size: clamp(1.625rem, 4vw, 2.75rem);
+  @media (min-width: 750px) {
+    .valor-hero__heading {
+      font-size: var(--valor-hero-heading-size, 3.75rem);
+    }
   }
 
+  .valor-hero__heading--left {
+    text-align: start;
+  }
+  .valor-hero__heading--right {
+    text-align: end;
+  }
+  .valor-hero__heading--center {
+    text-align: center;
+  }
+  @media not all and (min-width: 750px) {
+    .valor-hero__heading--mobile-left {
+      text-align: start;
+    }
+    .valor-hero__heading--mobile-right {
+      text-align: end;
+    }
+    .valor-hero__heading--mobile-center {
+      text-align: center;
+    }
+    .valor-hero__heading--mobile-text {
+      text-align: inherit;
+    }
+  }
+  .valor-hero__subheading {
+    font-size: var(--valor-hero-subheading-size-mobile, 1rem);
+  }
+  @media (min-width: 750px) {
+    .valor-hero__subheading {
+      font-size: var(--valor-hero-subheading-size, 1.125rem);
+    }
+  }
+
+  @media (min-width: 750px) {
+    .rte.valor-prose.valor-hero__subheading {
+      --prose-base: 18;
+    }
+  }
   .valor-hero__subheading {
     color: var(--valor-hero-subheading-color, currentColor);
-    font-size: clamp(1rem, 1.5vw, 1.125rem);
+
     line-height: 1.5;
     margin: 0 0 1.75rem;
     opacity: 0.95;
   }
 
+  /* Preserve the preset's trailing space when the actions are blank. */
+  .valor-hero__content > :last-child .valor-hero__subheading {
+    margin-bottom: 1rem;
+  }
+
   /* Buttons row */
   .valor-hero__buttons {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
     margin-top: 1rem;
   }
   .valor-hero__content-wrapper--align-center .valor-hero__buttons {
@@ -390,7 +438,7 @@
      same primary/outline button system works consistently in every section. */
 
   /* Mobile content alignment override */
-  @media (max-width: 749px) {
+  @media not all and (min-width: 750px) {
     .valor-hero__content-wrapper--mobile-left {
       text-align: start;
     }
@@ -404,8 +452,18 @@
       justify-content: center;
     }
 
+    .valor-hero__content-wrapper--mobile-right {
+      text-align: end;
+    }
+    .valor-hero__content-wrapper--mobile-right .valor-hero__buttons {
+      justify-content: flex-end;
+    }
+    .valor-hero--text-below-mobile::before {
+      display: none;
+    }
     /* Show text below image option on mobile */
     .valor-hero--text-below-mobile {
+      display: block;
       min-height: 0;
     }
     .valor-hero--text-below-mobile .valor-hero__media {
@@ -422,6 +480,7 @@
       display: none;
     }
     .valor-hero--text-below-mobile .valor-hero__content-wrapper {
+      --hero-clearance: 0px;
       position: relative;
       inset: auto;
       padding: 1.5rem clamp(1rem, 4vw, 3rem) 2.5rem;
@@ -439,6 +498,10 @@
   "tag": "section",
   "class": "valor-section-image-banner",
   "settings": [
+    {
+      "type": "header",
+      "content": "t:general.colors"
+    },
     {
       "type": "color_scheme",
       "id": "color_scheme",
@@ -460,6 +523,10 @@
       "type": "color",
       "id": "button_border_color",
       "label": "t:labels.button_border"
+    },
+    {
+      "type": "header",
+      "content": "Image"
     },
     {
       "type": "image_picker",
@@ -507,49 +574,52 @@
       "default": 30
     },
     {
-      "type": "checkbox",
-      "id": "full_width_desktop",
-      "label": "Full width on desktop",
-      "default": true,
-      "info": "Stretches the banner edge to edge on desktop. Recommended for hero banners. Transparent header always uses full width.",
-      "visible_if": "{{ section.settings.enable_transparent_header == false }}"
-    },
-    {
-      "type": "checkbox",
-      "id": "full_width_mobile",
-      "label": "Full width on mobile",
-      "default": true,
-      "info": "Stretches the banner edge to edge on mobile. Transparent header always uses full width.",
-      "visible_if": "{{ section.settings.enable_transparent_header == false }}"
-    },
-    {
-      "type": "checkbox",
-      "id": "enable_transparent_header",
-      "label": "Use transparent header over this banner",
-      "info": "The header floats over the banner with white text. Only takes effect when this banner is the first section on the home page. Falls back gracefully on older browsers.",
-      "default": false
+      "type": "header",
+      "content": "t:labels.text"
     },
     {
       "type": "select",
-      "id": "transparent_header_behavior",
-      "label": "Transparent header behavior",
-      "info": "Overrides the normal sticky header setting for this home page banner.",
+      "id": "desktop_content_alignment",
+      "label": "t:labels.desktop_text_alignment",
       "options": [
         {
-          "value": "none",
-          "label": "None"
+          "value": "left",
+          "label": "Left"
         },
         {
-          "value": "always",
-          "label": "Always pinned"
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
         }
       ],
-      "default": "always",
-      "visible_if": "{{ section.settings.enable_transparent_header }}"
+      "default": "center"
+    },
+    {
+      "type": "select",
+      "id": "mobile_content_alignment",
+      "label": "t:labels.mobile_text_alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "center"
     },
     {
       "type": "header",
-      "content": "Content"
+      "content": "t:general.layout"
     },
     {
       "type": "select",
@@ -596,26 +666,6 @@
       "default": "middle-center"
     },
     {
-      "type": "select",
-      "id": "desktop_content_alignment",
-      "label": "Alignment",
-      "options": [
-        {
-          "value": "left",
-          "label": "Left"
-        },
-        {
-          "value": "center",
-          "label": "Center"
-        },
-        {
-          "value": "right",
-          "label": "Right"
-        }
-      ],
-      "default": "center"
-    },
-    {
       "type": "checkbox",
       "id": "show_text_box",
       "label": "Show content in a box",
@@ -623,30 +673,51 @@
       "info": "Adds a translucent backdrop behind the heading and buttons."
     },
     {
-      "type": "header",
-      "content": "Mobile layout"
-    },
-    {
-      "type": "select",
-      "id": "mobile_content_alignment",
-      "label": "Alignment",
-      "options": [
-        {
-          "value": "left",
-          "label": "Left"
-        },
-        {
-          "value": "center",
-          "label": "Center"
-        }
-      ],
-      "default": "center"
-    },
-    {
       "type": "checkbox",
       "id": "show_text_below",
       "label": "Show text below image on mobile",
       "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_transparent_header",
+      "label": "Use transparent header over this banner",
+      "info": "The header floats over the banner with white text. Only takes effect when this banner is the first section on the home page. Falls back gracefully on older browsers.",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "transparent_header_behavior",
+      "label": "Transparent header behavior",
+      "info": "Overrides the normal sticky header setting for this home page banner.",
+      "options": [
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "always",
+          "label": "Always pinned"
+        }
+      ],
+      "default": "always",
+      "visible_if": "{{ section.settings.enable_transparent_header }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "full_width_desktop",
+      "label": "Full width on desktop",
+      "default": true,
+      "info": "Stretches the banner edge to edge on desktop. Recommended for hero banners. Transparent header always uses full width.",
+      "visible_if": "{{ section.settings.enable_transparent_header == false }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "full_width_mobile",
+      "label": "Full width on mobile",
+      "default": true,
+      "info": "Stretches the banner edge to edge on mobile. Transparent header always uses full width.",
+      "visible_if": "{{ section.settings.enable_transparent_header == false }}"
     }
   ],
   "blocks": [
@@ -656,30 +727,82 @@
       "limit": 1,
       "settings": [
         {
+          "type": "header",
+          "content": "t:labels.heading"
+        },
+        {
           "type": "inline_richtext",
           "id": "heading",
           "label": "Heading",
           "default": "Image banner"
         },
         {
+          "type": "range",
+          "id": "heading_px",
+          "label": "t:labels.heading_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 60
+        },
+        {
+          "type": "range",
+          "id": "heading_px_mobile",
+          "label": "t:labels.heading_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 32
+        },
+        {
           "type": "select",
-          "id": "heading_size",
-          "label": "Heading size",
+          "id": "desktop_heading_alignment",
+          "label": "t:labels.desktop_heading_alignment",
           "options": [
             {
-              "value": "h2",
-              "label": "Medium"
+              "value": "text",
+              "label": "t:labels.same_as_text"
             },
             {
-              "value": "h1",
-              "label": "Large"
+              "value": "left",
+              "label": "Left"
             },
             {
-              "value": "h0",
-              "label": "Extra large"
+              "value": "center",
+              "label": "Center"
+            },
+            {
+              "value": "right",
+              "label": "Right"
             }
           ],
-          "default": "h1"
+          "default": "text"
+        },
+        {
+          "type": "select",
+          "id": "mobile_heading_alignment",
+          "label": "t:labels.mobile_heading_alignment",
+          "options": [
+            {
+              "value": "text",
+              "label": "t:labels.same_as_text"
+            },
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Center"
+            },
+            {
+              "value": "right",
+              "label": "Right"
+            }
+          ],
+          "default": "text"
         },
         {
           "type": "color",
@@ -694,10 +817,34 @@
       "limit": 1,
       "settings": [
         {
+          "type": "header",
+          "content": "t:labels.subheading"
+        },
+        {
           "type": "richtext",
           "id": "subheading",
           "label": "Subheading",
           "default": "<p>Tell your brand's story through images.</p>"
+        },
+        {
+          "type": "range",
+          "id": "subheading_px",
+          "label": "t:labels.subheading_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 18
+        },
+        {
+          "type": "range",
+          "id": "subheading_px_mobile",
+          "label": "t:labels.subheading_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 16
         },
         {
           "type": "color",
@@ -712,46 +859,134 @@
       "limit": 1,
       "settings": [
         {
+          "type": "header",
+          "content": "t:labels.button_1"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_button_1",
+          "label": "t:labels.show_button",
+          "default": true
+        },
+        {
           "type": "text",
           "id": "button_label_1",
-          "label": "Button 1 label"
+          "label": "t:labels.button_label",
+          "visible_if": "{{ block.settings.show_button_1 }}"
+        },
+        {
+          "type": "range",
+          "id": "button_1_px",
+          "label": "t:labels.button_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "visible_if": "{{ block.settings.show_button_1 }}"
+        },
+        {
+          "type": "range",
+          "id": "button_1_px_mobile",
+          "label": "t:labels.button_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "visible_if": "{{ block.settings.show_button_1 }}"
         },
         {
           "type": "url",
           "id": "button_link_1",
-          "label": "Button 1 link"
+          "label": "t:labels.button_link",
+          "visible_if": "{{ block.settings.show_button_1 }}"
         },
         {
           "type": "select",
           "id": "button_style_1",
-          "label": "Button 1 style",
+          "label": "t:labels.button_style",
           "options": [
-            { "value": "primary", "label": "Solid" },
-            { "value": "secondary", "label": "Outline" },
-            { "value": "link", "label": "Text link" }
+            {
+              "value": "primary",
+              "label": "Solid"
+            },
+            {
+              "value": "secondary",
+              "label": "Outline"
+            },
+            {
+              "value": "link",
+              "label": "Text link"
+            }
           ],
-          "default": "primary"
+          "default": "primary",
+          "visible_if": "{{ block.settings.show_button_1 }}"
+        },
+        {
+          "type": "header",
+          "content": "t:labels.button_2"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_button_2",
+          "label": "t:labels.show_button",
+          "default": true
         },
         {
           "type": "text",
           "id": "button_label_2",
-          "label": "Button 2 label"
+          "label": "t:labels.button_label",
+          "visible_if": "{{ block.settings.show_button_2 }}"
+        },
+        {
+          "type": "range",
+          "id": "button_2_px",
+          "label": "t:labels.button_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "visible_if": "{{ block.settings.show_button_2 }}"
+        },
+        {
+          "type": "range",
+          "id": "button_2_px_mobile",
+          "label": "t:labels.button_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "visible_if": "{{ block.settings.show_button_2 }}"
         },
         {
           "type": "url",
           "id": "button_link_2",
-          "label": "Button 2 link"
+          "label": "t:labels.button_link",
+          "visible_if": "{{ block.settings.show_button_2 }}"
         },
         {
           "type": "select",
           "id": "button_style_2",
-          "label": "Button 2 style",
+          "label": "t:labels.button_style",
           "options": [
-            { "value": "primary", "label": "Solid" },
-            { "value": "secondary", "label": "Outline" },
-            { "value": "link", "label": "Text link" }
+            {
+              "value": "primary",
+              "label": "Solid"
+            },
+            {
+              "value": "secondary",
+              "label": "Outline"
+            },
+            {
+              "value": "link",
+              "label": "Text link"
+            }
           ],
-          "default": "secondary"
+          "default": "secondary",
+          "visible_if": "{{ block.settings.show_button_2 }}"
         }
       ]
     }

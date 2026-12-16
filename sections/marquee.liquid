@@ -74,12 +74,19 @@
     display: flex;
     width: 100%;
     overflow-x: auto;
-    /* Keep native scrolling for the stationary list without changing
-       the line height when the moving list takes over. */
-    scrollbar-width: none;
+    /* Borrow space from the section padding for the focus outline. */
+    --ring-top: min(4px, var(--valor-section-padding-top, 24px));
+    --ring-bottom: min(4px, var(--valor-section-padding-bottom, 24px));
+    padding-block: var(--ring-top) var(--ring-bottom);
+    margin-block: calc(-1 * var(--ring-top)) calc(-1 * var(--ring-bottom));
   }
-  .valor-marquee__viewport::-webkit-scrollbar {
-    display: none;
+  @media (prefers-reduced-motion: no-preference) {
+    .valor-marquee__viewport {
+      scrollbar-width: none;
+    }
+    .valor-marquee__viewport::-webkit-scrollbar {
+      display: none;
+    }
   }
   .valor-marquee__belt {
     position: relative;
@@ -172,6 +179,12 @@
     color: inherit;
     text-decoration: none;
     transition: opacity 0.15s ease;
+  }
+  .valor-marquee__link:focus-visible {
+    padding-block: var(--ring-top) var(--ring-bottom);
+    margin-block: calc(-1 * var(--ring-top)) calc(-1 * var(--ring-bottom));
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
   }
   .valor-marquee__link:hover {
     opacity: 0.75;

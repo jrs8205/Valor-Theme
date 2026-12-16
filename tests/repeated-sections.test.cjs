@@ -605,6 +605,17 @@ test("marquee stays filled through the seam, mirrors direction, preserves durati
 
 const shipping = "Free shipping on all orders over €50 within Finland, Sweden, Norway and Estonia";
 
+function scrollbarHeight(page) {
+  return page.evaluate(() => {
+    const sample = document.createElement("div");
+    sample.style.cssText = "position:absolute;width:60px;height:60px;overflow:scroll";
+    document.body.append(sample);
+    const px = sample.offsetHeight - sample.clientHeight;
+    sample.remove();
+    return px;
+  });
+}
+
 test("marquee keeps one line and the full cycle for messages wider than the phone", async (t) => {
   const page = await open(t, "no-preference");
   for (const size of [15, 8, 40, 108]) {
@@ -651,7 +662,7 @@ test("marquee keeps one line and the full cycle for messages wider than the phon
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.evaluate(() => document.activeElement.blur());
     await page.waitForFunction(() => !document.querySelector("[data-moving]"));
-    assert.deepEqual(await measure(), focused);
+    assert.deepEqual(await measure(), { ...focused, height: focused.height + (await scrollbarHeight(page)) });
     await page.emulateMedia({ reducedMotion: "no-preference" });
   }
 });
@@ -673,14 +684,7 @@ test("marquee height and following content stay fixed with real scrollbars befor
           return [r.y, r.height];
         }),
       );
-    const gutter = await page.evaluate(() => {
-      const sample = document.createElement("div");
-      sample.style.cssText = "position:absolute;width:60px;height:60px;overflow:scroll";
-      document.body.append(sample);
-      const px = sample.offsetHeight - sample.clientHeight;
-      sample.remove();
-      return px;
-    });
+    const gutter = await scrollbarHeight(page);
     if (engine.name() === "chromium") assert.ok(gutter > 0, "this check requires space-taking scrollbars");
     const before = await heights();
     const reach = async () => {
@@ -709,12 +713,57 @@ test("marquee height and following content stay fixed with real scrollbars befor
     await page.evaluate(() => document.activeElement.blur());
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.waitForFunction(() => !document.querySelector("[data-moving]"));
-    assert.deepEqual(await heights(), moving);
+    const overflows = await page
+      .locator("valor-marquee")
+      .first()
+      .evaluate((v) => v.scrollWidth > v.clientWidth);
+    const extra = overflows ? gutter : 0;
+    assert.deepEqual(
+      await heights(),
+      moving.map(([y, h], i) => (i ? [y + extra, h] : [y, h + extra])),
+    );
     await reach();
     await page.close();
   }
 });
 
+test("marquee link focus fits inside the scroller without moving the text or the next section", async (t) => {
+  const page = await open(t);
+  for (const motion of ["no-preference", "reduce"]) {
+    await page.emulateMedia({ reducedMotion: motion });
+    const s = model(marquee);
+    s.blocks[0].settings.icon = "none";
+    await screen(page, 390, markup(marquee, s) + "<p>Next</p>");
+    await startMarquee(page);
+    const measure = () =>
+      page
+        .locator(".valor-marquee__link")
+        .first()
+        .evaluate((a) => {
+          const v = a.closest("valor-marquee"),
+            box = v.getBoundingClientRect(),
+            r = a.getBoundingClientRect(),
+            css = getComputedStyle(a);
+          const range = document.createRange();
+          range.selectNodeContents(a);
+          const edge = parseFloat(css.outlineOffset) + parseFloat(css.outlineWidth);
+          return {
+            ring: parseFloat(css.outlineWidth),
+            top: r.top - box.top - edge,
+            bottom: box.top + v.clientHeight - r.bottom - edge,
+            text: range.getBoundingClientRect().top,
+            next: document.querySelector("p").getBoundingClientRect().y,
+          };
+        });
+    const before = await measure();
+    if (engine.name() === "webkit") await page.locator("a").first().focus();
+    else await page.keyboard.press("Tab");
+    const after = await measure();
+    assert.ok(after.ring >= 2 && after.top >= -0.5 && after.bottom >= -0.5, JSON.stringify(after));
+    assert.equal(after.next, before.next);
+    assert.equal(after.text, before.text);
+  }
+});
 test("marquee without links is keyboard scrollable without script and with reduced motion", async (t) => {
   const page = await open(t);
   const s = model(marquee);

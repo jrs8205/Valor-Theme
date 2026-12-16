@@ -35,6 +35,26 @@ const picker = (root, closed) => ({
   selector_list: [14, root + " :is(.valor-localization__link, .valor-localization__filter-input)"],
 });
 const inventory = {
+  "image-banner.heading": { heading: [60, ".valor-hero__heading", 32] },
+  "image-banner.subheading": { subheading: [18, ".valor-hero__subheading p", 16] },
+  "image-banner.buttons": {
+    button_1: [15, ".valor-hero__buttons a[href='#shop']"],
+    button_2: [15, ".valor-hero__buttons a[href='#story']"],
+  },
+  "slideshow.slide": {
+    eyebrow: [12, "[data-slide-index='0'] .valor-slideshow__eyebrow"],
+    heading: [60, "[data-slide-index='0'] .valor-slideshow__heading", 32],
+    text: [16, "[data-slide-index='0'] .valor-slideshow__text p"],
+    button_1: [15, "[data-slide-index='0'] a[href='#shop']"],
+    button_2: [15, "[data-slide-index='0'] a[href='#story']"],
+  },
+  "promo-grid": { heading: [32, ".valor-promo-grid__heading", 25], text: [16, ".valor-promo-grid__text p"] },
+  "promo-grid.promo": {
+    eyebrow: [12, "article:first-child .valor-promo-card__eyebrow"],
+    heading: [38, "article:first-child .valor-promo-card__heading", 24],
+    text: [16, "article:first-child .valor-promo-card__text p"],
+    button: [15, "article:first-child .valor-promo-card__button"],
+  },
   "icon-columns": {
     heading: [32, ".valor-icon-columns__title", 25],
     column_heading: [16, ".valor-icon-column__title"],
@@ -229,6 +249,7 @@ test("every font-size in finished components is bound or explicitly accounted fo
     "snippets/locale-picker.liquid",
     "snippets/collection-heading.liquid",
     "snippets/action-label.liquid",
+    "snippets/overlay-buttons.liquid",
     "snippets/section-copy.liquid",
     "snippets/section-intro.liquid",
     "snippets/section-prose.liquid",
@@ -296,7 +317,7 @@ async function measure(page, html, target) {
             visible(e) &&
             !e.closest(target) &&
             (!e.closest(".visually-hidden,.valor-back-to-top__action,[aria-hidden=true]") ||
-              e.closest(".valor-marquee__track")) &&
+              e.closest(".valor-marquee__track,[data-slide]")) &&
             !(target.includes("newsletter-input") && e.matches(".valor-footer__newsletter-message")) &&
             !(target.includes("newsletter__input") && e.matches(".valor-newsletter__message")) &&
             (e.matches("input") || [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())),
@@ -325,6 +346,9 @@ for (const name of [...sections, ...themeBlocks, "buttons"]) {
         "logo-list",
         "marquee",
         "collapsible-content",
+        "promo-grid",
+        "image-banner",
+        "slideshow",
         ...themeBlocks,
       ].includes(name);
       const render = () => {

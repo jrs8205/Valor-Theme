@@ -295,7 +295,8 @@ for (const [name, type] of Object.entries(BLOCKS)) {
     const ids = block.settings.map((setting) => setting.id);
     const at = ids.indexOf(IDS[0]);
     assert.deepEqual(ids.slice(at, at + 3), IDS);
-    assert.ok(/button_style/.test(ids[at - 1]), "they follow the button's style");
+    assert.equal(block.settings[0].type, "header");
+    assert.ok(at >= 1 && at <= 2, "shared button colors belong under Colors");
     for (const setting of block.settings.slice(at, at + 3)) {
       assert.equal(setting.type, "color");
       assert.ok(!("default" in setting));
