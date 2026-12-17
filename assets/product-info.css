@@ -1000,11 +1000,12 @@
 .valor-mp__complementary {
   margin-top: 1.25rem;
   padding-top: 1.25rem;
-  border-top: 1px solid var(--valor-border-strong);
+  border-top: var(--valor-complementary-top-width, 1px) solid var(--valor-complementary-top-color, var(--valor-border-strong));
 }
 .valor-mp__complementary-heading {
   margin: 0 0 0.75rem;
-  font-size: 0.9375rem;
+  font-size: var(--valor-complementary-heading-size, 0.9375rem);
+  overflow-wrap: anywhere;
   font-weight: var(--font-body--weight-bold);
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -1031,9 +1032,16 @@
   margin: 0;
 }
 
-@media (max-width: 749px) {
+@media not all and (min-width: 750px) {
+  .valor-mp__complementary-heading {
+    font-size: var(--valor-complementary-heading-size-mobile, 0.9375rem);
+  }
+
   .valor-mp__complementary--mobile-two-up-swipe .valor-mp__complementary-list {
-    display: flex;
+    /* The row takes its width from the column, regardless of the cards' text. */
+    contain: inline-size;
+    /* Keep offscreen cards' absolute price labels inside the scroller. */
+    position: relative;
     flex-direction: row;
     gap: 0.75rem;
     overflow-x: auto;
@@ -1053,7 +1061,7 @@
     flex: 0 0 calc((100% - 0.75rem) / 2);
     min-width: 0;
     scroll-snap-align: start;
-    flex-direction: column;
+    flex-flow: column nowrap;
     align-items: stretch;
     gap: 0.5rem;
     padding: 0.5rem;
@@ -1069,22 +1077,9 @@
     gap: 0.35rem;
   }
 
-  .valor-mp__complementary--mobile-two-up-swipe .valor-card-horizontal__title {
-    font-size: 13px;
-    line-height: 1.25;
-  }
-
+  .valor-mp__complementary--mobile-two-up-swipe .valor-card-horizontal__title,
   .valor-mp__complementary--mobile-two-up-swipe .valor-card-horizontal__price {
-    font-size: 13px;
     line-height: 1.25;
-  }
-
-  .valor-mp__complementary--mobile-two-up-swipe .valor-card-horizontal__price-compare {
-    font-size: 12px;
-  }
-
-  .valor-mp__complementary--mobile-two-up-swipe .valor-card-horizontal__unit-price {
-    font-size: 11px;
   }
 
   .valor-mp__complementary--mobile-two-up-swipe .valor-mp__complementary-editor {

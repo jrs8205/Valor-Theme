@@ -1,7 +1,7 @@
 {%- comment -%}
   Horizontal product card — a compact landscape card used by the
-  complementary-products block on the product page. Image on the
-  left (fixed-size square), title and price on the right.
+  complementary-products block on the product page. The square
+  picture sits beside the text when there is room.
 
   Why a separate snippet instead of a modifier on product-card:
     The vertical product-card has a portrait layout, dual-image
@@ -23,7 +23,7 @@
     {%- if product.featured_media -%}
       {%- assign card_image = product.featured_media.preview_image -%}
       <img
-        class="valor-focal"
+        class="valor-card-horizontal__image valor-focal"
         style="{% render 'focal-point', image: card_image %}"
         src="{{ product.featured_media | image_url: width: 160 }}"
         srcset="
@@ -38,7 +38,6 @@
         loading="lazy"
         width="80"
         height="80"
-        class="valor-card-horizontal__image"
       >
     {%- else -%}
       <div class="valor-card-horizontal__placeholder">

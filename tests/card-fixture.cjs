@@ -5,8 +5,9 @@ const hosts = ["featured-collection", "related-products", "recently-viewed-produ
 const files = hosts.map((name) => "sections/" + name + ".liquid");
 const models = Object.fromEntries(hosts.map((name, i) => [name, defaults(schemaOf(files[i]).settings)]));
 const critical = read("assets/critical.css");
-const embedded = [...files, "snippets/collection-heading.liquid"].map(stylesheetOf);
-const assets = ["cart-page", "product-card", "featured-collection", "collection", "facets-bar", "search"]
+const embedded = [...files, "sections/main-product.liquid", "snippets/section-copy.liquid", "snippets/collection-heading.liquid"]
+  .map(stylesheetOf);
+const assets = ["product-media-gallery", "product-info", "cart-page", "product-card", "featured-collection", "collection", "facets-bar", "search"]
   .map((name) => read("assets/" + name + ".css"));
 const sizes = { badge: 11, vendor: 12, title: 15, subtitle: 13, rating: 13, price: 15, compare_price: 14, unit_price: 12, button: 13 };
 const controls = (desktop, mobile) => Object.fromEntries(Object.keys(sizes).flatMap((key, i) => [

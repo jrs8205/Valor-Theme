@@ -30,6 +30,15 @@ const picker = (root, closed) => ({
   selector_list: [14, root + " :is(.valor-localization__link, .valor-localization__filter-input)"],
 });
 const inventory = {
+  "related-products": { heading: [32, ".valor-collection-heading__title", 25] },
+  "recently-viewed-products": { heading: [32, ".valor-collection-heading__title", 25] },
+  "main-product.complementary": {
+    heading: [15, ".valor-mp__complementary-heading"],
+    card_title: [15, ".valor-card-horizontal__title"],
+    card_price: [14, ".valor-card-horizontal__price-current"],
+    card_compare_price: [13, ".valor-card-horizontal__price-compare"],
+    card_unit_price: [12, ".valor-card-horizontal__unit-price"],
+  },
   "countdown-timer": {
     badge: [12, ".valor-countdown__badge"],
     heading: [32, ".valor-copy-heading", 25],
@@ -244,6 +253,7 @@ test("each finished owner has precisely the sized roles and partners, including 
     ["_px", "_px_mobile"].map((suffix) => ({ id: "card_" + role + suffix, value })),
   );
   const all = { ...owners };
+  all["main-product.complementary"] = schemaOf("sections/main-product.liquid").blocks.find((b) => b.type === "complementary").settings;
   for (const name of cardHosts) {
     if (!all[name]) all[name] = schemaOf("sections/" + name + ".liquid").settings;
   }
@@ -264,8 +274,8 @@ test("each finished owner has precisely the sized roles and partners, including 
       );
     }
   }
-  for (const owner of Object.keys(inventory)) assert.ok(owners[owner], owner);
-  assert.equal(total, 386);
+  for (const owner of Object.keys(inventory)) assert.ok(all[owner], owner);
+  assert.equal(total, 400);
 });
 
 test("no old scales, checkbox or size reads and release metadata moves together", () => {

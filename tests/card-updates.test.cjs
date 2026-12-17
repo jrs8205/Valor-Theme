@@ -46,8 +46,9 @@ for (const own of [false, true]) {
       const product = items[0];
       product.variants.push({ ...product.variants[2], price: 5200 });
       Object.assign(product.variants[1], { price: 4200, compare_at_price: 0 });
-      const response = host(name, { items, theme, local });
-      const body = host(name, { theme, local, extra: {
+      const options = { ...local, heading_px: 37, heading_px_mobile: 21 };
+      const response = host(name, { items, theme, local: options });
+      const body = host(name, { theme, local: options, extra: {
         product: { id: 99, handle: "other", url: "/other" }, recommendations: { performed: false },
       } });
       const page = await storefront(t, body, theme, () => ({ contentType: "text/html", body: response }));
@@ -55,6 +56,11 @@ for (const own of [false, true]) {
       await script(page, name === "related-products" ? "product-recommendations" : name);
       await first(page, "title").waitFor();
       assert.equal(await page.locator("valor-product-card > .valor-card").count(), 1);
+      for (const width of [390, 1280]) {
+        await page.setViewportSize({ width, height: 900 });
+        const px = await page.locator("h2").evaluate((el) => getComputedStyle(el).fontSize);
+        assert.equal(px, width < 750 ? "21px" : "37px");
+      }
       const chips = page.locator("[data-swatch-swap]");
       await check(page);
       for (const [i, price, unit] of [[1, "EUR 42", false], [2, "From EUR 29", false], [0, "EUR 29", true]]) {

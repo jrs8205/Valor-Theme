@@ -3,11 +3,7 @@
   on a product page based on Shopify's product recommendations
   (powered by Search and Discovery).
 
-  Layout & cards: deliberately reuse featured-collection's CSS classes
-  (.valor-featured-collection__inner, __title, __header, __grid,
-  __grid--cols-N, __grid--mobile-N, __grid--swipe-mobile) so the two
-  sections look identical and merchants only learn one set of card
-  controls.
+  Shares the heading, grid and standard cards with Featured collection.
 
   Visibility:
     Live mode, no recommendations → section is hidden via the [hidden]
@@ -57,13 +53,7 @@
     {% endif -%}
   >
     {%- if has_recommendations -%}
-      {%- if section.settings.title != blank -%}
-        <header class="valor-featured-collection__header valor-featured-collection__header--align-{{ section.settings.heading_alignment }}">
-          <h2 class="valor-featured-collection__title valor-heading valor-heading--{{ section.settings.heading_size }}">
-            {{ section.settings.title }}
-          </h2>
-        </header>
-      {%- endif -%}
+      {%- render 'collection-heading', options: section.settings -%}
 
       <div
         class="valor-featured-collection__grid valor-featured-collection__grid--cols-{{ columns_desktop }} valor-featured-collection__grid--mobile-{{ columns_mobile }}{% if section.settings.swipe_on_mobile %} valor-featured-collection__grid--swipe-mobile{% endif %}"
@@ -143,29 +133,50 @@
       "type": "inline_richtext",
       "id": "title",
       "default": "You may also like",
-      "label": "Heading"
+      "label": "t:labels.heading"
     },
     {
-      "type": "select",
-      "id": "heading_size",
-      "options": [
-        { "value": "small", "label": "Small" },
-        { "value": "medium", "label": "Medium" },
-        { "value": "large", "label": "Large" }
-      ],
-      "default": "medium",
-      "label": "Heading size"
+      "type": "range",
+      "id": "heading_px",
+      "label": "t:labels.heading_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 32,
+      "visible_if": "{{ section.settings.title != blank }}"
+    },
+    {
+      "type": "range",
+      "id": "heading_px_mobile",
+      "label": "t:labels.heading_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 25,
+      "visible_if": "{{ section.settings.title != blank }}"
     },
     {
       "type": "select",
       "id": "heading_alignment",
+      "label": "t:labels.heading_alignment",
       "options": [
-        { "value": "left", "label": "Left" },
-        { "value": "center", "label": "Center" },
-        { "value": "right", "label": "Right" }
+        {
+          "value": "left",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        },
+        {
+          "value": "right",
+          "label": "t:options.alignment.right"
+        }
       ],
       "default": "left",
-      "label": "Heading alignment"
+      "visible_if": "{{ section.settings.title != blank }}"
     },
     {
       "type": "range",

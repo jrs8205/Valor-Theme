@@ -56,6 +56,14 @@
 
 <div
   class="valor-mp__complementary valor-mp__complementary--mobile-{{ mobile_layout }}"
+  style="
+    {% render 'text-size', name: 'complementary-heading', desktop: block.settings.heading_px, mobile: block.settings.heading_px_mobile %}
+    {% render 'text-size', name: 'complementary-title', desktop: block.settings.card_title_px, mobile: block.settings.card_title_px_mobile %}
+    {% render 'text-size', name: 'complementary-price', desktop: block.settings.card_price_px, mobile: block.settings.card_price_px_mobile %}
+    {% render 'text-size', name: 'complementary-compare-price', desktop: block.settings.card_compare_price_px, mobile: block.settings.card_compare_price_px_mobile %}
+    {% render 'text-size', name: 'complementary-unit-price', desktop: block.settings.card_unit_price_px, mobile: block.settings.card_unit_price_px_mobile %}
+    {% render 'divider-line', name: 'complementary-top', width: block.settings.top_line_width, color: block.settings.top_line_color %}
+  "
   {{ block.shopify_attributes }}
   {%- unless has_complementary or request.design_mode %}
     hidden

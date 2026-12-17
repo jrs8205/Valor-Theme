@@ -216,7 +216,8 @@ valor-product-card {
   color: color-mix(in srgb, var(--color-foreground) 70%, transparent);
   font-size: var(--valor-card-compare-price-size, 0.875rem);
 }
-.valor-card__price-compare .valor-price-compare-label {
+.valor-card__price-compare .valor-price-compare-label,
+.valor-card-horizontal__price-compare .valor-price-compare-label {
   /* Include the trailing space when measuring a wrapped label. */
   display: inline-block;
 }
@@ -334,12 +335,12 @@ valor-product-card {
 }
 
 /* === Horizontal mini-card ============================================
-   Used by the complementary-products block on main-product. Image on
-   the left (fixed 80px square), title and price stacked on the right.
+   Used by the complementary-products block on main-product.
    Whole card is a single <a> link — keeps tap targets large and avoids
    nested interactive elements. */
 .valor-card-horizontal {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.875rem;
   padding: 0.625rem;
@@ -390,22 +391,20 @@ valor-product-card {
 }
 .valor-card-horizontal__info {
   flex: 1;
-  min-width: 0; /* lets a long title wrap inside the flex row */
+  font-size: var(--valor-complementary-title-size, 0.9375rem);
+  min-width: min(100%, 6em);
+  overflow-wrap: anywhere;
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
 }
 .valor-card-horizontal__title {
-  font-size: 0.9375rem;
   font-weight: 500;
   line-height: 1.3;
   color: var(--color-foreground);
-  /* Shown in full, as on the other product cards: the card grows with a long
-     title, and a long word breaks instead of leaving the card. */
-  overflow-wrap: anywhere;
 }
 .valor-card-horizontal__price {
-  font-size: 0.875rem;
+  font-size: var(--valor-complementary-price-size, 0.875rem);
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
@@ -420,10 +419,24 @@ valor-product-card {
 }
 .valor-card-horizontal__price-compare {
   color: color-mix(in srgb, var(--color-foreground) 55%, transparent);
-  font-size: 0.8125rem;
+  font-size: var(--valor-complementary-compare-price-size, 0.8125rem);
 }
 .valor-card-horizontal__unit-price {
   margin: 0;
-  font-size: 0.75rem;
+  font-size: var(--valor-complementary-unit-price-size, 0.75rem);
   color: color-mix(in srgb, var(--color-foreground) 72%, transparent);
+}
+@media not all and (min-width: 750px) {
+  .valor-card-horizontal__info {
+    font-size: var(--valor-complementary-title-size-mobile, 0.9375rem);
+  }
+  .valor-card-horizontal__price {
+    font-size: var(--valor-complementary-price-size-mobile, 0.875rem);
+  }
+  .valor-card-horizontal__price-compare {
+    font-size: var(--valor-complementary-compare-price-size-mobile, 0.8125rem);
+  }
+  .valor-card-horizontal__unit-price {
+    font-size: var(--valor-complementary-unit-price-size-mobile, 0.75rem);
+  }
 }

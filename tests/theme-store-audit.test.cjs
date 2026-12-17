@@ -318,7 +318,7 @@ for (const dir of ["ltr", "rtl"]) {
     // always opens it from the top link.)
     const panel = page.locator(".valor-header__submenu");
     await page.locator("#g3l4").focus();
-    assert.ok((await panel.evaluate((el) => el.scrollTop)) > 0, "at its end it is scrolled");
+    await page.waitForFunction(() => document.querySelector(".valor-header__submenu").scrollTop > 0, null, { timeout: 1000 });
     await page.evaluate(() => document.activeElement.blur());
     assert.equal(await panel.isVisible(), false, "the focus left: closed");
     await page.locator("#top").focus();

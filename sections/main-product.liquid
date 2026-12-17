@@ -873,8 +873,30 @@
         {
           "type": "text",
           "id": "heading",
-          "label": "Heading",
+          "label": "t:labels.heading",
           "default": "Pairs well with"
+        },
+        {
+          "type": "range",
+          "id": "heading_px",
+          "label": "t:labels.heading_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "visible_if": "{{ block.settings.heading != blank }}"
+        },
+        {
+          "type": "range",
+          "id": "heading_px_mobile",
+          "label": "t:labels.heading_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "visible_if": "{{ block.settings.heading != blank }}"
         },
         {
           "type": "range",
@@ -900,6 +922,112 @@
             }
           ],
           "default": "list"
+        },
+        {
+          "type": "header",
+          "content": "t:labels.text_sizes"
+        },
+        {
+          "type": "range",
+          "id": "card_title_px",
+          "label": "t:labels.product_title_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15
+        },
+        {
+          "type": "range",
+          "id": "card_title_px_mobile",
+          "label": "t:labels.product_title_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15
+        },
+        {
+          "type": "range",
+          "id": "card_price_px",
+          "label": "t:labels.product_price_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14
+        },
+        {
+          "type": "range",
+          "id": "card_price_px_mobile",
+          "label": "t:labels.product_price_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14
+        },
+        {
+          "type": "range",
+          "id": "card_compare_price_px",
+          "label": "t:labels.compare_price_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 13
+        },
+        {
+          "type": "range",
+          "id": "card_compare_price_px_mobile",
+          "label": "t:labels.compare_price_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 13
+        },
+        {
+          "type": "range",
+          "id": "card_unit_price_px",
+          "label": "t:labels.unit_price_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 12
+        },
+        {
+          "type": "range",
+          "id": "card_unit_price_px_mobile",
+          "label": "t:labels.unit_price_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 12
+        },
+        {
+          "type": "header",
+          "content": "t:labels.divider_top_divider_line_above"
+        },
+        {
+          "type": "range",
+          "id": "top_line_width",
+          "label": "t:labels.line_width",
+          "info": "t:labels.line_width_info",
+          "min": 0,
+          "max": 10,
+          "step": 1,
+          "unit": "px",
+          "default": 1
+        },
+        {
+          "type": "color",
+          "id": "top_line_color",
+          "label": "t:labels.color",
+          "info": "t:labels.line_color_info",
+          "visible_if": "{{ block.settings.top_line_width > 0 }}"
         }
       ]
     },

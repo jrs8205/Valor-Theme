@@ -11,8 +11,9 @@ const playwright = require("playwright");
 const engine = playwright[process.env.VALOR_BROWSER || "chromium"];
 const root = path.resolve(__dirname, "..");
 const read = (...p) => fs.readFileSync(path.join(root, ...p), "utf8");
+// Comments can mention the tag before the actual stylesheet.
 const stylesheetOf = (file) =>
-  [...read(file).matchAll(/{%\s*stylesheet\s*%}([\s\S]*?){%\s*endstylesheet\s*%}/g)].map((m) => m[1]).join("\n");
+  [...read(file).matchAll(/^[ \t]*{%\s*stylesheet\s*%}([\s\S]*?){%\s*endstylesheet\s*%}/gm)].map((m) => m[1]).join("\n");
 
 // Stands in for snippets/css-variables.liquid, with the theme's defaults.
 const THEME_VARIABLES = `
