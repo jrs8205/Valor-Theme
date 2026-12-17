@@ -286,12 +286,20 @@ for (const dir of ["ltr", "rtl"]) {
     await page.locator("#top").focus();
     const box = await page.locator(".valor-header__submenu").boundingBox();
     assert.ok(box.y + box.height <= WINDOW_HEIGHT, "opened with the keyboard it ends inside the window too");
+    const top = box.y + 12 - 0.5;
+    const bottom = box.y + box.height - 8 + 0.5;
     for (const id of ["g0", "g1l2", "g3l4", "g0"]) {
-      await page.locator(`#${id}`).focus();
-      const link = await page.locator(`#${id}`).boundingBox();
-      assert.ok(link.y >= box.y + 12 - 0.5, `${id} is not under the gap above the box`);
-      assert.ok(link.y + link.height <= box.y + box.height - 8 + 0.5, `${id} is inside the box`);
-      const ring = await page.locator(`#${id}`).evaluate((el) => {
+      const target = page.locator("#" + id);
+      await target.focus();
+      await page.waitForFunction(({ id, top, bottom }) => {
+        const el = document.getElementById(id);
+        const rect = el.getBoundingClientRect();
+        return document.activeElement === el && rect.top >= top && rect.bottom <= bottom;
+      }, { id, top, bottom }, { timeout: 1000 });
+      const link = await target.boundingBox();
+      assert.ok(link.y >= top, `${id} is not under the gap above the box`);
+      assert.ok(link.y + link.height <= bottom, `${id} is inside the box`);
+      const ring = await target.evaluate((el) => {
         const range = document.createRange();
         range.selectNodeContents(el);
         const text = range.getBoundingClientRect();

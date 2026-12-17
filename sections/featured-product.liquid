@@ -923,12 +923,170 @@
     {
       "type": "variant_picker",
       "name": "Variant picker",
-      "limit": 1
+      "limit": 1,
+      "settings": [
+        {
+          "type": "header",
+          "content": "t:labels.text_sizes"
+        },
+        {
+          "type": "range",
+          "id": "option_name_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 13,
+          "label": "t:labels.option_name_px"
+        },
+        {
+          "type": "range",
+          "id": "option_name_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 13,
+          "label": "t:labels.option_name_px_mobile"
+        },
+        {
+          "type": "range",
+          "id": "selected_value_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 13,
+          "label": "t:labels.selected_value_px",
+          "visible_if": "{{ section.settings.variant_style == 'pills' or section.settings.variant_style == 'swatches' or section.settings.variant_style == blank and settings.product_picker_style != 'dropdown' }}"
+        },
+        {
+          "type": "range",
+          "id": "selected_value_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 13,
+          "label": "t:labels.selected_value_px_mobile",
+          "visible_if": "{{ section.settings.variant_style == 'pills' or section.settings.variant_style == 'swatches' or section.settings.variant_style == blank and settings.product_picker_style != 'dropdown' }}"
+        },
+        {
+          "type": "range",
+          "id": "option_button_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14,
+          "label": "t:labels.option_button_px",
+          "visible_if": "{{ section.settings.variant_style != 'dropdown' or section.settings.size_option_style == 'minimal' or section.settings.size_option_style == 'boxed' or section.settings.size_option_style == blank and settings.product_size_option_style != 'default' }}"
+        },
+        {
+          "type": "range",
+          "id": "option_button_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14,
+          "label": "t:labels.option_button_px_mobile",
+          "visible_if": "{{ section.settings.variant_style != 'dropdown' or section.settings.size_option_style == 'minimal' or section.settings.size_option_style == 'boxed' or section.settings.size_option_style == blank and settings.product_size_option_style != 'default' }}"
+        },
+        {
+          "type": "range",
+          "id": "option_menu_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "label": "t:labels.option_menu_px",
+          "visible_if": "{{ section.settings.variant_style == 'dropdown' or section.settings.variant_style == blank and settings.product_picker_style == 'dropdown' }}"
+        },
+        {
+          "type": "range",
+          "id": "option_menu_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "label": "t:labels.option_menu_px_mobile",
+          "visible_if": "{{ section.settings.variant_style == 'dropdown' or section.settings.variant_style == blank and settings.product_picker_style == 'dropdown' }}"
+        }
+      ]
     },
     {
       "type": "quantity",
       "name": "Quantity selector",
-      "limit": 1
+      "limit": 1,
+      "settings": [
+        {
+          "type": "header",
+          "content": "t:labels.text_sizes"
+        },
+        {
+          "type": "range",
+          "id": "quantity_label_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14,
+          "label": "t:labels.quantity_label_px"
+        },
+        {
+          "type": "range",
+          "id": "quantity_label_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14,
+          "label": "t:labels.quantity_label_px_mobile"
+        },
+        {
+          "type": "range",
+          "id": "quantity_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "label": "t:labels.quantity_px"
+        },
+        {
+          "type": "range",
+          "id": "quantity_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "label": "t:labels.quantity_px_mobile"
+        },
+        {
+          "type": "range",
+          "id": "in_cart_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14,
+          "label": "t:labels.in_cart_px"
+        },
+        {
+          "type": "range",
+          "id": "in_cart_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14,
+          "label": "t:labels.in_cart_px_mobile"
+        }
+      ]
     },
     {
       "type": "buy_buttons",
@@ -1136,6 +1294,46 @@
           "label": "Link text"
         },
         {
+          "type": "range",
+          "id": "link_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14,
+          "label": "t:labels.link_px"
+        },
+        {
+          "type": "range",
+          "id": "link_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14,
+          "label": "t:labels.link_px_mobile"
+        },
+        {
+          "type": "range",
+          "id": "heading_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 18,
+          "label": "t:labels.heading_px"
+        },
+        {
+          "type": "range",
+          "id": "heading_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 18,
+          "label": "t:labels.heading_px_mobile"
+        },
+        {
           "type": "select",
           "id": "icon",
           "options": [
@@ -1165,10 +1363,52 @@
           "label": "Modal content"
         },
         {
+          "type": "range",
+          "id": "content_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "label": "t:labels.content_px"
+        },
+        {
+          "type": "range",
+          "id": "content_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "label": "t:labels.content_px_mobile"
+        },
+        {
           "type": "page",
           "id": "page",
           "label": "Page",
           "info": "Use the contents of a page as a fallback for Modal content."
+        },
+        {
+          "type": "header",
+          "content": "t:labels.divider_below_heading"
+        },
+        {
+          "type": "range",
+          "id": "heading_line_width",
+          "label": "t:labels.line_width",
+          "info": "t:labels.line_width_info",
+          "min": 0,
+          "max": 10,
+          "step": 1,
+          "unit": "px",
+          "default": 1
+        },
+        {
+          "type": "color",
+          "id": "heading_line_color",
+          "label": "t:labels.color",
+          "info": "t:labels.line_color_info",
+          "visible_if": "{{ block.settings.heading_line_width > 0 }}"
         }
       ]
     },

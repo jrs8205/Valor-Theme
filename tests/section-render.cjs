@@ -194,6 +194,8 @@ for (const name of ["stylesheet_tag", "font_face", "font_modify"]) liquid.regist
 liquid.registerFilter("inline_asset_content", (name) => read("assets", name));
 liquid.registerFilter("link_to", (x) => '<a href="#">' + x + "</a>");
 liquid.registerFilter("payment_type_svg_tag", () => '<svg width="38" height="24" aria-hidden="true"></svg>');
+liquid.registerFilter("item_count_for_variant", (cart, id) =>
+  cart.items.reduce((total, item) => total + (item.variant_id === id ? item.quantity : 0), 0));
 liquid.registerFilter("money", (price) => "EUR " + price / 100);
 liquid.registerFilter("payment_terms", () => "<span>Four payments</span>");
 liquid.registerFilter("payment_button", () => '<div class="shopify-payment-button"><button type="button" class="shopify-payment-button__button">Buy now</button></div>');

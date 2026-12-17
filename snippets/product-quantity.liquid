@@ -37,6 +37,11 @@
 -%}
 <div
   class="valor-mp__quantity{% unless qty_style == 'default' or qty_style == blank %} qty-style--{{ qty_style }}{% endunless %}"
+  style="
+    {% render 'text-size', name: 'product-quantity-label', desktop: block.settings.quantity_label_px, mobile: block.settings.quantity_label_px_mobile %}
+    {% render 'text-size', name: 'product-quantity', desktop: block.settings.quantity_px, mobile: block.settings.quantity_px_mobile %}
+    {% render 'text-size', name: 'product-in-cart', desktop: block.settings.in_cart_px, mobile: block.settings.in_cart_px_mobile %}
+  "
   {{ block.shopify_attributes }}
 >
   <label

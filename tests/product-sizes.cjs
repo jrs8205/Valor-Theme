@@ -20,4 +20,17 @@ const roles = [
 ];
 const key = (role) => role === "price_font_size" ? role : role + "_px";
 
-module.exports = { roles, key };
+const optionRoles = [
+  ["variant_picker", "option_name", ".valor-mp__option-label", 13],
+  ["variant_picker", "selected_value", ".valor-mp__option-selected", 13],
+  ["variant_picker", "option_button", ".valor-mp__option-pill", 14],
+  ["variant_picker", "option_menu", ".valor-mp__option-select", 15],
+  ["quantity", "quantity_label", ".valor-mp__quantity-label", 14],
+  ["quantity", "quantity", ".valor-mp__quantity-input", 15],
+  ["quantity", "in_cart", ".valor-mp__quantity-in-cart", 14],
+  ["popup", "link", ".valor-mp__popup-trigger", 14],
+  ["popup", "heading", ".valor-mp__popup-dialog-heading", 18],
+  ["popup", "content", ".valor-mp__popup-dialog-content", 15],
+];
+
+module.exports = { roles, optionRoles, key };

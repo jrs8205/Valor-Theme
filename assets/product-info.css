@@ -197,7 +197,7 @@
 }
 .valor-mp__option-label {
   display: block;
-  font-size: 0.8125rem;
+  font-size: var(--valor-product-option-name-size, 0.8125rem);
   font-weight: 500;
   color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
   margin-bottom: 0.5rem;
@@ -205,6 +205,7 @@
   width: 100%;
 }
 .valor-mp__option-selected {
+  font-size: var(--valor-product-selected-value-size, 0.8125rem);
   color: var(--color-foreground);
   font-weight: var(--font-body--weight-bold);
 }
@@ -215,8 +216,13 @@
   justify-content: var(--valor-info-justify, space-between);
   gap: 0.5rem 1rem;
 }
-.valor-mp__option-label-text {
+.valor-mp__option-label-text,
+.valor-mp__option-size-guide {
   min-width: 0;
+}
+
+.valor-mp__option-values {
+  font-size: var(--valor-product-option-button-size, 0.875rem);
 }
 
 /* Pills */
@@ -241,7 +247,7 @@
   border: 1.5px solid var(--valor-border-strong);
   border-radius: 999px;
   cursor: pointer;
-  font-size: 0.875rem;
+  max-width: 100%;
   font-weight: 500;
   line-height: 1;
   transition:
@@ -283,7 +289,7 @@
   background: transparent;
   color: color-mix(in srgb, var(--color-foreground) 62%, transparent);
   cursor: pointer;
-  font-size: 0.875rem;
+  max-width: 100%;
   font-weight: 500;
   line-height: 1.2;
   transition:
@@ -302,6 +308,48 @@
 }
 .valor-mp__option-size-text[data-disabled="true"] {
   opacity: 0.4;
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+/* Boxed sizes share tracks, with a one-pixel divider between cells. */
+.valor-mp__option-values--size-boxed {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(3rem, 3.4em)), 1fr));
+  gap: 1px;
+  background-color: var(--valor-border-default);
+  border: 1px solid var(--valor-border-strong);
+  border-radius: var(--style-border-radius-inputs, 4px);
+  overflow: hidden;
+}
+.valor-mp__option-size-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.875rem 0.5rem;
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  cursor: pointer;
+  min-width: 0;
+  font-weight: 500;
+  line-height: 1;
+  text-align: center;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.valor-mp__option-input:checked + .valor-mp__option-size-box {
+  background-color: var(--color-foreground);
+  color: var(--color-background);
+}
+.valor-mp__option-input:focus-visible + .valor-mp__option-size-box {
+  /* Inset so the ring isn't clipped by the container's overflow:hidden */
+  outline: 2px solid var(--color-foreground);
+  outline-offset: -3px;
+}
+.valor-mp__option-size-box[data-disabled="true"] {
+  color: color-mix(in srgb, var(--color-foreground) 35%, transparent);
   text-decoration: line-through;
   cursor: not-allowed;
 }
@@ -391,6 +439,9 @@
    reliably across browsers (the browser-native arrow can collide with
    ours). Same approach as featured-product. */
 .valor-mp__option-select {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
   text-align: inherit;
   width: 100%;
   padding: 0.75rem 0.875rem;
@@ -399,7 +450,7 @@
   background-color: var(--color-background);
   color: var(--color-foreground);
   font: inherit;
-  font-size: 0.9375rem;
+  font-size: var(--valor-product-option-menu-size, 0.9375rem);
   cursor: pointer;
   appearance: none;
   -webkit-appearance: none;
@@ -429,24 +480,34 @@
 @media (prefers-reduced-motion: reduce) {
   .valor-mp__option-pill,
   .valor-mp__option-swatch,
-  .valor-mp__option-size-text {
+  .valor-mp__option-size-text,
+  .valor-mp__option-size-box {
     transition: none;
   }
 }
 
 /* === Quantity selector === */
+.valor-mp__quantity {
+  container: product-quantity / inline-size;
+  font-size: var(--valor-product-quantity-size, 0.9375rem);
+}
 .valor-mp__quantity-label {
-  display: block;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: var(--valor-info-justify, start);
+  column-gap: 0.375rem;
   margin-bottom: 0.5rem;
-  font-size: 0.875rem;
+  font-size: var(--valor-product-quantity-label-size, 0.875rem);
   font-weight: 500;
 }
 .valor-mp__quantity-in-cart {
-  margin-inline-start: 0.375rem;
+  font-size: var(--valor-product-in-cart-size, 0.875rem);
   font-weight: var(--font-body--weight);
   color: color-mix(in srgb, var(--color-foreground) 80%, transparent);
 }
 .valor-mp__quantity-wrapper {
+  max-width: 100%;
   display: inline-flex;
   align-items: stretch;
   border: 1px solid var(--valor-border-strong);
@@ -454,13 +515,16 @@
   overflow: hidden;
 }
 .valor-mp__quantity-btn {
+  flex: none;
+  min-width: 1.25em;
+  min-height: 1.25em;
   width: 2.75rem;
   height: 2.75rem;
   background: transparent;
   border: 0;
   color: var(--color-foreground);
   cursor: pointer;
-  font-size: 1.125rem;
+  font-size: 1.2em;
   line-height: 1;
   font-family: inherit;
 }
@@ -468,6 +532,9 @@
   background-color: color-mix(in srgb, var(--color-foreground) 6%, transparent);
 }
 .valor-mp__quantity-input {
+  min-width: calc(3ch + 0.5rem);
+  max-width: 100%;
+  font-variant-numeric: tabular-nums;
   width: 3.5rem;
   text-align: center;
   background: transparent;
@@ -475,7 +542,7 @@
   border-inline-start: 1px solid var(--valor-border-strong);
   border-inline-end: 1px solid var(--valor-border-strong);
   color: var(--color-foreground);
-  font-size: 0.9375rem;
+  font-size: inherit;
   font-family: inherit;
 }
 .valor-mp__quantity-input::-webkit-outer-spin-button,
@@ -485,6 +552,81 @@
 }
 .valor-mp__quantity-input[type="number"] {
   -moz-appearance: textfield;
+}
+
+/* Minimal underline */
+.qty-style--underline .valor-mp__quantity-wrapper {
+  border: 0;
+  border-bottom: 1px solid var(--valor-border-strong);
+  border-radius: 0;
+  overflow: visible;
+  gap: 0.5rem;
+  padding-bottom: 0.25rem;
+}
+.qty-style--underline .valor-mp__quantity-btn {
+  width: 1.875rem;
+  height: 1.875rem;
+}
+.qty-style--underline .valor-mp__quantity-input {
+  width: 2.5rem;
+  border-inline-start: 0;
+  border-inline-end: 0;
+  font-weight: var(--font-body--weight-bold);
+}
+
+/* Soft pill */
+.qty-style--pill .valor-mp__quantity-wrapper {
+  border: 0;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--color-foreground) 5%, var(--color-background));
+  padding: 0.3125rem;
+  gap: 0.25rem;
+  overflow: visible;
+}
+.qty-style--pill .valor-mp__quantity-btn {
+  width: 2.375rem;
+  height: 2.375rem;
+  border-radius: 50%;
+  background-color: var(--color-background);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--color-foreground) 14%, transparent);
+}
+.qty-style--pill .valor-mp__quantity-btn:hover {
+  background-color: var(--color-background);
+}
+.qty-style--pill .valor-mp__quantity-input {
+  width: auto;
+  border-inline-start: 0;
+  border-inline-end: 0;
+  background: transparent;
+  font-weight: var(--font-body--weight-bold);
+}
+
+/* Full width */
+.qty-style--fullwidth .valor-mp__quantity-wrapper {
+  display: flex;
+  min-height: 3.25rem;
+}
+.qty-style--fullwidth .valor-mp__quantity-btn {
+  width: 3.25rem;
+  height: auto;
+}
+.qty-style--fullwidth .valor-mp__quantity-input {
+  flex: 1;
+  border-inline: 0;
+}
+
+/* Compare the column with the number size, including for inherited styles.
+   Leave room for three digits and both buttons or stack the whole control. */
+@container product-quantity (width < 5.5em) {
+  .valor-mp__quantity-wrapper {
+    flex-direction: column;
+    align-items: center;
+    border-radius: 1.5rem;
+  }
+  .valor-mp__quantity-input {
+    min-height: 1.4em;
+    border-inline: 0;
+  }
 }
 
 /* === Buy buttons ===
@@ -875,6 +1017,9 @@
    is underlined so it reads as interactive without competing visually
    with Add to cart or other CTAs. */
 .valor-mp__popup-trigger {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: inherit;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -883,7 +1028,7 @@
   padding: 0.375rem 0;
   margin: 0;
   font: inherit;
-  font-size: 0.875rem;
+  font-size: var(--valor-product-popup-link-size, 0.875rem);
   color: var(--color-foreground);
   text-decoration: underline;
   text-underline-offset: 0.25em;
@@ -899,11 +1044,11 @@
   border-radius: 2px;
 }
 .valor-mp__popup--inline {
+  max-width: 100%;
   display: inline-flex;
 }
 .valor-mp__popup-trigger--inline {
   padding: 0;
-  font-size: 0.8125rem;
   line-height: 1.2;
   color: color-mix(in srgb, var(--color-foreground) 82%, transparent);
   text-underline-offset: 0.2em;
@@ -975,26 +1120,35 @@
 }
 .valor-mp__popup-dialog-header {
   display: flex;
+  /* Leave the body scrollable even when the heading fills the screen. */
+  max-height: 45dvh;
+  overflow: auto;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 1.25rem 1.5rem;
-  border-bottom: 1px solid var(--valor-border-default);
+  padding: 0.75rem 1.5rem;
+  border-bottom: var(--valor-product-popup-heading-width, 1px) solid
+    var(--valor-product-popup-heading-color, var(--valor-border-default));
   flex-shrink: 0;
 }
 .valor-mp__popup-dialog-heading {
-  margin: 0;
+  align-self: safe center;
+  overflow-wrap: anywhere;
+  padding-block: 0.5rem;
   font-family: var(--font-heading--family);
   font-style: var(--font-heading--style);
-  font-size: 1.125rem;
+  font-size: var(--valor-product-popup-heading-size, 1.125rem);
   font-weight: var(--font-heading--weight);
   letter-spacing: 0;
 }
 .valor-mp__popup-close {
+  position: sticky;
+  top: 0;
+  flex: none;
   background: none;
   border: 0;
   padding: 0.5rem;
-  margin: -0.5rem;
+  margin-inline: -0.5rem;
   cursor: pointer;
   color: var(--color-foreground);
   border-radius: var(--style-border-radius-inputs, 4px);
@@ -1006,6 +1160,7 @@
   background-color: color-mix(in srgb, var(--color-foreground) 8%, transparent);
 }
 .valor-mp__popup-dialog-content {
+  --prose-base: 15;
   padding: 1.25rem 1.5rem 1.5rem;
   /* Vertical scroll for tall content. Horizontal scroll is here too,
      but scoped per element below — wide tables get to overflow on
@@ -1013,7 +1168,7 @@
      content stay within bounds. */
   overflow-x: auto;
   overflow-y: auto;
-  font-size: 0.9375rem;
+  font-size: var(--valor-product-popup-content-size, 0.9375rem);
   line-height: 1.6;
   color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
 }
@@ -1046,7 +1201,6 @@
   width: 100%;
   border-collapse: collapse;
   margin: 0 0 1em;
-  font-size: 0.9375rem;
 }
 .valor-mp__popup-dialog-content th,
 .valor-mp__popup-dialog-content td {
@@ -1067,7 +1221,7 @@
     max-width: calc(100% - 2rem);
   }
   .valor-mp__popup-dialog-header {
-    padding: 1rem 1.125rem;
+    padding: 0.5rem 1.125rem;
   }
   .valor-mp__popup-dialog-content {
     padding: 1rem 1.125rem 1.25rem;
@@ -1099,6 +1253,39 @@
   margin: 0;
   font-size: 0.8125rem;
   color: color-mix(in srgb, var(--color-foreground) 80%, transparent);
+}
+
+@media not all and (min-width: 750px) {
+  .valor-mp__option-label {
+    font-size: var(--valor-product-option-name-size-mobile, 0.8125rem);
+  }
+  .valor-mp__option-selected {
+    font-size: var(--valor-product-selected-value-size-mobile, 0.8125rem);
+  }
+  .valor-mp__option-values {
+    font-size: var(--valor-product-option-button-size-mobile, 0.875rem);
+  }
+  .valor-mp__option-select {
+    font-size: var(--valor-product-option-menu-size-mobile, 0.9375rem);
+  }
+  .valor-mp__quantity-label {
+    font-size: var(--valor-product-quantity-label-size-mobile, 0.875rem);
+  }
+  .valor-mp__quantity {
+    font-size: var(--valor-product-quantity-size-mobile, 0.9375rem);
+  }
+  .valor-mp__quantity-in-cart {
+    font-size: var(--valor-product-in-cart-size-mobile, 0.875rem);
+  }
+  .valor-mp__popup-trigger {
+    font-size: var(--valor-product-popup-link-size-mobile, 0.875rem);
+  }
+  .valor-mp__popup-dialog-heading {
+    font-size: var(--valor-product-popup-heading-size-mobile, 1.125rem);
+  }
+  .valor-mp__popup-dialog-content {
+    font-size: var(--valor-product-popup-content-size-mobile, 0.9375rem);
+  }
 }
 
 /* === Complementary products block ====================================
@@ -1193,141 +1380,5 @@
 
   .valor-mp__complementary--mobile-two-up-swipe .valor-mp__complementary-editor {
     flex: 0 0 100%;
-  }
-}
-
-/* === Quantity selector style variants — ADDITIVE ====================
-   Activated only when the Quantity selector block's "Quantity selector
-   style" setting is not "Theme default". The snippet root
-   (.valor-mp__quantity) gets a qty-style--* class; the bordered control
-   box is .valor-mp__quantity-wrapper, its buttons .valor-mp__quantity-btn
-   and field .valor-mp__quantity-input. The default style is untouched —
-   nothing below applies without a qty-style--* class. All colours follow
-   the theme tokens so the variants track the merchant's palette. */
-
-/* A — Minimal underline */
-.qty-style--underline .valor-mp__quantity-wrapper {
-  border: 0;
-  border-bottom: 1px solid var(--valor-border-strong);
-  border-radius: 0;
-  overflow: visible;
-  gap: 0.5rem;
-  padding-bottom: 0.25rem;
-}
-.qty-style--underline .valor-mp__quantity-btn {
-  width: 1.875rem;
-  height: 1.875rem;
-}
-.qty-style--underline .valor-mp__quantity-input {
-  width: 2.5rem;
-  border-inline-start: 0;
-  border-inline-end: 0;
-  font-weight: var(--font-body--weight-bold);
-}
-
-/* B — Soft pill */
-.qty-style--pill .valor-mp__quantity-wrapper {
-  border: 0;
-  border-radius: 999px;
-  background-color: color-mix(in srgb, var(--color-foreground) 5%, var(--color-background));
-  padding: 0.3125rem;
-  gap: 0.25rem;
-  overflow: visible;
-}
-.qty-style--pill .valor-mp__quantity-btn {
-  width: 2.375rem;
-  height: 2.375rem;
-  border-radius: 50%;
-  background-color: var(--color-background);
-  box-shadow: 0 1px 2px color-mix(in srgb, var(--color-foreground) 14%, transparent);
-}
-.qty-style--pill .valor-mp__quantity-btn:hover {
-  background-color: var(--color-background);
-}
-.qty-style--pill .valor-mp__quantity-input {
-  min-width: 2.625rem;
-  width: auto;
-  border-inline-start: 0;
-  border-inline-end: 0;
-  background: transparent;
-  font-weight: var(--font-body--weight-bold);
-}
-
-/* C — Full width (matches the Add to cart button width; both blocks are
-   siblings in the flex info column, so width:100% lines them up). */
-.qty-style--fullwidth .valor-mp__quantity-wrapper {
-  display: flex;
-  width: 100%;
-  height: 3.25rem;
-  align-items: stretch;
-  justify-content: space-between;
-  border: 1px solid var(--valor-border-strong);
-  border-radius: var(--style-border-radius-inputs, 4px);
-  overflow: hidden;
-}
-.qty-style--fullwidth .valor-mp__quantity-btn {
-  flex: 0 0 3.25rem;
-  width: auto;
-  height: 100%;
-}
-.qty-style--fullwidth .valor-mp__quantity-input {
-  flex: 1 1 auto;
-  width: auto;
-  border-inline-start: 0;
-  border-inline-end: 0;
-}
-
-/* === Boxed (segmented) size selector — ADDITIVE =====================
-   Activated when the variant picker's "Size option style" is
-   "Boxed (segmented)" AND the option is a size-named option. A
-   full-width row of equal cells; 1px dividers are drawn by a grid gap
-   that reveals the container background, so they survive wrapping when
-   there are many sizes. Selection, focus and sold-out reuse the shared
-   .valor-mp__option-input states — sold-out cells line through
-   automatically (product-info.js sets data-disabled on the label, the
-   same mechanism used by pills and minimal size text). */
-.valor-mp__option-values--size-boxed {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(3rem, 1fr));
-  gap: 1px;
-  background-color: var(--valor-border-default);
-  border: 1px solid var(--valor-border-strong);
-  border-radius: var(--style-border-radius-inputs, 4px);
-  overflow: hidden;
-}
-.valor-mp__option-size-box {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.875rem 0.5rem;
-  background-color: var(--color-background);
-  color: var(--color-foreground);
-  cursor: pointer;
-  font-size: 0.875rem;
-  font-weight: 500;
-  line-height: 1;
-  text-align: center;
-  transition:
-    background-color 0.15s ease,
-    color 0.15s ease;
-  -webkit-tap-highlight-color: transparent;
-}
-.valor-mp__option-input:checked + .valor-mp__option-size-box {
-  background-color: var(--color-foreground);
-  color: var(--color-background);
-}
-.valor-mp__option-input:focus-visible + .valor-mp__option-size-box {
-  /* Inset so the ring isn't clipped by the container's overflow:hidden */
-  outline: 2px solid var(--color-foreground);
-  outline-offset: -3px;
-}
-.valor-mp__option-size-box[data-disabled="true"] {
-  color: color-mix(in srgb, var(--color-foreground) 35%, transparent);
-  text-decoration: line-through;
-  cursor: not-allowed;
-}
-@media (prefers-reduced-motion: reduce) {
-  .valor-mp__option-size-box {
-    transition: none;
   }
 }

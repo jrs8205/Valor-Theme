@@ -42,6 +42,12 @@
 
   <div
     class="valor-mp__variants"
+    style="
+      {% render 'text-size', name: 'product-option-name', desktop: block.settings.option_name_px, mobile: block.settings.option_name_px_mobile %}
+      {% render 'text-size', name: 'product-selected-value', desktop: block.settings.selected_value_px, mobile: block.settings.selected_value_px_mobile %}
+      {% render 'text-size', name: 'product-option-button', desktop: block.settings.option_button_px, mobile: block.settings.option_button_px_mobile %}
+      {% render 'text-size', name: 'product-option-menu', desktop: block.settings.option_menu_px, mobile: block.settings.option_menu_px_mobile %}
+    "
     {{ block.shopify_attributes }}
     data-variant-picker
     data-product-url="{{ product.url }}"
@@ -152,7 +158,7 @@
             class="valor-mp__option-label"
             for="{{ prefix }}-select-{{ section_id }}-{{ option_index }}"
           >
-            {{- option.name -}}
+            {{- option.name | escape -}}
           </label>
           <select
             id="{{ prefix }}-select-{{ section_id }}-{{ option_index }}"
@@ -180,7 +186,7 @@
                   selected
                 {% endif %}
               >
-                {{ value }}
+                {{ value | escape }}
               </option>
             {%- endfor -%}
           </select>
@@ -190,14 +196,14 @@
           <legend class="valor-mp__option-label{% if render_size_text %} valor-mp__option-label--size-text{% elsif render_size_boxed %} valor-mp__option-label--size-boxed{% endif %}">
             <span class="valor-mp__option-label-row">
               <span class="valor-mp__option-label-text">
-                {{ option.name }}
+                {{ option.name | escape }}
                 {%- unless render_size_custom -%}
                   :
                   <span
                     class="valor-mp__option-selected"
                     data-selected-for="option-{{ section_id }}-{{ option_index }}"
                   >
-                    {{- option.selected_value -}}
+                    {{- option.selected_value | escape -}}
                   </span>
                 {%- endunless -%}
               </span>
@@ -206,7 +212,7 @@
                   class="visually-hidden"
                   data-selected-for="option-{{ section_id }}-{{ option_index }}"
                 >
-                  {{- option.selected_value -}}
+                  {{- option.selected_value | escape -}}
                 </span>
               {%- endif -%}
               {%- if position == size_positions.first and size_guide_block != blank -%}
@@ -298,9 +304,9 @@
                 {% endif %}
               >
                 {%- if render_swatches -%}
-                  <span class="visually-hidden">{{ value }}</span>
+                  <span class="visually-hidden">{{ value | escape }}</span>
                 {%- else -%}
-                  <span class="valor-mp__option-text">{{ value }}</span>
+                  <span class="valor-mp__option-text">{{ value | escape }}</span>
                 {%- endif -%}
               </label>
             {%- endfor -%}

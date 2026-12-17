@@ -1,7 +1,7 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { engine, read, schemaOf, stylesheetOf, pixel } = require("./footer-fixture.cjs");
-const { roles: productRoles, key: sizeId } = require("./product-sizes.cjs");
+const { roles: productRoles, optionRoles, key: sizeId } = require("./product-sizes.cjs");
 const { hosts: cardHosts, sizes: cardSizes } = require("./card-fixture.cjs");
 const {
   sectionPages,
@@ -245,9 +245,10 @@ for (const name of productSections) {
   const featured = name === "featured-product";
   const blocks = schemaOf("sections/" + name + ".liquid").blocks;
   for (const block of blocks) owners[name + "." + block.type] = block.settings || [];
-  for (const [type, role, selector, desktop, other = desktop, mobile] of productRoles) {
+  for (const [type, role, selector, desktop, other = desktop, mobile] of [...productRoles, ...optionRoles]) {
     if (!featured && type === "custom_text") continue;
-    const owner = inventory[name + "." + type] ||= {};
+    const block = !featured && type === "quantity" ? "quantity_selector" : type;
+    const owner = inventory[name + "." + block] ||= {};
     owner[role] = [featured ? other : desktop, selector, mobile];
   }
 }
@@ -288,7 +289,7 @@ test("each finished owner has precisely the sized roles and partners, including 
     }
   }
   for (const owner of Object.keys(inventory)) assert.ok(all[owner], owner);
-  assert.equal(total, 466);
+  assert.equal(total, 506);
 });
 
 test("no old scales, checkbox or size reads and release metadata moves together", () => {

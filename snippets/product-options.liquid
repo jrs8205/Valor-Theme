@@ -24,8 +24,10 @@
         assign size_positions = positions | split: ','
         for candidate in section.blocks
           if candidate.type == 'popup' and candidate.settings.display_style == 'inline_size'
-            assign guide = candidate
-            break
+            if candidate.settings.content != blank or candidate.settings.page.content != blank
+              assign guide = candidate
+              break
+            endif
           endif
         endfor
       endif
@@ -33,9 +35,9 @@
   endif
 -%}
 {%- if block.type == 'popup' -%}
-  {%- unless block.id == guide.id -%}
+  {%- if guide.id != block.id -%}
     {%- render 'product-popup', block: block, section_id: section.id -%}
-  {%- endunless -%}
+  {%- endif -%}
 {%- else -%}
   {%- liquid
     if featured

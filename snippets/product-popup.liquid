@@ -17,32 +17,33 @@
 
 {%- liquid
   assign content = block.settings.content
-  assign page_content = block.settings.page.content
-
-  assign has_content = false
-  if content != blank or page_content != blank
-    assign has_content = true
+  if content == blank
+    assign content = block.settings.page.content
   endif
-
-  assign is_inline = false
-  if inline
-    assign is_inline = true
-  endif
-
-  assign trigger_text = block.settings.text | default: 'Size guide'
+  assign default_text = 'product.size_guide' | t
+  assign trigger_text = block.settings.text | strip | default: default_text
   assign dialog_id = 'ProductPopup-' | append: section_id | append: '-' | append: block.id
 -%}
 
-{%- if has_content -%}
-  <div class="valor-mp__popup{% if is_inline %} valor-mp__popup--inline{% endif %}" {{ block.shopify_attributes }}>
+{%- if content != blank -%}
+  <div
+    class="valor-mp__popup{% if inline %} valor-mp__popup--inline{% endif %}"
+    style="
+      {% render 'text-size', name: 'product-popup-link', desktop: block.settings.link_px, mobile: block.settings.link_px_mobile %}
+      {% render 'text-size', name: 'product-popup-heading', desktop: block.settings.heading_px, mobile: block.settings.heading_px_mobile %}
+      {% render 'text-size', name: 'product-popup-content', desktop: block.settings.content_px, mobile: block.settings.content_px_mobile %}
+      {% render 'divider-line', name: 'product-popup-heading', width: block.settings.heading_line_width, color: block.settings.heading_line_color %}
+    "
+    {{ block.shopify_attributes }}
+  >
     <button
       type="button"
-      class="valor-mp__popup-trigger{% if is_inline %} valor-mp__popup-trigger--inline{% endif %}"
+      class="valor-mp__popup-trigger{% if inline %} valor-mp__popup-trigger--inline{% endif %}"
       aria-haspopup="dialog"
       aria-controls="{{ dialog_id }}"
       data-popup-trigger="{{ dialog_id }}"
     >
-      {%- unless is_inline -%}
+      {%- unless inline -%}
         {%- case block.settings.icon -%}
           {%- when 'ruler' -%}
             <svg
@@ -119,7 +120,7 @@
         {%- endcase -%}
       {%- endunless -%}
       <span class="valor-mp__popup-trigger-text">
-        {{- trigger_text | escape -}}
+        {{- trigger_text | escape_once -}}
       </span>
     </button>
 
@@ -131,7 +132,7 @@
       <div class="valor-mp__popup-dialog-inner">
         <header class="valor-mp__popup-dialog-header">
           <h2 id="{{ dialog_id }}-heading" class="valor-mp__popup-dialog-heading">
-            {{- trigger_text | escape -}}
+            {{- trigger_text | escape_once -}}
           </h2>
           <button
             type="button"
@@ -156,27 +157,17 @@
             </svg>
           </button>
         </header>
-        <div class="valor-mp__popup-dialog-content">
-          {%- if content != blank -%}
-            {{ content }}
-          {%- elsif page_content != blank -%}
-            {{ page_content }}
-          {%- endif -%}
-        </div>
+        {%- render 'section-prose', copy: content, copy_class: 'valor-mp__popup-dialog-content', alignment: 'text' -%}
       </div>
     </dialog>
   </div>
-{%- elsif request.design_mode and is_inline == false -%}
+{%- elsif request.design_mode and inline != true -%}
   <div class="valor-mp__popup-empty" {{ block.shopify_attributes }}>
     <p class="valor-mp__popup-empty-heading">
       {{- block.settings.text | default: 'Pop-up' | escape -}}
     </p>
     <p class="valor-mp__popup-empty-text">
-      {{
-        'sections.main_product.popup_empty_editor'
-        | t
-        | default: 'Add modal content or select a page to show this pop-up link on the product page.'
-      }}
+      {{- 'sections.main_product.popup_empty_editor' | t -}}
     </p>
   </div>
 {%- endif -%}
