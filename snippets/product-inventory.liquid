@@ -41,7 +41,6 @@
 -%}
 <div
   id="ProductInventory-{{ section_id }}"
-  class="valor-mp__inventory-wrap"
   style="{% render 'text-size', name: 'product-inventory', desktop: block.settings.inventory_px, mobile: block.settings.inventory_px_mobile %}"
   {% unless show_inv %}hidden{% endunless %}
   {{ block.shopify_attributes }}

@@ -50,7 +50,7 @@
     <div class="valor-card-horizontal__title">{{ product.title | escape }}</div>
     <div class="valor-card-horizontal__price">
       {%- if product.compare_at_price > product.price -%}
-        <span class="valor-card-horizontal__price-current valor-card-horizontal__price-current--sale">
+        <span class="valor-card-horizontal__price-current">
           <span class="visually-hidden">{{ 'product.sale_price' | t }}</span>
           {{- product.price | money -}}
         </span>

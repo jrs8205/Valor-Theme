@@ -115,7 +115,7 @@ test("a product popup says that it opens before it is open: what plays on the pa
     document.addEventListener("valor:overlay:open", (event) => {
       seen.push({ overlay: event.detail && event.detail.overlay, openAlready: dialog.open });
     });
-    document.querySelector("product-info")._openPopup(dialog, null);
+    document.querySelector("product-info")._openPopup(dialog);
     return { seen, open: dialog.open && dialog.matches(":modal") };
   });
   assert.deepEqual(result, { seen: [{ overlay: "product-popup", openAlready: false }], open: true });

@@ -45,9 +45,6 @@
 .valor-card--ratio-landscape .valor-card__media {
   aspect-ratio: 4 / 3;
 }
-.valor-card--ratio-adapt .valor-card__media {
-  /* uses image's intrinsic ratio */
-}
 
 /* Invisible sentinel that dispatches the Shopify shopify:product:view
    event when the card scrolls into view. It needs a real box for the
@@ -81,19 +78,6 @@ valor-product-card {
   position: absolute;
   inset: 0;
   opacity: 0;
-}
-
-/* Hover swap is GUARDED behind a media query that only matches
-   devices with a precise pointer (mouse, trackpad). Without this
-   guard, mobile browsers fire :hover after a long press, which
-   makes the secondary image flash into view unexpectedly. */
-@media (hover: hover) and (pointer: fine) {
-  .valor-card--swap-image:hover .valor-card__image--primary {
-    opacity: 0;
-  }
-  .valor-card--swap-image:hover .valor-card__image--secondary {
-    opacity: 1;
-  }
 }
 
 /* === Badges (sale, sold out) === */
@@ -301,39 +285,6 @@ valor-product-card {
   display: none;
 }
 
-@media not all and (min-width: 750px) {
-  .valor-card {
-    --card-align: var(--valor-card-alignment-mobile, center);
-  }
-  .valor-card__badge {
-    font-size: min(var(--valor-card-badge-size-mobile, 0.6875rem), 20cqi);
-  }
-  .valor-card__vendor {
-    font-size: var(--valor-card-vendor-size-mobile, 0.75rem);
-  }
-  .valor-card__title {
-    font-size: var(--valor-card-title-size-mobile, 0.9375rem);
-  }
-  .valor-card__subtitle {
-    font-size: var(--valor-card-subtitle-size-mobile, 0.8125rem);
-  }
-  .valor-card__rating {
-    font-size: var(--valor-card-rating-size-mobile, 0.8125rem);
-  }
-  .valor-card__price {
-    font-size: var(--valor-card-price-size-mobile, 0.9375rem);
-  }
-  .valor-card__price-compare {
-    font-size: var(--valor-card-compare-price-size-mobile, 0.875rem);
-  }
-  .valor-card__unit-price {
-    font-size: var(--valor-card-unit-price-size-mobile, 0.75rem);
-  }
-  .valor-card__quick-add {
-    font-size: var(--valor-card-button-size-mobile, 0.8125rem);
-  }
-}
-
 /* === Horizontal mini-card ============================================
    Used by the complementary-products block on main-product.
    Whole card is a single <a> link — keeps tap targets large and avoids
@@ -353,11 +304,6 @@ valor-product-card {
     border-color 0.15s ease,
     transform 0.15s ease;
   -webkit-tap-highlight-color: transparent;
-}
-@media (hover: hover) and (pointer: fine) {
-  .valor-card-horizontal:hover {
-    border-color: color-mix(in srgb, var(--color-foreground) 35%, transparent);
-  }
 }
 .valor-card-horizontal:focus-visible {
   outline: 2px solid var(--color-foreground);
@@ -414,9 +360,6 @@ valor-product-card {
   color: var(--color-foreground);
   font-weight: 500;
 }
-.valor-card-horizontal__price-current--sale {
-  color: var(--color-foreground);
-}
 .valor-card-horizontal__price-compare {
   color: color-mix(in srgb, var(--color-foreground) 55%, transparent);
   font-size: var(--valor-complementary-compare-price-size, 0.8125rem);
@@ -426,7 +369,38 @@ valor-product-card {
   font-size: var(--valor-complementary-unit-price-size, 0.75rem);
   color: color-mix(in srgb, var(--color-foreground) 72%, transparent);
 }
+
 @media not all and (min-width: 750px) {
+  .valor-card {
+    --card-align: var(--valor-card-alignment-mobile, center);
+  }
+  .valor-card__badge {
+    font-size: min(var(--valor-card-badge-size-mobile, 0.6875rem), 20cqi);
+  }
+  .valor-card__vendor {
+    font-size: var(--valor-card-vendor-size-mobile, 0.75rem);
+  }
+  .valor-card__title {
+    font-size: var(--valor-card-title-size-mobile, 0.9375rem);
+  }
+  .valor-card__subtitle {
+    font-size: var(--valor-card-subtitle-size-mobile, 0.8125rem);
+  }
+  .valor-card__rating {
+    font-size: var(--valor-card-rating-size-mobile, 0.8125rem);
+  }
+  .valor-card__price {
+    font-size: var(--valor-card-price-size-mobile, 0.9375rem);
+  }
+  .valor-card__price-compare {
+    font-size: var(--valor-card-compare-price-size-mobile, 0.875rem);
+  }
+  .valor-card__unit-price {
+    font-size: var(--valor-card-unit-price-size-mobile, 0.75rem);
+  }
+  .valor-card__quick-add {
+    font-size: var(--valor-card-button-size-mobile, 0.8125rem);
+  }
   .valor-card-horizontal__info {
     font-size: var(--valor-complementary-title-size-mobile, 0.9375rem);
   }
@@ -438,5 +412,18 @@ valor-product-card {
   }
   .valor-card-horizontal__unit-price {
     font-size: var(--valor-complementary-unit-price-size-mobile, 0.75rem);
+  }
+}
+
+/* A long press on a touch screen should not swap the picture. */
+@media (hover: hover) and (pointer: fine) {
+  .valor-card--swap-image:hover .valor-card__image--primary {
+    opacity: 0;
+  }
+  .valor-card--swap-image:hover .valor-card__image--secondary {
+    opacity: 1;
+  }
+  .valor-card-horizontal:hover {
+    border-color: color-mix(in srgb, var(--color-foreground) 35%, transparent);
   }
 }

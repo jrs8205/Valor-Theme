@@ -17,11 +17,11 @@
     --prose-base: 16;
   }
   .rte.valor-prose {
-    overflow-wrap: anywhere;
     max-width: var(--prose-width, 100%);
   }
+  .rte.valor-prose,
   .rte.valor-prose :is(h1, h2, h3, h4, h5, h6, p) {
-    overflow-wrap: anywhere;
+    overflow-wrap: var(--prose-wrap, anywhere);
   }
   .rte.valor-sized-copy {
     font-size: var(--valor-copy-text-size-mobile, 1rem);

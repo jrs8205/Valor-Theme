@@ -94,6 +94,7 @@ test("buy buttons: accelerated checkout follows its setting, and is off for a gi
 // --- Pickup availability -------------------------------------------------------
 
 const pickup = markupOf(read("sections", "pickup-availability.liquid"));
+const preview = markupOf(read("snippets", "pickup-preview.liquid"));
 const pickupHost = read("snippets", "product-pickup-availability.liquid");
 
 test("pickup availability: only locations that offer pickup, the nearest stocked one first", () => {
@@ -107,17 +108,17 @@ test("pickup availability: only locations that offer pickup, the nearest stocked
 });
 
 test("pickup availability: the three states of the preview", () => {
-  assert.match(pickup, /if featured_location\.available -%}\s+{{ 'pickup_availability\.available_at_html' \| t:/);
-  assert.match(pickup, /else -%}\s+{{ 'pickup_availability\.unavailable_at_html' \| t:/);
-  assert.match(
-    pickup,
-    /if pickup_locations\.size > 1 -%}\s+{{ 'pickup_availability\.check_other_stores' \| t }}\s+{%- else -%}\s+{{ 'pickup_availability\.view_store_info' \| t }}/,
-  );
+  assert.match(pickup, /render 'pickup-preview', location: featured_location, count: pickup_locations\.size/);
+  assert.match(preview, /if available -%}\s+{{ 'pickup_availability\.available_at_html' \| t:/);
+  assert.match(preview, /else -%}\s+{{ 'pickup_availability\.unavailable_at_html' \| t:/);
+  assert.match(preview, /assign other_label = 'pickup_availability\.check_other_stores' \| t/);
+  assert.match(preview, /assign info_label = 'pickup_availability\.view_store_info' \| t/);
+  assert.match(preview, /if count > 1 -%}{{ other_label }}{%- else -%}{{ info_label }}/);
 });
 
 test("pickup availability: the parts the script looks for", () => {
-  assert.match(pickup, /<div class="valor-pickup__preview" data-pickup-preview>/);
-  assert.match(pickup, /<button type="button" class="valor-pickup__button" aria-haspopup="dialog" data-pickup-open>/);
+  assert.match(preview, /data-pickup-preview/);
+  assert.match(preview, /aria-haspopup="dialog"\s+data-pickup-open="{% if count > 1 %}otherStores{% else %}storeInfo{% endif %}"/);
   assert.match(
     pickup,
     /<dialog class="valor-pickup-drawer" data-pickup-dialog scroll-lock aria-labelledby="ValorPickupTitle">/,
@@ -126,10 +127,7 @@ test("pickup availability: the parts the script looks for", () => {
   assert.match(pickup, /aria-label="{{ 'accessibility\.close' \| t }}"\s+data-pickup-close/);
   assert.match(pickup, /place_address \| format_address/);
   // The host's failure message uses the same preview hook and a refresh button.
-  assert.match(
-    pickupHost,
-    /<template>\s*<div class="valor-pickup__preview valor-pickup__preview--error" data-pickup-preview>/,
-  );
-  assert.match(pickupHost, /data-pickup-refresh/);
+  assert.match(pickupHost, /<template>\s*{%- render 'pickup-preview', failure: true, block: block -%}/);
+  assert.match(preview, /data-pickup-refresh/);
   assert.match(pickupHost, /data-root-url="{{ routes\.root_url }}"/);
 });

@@ -122,6 +122,11 @@
         this.clear();
         return;
       }
+      const opener = preview.querySelector("[data-pickup-open]");
+      if (opener) {
+        const label = this.dataset[opener.dataset.pickupOpen];
+        if (label) opener.textContent = label;
+      }
       // A page can hold more than one product section; the dialog's title
       // takes an id of this host's own.
       const title = dialog.querySelector("[data-pickup-title]");

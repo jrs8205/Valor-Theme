@@ -23,28 +23,7 @@
 -%}
 
 {%- if pickup_locations.size > 0 -%}
-  <div class="valor-pickup__preview" data-pickup-preview>
-    {%- render 'pickup-status-dot', available: featured_location.available -%}
-    <span class="valor-pickup__preview-content">
-      <span class="valor-pickup__preview-title">
-        {%- if featured_location.available -%}
-          {{ 'pickup_availability.available_at_html' | t: location_name: featured_location.location.name }}
-        {%- else -%}
-          {{ 'pickup_availability.unavailable_at_html' | t: location_name: featured_location.location.name }}
-        {%- endif -%}
-      </span>
-      {%- if featured_location.available and featured_location.pick_up_time != blank -%}
-        <span class="valor-pickup__preview-time">{{ featured_location.pick_up_time }}</span>
-      {%- endif -%}
-      <button type="button" class="valor-pickup__button" aria-haspopup="dialog" data-pickup-open>
-        {%- if pickup_locations.size > 1 -%}
-          {{ 'pickup_availability.check_other_stores' | t }}
-        {%- else -%}
-          {{ 'pickup_availability.view_store_info' | t }}
-        {%- endif -%}
-      </button>
-    </span>
-  </div>
+  {%- render 'pickup-preview', location: featured_location, count: pickup_locations.size -%}
 
   <dialog class="valor-pickup-drawer" data-pickup-dialog scroll-lock aria-labelledby="ValorPickupTitle">
     <div class="valor-pickup-drawer__panel">

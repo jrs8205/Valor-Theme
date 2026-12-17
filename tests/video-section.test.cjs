@@ -491,9 +491,18 @@ test("a pending native play interrupted by a layer never retries muted", async (
 
 test("a hosted video that ends naturally offers Play and can be replayed", async (t) => {
   const page = await open(t, { kind: "hosted", realMedia: true });
+  const waitForEnd = async () => {
+    await page.waitForFunction(() => document.querySelector("video").ended, null, { timeout: 5000 });
+    // The ended flag can precede the event that changes the button.
+    await page.waitForFunction(
+      () => document.querySelector("[data-video-toggle]").getAttribute("aria-label") === "Play video",
+      null,
+      { timeout: 1000 },
+    );
+  };
   await page.locator("video").evaluate((el) => (el.src = "/clip.mp4"));
   await page.click("[data-video-play]");
-  await page.waitForFunction(() => document.querySelector("video").ended, null, { timeout: 5000 });
+  await waitForEnd();
   const state = await look(page);
   assert.deepEqual([state.button, state.marked], ["Play video", null]);
   assert.equal(await page.locator(".valor-video__play-icon--play").isVisible(), true);
@@ -521,13 +530,8 @@ test("a hosted video that ends naturally offers Play and can be replayed", async
       throw new Error("No replay event: " + JSON.stringify(state), { cause: error });
     });
   assert.deepEqual(await page.evaluate(() => window.replayed), { active: true, pauseIcon: true, label: "Pause video" });
-  await page.waitForFunction(() => document.querySelector("video").ended, null, { timeout: 5000 });
+  await waitForEnd();
   assert.deepEqual(await page.locator("video").evaluate((el) => [el.error?.code || 0, el.videoWidth > 0]), [0, true]);
-  await page.waitForFunction(
-    () => document.querySelector("[data-video-toggle]").getAttribute("aria-label") === "Play video",
-    null,
-    { timeout: 1000 },
-  );
   assert.equal((await look(page)).button, "Play video");
 });
 

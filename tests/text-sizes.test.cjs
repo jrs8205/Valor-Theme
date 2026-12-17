@@ -253,6 +253,16 @@ for (const name of productSections) {
   const featured = name === "featured-product";
   const schema = schemaOf("sections/" + name + ".liquid");
   owners[name] = schema.settings;
+  inventory[name] = {
+    ...inventory[name],
+    gallery_counter: [12, "[data-gallery-counter]"],
+    view_in_space: [16, "[data-shopify-xr]"],
+  };
+  inventory[name + ".pickup_availability"] = {
+    pickup_heading: [15, ".valor-pickup__preview-title"],
+    pickup_text: [13, ".valor-pickup__preview-time"],
+    pickup_button: [13, "[data-pickup-open]"],
+  };
   inventory[name + ".buy_buttons"] = {
     add_to_cart: [15, "[data-add-button]"],
     sold_out: [15, "[data-add-button][data-sold-out]"],
@@ -294,6 +304,9 @@ test("each finished owner has precisely the sized roles and partners, including 
     assert.equal(new Set(ids).size, ids.length, owner);
     const expected = ranges(owner);
     if (settings === themeSettings || cardHosts.includes(owner)) expected.push(...cards);
+    if (settings === themeSettings) {
+      expected.push({ id: "lightbox_counter_px", value: 13 }, { id: "lightbox_counter_px_mobile", value: 13 });
+    }
     total += expected.length;
     assert.deepEqual(ids.filter((id) => /(_px|^price_font_size)(_mobile)?$/.test(id)).sort(), expected.map((s) => s.id).sort(), owner);
     for (const { id, value } of expected) {
@@ -306,7 +319,7 @@ test("each finished owner has precisely the sized roles and partners, including 
     }
   }
   for (const owner of Object.keys(inventory)) assert.ok(all[owner], owner);
-  assert.equal(total, 566);
+  assert.equal(total, 588);
 });
 
 test("no old scales, checkbox or size reads and release metadata moves together", () => {
@@ -395,6 +408,59 @@ test("every font-size in finished components is bound or explicitly accounted fo
       ["sections/image-with-text.liquid", ".valor-iwt__button-wrap .valor-button", "inherit"],
     ].sort(),
   );
+});
+
+test("product typography has only the documented ratios, editor hints and platform controls", () => {
+  const critical = read("assets/critical.css");
+  const files = {
+    disclosures: critical.slice(critical.indexOf(".valor-disclosures {"), critical.indexOf(".valor-disclosures--cart {")),
+    compare: critical.match(/\.valor-price-compare-label\s*\{[^}]*}/)[0],
+    pickup: read("assets/pickup-availability.css").split(".valor-pickup-drawer {")[0],
+    ...Object.fromEntries(["product-info", "product-card", "product-media-gallery", "lightbox", "recipient-form"]
+      .map((name) => [name, read("assets/" + name + ".css")])),
+    ...Object.fromEntries([...productSections, "related-products", "recently-viewed-products"]
+      .map((name) => [name, stylesheetOf("sections/" + name + ".liquid")])),
+  };
+  const fixed = [];
+  for (const [file, source] of Object.entries(files)) {
+    const css = source.replace(/\/\*[\s\S]*?\*\//g, "");
+    for (const [, selector, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      for (const [, prop, value] of body.matchAll(/\b(font-size|font):\s*([^;}]+)/g)) {
+        if (prop === "font" && value === "inherit") continue;
+        if (/var\(--valor-[\w-]+-size(?:-mobile)?,/.test(value)) continue;
+        fixed.push([file, selector.trim().replace(/\s+/g, " "), value.trim()]);
+      }
+    }
+  }
+  assert.deepEqual(fixed.sort(), [
+    ["compare", ".valor-price-compare-label", "0.875em"],
+    ["disclosures", ".valor-disclosures__panel", "0.875rem"],
+    ["disclosures", ".valor-disclosures__text :is(p, ul, ol, li, h1, h2, h3, h4, h5, h6), " +
+      ".valor-disclosures--product .rte.valor-disclosures__text :is(h1, h2, h3, h4, h5, h6)", "inherit"],
+    ["product-info", ".valor-mp__quantity-btn", "1.2em"],
+    ["product-info", ".valor-mp__quantity-input", "inherit"],
+    ["product-info", ".valor-mp__add", "var(--product-add-size)"],
+    ["product-info", ".valor-mp__add[data-sold-out]", "var(--product-sold-out-size)"],
+    ["product-info", ".valor-mp__add-error", "max(0.5rem, calc(var(--product-add-size) * 14 / 15))"],
+    ["product-info", ".valor-mp__rating-stars", "min(calc(16em / 13), 16cqi)"],
+    ["main-product", ".valor-mp__sticky-atc-button", "var(--sticky-action-size)"],
+    ["main-product", ".valor-mp__sticky-atc-error", "max(0.5rem, calc(var(--sticky-action-size) * 14 / 15))"],
+    ["recipient-form", ".valor-recipient-form__hint", "max(0.5rem, 0.8em)"],
+    ["recipient-form", ".valor-recipient-form__errors", "calc(16em / 15)"],
+    ["recipient-form", ".valor-recipient-form__field-error", "max(0.5rem, calc(13em / 15))"],
+    ["product-card", ".valor-card__rating-stars", "min(1em, 18cqi)"],
+    ["product-card", ".valor-card__quick-add-button", "1em"],
+    ["product-card", ".valor-card__quick-add-error", "max(0.5rem, calc(12em / 13))"],
+    // Accelerated checkout owns the rendered controls.
+    ["product-info", ":is(.valor-mp__form, .valor-fp__form) .shopify-payment-button__button", "0.9375rem !important"],
+    ["product-info", ":is(.valor-mp__form, .valor-fp__form) .shopify-payment-button__more-options", "0.8125rem"],
+    // Editor only.
+    ["product-info", ".valor-mp__collapsible-empty-heading, .valor-mp__popup-empty-heading", "0.9375rem"],
+    ["product-info", ".valor-mp__collapsible-empty-text, .valor-mp__popup-empty-text", "0.8125rem"],
+    ["product-info", ".valor-mp__complementary-editor", "0.8125rem"],
+    ["related-products", ".valor-related-products__editor-info p", "0.9375rem"],
+    ["recently-viewed-products", ".valor-recently-viewed-products__editor-info p", "0.9375rem"],
+  ].sort());
 });
 
 // Open the branches under test without changing typography. Use the actual

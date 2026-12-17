@@ -192,8 +192,8 @@
           </select>
         </div>
       {%- else -%}
-        <fieldset class="valor-mp__option-group{% if render_size_text %} valor-mp__option-group--size-text{% elsif render_size_boxed %} valor-mp__option-group--size-boxed{% endif %}">
-          <legend class="valor-mp__option-label{% if render_size_text %} valor-mp__option-label--size-text{% elsif render_size_boxed %} valor-mp__option-label--size-boxed{% endif %}">
+        <fieldset class="valor-mp__option-group">
+          <legend class="valor-mp__option-label">
             <span class="valor-mp__option-label-row">
               <span class="valor-mp__option-label-text">
                 {{ option.name | escape }}
@@ -306,7 +306,7 @@
                 {%- if render_swatches -%}
                   <span class="visually-hidden">{{ value | escape }}</span>
                 {%- else -%}
-                  <span class="valor-mp__option-text">{{ value | escape }}</span>
+                  <span>{{ value | escape }}</span>
                 {%- endif -%}
               </label>
             {%- endfor -%}

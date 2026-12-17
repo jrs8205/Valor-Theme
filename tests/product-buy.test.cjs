@@ -424,6 +424,8 @@ test("the editor shows both button sizes without a second submit or announcement
     assert.equal(await info.locator("form [data-buy-example], [data-buy-example] :is(button,[role=alert])").count(), 0);
     const hint = info.locator("[data-buy-example] > :first-child");
     assert.match(await hint.innerText(), /examples.*theme editor.*error/i);
+    assert.equal(await hint.evaluate((note) =>
+      note.nextElementSibling.getBoundingClientRect().top - note.getBoundingClientRect().bottom), 8);
     const example = info.locator("[data-buy-example] .valor-mp__add-error");
     assert.equal(await example.isVisible(), true);
     await info.locator("[data-cart-error]").evaluate((el) => { el.hidden = false; });

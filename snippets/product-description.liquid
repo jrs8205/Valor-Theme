@@ -70,10 +70,7 @@
     </details>
     {{- details_link -}}
   {%- else -%}
-    <div
-      class="valor-mp__description{% if block.settings.truncate %} valor-mp__description--truncate{% endif %}"
-      {{ block.shopify_attributes }}
-    >
+    <div class="valor-mp__description" {{ block.shopify_attributes }}>
       {{- body -}}
       {{- details_link -}}
     </div>

@@ -18,6 +18,15 @@
 
   <div
     class="valor-product-pickup"
+    style="
+      {% render 'text-size', name: 'pickup-heading', desktop: block.settings.pickup_heading_px, mobile: block.settings.pickup_heading_px_mobile %}
+      {% render 'text-size', name: 'pickup-text', desktop: block.settings.pickup_text_px, mobile: block.settings.pickup_text_px_mobile %}
+      {% render 'text-size', name: 'pickup-button', desktop: block.settings.pickup_button_px, mobile: block.settings.pickup_button_px_mobile %}
+      {% if block.settings.pickup_heading_px == 15 %}--pickup-heading-dot: 0.25rem;{% endif %}
+      {% if block.settings.pickup_heading_px_mobile == 15 %}--pickup-heading-dot-mobile: 0.25rem;{% endif %}
+      {% if block.settings.pickup_text_px == 13 %}--pickup-text-dot: 0.25rem;{% endif %}
+      {% if block.settings.pickup_text_px_mobile == 13 %}--pickup-text-dot-mobile: 0.25rem;{% endif %}
+    "
     {% if block %}
       {{- block.shopify_attributes -}}
     {% endif %}
@@ -25,6 +34,8 @@
     <valor-pickup-availability
       id="{{ pickup_id }}"
       class="valor-pickup"
+      data-other-stores="{{ block.settings.check_other_stores_text | strip | escape_once }}"
+      data-store-info="{{ block.settings.view_store_info_text | strip | escape_once }}"
       data-root-url="{{ routes.root_url }}"
       data-variant-id="{{ variant.id }}"
       data-pickup-id="{{ pickup_id }}"
@@ -33,14 +44,15 @@
       {% endif %}
     >
       <template>
-        <div class="valor-pickup__preview valor-pickup__preview--error" data-pickup-preview>
-          <span class="valor-pickup__status-dot valor-pickup__status-dot--unavailable" aria-hidden="true"></span>
-          <span class="valor-pickup__preview-text">{{ 'pickup_availability.error' | t }}</span>
-          <button type="button" class="valor-pickup__button" data-pickup-refresh>
-            {{ 'pickup_availability.refresh' | t }}
-          </button>
-        </div>
+        {%- render 'pickup-preview', failure: true, block: block -%}
       </template>
     </valor-pickup-availability>
+    {%- if request.design_mode -%}
+      <div inert>
+        <p class="valor-mp__collapsible-empty-text">{{ 'pickup_availability.examples' | t }}</p>
+        {%- render 'pickup-preview', example: true, block: block -%}
+        {%- render 'pickup-preview', example: true, failure: true, block: block -%}
+      </div>
+    {%- endif -%}
   </div>
 {%- endif -%}

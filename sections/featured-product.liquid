@@ -213,27 +213,6 @@
     height: 0;
     pointer-events: none;
   }
-  .valor-fp__inner {
-    width: 100%;
-    max-width: var(--page-width, 75rem);
-    margin: 0 auto;
-    padding: 0 clamp(1rem, 4vw, 3rem);
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 2rem;
-  }
-  /* Grid items default to min-width:auto which prevents shrinking below
-     intrinsic content size. Without this, an image's natural width forces
-     the grid track wider than the viewport on mobile. */
-  .valor-fp__inner > * {
-    min-width: 0;
-  }
-
-  /* Media — handled by product-media-gallery snippet */
-  .valor-fp__media {
-    width: 100%;
-  }
-
   /* Content */
   .valor-fp__content {
     --valor-product-title-leading: 1.15;
@@ -255,8 +234,6 @@
     --valor-product-description-color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
     --valor-product-custom-liquid-default: 0.9375rem;
     --valor-product-checkout-margin: 0.625rem;
-    display: flex;
-    flex-direction: column;
   }
   /* The column of blocks: the product form itself, or, when a block has a
      form of its own, a plain element with the product form among the blocks
@@ -270,33 +247,6 @@
   .valor-fp__title-link {
     color: inherit;
     text-decoration: none;
-  }
-
-  /* Desktop: side-by-side */
-  @media (min-width: 750px) {
-    .valor-fp__inner {
-      grid-template-columns: 1fr 1fr;
-      gap: clamp(2rem, 5vw, 5rem);
-      align-items: start;
-    }
-    /* Image right (text first in DOM) */
-    .valor-fp--media-right .valor-fp__media {
-      order: 2;
-    }
-
-    /* Width variants */
-    .valor-fp--media-small.valor-fp--media-left .valor-fp__inner {
-      grid-template-columns: 1fr 2fr;
-    }
-    .valor-fp--media-small.valor-fp--media-right .valor-fp__inner {
-      grid-template-columns: 2fr 1fr;
-    }
-    .valor-fp--media-large.valor-fp--media-left .valor-fp__inner {
-      grid-template-columns: 2fr 1fr;
-    }
-    .valor-fp--media-large.valor-fp--media-right .valor-fp__inner {
-      grid-template-columns: 1fr 2fr;
-    }
   }
 {% endstylesheet %}
 
@@ -483,13 +433,70 @@
     {
       "type": "select",
       "id": "mobile_indicator",
-      "label": "Mobile gallery indicator",
+      "label": "t:labels.mobile_gallery_indicator",
       "options": [
+        { "value": "default", "label": "Use theme default" },
         { "value": "counter", "label": "Counter" },
-        { "value": "progress", "label": "Progress line" }
+        { "value": "progress", "label": "t:labels.progress_line" }
       ],
-      "default": "counter",
-      "info": "Shown on mobile only. On desktop the gallery uses thumbnails and navigation arrows instead."
+      "default": "default",
+      "info": "t:labels.mobile_gallery_indicator_info"
+    },
+    {
+      "type": "range",
+      "id": "gallery_counter_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 12,
+      "label": "t:labels.gallery_counter_px"
+    },
+    {
+      "type": "range",
+      "id": "gallery_counter_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 12,
+      "label": "t:labels.gallery_counter_px_mobile",
+      "visible_if": "{{ section.settings.mobile_indicator == 'counter' or section.settings.mobile_indicator != 'progress' and settings.gallery_mobile_indicator != 'progress' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_view_in_space",
+      "label": "t:labels.show_view_in_space",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "view_in_space_text",
+      "label": "t:labels.view_in_space_text",
+      "info": "t:labels.translated_text_info",
+      "visible_if": "{{ section.settings.show_view_in_space }}"
+    },
+    {
+      "type": "range",
+      "id": "view_in_space_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16,
+      "label": "t:labels.view_in_space_px",
+      "visible_if": "{{ section.settings.show_view_in_space }}"
+    },
+    {
+      "type": "range",
+      "id": "view_in_space_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16,
+      "label": "t:labels.view_in_space_px_mobile",
+      "visible_if": "{{ section.settings.show_view_in_space }}"
     },
     {
       "type": "checkbox",
@@ -1220,7 +1227,86 @@
       "type": "pickup_availability",
       "name": "t:sections.main_product.blocks.pickup_availability.name",
       "limit": 1,
-      "settings": []
+      "settings": [
+        {
+          "type": "range",
+          "id": "pickup_heading_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "label": "t:labels.pickup_heading_px"
+        },
+        {
+          "type": "range",
+          "id": "pickup_heading_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "label": "t:labels.pickup_heading_px_mobile"
+        },
+        {
+          "type": "range",
+          "id": "pickup_text_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 13,
+          "label": "t:labels.pickup_text_px"
+        },
+        {
+          "type": "range",
+          "id": "pickup_text_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 13,
+          "label": "t:labels.pickup_text_px_mobile"
+        },
+        {
+          "type": "text",
+          "id": "check_other_stores_text",
+          "label": "t:labels.check_other_stores_text",
+          "info": "t:labels.translated_text_info"
+        },
+        {
+          "type": "text",
+          "id": "view_store_info_text",
+          "label": "t:labels.view_store_info_text",
+          "info": "t:labels.translated_text_info"
+        },
+        {
+          "type": "text",
+          "id": "refresh_text",
+          "label": "t:labels.refresh_text",
+          "info": "t:labels.translated_text_info"
+        },
+        {
+          "type": "range",
+          "id": "pickup_button_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 13,
+          "label": "t:labels.button_px"
+        },
+        {
+          "type": "range",
+          "id": "pickup_button_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 13,
+          "label": "t:labels.button_px_mobile"
+        }
+      ]
     },
     {
       "type": "description",

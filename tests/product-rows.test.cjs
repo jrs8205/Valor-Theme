@@ -309,3 +309,102 @@ test("narrow columns wrap long names, warnings and identifiers, with wide tables
     }
   }
 });
+
+test("a warning uses the full line before breaking a word", async (t) => {
+  const page = await open(t);
+  await page.setViewportSize({ width: 800, height: 900 });
+  const product = warnings();
+  const [first, second] = product.metafields.shopify.disclosure.value;
+  first.title.value = "California Proposition 65";
+  second.title.value = "Choking hazard";
+  second.content = "<p>Proposition</p>";
+  const fields = { disclosures: { summary_px: 28, item_heading_px: 28, content_px: 28 } };
+  await show(page, ["left", "center", "right"].map((info_alignment) =>
+    section(main, { id: info_alignment, types: ["disclosures"], product, fields, local: { media_width: "large", info_alignment } })).join(""));
+  assert.equal(await page.locator(".valor-disclosures__summary-title, .valor-disclosures__item-title, .valor-disclosures__text p").count(), 18);
+  for (const dir of ["ltr", "rtl"]) {
+    const broken = await page.evaluate((dir) => {
+      document.documentElement.dir = dir;
+      const errors = [];
+      const range = document.createRange();
+      for (const el of document.querySelectorAll(".valor-disclosures__summary-title, .valor-disclosures__item-title, .valor-disclosures__text p")) {
+        const text = el.firstChild;
+        for (const match of text.data.matchAll(/\w+/g)) {
+          range.setStart(text, match.index);
+          range.setEnd(text, match.index + match[0].length);
+          if (new Set([...range.getClientRects()].map((r) => r.top)).size > 1) errors.push([el.className, match[0]]);
+        }
+      }
+      return errors;
+    }, dir);
+    assert.deepEqual(broken, [], dir);
+  }
+});
+
+test("warning symbols keep the panel's inner margin in both directions", async (t) => {
+  const page = await open(t);
+  await page.setViewportSize({ width: 390, height: 900 });
+  for (const dir of ["ltr", "rtl"]) {
+    await show(page, ["left", "center", "right"].map((info_alignment) =>
+      example(main, info_alignment, { local: { info_alignment } })).join(""));
+    const offsets = await page.evaluate((dir) => {
+      document.documentElement.dir = dir;
+      return [...document.querySelectorAll(".valor-disclosures__panel")].map((panel) => {
+        const edge = dir === "rtl" ? "right" : "left";
+        return Math.abs(panel.getBoundingClientRect()[edge] -
+          panel.querySelector(".valor-disclosures__symbol").getBoundingClientRect()[edge]);
+      });
+    }, dir);
+    assert.deepEqual(offsets, [17, 17, 17]);
+  }
+});
+
+test("plain prose leaves focus rings visible and only a wide table needs a scroller", async (t) => {
+  const page = await open(t);
+  await page.setViewportSize({ width: 750, height: 900 });
+  const link = '<a href="#fit">Fit</a>';
+  await show(page, example(main, "plain", { copy: link }) +
+    example(main, "wide", { copy: cells.replace("<table>", '<table style="width:1600px">') }));
+  const result = await page.evaluate(() => {
+    const [plain, wide] = document.querySelectorAll("product-info");
+    plain.querySelector(".valor-mp__description-copy a").focus();
+    const nodes = plain.querySelectorAll(".valor-mp__description-copy,.valor-mp__tab-copy,.valor-product-safety__value,.valor-disclosures__text");
+    return [nodes.length > 3 && [...nodes].every((n) => getComputedStyle(n).overflow === "visible"),
+      ...[...wide.querySelectorAll("table")].map((el) => {
+        const box = el.closest(".rte, .valor-mp__tab-copy");
+        return box && getComputedStyle(box).overflowX === "auto" && box.scrollWidth > box.clientWidth;
+      }), plain.clientWidth === wide.clientWidth && wide.scrollWidth <= wide.clientWidth];
+  });
+  assert.ok(result.length >= 4 && result.every(Boolean), JSON.stringify(result));
+});
+
+test("a wrapped guarantee link follows the information column", async (t) => {
+  const page = await open(t);
+  await page.setViewportSize({ width: 750, height: 900 });
+  await show(page, ["left", "center", "right"].map((info_alignment) => example(main, info_alignment, {
+    local: { info_alignment }, fields: { legal_guarantee: { link_px: 30 } },
+  })).join(""));
+  const result = await page.locator(".valor-mp__legal-guarantee-link").evaluateAll((buttons) =>
+    buttons.map((b) => [b.offsetHeight > 50, getComputedStyle(b).textAlign === getComputedStyle(b.closest("product-info")).textAlign]));
+  assert.deepEqual(result, Array(3).fill([true, true]));
+});
+
+test("row, warning, share and size guide drawings follow the adjacent type", async (t) => {
+  const page = await open(t);
+  for (const scale of [1, 2]) {
+    const fields = { disclosures: { summary_px: 14 * scale, item_heading_px: 14 * scale },
+      collapsible_tab: { heading_px: 15 * scale }, share: { share_px: 14 * scale },
+      popup: { icon: "ruler", link_px: 14 * scale } };
+    await show(page, section(main, { product: warnings(), types: Object.keys(fields), fields, local: { media_width: "large" } }));
+    const sizes = await page.evaluate(() => {
+      const box = (name) => document.querySelector(".valor-" + name).getBoundingClientRect();
+      const drawings = ["mp__collapsible-icon", "disclosures__warning-icon", "disclosures__chevron",
+        "disclosures__symbol", "mp__share-icon svg", "mp__popup-icon"].map(box);
+      const label = box("disclosures__summary-label");
+      const first = label.top + parseFloat(getComputedStyle(document.querySelector(".valor-disclosures__summary")).lineHeight) / 2;
+      return [Math.round(drawings[3].width), ...drawings.map((d) => Math.round(d.height)),
+        ...drawings.slice(1, 3).map((d) => Math.abs(d.top + d.height / 2 - first) <= 0.51)];
+    });
+    assert.deepEqual(sizes, [24, 14, 16, 14, 24, 16, 16].map((v) => v * scale).concat(true, true));
+  }
+});

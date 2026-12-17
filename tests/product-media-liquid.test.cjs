@@ -76,7 +76,8 @@ test("thumbnails say which media they show and carry the play or 3D badge", () =
 test("a product with a 3D model gets the AR button below the featured media, with Shopify's attributes", () => {
   const block = gallery.match(/{%-?\s*if product_models\.size > 0\s*-?%}([\s\S]*?){%-?\s*endif\s*-?%}/);
   assert.ok(block, "the AR parts render only when the product has a model");
-  const button = block[1].match(/<button[\s\S]*?>/)[0];
+  const action = gallery.slice(block.index, gallery.indexOf('class="valor-product-media__desktop-grid"'));
+  const button = action.match(/<button[\s\S]*?>/)[0];
   for (const attribute of [
     "data-shopify-xr",
     'data-shopify-model3d-id="{{ xr_model.id }}"',
@@ -86,7 +87,8 @@ test("a product with a 3D model gets the AR button below the featured media, wit
   ]) {
     assert.ok(button.includes(attribute), `the button has ${attribute}`);
   }
-  assert.match(block[1], /{{ 'accessibility\.view_in_space' \| t }}/);
+  assert.match(action, /assign space_label = 'accessibility\.view_in_space' \| t/);
+  assert.match(action, /view_in_space_text \| strip \| default: space_label \| escape_once/);
   assert.match(
     block[1],
     /<script type="application\/json" data-media-models>\s*{{ product_models \| json }}\s*<\/script>/,
@@ -120,12 +122,13 @@ test("every gallery with more than one media has the arrows in its markup; the a
       .length,
     2,
   );
-  // The arrows and the counter sit in one block that only asks how many media
-  // there are: no setting and no media type decides whether they are rendered.
-  const block = gallery.match(
-    /{%-\s*if product\.media\.size > 1\s*-%}\s*<button(?:(?!{%-?\s*(?:end)?(?:if|unless|case|for)\b)[\s\S])*?data-gallery-prev(?:(?!{%-?\s*(?:end)?(?:if|unless|case|for)\b)[\s\S])*?data-gallery-next(?:(?!{%-?\s*(?:end)?(?:if|unless|case|for)\b)[\s\S])*?data-gallery-counter[^>]*><\/div>\s*{%-\s*endif\s*-%}/,
-  );
-  assert.ok(block, "prev, next and counter directly inside {% if product.media.size > 1 %}");
+  // The counter can occupy a row below the image. Both controls and
+  // counter still depend only on the number of media.
+  const groups = [...gallery.matchAll(/{%- if product\.media\.size > 1 -%}([\s\S]*?){%- endif -%}/g)].map((m) => m[1]);
+  const arrows = groups.find((body) => body.includes("data-gallery-prev"));
+  assert.match(arrows, /data-gallery-prev[\s\S]*data-gallery-next/);
+  assert.doesNotMatch(arrows, /{%-?\s*(if|unless|case|for)\b/);
+  assert.ok(groups.some((body) => /^\s*<div [^>]+data-gallery-counter[^>]*><\/div>\s*$/.test(body)));
   assert.doesNotMatch(gallery, /has_rich_media/, "the stylesheet finds video and 3D media itself");
 });
 
@@ -156,7 +159,7 @@ test("hidden arrows come back only where one media shows at a time: while a play
       .sort();
   const live = ".valor-product-media__main:has([data-media-live]:not([hidden]))";
   const noThumbs = ".valor-product-media--no-thumbnails";
-  const arrows = ".valor-product-media__nav--if-needed";
+  const arrows = ".valor-product-media__nav--if-needed:not([hidden])";
   const single = ".valor-product-media--desktop-layout-single";
   assert.deepEqual(
     selectors(show[0]),

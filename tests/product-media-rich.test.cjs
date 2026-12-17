@@ -114,8 +114,7 @@ function markup({
   const nav =
     items.length > 1
       ? `<button type="button" class="valor-product-media__nav valor-product-media__nav--prev${navOff}" data-gallery-prev aria-label="Previous"></button>
-          <button type="button" class="valor-product-media__nav valor-product-media__nav--next${navOff}" data-gallery-next aria-label="Next"></button>
-          <div class="valor-product-media__counter" data-gallery-counter></div>`
+          <button type="button" class="valor-product-media__nav valor-product-media__nav--next${navOff}" data-gallery-next aria-label="Next"></button>`
       : "";
   const settingClasses = ` valor-product-media--mobile-indicator-${indicator}${lightbox ? "" : " valor-product-media--no-lightbox"}${thumbnails ? "" : " valor-product-media--no-thumbnails"}`;
   const progress =
@@ -180,8 +179,9 @@ function markup({
     <div class="valor-mp" style="width: 640px">
       ${picker}
       <valor-product-media class="valor-product-media valor-product-media--${aspect} valor-product-media--fit-cover valor-product-media--desktop-layout-${layout}${settingClasses}" data-lightbox-enabled="${lightbox}" data-desktop-layout="${layout}"${colorGrouping ? ' data-color-grouping="true"' : ""}>
-        <div class="valor-product-media__main">${main}
-          ${nav}
+        <div class="valor-product-media__carousel">
+          <div class="valor-product-media__main">${main}${nav}</div>
+          ${items.length > 1 ? '<div class="valor-product-media__counter" data-gallery-counter></div>' : ""}
         </div>
         ${xr}
         ${grid}

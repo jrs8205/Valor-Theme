@@ -233,6 +233,21 @@
     "show_product_card_subtitle_info": "Uses product.metafields.descriptors.subtitle when it exists.",
     "show_sale_percentage": "Show sale percentage badge",
     "show_sale_percentage_info": "Replaces the sale badge text with a calculated discount percentage.",
+    "lightbox_counter_px": "Image viewer counter size (desktop)",
+    "lightbox_counter_px_mobile": "Image viewer counter size (mobile)",
+    "gallery_counter_px": "Gallery counter size (desktop)",
+    "gallery_counter_px_mobile": "Gallery counter size (mobile)",
+    "show_view_in_space": "Show view in your space button",
+    "view_in_space_text": "View in your space text",
+    "view_in_space_px": "View in your space size (desktop)",
+    "view_in_space_px_mobile": "View in your space size (mobile)",
+    "pickup_heading_px": "Pickup heading size (desktop)",
+    "pickup_heading_px_mobile": "Pickup heading size (mobile)",
+    "pickup_text_px": "Pickup time and error message size (desktop)",
+    "pickup_text_px_mobile": "Pickup time and error message size (mobile)",
+    "check_other_stores_text": "Check other stores text",
+    "view_store_info_text": "View store information text",
+    "refresh_text": "Refresh text",
     "mobile_gallery_indicator": "Mobile gallery indicator",
     "mobile_gallery_indicator_info": "Choose between the current image counter or a swipe progress line below product images on mobile.",
     "progress_line": "Progress line",
@@ -476,12 +491,6 @@
           "options": {
             "single": "Single image with thumbnails",
             "stacked": "Stacked grid"
-          }
-        },
-        "mobile_indicator": {
-          "label": "Mobile gallery indicator",
-          "options": {
-            "progress": "Progress line"
           }
         }
       }

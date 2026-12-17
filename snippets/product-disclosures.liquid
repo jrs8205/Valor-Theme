@@ -180,6 +180,7 @@
       >
         <summary class="valor-disclosures__summary">
           {{- warning_icon -}}
+          {{- chevron_icon -}}
           <span class="valor-disclosures__summary-label">
             <span class="visually-hidden">{{ 'product.disclosures.label' | t }}:</span>
             {%- for disclosure in disclosures -%}
@@ -192,7 +193,6 @@
               {%- endif -%}
             {%- endfor -%}
           </span>
-          {{- chevron_icon -}}
         </summary>
         <ul class="valor-disclosures__list" role="list">
           {{- disclosure_items -}}

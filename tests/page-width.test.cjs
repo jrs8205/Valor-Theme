@@ -90,13 +90,14 @@ test("no section container is capped at a fixed 75rem", () => {
   assert.deepEqual(fixed, []);
 });
 
-const stylesheetOf = (file) =>
+const stylesheetOf = (file) => file.endsWith(".css") ? fs.readFileSync(path.join(root, file), "utf8") :
   [...fs.readFileSync(path.join(root, file), "utf8").matchAll(/{%\s*stylesheet\s*%}([\s\S]*?){%\s*endstylesheet\s*%}/g)]
     .map((m) => m[1])
     .join("\n");
 
 for (const [file, inner] of [
-  ["sections/main-product.liquid", "valor-mp__inner"],
+  ["assets/product-info.css", "valor-mp__inner"],
+  ["assets/product-info.css", "valor-fp__inner"],
   ["sections/footer.liquid", "valor-footer__top"],
   ["sections/rich-text.liquid", "valor-rich-text__inner"],
 ]) {

@@ -156,101 +156,17 @@
     color: var(--color-foreground);
   }
 
-  /* === Inner grid: media + info ===
-     Mobile: single column, media on top, info below.
-     Desktop: 2 columns whose ratio depends on media_width, optionally
-     swapped with --media-right. */
-  .valor-mp__inner {
-    width: 100%;
-    max-width: var(--page-width, 75rem);
-    margin: 0 auto;
-    padding: 0 clamp(1rem, 4vw, 3rem);
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 2rem;
-  }
-  @media (min-width: 750px) {
-    .valor-mp__inner {
-      gap: 3rem;
-      align-items: start;
-    }
-    /* Media size = the relative width of the media column.
-       small  → media is smallest (1/3), info column is widest
-       medium → media and info are roughly equal
-       large  → media is largest (2/3), info column is narrowest
-       Same convention as Valor's featured-product.
-
-       For media-right, the grid-template-columns are simply reversed —
-       this gives the media column the same width as in media-left, just
-       on the other side. Reversing the column definitions keeps the
-       selected media width paired with the selected media side. */
-    .valor-mp--media-left.valor-mp--media-small .valor-mp__inner {
-      grid-template-columns: minmax(0, 0.35fr) minmax(0, 0.65fr);
-    }
-    .valor-mp--media-left.valor-mp--media-medium .valor-mp__inner {
-      grid-template-columns: minmax(0, 0.5fr) minmax(0, 0.5fr);
-    }
-    .valor-mp--media-left.valor-mp--media-large .valor-mp__inner {
-      grid-template-columns: minmax(0, 0.65fr) minmax(0, 0.35fr);
-    }
-
-    .valor-mp--media-right.valor-mp--media-small .valor-mp__inner {
-      grid-template-columns: minmax(0, 0.65fr) minmax(0, 0.35fr);
-    }
-    .valor-mp--media-right.valor-mp--media-medium .valor-mp__inner {
-      grid-template-columns: minmax(0, 0.5fr) minmax(0, 0.5fr);
-    }
-    .valor-mp--media-right.valor-mp--media-large .valor-mp__inner {
-      grid-template-columns: minmax(0, 0.35fr) minmax(0, 0.65fr);
-    }
-
-    /* Right-side media: swap visual order without changing source order */
-    .valor-mp--media-right .valor-mp__media {
-      order: 2;
-    }
-  }
-
-  /* === Media column === */
-  .valor-mp__media {
-    width: 100%;
-    min-width: 0; /* Prevent grid blowout from oversized children */
-  }
-
-  /* === Info column ===
-     Sticky on desktop only — on mobile the info naturally appears below
-     the gallery and sticky behaviour would just confuse the scroll.
-
-     Sticky implementation: position: sticky + align-self: start. The
-     info column stays anchored near the top of the viewport while the
-     media column scrolls past it. We deliberately don't constrain
-     max-height or set overflow-y: auto — that would make the info
-     column scroll *internally* (a separate scrollbar inside the
-     content), which is what the previous version did and feels
-     broken from the customer's perspective. With sticky alone, if
-     the info is taller than the viewport, the page scrolls naturally
-     once the customer reaches the bottom of the info — a much more
-     intuitive interaction. */
-  .valor-mp__info {
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-  }
+  /* The page scrolls as one column even when the information is taller
+     than the viewport. */
   @media (min-width: 990px) {
     .valor-mp--sticky .valor-mp__info {
       position: sticky;
-      /* Falls back to 5rem when --valor-header-height is not yet defined.
-         Future header refactor can populate the variable for pixel-accurate
-         offset. */
       top: calc(var(--valor-header-height, 5rem) + 1rem);
       align-self: start;
     }
   }
 
-  /* Component-level styles (text, title, price, sku, vendor, inventory,
-     variants, quantity, buy-buttons, description, share) live in
-     assets/product-info.css so they can be shared across product
-     sections. Layout-only rules — section wrapper, grid, media column,
-     image-full-mobile, info column flex + sticky — stay in this file. */
+  /* Sticky add to cart */
   .valor-mp__sticky-atc {
     position: fixed;
     left: 0;
@@ -1118,7 +1034,86 @@
       "type": "pickup_availability",
       "name": "t:sections.main_product.blocks.pickup_availability.name",
       "limit": 1,
-      "settings": []
+      "settings": [
+        {
+          "type": "range",
+          "id": "pickup_heading_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "label": "t:labels.pickup_heading_px"
+        },
+        {
+          "type": "range",
+          "id": "pickup_heading_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "label": "t:labels.pickup_heading_px_mobile"
+        },
+        {
+          "type": "range",
+          "id": "pickup_text_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 13,
+          "label": "t:labels.pickup_text_px"
+        },
+        {
+          "type": "range",
+          "id": "pickup_text_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 13,
+          "label": "t:labels.pickup_text_px_mobile"
+        },
+        {
+          "type": "text",
+          "id": "check_other_stores_text",
+          "label": "t:labels.check_other_stores_text",
+          "info": "t:labels.translated_text_info"
+        },
+        {
+          "type": "text",
+          "id": "view_store_info_text",
+          "label": "t:labels.view_store_info_text",
+          "info": "t:labels.translated_text_info"
+        },
+        {
+          "type": "text",
+          "id": "refresh_text",
+          "label": "t:labels.refresh_text",
+          "info": "t:labels.translated_text_info"
+        },
+        {
+          "type": "range",
+          "id": "pickup_button_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 13,
+          "label": "t:labels.button_px"
+        },
+        {
+          "type": "range",
+          "id": "pickup_button_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 13,
+          "label": "t:labels.button_px_mobile"
+        }
+      ]
     },
     {
       "type": "complementary",
@@ -2362,12 +2357,70 @@
     {
       "type": "select",
       "id": "mobile_indicator",
+      "label": "t:labels.mobile_gallery_indicator",
       "options": [
+        { "value": "default", "label": "Use theme default" },
         { "value": "counter", "label": "Counter" },
-        { "value": "progress", "label": "t:sections.main_product.settings.mobile_indicator.options.progress" }
+        { "value": "progress", "label": "t:labels.progress_line" }
       ],
-      "default": "counter",
-      "label": "t:sections.main_product.settings.mobile_indicator.label"
+      "default": "default",
+      "info": "t:labels.mobile_gallery_indicator_info"
+    },
+    {
+      "type": "range",
+      "id": "gallery_counter_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 12,
+      "label": "t:labels.gallery_counter_px"
+    },
+    {
+      "type": "range",
+      "id": "gallery_counter_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 12,
+      "label": "t:labels.gallery_counter_px_mobile",
+      "visible_if": "{{ section.settings.mobile_indicator == 'counter' or section.settings.mobile_indicator != 'progress' and settings.gallery_mobile_indicator != 'progress' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_view_in_space",
+      "label": "t:labels.show_view_in_space",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "view_in_space_text",
+      "label": "t:labels.view_in_space_text",
+      "info": "t:labels.translated_text_info",
+      "visible_if": "{{ section.settings.show_view_in_space }}"
+    },
+    {
+      "type": "range",
+      "id": "view_in_space_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16,
+      "label": "t:labels.view_in_space_px",
+      "visible_if": "{{ section.settings.show_view_in_space }}"
+    },
+    {
+      "type": "range",
+      "id": "view_in_space_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16,
+      "label": "t:labels.view_in_space_px_mobile",
+      "visible_if": "{{ section.settings.show_view_in_space }}"
     },
     {
       "type": "checkbox",

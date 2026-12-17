@@ -1,5 +1,59 @@
-/* Product information blocks share their layout in both sections. */
+/* Shared product grid. Main uses 35/65 and a fixed gap. Featured uses
+   thirds and a fluid gap. The source order always starts with the media. */
+.valor-mp__inner,
+.valor-fp__inner {
+  width: 100%;
+  max-width: var(--page-width, 75rem);
+  margin: 0 auto;
+  padding: 0 clamp(1rem, 4vw, 3rem);
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+}
+.valor-mp__media,
+.valor-fp__media {
+  width: 100%;
+  min-width: 0;
+}
+@media (min-width: 750px) {
+  .valor-mp__inner,
+  .valor-fp__inner {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  .valor-mp__inner {
+    gap: 3rem;
+  }
+  .valor-fp__inner {
+    gap: clamp(2rem, 5vw, 5rem);
+  }
+  .valor-mp--media-small.valor-mp--media-left .valor-mp__inner,
+  .valor-mp--media-large.valor-mp--media-right .valor-mp__inner {
+    grid-template-columns: minmax(0, 0.35fr) minmax(0, 0.65fr);
+  }
+  .valor-mp--media-large.valor-mp--media-left .valor-mp__inner,
+  .valor-mp--media-small.valor-mp--media-right .valor-mp__inner {
+    grid-template-columns: minmax(0, 0.65fr) minmax(0, 0.35fr);
+  }
+  .valor-fp--media-small.valor-fp--media-left .valor-fp__inner,
+  .valor-fp--media-large.valor-fp--media-right .valor-fp__inner {
+    grid-template-columns: 1fr 2fr;
+  }
+  .valor-fp--media-large.valor-fp--media-left .valor-fp__inner,
+  .valor-fp--media-small.valor-fp--media-right .valor-fp__inner {
+    grid-template-columns: 2fr 1fr;
+  }
+  .valor-mp--media-right .valor-mp__media,
+  .valor-fp--media-right .valor-fp__media {
+    order: 2;
+  }
+}
+.valor-mp__info {
+  gap: 1.25rem;
+}
 :is(.valor-mp__info, .valor-fp__content) {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -13,18 +67,6 @@
 /* A dialog has its own reading edge, independent of the product column. */
 product-info :is(dialog, [role="dialog"]) {
   text-align: start;
-}
-
-/* The section spans the grid. Only the image and progress bar reach the edges. */
-@media (max-width: 749px) {
-  .shopify-section > :is(.valor-mp--image-full-mobile, .valor-fp--image-full-mobile) {
-    grid-column: 1 / -1;
-  }
-  :is(.valor-mp--image-full-mobile, .valor-fp--image-full-mobile) :is(.valor-product-media__main, .valor-product-media__progress) {
-    width: 100vw;
-    max-width: 100vw;
-    margin-inline: calc(50% - 50vw);
-  }
 }
 
 .valor-mp__price,
@@ -44,14 +86,12 @@ product-info :is(dialog, [role="dialog"]) {
   margin: 0;
   color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
 }
-.valor-mp__text--uppercase {
+.valor-mp__text--uppercase,
+.valor-mp__sku--uppercase,
+.valor-mp__vendor--uppercase {
   text-transform: uppercase;
   letter-spacing: 0.08em;
   font-weight: 500;
-}
-.valor-mp__text--subtitle {
-  font-weight: 500;
-  color: var(--color-foreground);
 }
 
 /* === Title === */
@@ -124,11 +164,6 @@ product-info :is(dialog, [role="dialog"]) {
   margin: 0;
   color: color-mix(in srgb, var(--color-foreground) 80%, transparent);
 }
-.valor-mp__sku--uppercase {
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-weight: 500;
-}
 .valor-mp__sku--subtitle {
   font-weight: 500;
 }
@@ -176,10 +211,8 @@ product-info :is(dialog, [role="dialog"]) {
 }
 .valor-mp__vendor--uppercase {
   color: color-mix(in srgb, var(--color-foreground) var(--valor-product-vendor-opacity, 85%), transparent);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-weight: 500;
 }
+.valor-mp__text--subtitle,
 .valor-mp__vendor--subtitle {
   font-weight: 500;
   color: var(--color-foreground);
@@ -266,7 +299,8 @@ product-info :is(dialog, [role="dialog"]) {
   color: var(--color-background);
   border-color: var(--color-foreground);
 }
-.valor-mp__option-input:focus-visible + .valor-mp__option-pill {
+.valor-mp__option-input:focus-visible + .valor-mp__option-pill,
+.valor-mp__option-input:focus-visible + .valor-mp__option-swatch {
   outline: 2px solid var(--color-foreground);
   outline-offset: 3px;
 }
@@ -413,10 +447,6 @@ product-info :is(dialog, [role="dialog"]) {
   border-color: var(--color-background);
   box-shadow: 0 0 0 2px var(--color-foreground);
 }
-.valor-mp__option-input:focus-visible + .valor-mp__option-swatch {
-  outline: 2px solid var(--color-foreground);
-  outline-offset: 3px;
-}
 /* Sold-out swatches get a diagonal slash through them. We can't use
    the line-through trick from pills because there's no text — the
    slash is rendered with a gradient on ::after. */
@@ -439,10 +469,7 @@ product-info :is(dialog, [role="dialog"]) {
   pointer-events: none;
 }
 
-/* Dropdown — uses CSS-painted chevron via background-image rather than
-   ::after, since native <select> won't accept overlay pseudo-elements
-   reliably across browsers (the browser-native arrow can collide with
-   ours). Same approach as featured-product. */
+/* Reserve room for the dropdown arrow at the end of the field. */
 .valor-mp__option-select {
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -476,19 +503,9 @@ product-info :is(dialog, [role="dialog"]) {
 
 /* Right-to-left: the arrow moves into the reserved start-side padding. */
 [dir="rtl"] .valor-mp__option-select {
-  text-align: inherit;
   background-position:
     8px calc(50% - 2px),
     13px calc(50% - 2px);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .valor-mp__option-pill,
-  .valor-mp__option-swatch,
-  .valor-mp__option-size-text,
-  .valor-mp__option-size-box {
-    transition: none;
-  }
 }
 
 /* === Quantity selector === */
@@ -637,11 +654,7 @@ product-info :is(dialog, [role="dialog"]) {
 /* === Buy buttons ===
    Reuses the global .valor-button system. Add to cart and Shopify's
    dynamic checkout buttons stack vertically with consistent height. */
-.valor-mp__buy {
-  display: flex;
-  flex-direction: column;
-  gap: 0.625rem;
-}
+.valor-mp__buy,
 .valor-mp__form {
   display: flex;
   flex-direction: column;
@@ -650,12 +663,6 @@ product-info :is(dialog, [role="dialog"]) {
 product-info {
   --product-add-size: var(--valor-product-add-size, 0.9375rem);
   --product-sold-out-size: var(--valor-product-sold-out-size, 0.9375rem);
-}
-@media not all and (min-width: 750px) {
-  product-info {
-    --product-add-size: var(--valor-product-add-size-mobile, 0.9375rem);
-    --product-sold-out-size: var(--valor-product-sold-out-size-mobile, 0.9375rem);
-  }
 }
 .valor-mp__add {
   width: 100%;
@@ -670,6 +677,9 @@ product-info {
 }
 [data-buy-example] {
   pointer-events: none;
+}
+[data-buy-example] > .valor-mp__add {
+  margin-top: 0.5rem;
 }
 product-info:has([data-cart-error]:not([hidden])) [data-buy-example] .valor-mp__add-error {
   display: none;
@@ -756,6 +766,7 @@ product-info:has([data-cart-error]:not([hidden])) [data-buy-example] .valor-mp__
 }
 .valor-mp__share-btn {
   font-size: var(--valor-product-share-size, 0.875rem);
+  flex-wrap: wrap;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -780,8 +791,11 @@ product-info:has([data-cart-error]:not([hidden])) [data-buy-example] .valor-mp__
 .valor-mp__share-icon {
   flex-shrink: 0;
   display: inline-flex;
-  width: 1rem;
-  height: 1rem;
+}
+.valor-mp__share-icon,
+.valor-mp__popup-icon {
+  width: calc(16em / 14);
+  height: calc(16em / 14);
 }
 .valor-mp__share-message {
   font-size: var(--valor-product-share-message-size, 0.8125rem);
@@ -840,6 +854,7 @@ product-info:has([data-cart-error]:not([hidden])) [data-buy-example] .valor-mp__
   border-bottom: 0;
 }
 .valor-mp__collapsible-summary {
+  font-size: var(--valor-row-heading-size, 0.9375rem);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -859,17 +874,15 @@ product-info:has([data-cart-error]:not([hidden])) [data-buy-example] .valor-mp__
 }
 .valor-align-center .valor-mp__collapsible-summary::before {
   content: "";
-  flex: 0 0 14px;
+  flex: 0 0 min(20%, 14em / 15);
 }
-.valor-disclosures--product .valor-disclosures__summary-label,
 .valor-mp__collapsible-heading {
   flex: 1;
-}
-.valor-mp__collapsible-heading {
   font-weight: var(--font-body--weight-bold);
-  font-size: var(--valor-row-heading-size, 0.9375rem);
 }
 .valor-mp__collapsible-icon {
+  width: min(20%, 14em / 15);
+  height: calc(14em / 15);
   flex-shrink: 0;
   transition: transform 0.2s ease;
   color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
@@ -934,83 +947,57 @@ product-info:has([data-cart-error]:not([hidden])) [data-buy-example] .valor-mp__
   line-height: 1.6;
   color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
 }
-.valor-mp__collapsible-content > *:first-child {
+.valor-mp__collapsible-content > *:first-child,
+.valor-mp__popup-dialog-content > *:first-child {
   margin-top: 0;
 }
-.valor-mp__collapsible-content > *:last-child {
+.valor-mp__collapsible-content > *:last-child,
+.valor-mp__popup-dialog-content > *:last-child {
   margin-bottom: 0;
 }
 .valor-mp__collapsible-content p,
 .valor-mp__collapsible-content ul,
-.valor-mp__collapsible-content ol {
+.valor-mp__collapsible-content ol,
+.valor-mp__popup-dialog-content p,
+.valor-mp__popup-dialog-content ul,
+.valor-mp__popup-dialog-content ol {
   margin: 0 0 0.75em;
 }
-.valor-mp__collapsible-content a {
+.valor-mp__collapsible-content a,
+.valor-mp__popup-dialog-content a {
   color: var(--color-foreground);
 }
 
 /* Let wide tables scroll within the copy, keeping the column in place. */
-.rte.valor-mp__description-copy,
-.valor-mp__tab-copy,
-.valor-product-safety__value,
-.valor-disclosures--product .valor-disclosures__text {
+:is(.valor-mp__description-copy, .valor-mp__tab-copy, .valor-product-safety__value, .valor-disclosures--product .valor-disclosures__text):has(table) {
   overflow-x: auto;
 }
 .valor-mp__legal-guarantee-link {
+  text-align: inherit;
   font-size: var(--valor-notice-link-size, 0.875rem);
   overflow-wrap: anywhere;
 }
-@media not all and (min-width: 750px) {
-  .valor-mp__description-copy,
-  .valor-product-safety__value {
-    font-size: var(--valor-copy-text-size-mobile, 1rem);
-  }
-  .valor-mp__description-link {
-    font-size: var(--valor-view-more-size-mobile, 0.875rem);
-  }
-  .valor-mp__collapsible-heading {
-    font-size: var(--valor-row-heading-size-mobile, 0.9375rem);
-  }
-  .valor-mp__tab-copy {
-    font-size: var(--valor-copy-text-size-mobile, 0.9375rem);
-  }
-  .valor-product-safety__label {
-    font-size: var(--valor-safety-label-size-mobile, 0.9375rem);
-  }
-  .valor-product-safety__ids {
-    font-size: var(--valor-safety-ids-size-mobile, 0.9375rem);
-  }
-  .valor-mp__legal-guarantee-link {
-    font-size: var(--valor-notice-link-size-mobile, 0.875rem);
-  }
-}
 
-/* Empty-state shown only in Theme Editor, when a collapsible row has
-   no content and no fallback page. Merchant sees the block exists
-   but knows it won't be visible to customers until filled in. Same
-   visual language as related-products' editor info card. */
-.valor-mp__collapsible-empty {
+/* Editor hints for blocks without content. */
+.valor-mp__collapsible-empty,
+.valor-mp__popup-empty {
   padding: 1rem 1.25rem;
   border: 1px dashed color-mix(in srgb, var(--color-foreground) 20%, transparent);
   border-radius: var(--style-border-radius-inputs, 4px);
   background-color: color-mix(in srgb, var(--color-foreground) 2%, transparent);
 }
-.valor-mp__collapsible-empty-heading {
+.valor-mp__collapsible-empty-heading,
+.valor-mp__popup-empty-heading {
   margin: 0 0 0.25rem;
   font-weight: var(--font-body--weight-bold);
   font-size: 0.9375rem;
   color: var(--color-foreground);
 }
-.valor-mp__collapsible-empty-text {
+.valor-mp__collapsible-empty-text,
+.valor-mp__popup-empty-text {
   margin: 0;
   font-size: 0.8125rem;
   color: color-mix(in srgb, var(--color-foreground) 80%, transparent);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .valor-mp__collapsible-icon {
-    transition: none;
-  }
 }
 
 /* === Custom text and Liquid === */
@@ -1027,60 +1014,6 @@ product-info:has([data-cart-error]:not([hidden])) [data-buy-example] .valor-mp__
   font-size: var(--valor-product-custom-liquid-size, var(--valor-product-custom-liquid-default, 1rem));
 }
 
-@media not all and (min-width: 750px) {
-  .valor-mp__title {
-    font-size: var(--valor-product-title-size-mobile, 1.5625rem);
-  }
-  .valor-mp__vendor {
-    font-size: var(--valor-product-vendor-size-mobile, var(--valor-product-vendor-default, 0.8125rem));
-  }
-  .valor-mp__text {
-    font-size: var(--valor-product-text-size-mobile, 0.9375rem);
-  }
-  .valor-mp__sku {
-    font-size: var(--valor-product-sku-size-mobile, 0.8125rem);
-  }
-  .valor-mp__inventory {
-    font-size: var(--valor-product-inventory-size-mobile, 0.875rem);
-  }
-  .valor-mp__price-current {
-    font-size: var(--valor-product-price-size-mobile, var(--valor-product-price-default, 1.5rem));
-  }
-  .valor-mp__price-compare {
-    font-size: var(--valor-product-compare-price-size-mobile, var(--valor-product-compare-price-default, 1.125rem));
-  }
-  .valor-mp__compare-label {
-    font-size: var(--valor-product-compare-label-size-mobile, var(--valor-product-compare-label-default, 0.875rem));
-  }
-  .valor-mp__price-badge {
-    font-size: var(--valor-product-sale-badge-size-mobile, var(--valor-product-sale-badge-default, 0.75rem));
-  }
-  .valor-mp__unit-price {
-    font-size: var(--valor-product-unit-price-size-mobile, 0.8125rem);
-  }
-  .valor-mp__tax {
-    font-size: var(--valor-product-tax-size-mobile, 0.8125rem);
-  }
-  .valor-product-payment-terms {
-    font-size: var(--valor-product-payment-terms-size-mobile, 0.875rem);
-  }
-  .valor-mp__rating {
-    font-size: var(--valor-product-rating-size-mobile, 0.8125rem);
-  }
-  .valor-mp__share-btn {
-    font-size: var(--valor-product-share-size-mobile, 0.875rem);
-  }
-  .valor-mp__share-message {
-    font-size: var(--valor-product-share-message-size-mobile, 0.8125rem);
-  }
-  .valor-mp__custom-liquid {
-    font-size: var(--valor-product-custom-liquid-size-mobile, var(--valor-product-custom-liquid-default, 1rem));
-  }
-  .valor-fp__custom-text {
-    font-size: var(--valor-product-custom-text-size-mobile, 0.875rem);
-  }
-}
-
 /* === Pop-up trigger ===
    Sized like a help link rather than a button — popups carry supporting
    info (size guide, care instructions), not a primary action. The text
@@ -1090,6 +1023,7 @@ product-info:has([data-cart-error]:not([hidden])) [data-buy-example] .valor-mp__
   max-width: 100%;
   overflow-wrap: anywhere;
   text-align: inherit;
+  flex-wrap: wrap;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -1232,10 +1166,7 @@ product-info:has([data-cart-error]:not([hidden])) [data-buy-example] .valor-mp__
 .valor-mp__popup-dialog-content {
   --prose-base: 15;
   padding: 1.25rem 1.5rem 1.5rem;
-  /* Vertical scroll for tall content. Horizontal scroll is here too,
-     but scoped per element below — wide tables get to overflow on
-     mobile (rare but important for size guides), images and other
-     content stay within bounds. */
+  /* Keep tall content and wide tables inside the dialog. */
   overflow-x: auto;
   overflow-y: auto;
   font-size: var(--valor-product-popup-content-size, 0.9375rem);
@@ -1248,20 +1179,6 @@ product-info:has([data-cart-error]:not([hidden])) [data-buy-example] .valor-mp__
 .valor-mp__popup-dialog-content img {
   max-width: 100%;
   height: auto;
-}
-.valor-mp__popup-dialog-content > *:first-child {
-  margin-top: 0;
-}
-.valor-mp__popup-dialog-content > *:last-child {
-  margin-bottom: 0;
-}
-.valor-mp__popup-dialog-content p,
-.valor-mp__popup-dialog-content ul,
-.valor-mp__popup-dialog-content ol {
-  margin: 0 0 0.75em;
-}
-.valor-mp__popup-dialog-content a {
-  color: var(--color-foreground);
 }
 
 /* Tables — common in size guides ("Bracelet size", "Length cm", "Width
@@ -1281,81 +1198,6 @@ product-info:has([data-cart-error]:not([hidden])) [data-buy-example] .valor-mp__
 .valor-mp__popup-dialog-content th {
   font-weight: var(--font-body--weight-bold);
   background-color: color-mix(in srgb, var(--color-foreground) 3%, transparent);
-}
-
-/* Mobile — nearly fullscreen modal with side margins so the customer
-   can still see they're in a layered context. */
-@media (max-width: 749px) {
-  .valor-mp__popup-dialog-inner {
-    margin: 1rem;
-    max-width: calc(100% - 2rem);
-  }
-  .valor-mp__popup-dialog-header {
-    padding: 0.5rem 1.125rem;
-  }
-  .valor-mp__popup-dialog-content {
-    padding: 1rem 1.125rem 1.25rem;
-  }
-  /* Wide size-guide tables can be wider than a phone screen. Letting
-     them grow to their natural width and scroll horizontally inside
-     the modal is far better than crushing every column to fit. */
-  .valor-mp__popup-dialog-content table {
-    width: max-content;
-    min-width: 100%;
-  }
-}
-
-/* Empty editor state — same visual language as collapsible-empty for
-   visual consistency in Theme Editor. */
-.valor-mp__popup-empty {
-  padding: 1rem 1.25rem;
-  border: 1px dashed color-mix(in srgb, var(--color-foreground) 20%, transparent);
-  border-radius: var(--style-border-radius-inputs, 4px);
-  background-color: color-mix(in srgb, var(--color-foreground) 2%, transparent);
-}
-.valor-mp__popup-empty-heading {
-  margin: 0 0 0.25rem;
-  font-weight: var(--font-body--weight-bold);
-  font-size: 0.9375rem;
-  color: var(--color-foreground);
-}
-.valor-mp__popup-empty-text {
-  margin: 0;
-  font-size: 0.8125rem;
-  color: color-mix(in srgb, var(--color-foreground) 80%, transparent);
-}
-
-@media not all and (min-width: 750px) {
-  .valor-mp__option-label {
-    font-size: var(--valor-product-option-name-size-mobile, 0.8125rem);
-  }
-  .valor-mp__option-selected {
-    font-size: var(--valor-product-selected-value-size-mobile, 0.8125rem);
-  }
-  .valor-mp__option-values {
-    font-size: var(--valor-product-option-button-size-mobile, 0.875rem);
-  }
-  .valor-mp__option-select {
-    font-size: var(--valor-product-option-menu-size-mobile, 0.9375rem);
-  }
-  .valor-mp__quantity-label {
-    font-size: var(--valor-product-quantity-label-size-mobile, 0.875rem);
-  }
-  .valor-mp__quantity {
-    font-size: var(--valor-product-quantity-size-mobile, 0.9375rem);
-  }
-  .valor-mp__quantity-in-cart {
-    font-size: var(--valor-product-in-cart-size-mobile, 0.875rem);
-  }
-  .valor-mp__popup-trigger {
-    font-size: var(--valor-product-popup-link-size-mobile, 0.875rem);
-  }
-  .valor-mp__popup-dialog-heading {
-    font-size: var(--valor-product-popup-heading-size-mobile, 1.125rem);
-  }
-  .valor-mp__popup-dialog-content {
-    font-size: var(--valor-product-popup-content-size-mobile, 0.9375rem);
-  }
 }
 
 /* === Complementary products block ====================================
@@ -1399,6 +1241,137 @@ product-info:has([data-cart-error]:not([hidden])) [data-buy-example] .valor-mp__
 }
 
 @media not all and (min-width: 750px) {
+  /* Only the image and progress bar reach the edges. */
+  .shopify-section > :is(.valor-mp--image-full-mobile, .valor-fp--image-full-mobile) {
+    grid-column: 1 / -1;
+  }
+  :is(.valor-mp--image-full-mobile, .valor-fp--image-full-mobile) :is(.valor-product-media__carousel, .valor-product-media > .valor-product-media__main, .valor-product-media__progress) {
+    width: 100vw;
+    max-width: 100vw;
+    margin-inline: calc(50% - 50vw);
+  }
+  product-info {
+    --product-add-size: var(--valor-product-add-size-mobile, 0.9375rem);
+    --product-sold-out-size: var(--valor-product-sold-out-size-mobile, 0.9375rem);
+  }
+  .valor-mp__description-copy,
+  .valor-product-safety__value {
+    font-size: var(--valor-copy-text-size-mobile, 1rem);
+  }
+  .valor-mp__description-link {
+    font-size: var(--valor-view-more-size-mobile, 0.875rem);
+  }
+  .valor-mp__collapsible-summary {
+    font-size: var(--valor-row-heading-size-mobile, 0.9375rem);
+  }
+  .valor-mp__tab-copy {
+    font-size: var(--valor-copy-text-size-mobile, 0.9375rem);
+  }
+  .valor-product-safety__label {
+    font-size: var(--valor-safety-label-size-mobile, 0.9375rem);
+  }
+  .valor-product-safety__ids {
+    font-size: var(--valor-safety-ids-size-mobile, 0.9375rem);
+  }
+  .valor-mp__legal-guarantee-link {
+    font-size: var(--valor-notice-link-size-mobile, 0.875rem);
+  }
+  .valor-mp__title {
+    font-size: var(--valor-product-title-size-mobile, 1.5625rem);
+  }
+  .valor-mp__vendor {
+    font-size: var(--valor-product-vendor-size-mobile, var(--valor-product-vendor-default, 0.8125rem));
+  }
+  .valor-mp__text {
+    font-size: var(--valor-product-text-size-mobile, 0.9375rem);
+  }
+  .valor-mp__sku {
+    font-size: var(--valor-product-sku-size-mobile, 0.8125rem);
+  }
+  .valor-mp__inventory {
+    font-size: var(--valor-product-inventory-size-mobile, 0.875rem);
+  }
+  .valor-mp__price-current {
+    font-size: var(--valor-product-price-size-mobile, var(--valor-product-price-default, 1.5rem));
+  }
+  .valor-mp__price-compare {
+    font-size: var(--valor-product-compare-price-size-mobile, var(--valor-product-compare-price-default, 1.125rem));
+  }
+  .valor-mp__compare-label {
+    font-size: var(--valor-product-compare-label-size-mobile, var(--valor-product-compare-label-default, 0.875rem));
+  }
+  .valor-mp__price-badge {
+    font-size: var(--valor-product-sale-badge-size-mobile, var(--valor-product-sale-badge-default, 0.75rem));
+  }
+  .valor-mp__unit-price {
+    font-size: var(--valor-product-unit-price-size-mobile, 0.8125rem);
+  }
+  .valor-mp__tax {
+    font-size: var(--valor-product-tax-size-mobile, 0.8125rem);
+  }
+  .valor-product-payment-terms {
+    font-size: var(--valor-product-payment-terms-size-mobile, 0.875rem);
+  }
+  .valor-mp__rating {
+    font-size: var(--valor-product-rating-size-mobile, 0.8125rem);
+  }
+  .valor-mp__share-btn {
+    font-size: var(--valor-product-share-size-mobile, 0.875rem);
+  }
+  .valor-mp__share-message {
+    font-size: var(--valor-product-share-message-size-mobile, 0.8125rem);
+  }
+  .valor-mp__custom-liquid {
+    font-size: var(--valor-product-custom-liquid-size-mobile, var(--valor-product-custom-liquid-default, 1rem));
+  }
+  .valor-fp__custom-text {
+    font-size: var(--valor-product-custom-text-size-mobile, 0.875rem);
+  }
+  .valor-mp__popup-dialog-inner {
+    margin: 1rem;
+    max-width: calc(100% - 2rem);
+  }
+  .valor-mp__popup-dialog-header {
+    padding: 0.5rem 1.125rem;
+  }
+  .valor-mp__popup-dialog-content {
+    font-size: var(--valor-product-popup-content-size-mobile, 0.9375rem);
+    padding: 1rem 1.125rem 1.25rem;
+  }
+  /* Wide size-guide tables can be wider than a phone screen. Letting
+     them grow to their natural width and scroll horizontally inside
+     the modal is far better than crushing every column to fit. */
+  .valor-mp__popup-dialog-content table {
+    width: max-content;
+    min-width: 100%;
+  }
+  .valor-mp__option-label {
+    font-size: var(--valor-product-option-name-size-mobile, 0.8125rem);
+  }
+  .valor-mp__option-selected {
+    font-size: var(--valor-product-selected-value-size-mobile, 0.8125rem);
+  }
+  .valor-mp__option-values {
+    font-size: var(--valor-product-option-button-size-mobile, 0.875rem);
+  }
+  .valor-mp__option-select {
+    font-size: var(--valor-product-option-menu-size-mobile, 0.9375rem);
+  }
+  .valor-mp__quantity-label {
+    font-size: var(--valor-product-quantity-label-size-mobile, 0.875rem);
+  }
+  .valor-mp__quantity {
+    font-size: var(--valor-product-quantity-size-mobile, 0.9375rem);
+  }
+  .valor-mp__quantity-in-cart {
+    font-size: var(--valor-product-in-cart-size-mobile, 0.875rem);
+  }
+  .valor-mp__popup-trigger {
+    font-size: var(--valor-product-popup-link-size-mobile, 0.875rem);
+  }
+  .valor-mp__popup-dialog-heading {
+    font-size: var(--valor-product-popup-heading-size-mobile, 1.125rem);
+  }
   .valor-mp__complementary-heading {
     font-size: var(--valor-complementary-heading-size-mobile, 0.9375rem);
   }
@@ -1450,5 +1423,15 @@ product-info:has([data-cart-error]:not([hidden])) [data-buy-example] .valor-mp__
 
   .valor-mp__complementary--mobile-two-up-swipe .valor-mp__complementary-editor {
     flex: 0 0 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .valor-mp__collapsible-icon,
+  .valor-mp__option-pill,
+  .valor-mp__option-swatch,
+  .valor-mp__option-size-text,
+  .valor-mp__option-size-box {
+    transition: none;
   }
 }

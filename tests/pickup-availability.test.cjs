@@ -33,7 +33,7 @@ function section(variant, locations) {
       <span class="valor-pickup__status-dot valor-pickup__status-dot--${first.available ? "available" : "unavailable"}" aria-hidden="true"></span>
       <span class="valor-pickup__preview-content">
         <span class="valor-pickup__preview-title">${first.available ? "Pickup available at" : "Pickup currently unavailable at"} <strong>${first.name}</strong></span>
-        <button type="button" class="valor-pickup__button" aria-haspopup="dialog" data-pickup-open>${locations.length === 1 ? "View store information" : "Check availability at other stores"}</button>
+        <button type="button" class="valor-pickup__button" aria-haspopup="dialog" data-pickup-open="${locations.length === 1 ? "storeInfo" : "otherStores"}">${locations.length === 1 ? "View store information" : "Check availability at other stores"}</button>
       </span>
     </div>
     <dialog class="valor-pickup-drawer" data-pickup-dialog scroll-lock aria-labelledby="ValorPickupTitle">
@@ -56,9 +56,12 @@ function section(variant, locations) {
 function host(id, variant, available) {
   return `<valor-pickup-availability id="${id}" class="valor-pickup" data-root-url="/" data-variant-id="${variant}" data-pickup-id="${id}"${available ? " available" : ""}>
     <template>
-      <div class="valor-pickup__preview valor-pickup__preview--error" data-pickup-preview>
-        <span class="valor-pickup__preview-text">Couldn't load pickup availability</span>
-        <button type="button" class="valor-pickup__button" data-pickup-refresh>Refresh</button>
+      <div class="valor-pickup__preview" data-pickup-preview>
+        <span class="valor-pickup__status-dot valor-pickup__status-dot--unavailable" aria-hidden="true"></span>
+        <div class="valor-pickup__failure">
+          <span class="valor-pickup__preview-text">Couldn't load pickup availability</span>
+          <button type="button" class="valor-pickup__button" data-pickup-refresh>Refresh</button>
+        </div>
       </div>
     </template>
   </valor-pickup-availability>`;

@@ -82,6 +82,11 @@
     </svg>
   </button>
 
-  <div class="valor-lightbox__counter" data-lightbox-counter aria-live="polite"></div>
+  <div
+    class="valor-lightbox__counter"
+    style="{% render 'text-size', name: 'lightbox-counter', desktop: settings.lightbox_counter_px, mobile: settings.lightbox_counter_px_mobile %}"
+    data-lightbox-counter
+    aria-live="polite"
+  ></div>
   </dialog>
 </valor-lightbox>

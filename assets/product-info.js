@@ -411,33 +411,18 @@ class ValorProductInfo extends HTMLElement {
     this.swapFragment(doc, "ProductSafetyIds");
     // The Product safety shell keeps its content and open state; only its
     // visibility follows the variant (hidden when it has nothing to show).
-    this.syncHidden(doc, "ProductSafety");
+    this.swapFragment(doc, "ProductSafety", { keepContent: true });
   }
 
-  /* Mirror only the hidden state of a section-scoped element. */
-  syncHidden(doc, idBase) {
-    const id = idBase + "-" + this.sectionId;
-    const source = doc.getElementById(id);
-    if (!source) return;
-    let dest = this.querySelector('[id="' + id + '"]');
-    if (!dest && this.sectionRoot) dest = this.sectionRoot.querySelector('[id="' + id + '"]');
-    if (dest) dest.hidden = source.hidden;
-  }
-
-  /* Replace a single fragment's innerHTML (and mirror its hidden state)
-     from the fetched document. Source comes from the parsed response;
-     destination is the live element. Most fragments live inside this
-     element; the sticky price lives in the section root, so we fall back
-     to searching there. Attribute selector avoids CSS.escape concerns
-     with section ids. */
-  swapFragment(doc, idBase) {
+  /* StickyPrice is outside product-info, in the same section. */
+  swapFragment(doc, idBase, { keepContent = false } = {}) {
     const id = idBase + "-" + this.sectionId;
     const source = doc.getElementById(id);
     if (!source) return;
     let dest = this.querySelector('[id="' + id + '"]');
     if (!dest && this.sectionRoot) dest = this.sectionRoot.querySelector('[id="' + id + '"]');
     if (!dest) return;
-    dest.innerHTML = source.innerHTML;
+    if (!keepContent) dest.innerHTML = source.innerHTML;
     dest.hidden = source.hidden;
   }
 
@@ -852,7 +837,7 @@ class ValorProductInfo extends HTMLElement {
       if (!dialog) return;
 
       const onTrigger = function () {
-        self._openPopup(dialog, trigger);
+        self._openPopup(dialog);
       };
       trigger.addEventListener("click", onTrigger);
       self._popupHandlers.push([trigger, "click", onTrigger]);
@@ -893,7 +878,7 @@ class ValorProductInfo extends HTMLElement {
     });
   }
 
-  _openPopup(dialog, trigger) {
+  _openPopup(dialog) {
     // A layer that opens over the page says so first: a video or 3D model
     // playing under it stops (assets/product-media-gallery.js).
     document.dispatchEvent(new CustomEvent("valor:overlay:open", { detail: { overlay: "product-popup" } }));

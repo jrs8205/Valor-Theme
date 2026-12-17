@@ -103,8 +103,7 @@ test("one style rule per selector list and condition", () => {
       seen.add(key);
     }
   }
-  // The gallery is outside the finished sections. Its thumb size and badge positioning share this selector.
-  assert.deepEqual(repeats, ["assets/product-media-gallery.css .valor-product-media__thumb"]);
+  assert.deepEqual(repeats, []);
 });
 
 test("visible_if stays off resource pickers in all section, block and theme settings", () => {

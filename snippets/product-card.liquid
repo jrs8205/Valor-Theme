@@ -188,7 +188,7 @@
           {%- endif -%}
 
           {%- if is_on_sale and product.available and settings.show_sale_badge -%}
-            <span class="valor-card__badge valor-card__badge--sale">
+            <span class="valor-card__badge">
               {%- if show_sale_percentage and sale_percent > 0 -%}
                 {{- 'product.save_percent' | t: percent: sale_percent -}}
               {%- else -%}

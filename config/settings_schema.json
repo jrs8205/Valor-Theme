@@ -592,6 +592,26 @@
         "info": "Click product images to open a fullscreen viewer."
       },
       {
+        "type": "range",
+        "id": "lightbox_counter_px",
+        "min": 8,
+        "max": 108,
+        "step": 1,
+        "unit": "px",
+        "default": 13,
+        "label": "t:labels.lightbox_counter_px"
+      },
+      {
+        "type": "range",
+        "id": "lightbox_counter_px_mobile",
+        "min": 8,
+        "max": 108,
+        "step": 1,
+        "unit": "px",
+        "default": 13,
+        "label": "t:labels.lightbox_counter_px_mobile"
+      },
+      {
         "type": "checkbox",
         "id": "gallery_show_thumbnails",
         "label": "Show thumbnails",

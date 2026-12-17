@@ -1,0 +1,57 @@
+{%- comment -%}
+  The variant response supplies location and count. The product block
+  supplies its retry label and the inert examples outside the live host.
+{%- endcomment -%}
+{%- liquid
+  assign available = location.available
+  assign location_name = location.location.name | escape
+  assign pickup_time = location.pick_up_time | escape
+  if example and failure != true
+    assign available = true
+    assign location_name = shop.name | escape
+    assign pickup_time = 'pickup_availability.example_time' | t
+  endif
+-%}
+<div
+  class="valor-pickup__preview"
+  {% unless example %}data-pickup-preview{% endunless %}
+>
+  {%- render 'pickup-status-dot', available: available -%}
+  {%- if failure -%}
+    {%- assign refresh_label = 'pickup_availability.refresh' | t -%}
+    <div class="valor-pickup__failure">
+      <span class="valor-pickup__preview-text">{{ 'pickup_availability.error' | t }}</span>
+      <button type="button" class="valor-pickup__button" {% unless example %}data-pickup-refresh{% endunless %}>
+        {{ block.settings.refresh_text | strip | default: refresh_label | escape_once }}
+      </button>
+    </div>
+  {%- else -%}
+    <span class="valor-pickup__preview-content">
+      <span class="valor-pickup__preview-title">
+        {%- if available -%}
+          {{ 'pickup_availability.available_at_html' | t: location_name: location_name }}
+        {%- else -%}
+          {{ 'pickup_availability.unavailable_at_html' | t: location_name: location_name }}
+        {%- endif -%}
+      </span>
+      {%- if available and pickup_time != blank -%}
+        <span class="valor-pickup__preview-time">{{ pickup_time }}</span>
+      {%- endif -%}
+      {%- assign other_label = 'pickup_availability.check_other_stores' | t -%}
+      {%- assign info_label = 'pickup_availability.view_store_info' | t -%}
+      {%- if example -%}
+        <span class="valor-pickup__button">{{ block.settings.view_store_info_text | strip | default: info_label | escape_once }}</span>
+        <span class="valor-pickup__button">{{ block.settings.check_other_stores_text | strip | default: other_label | escape_once }}</span>
+      {%- else -%}
+        <button
+          type="button"
+          class="valor-pickup__button"
+          aria-haspopup="dialog"
+          data-pickup-open="{% if count > 1 %}otherStores{% else %}storeInfo{% endif %}"
+        >
+          {%- if count > 1 -%}{{ other_label }}{%- else -%}{{ info_label }}{%- endif -%}
+        </button>
+      {%- endif -%}
+    </span>
+  {%- endif -%}
+</div>

@@ -282,7 +282,13 @@ test("long dialog headings and tables scroll, the line follows its block and foc
       await opener.focus();
       await page.keyboard.press("Enter");
       const dialog = page.locator("#" + id + "[open]");
-      await dialog.waitFor();
+      // The page can still be scrolling to the opener when the body locks.
+      await page.waitForFunction((id) => {
+        const modal = document.getElementById(id);
+        if (!modal.open) return false;
+        const rect = modal.getBoundingClientRect();
+        return rect.top === 0 && rect.bottom === innerHeight;
+      }, id);
       const result = await dialog.evaluate((d) => {
         const header = d.querySelector("header");
         const close = header.querySelector("button");

@@ -523,7 +523,7 @@ a:hover .valor-action-label--hover .valor-action-label__text {
 .valor-prose:not(.valor-sized-copy) :is(ul, ol) {
   padding-inline-start: clamp(1em, 100% - 1em, 1.5em);
 }
-:is(.valor-list, .valor-prose):is(.valor-align-center, .valor-align-right) :is(ul, ol) {
+:is(.valor-list, .valor-prose):is(.valor-align-center, .valor-align-right) :is(ul, ol):where(:not([role="list"])) {
   padding-inline-start: 0;
   list-style-position: inside;
 }
@@ -659,10 +659,7 @@ a:hover .valor-action-label--hover .valor-action-label__text {
 
 /* =====================================================================
    Product disclosures (snippets/product-disclosures.liquid)
-   Safety warnings / regulatory notices from the product's
-   shopify.disclosure metafield. Shared by the product page block and
-   the cart line items (drawer + cart page), so it lives here rather
-   than in a page-specific stylesheet.
+   The product page, cart drawer and cart page share warning content.
    ===================================================================== */
 .valor-disclosures {
   width: 100%;
@@ -676,9 +673,6 @@ a:hover .valor-action-label--hover .valor-action-label__text {
   letter-spacing: 0;
 }
 .valor-disclosures__summary {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.625rem;
   cursor: pointer;
   list-style: none;
   -webkit-tap-highlight-color: transparent;
@@ -698,7 +692,6 @@ a:hover .valor-action-label--hover .valor-action-label__text {
   flex-shrink: 0;
 }
 .valor-disclosures__chevron {
-  margin-inline-start: auto;
   transition: transform 0.2s ease;
   color: color-mix(in srgb, var(--color-foreground) 70%, transparent);
 }
@@ -706,13 +699,13 @@ a:hover .valor-action-label--hover .valor-action-label__text {
 .valor-disclosures__panel[open] .valor-disclosures__chevron {
   transform: rotate(180deg);
 }
-.valor-disclosures__summary-label {
-  min-width: 0;
+.valor-disclosures--product .valor-disclosures__summary-label {
+  display: block;
 }
-/* Disclosure titles read as one line: "Title · Title". Each title wraps
-   as a unit, so a line break never splits one title in two. */
+/* Short titles stay together. Longer ones can use the full line below the icons. */
 .valor-disclosures__summary-title {
   display: inline-block;
+  max-width: 100%;
 }
 .valor-disclosures__summary-title + .valor-disclosures__summary-title::before {
   content: "\00B7";
@@ -774,23 +767,48 @@ a:hover .valor-action-label--hover .valor-action-label__text {
   line-height: 1.5;
 }
 .valor-disclosures--product .valor-disclosures__summary {
+  display: flow-root;
+  overflow-wrap: break-word;
   font-size: var(--valor-disclosure-summary-size, 0.875rem);
   padding: 0.875rem 1rem;
   font-weight: var(--font-body--weight-bold);
 }
 .valor-disclosures--product .valor-disclosures__warning-icon,
 .valor-disclosures--product .valor-disclosures__chevron {
-  margin-top: 0.1875rem;
+  width: var(--disclosure-icon-size, 1em);
+  height: var(--disclosure-icon-size, 1em);
+  max-width: 20%;
+  margin-top: calc((1lh - var(--disclosure-icon-size, 1em)) / 2);
+}
+.valor-disclosures--product .valor-disclosures__warning-icon {
+  --disclosure-icon-size: calc(16em / 14);
+  float: inline-start;
+  margin-inline-end: 0.625rem;
+}
+.valor-disclosures--product .valor-disclosures__chevron {
+  float: inline-end;
+  margin-inline-start: 0.625rem;
 }
 .valor-disclosures--product .valor-disclosures__list {
+  grid-template-columns: minmax(0, 1fr);
   padding: 0.875rem 1rem 1rem;
   border-top: var(--valor-row-width, 1px) solid var(--valor-row-color, var(--valor-border-subtle));
 }
-.valor-disclosures--product .valor-disclosures__item-title {
+.valor-disclosures--product .valor-disclosures__item {
+  flex-wrap: wrap;
   font-size: var(--valor-disclosure-item-size, 0.875rem);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+}
+.valor-disclosures--product .valor-disclosures__symbol {
+  height: max(1.5rem, 24em / 14);
+  max-width: min(100%, max(3rem, 48em / 14));
+}
+.valor-disclosures--product .valor-disclosures__item-body {
+  flex: 1 1 min-content;
+  max-width: max-content;
 }
 .valor-disclosures--product .valor-disclosures__text {
+  --prose-wrap: break-word;
   font-size: var(--valor-disclosure-content-size, 0.875rem);
   line-height: inherit;
 }
@@ -801,7 +819,7 @@ a:hover .valor-action-label--hover .valor-action-label__text {
   .valor-disclosures--product .valor-disclosures__summary {
     font-size: var(--valor-disclosure-summary-size-mobile, 0.875rem);
   }
-  .valor-disclosures--product .valor-disclosures__item-title {
+  .valor-disclosures--product .valor-disclosures__item {
     font-size: var(--valor-disclosure-item-size-mobile, 0.875rem);
   }
   .valor-disclosures--product .valor-disclosures__text {
@@ -822,6 +840,7 @@ a:hover .valor-action-label--hover .valor-action-label__text {
   padding: 0.125rem 0;
 }
 .valor-disclosures--cart .valor-disclosures__summary-label {
+  min-width: 0;
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
@@ -832,14 +851,10 @@ a:hover .valor-action-label--hover .valor-action-label__text {
 .valor-disclosures--cart .valor-disclosures__chevron {
   width: 12px;
   height: 12px;
-  margin-inline-start: 0;
 }
 .valor-disclosures--cart .valor-disclosures__list {
   gap: 0.5rem;
   padding: 0.5rem 0 0.125rem;
-}
-.valor-disclosures__symbol--fallback {
-  width: 1.5rem;
 }
 /* Use the drawing's aspect ratio at the label's size, including fetched results. */
 .valor-action-arrow {
