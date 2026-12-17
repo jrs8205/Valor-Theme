@@ -93,7 +93,7 @@
             style="--valor-hotspot-x: {{ block.settings.x_position }}%; --valor-hotspot-y: {{ block.settings.y_position }}%;"
             {{ block.shopify_attributes }}
           >
-            <summary class="valor-stl__hotspot-button" aria-label="{{ hotspot_label | escape }}">
+            <summary class="valor-stl__hotspot-button" aria-label="{{ hotspot_label | escape_once }}">
               <span aria-hidden="true"></span>
             </summary>
             <div class="valor-stl__popover">
@@ -113,13 +113,13 @@
                     <span class="valor-stl__popover-title valor-align-{{ section.settings.product_title_alignment }}">{{ hotspot_product.title | escape }}</span>
                     <span class="valor-stl__popover-price">{{ hotspot_product.price | money }}</span>
                     {%- if section.settings.show_view_product -%}
-                      <span class="valor-stl__popover-link valor-scaled-link">{{ view_label | escape }}</span>
+                      <span class="valor-stl__popover-link valor-scaled-link">{{ view_label | escape_once }}</span>
                     {%- endif -%}
                   </span>
                 </a>
               {%- else -%}
                 <div class="valor-stl__popover-card">
-                  <span class="valor-stl__popover-title valor-align-{{ section.settings.product_title_alignment }}">{{ placeholder_title | escape }}</span>
+                  <span class="valor-stl__popover-title valor-align-{{ section.settings.product_title_alignment }}">{{ placeholder_title | escape_once }}</span>
                 </div>
               {%- endif -%}
             </div>

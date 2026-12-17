@@ -301,7 +301,7 @@
           {%- else -%}
             <span slot="signed-out-avatar" class="valor-header__account-icon">
               {{- 'icon-account.svg' | inline_asset_content -}}
-              <span class="visually-hidden">{{ section.settings.log_in_text | default: login_label | escape }}</span>
+              <span class="visually-hidden">{{ section.settings.log_in_text | default: login_label | escape_once }}</span>
             </span>
           {%- endif -%}
         </shopify-account>
@@ -402,9 +402,9 @@
           </span>
           <span>
             {%- if customer -%}
-              {{ section.settings.account_text | default: account_label | escape }}
+              {{ section.settings.account_text | default: account_label | escape_once }}
             {%- else -%}
-              {{ section.settings.log_in_text | default: login_label | escape }}
+              {{ section.settings.log_in_text | default: login_label | escape_once }}
             {%- endif -%}
           </span>
         </a>
@@ -482,7 +482,7 @@
     align-items: center;
     justify-content: center;
   }
-  .valor-header svg {
+  .valor-header svg:where(:not(.valor-action-arrow)) {
     width: 1.5rem;
     height: 1.5rem;
   }
@@ -624,10 +624,6 @@
   }
   .valor-header__menu-link--has-submenu {
     gap: 0.25rem;
-  }
-  .valor-link-arrow {
-    display: inline-block;
-    margin-inline-start: 0.3em;
   }
   .valor-header__menu-chevron {
     display: flex;
@@ -2485,6 +2481,10 @@
       "id": "color_scheme",
       "label": "t:labels.color_scheme",
       "default": "scheme-1"
+    },
+    {
+      "type": "paragraph",
+      "content": "t:labels.block_text_sizes_info"
     },
     {
       "type": "select",

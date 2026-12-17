@@ -98,7 +98,7 @@
           <span class="visually-hidden">{{ 'general.legal_guarantee.open_garan_label' | t }}</span>
         </button>
         <p id="{{ label_text_id }}" class="valor-mp__garan-text">
-          <span>{{ garan_text | escape }}</span>
+          <span>{{ garan_text | escape_once }}</span>
           <a href="{{ garan_info_url }}" target="_blank" rel="noopener">
             {{- 'general.legal_guarantee.garan_info_link' | t -}}
             <span class="visually-hidden">{{ 'accessibility.link_messages.new_window' | t }}</span>
@@ -132,7 +132,7 @@
           <div
             class="valor-legal-popover__artwork valor-legal-popover__artwork--label"
             role="region"
-            aria-label="{{ garan_title | escape }}"
+            aria-label="{{ garan_title }}"
             tabindex="0"
           >
             {{-
@@ -146,7 +146,7 @@
                 alt: garan_alt
             -}}
           </div>
-          <p class="valor-legal-popover__caption">{{ garan_text | escape }}</p>
+          <p class="valor-legal-popover__caption">{{ garan_text | escape_once }}</p>
           <ul class="valor-legal-popover__links" role="list">
             <li>
               <a href="{{ garan_info_url }}" target="_blank" rel="noopener">

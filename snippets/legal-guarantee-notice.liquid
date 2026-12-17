@@ -71,7 +71,7 @@
     >
       <div class="valor-legal-popover__header">
         <h2 id="ValorLegalGuaranteeNoticeTitle" class="valor-legal-popover__title">
-          {{- notice_label | escape -}}
+          {{- notice_label | escape_once -}}
         </h2>
         <button
           type="button"
@@ -135,7 +135,7 @@
             id="ValorLegalGuaranteeArtwork"
             class="valor-legal-popover__artwork valor-legal-popover__artwork--notice"
             role="region"
-            aria-label="{{ notice_label | escape }}"
+            aria-label="{{ notice_label | escape_once }}"
             tabindex="0"
             data-legal-artwork
           >
@@ -207,7 +207,7 @@
       popovertarget="ValorLegalGuaranteeNotice"
       aria-haspopup="dialog"
     >
-      {{- notice_label | escape -}}
+      {{- notice_label | escape_once -}}
     </button>
   {%- endif -%}
 {%- endif -%}

@@ -2,9 +2,12 @@
   Renders the product description in one of two styles, chosen by the block's
   Display style setting:
     - text (default): the description shown directly, optionally truncated to a
-      word limit, with an optional "View full details" link.
+      word limit.
     - collapsible: a <details> row (open or closed by default) using the shared
       .valor-mp__collapsible component, so it matches the Collapsible row block.
+
+  Featured product can show "View full details" below the text or the
+  collapsible row. The product page has no setting for this link.
 
   The collapsible style relies on the .valor-mp__collapsible styles in
   assets/product-info.css, which both main-product and featured-product load.
@@ -19,6 +22,14 @@
 
 {%- if product.description != blank -%}
   {%- assign prefix = class_prefix | default: 'valor-mp' -%}
+  {%- capture details_link -%}
+    {%- if block.settings.show_view_more_link -%}
+      <a href="{{ product.url }}" class="{{ prefix }}__description-link">
+        {%- assign label = 'product.view_full_details' | t | default: 'View full details' -%}
+        {%- render 'action-label', text: label, arrow: true -%}
+      </a>
+    {%- endif -%}
+  {%- endcapture -%}
   {%- if block.settings.display_style == 'collapsible' -%}
     <details
       class="valor-mp__collapsible"
@@ -45,16 +56,7 @@
         {{ product.description }}
       </div>
     </details>
-    {%- comment -%}
-      "View full details" link below the collapsible. Only the Featured product
-      block exposes show_view_more_link (the product page omits it — the link
-      would point back to the same page), so the product page never renders it.
-    {%- endcomment -%}
-    {%- if block.settings.show_view_more_link -%}
-      <a href="{{ product.url }}" class="{{ prefix }}__description-link">
-        {{ 'product.view_full_details' | t | default: 'View full details' }} →
-      </a>
-    {%- endif -%}
+    {{- details_link -}}
   {%- else -%}
     <div
       class="{{ prefix }}__description{% if block.settings.truncate %} {{ prefix }}__description--truncate{% endif %}"
@@ -67,11 +69,7 @@
           {{ product.description }}
         {%- endif -%}
       </div>
-      {%- if block.settings.show_view_more_link -%}
-        <a href="{{ product.url }}" class="{{ prefix }}__description-link">
-          {{ 'product.view_full_details' | t | default: 'View full details' }} →
-        </a>
-      {%- endif -%}
+      {{- details_link -}}
     </div>
   {%- endif -%}
 {%- endif -%}

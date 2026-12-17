@@ -61,22 +61,22 @@
         {%- assign days_label = 'sections.countdown_timer.units.days' | t -%}
         <span class="valor-countdown__unit">
           <span class="valor-countdown__number" data-countdown-days>00</span>
-          <span class="valor-countdown__label">{{ section.settings.days_text | default: days_label | escape }}</span>
+          <span class="valor-countdown__label">{{ section.settings.days_text | default: days_label | escape_once }}</span>
         </span>
         {%- assign hours_label = 'sections.countdown_timer.units.hours' | t -%}
         <span class="valor-countdown__unit">
           <span class="valor-countdown__number" data-countdown-hours>00</span>
-          <span class="valor-countdown__label">{{ section.settings.hours_text | default: hours_label | escape }}</span>
+          <span class="valor-countdown__label">{{ section.settings.hours_text | default: hours_label | escape_once }}</span>
         </span>
         {%- assign minutes_label = 'sections.countdown_timer.units.minutes' | t -%}
         <span class="valor-countdown__unit">
           <span class="valor-countdown__number" data-countdown-minutes>00</span>
-          <span class="valor-countdown__label">{{ section.settings.minutes_text | default: minutes_label | escape }}</span>
+          <span class="valor-countdown__label">{{ section.settings.minutes_text | default: minutes_label | escape_once }}</span>
         </span>
         {%- assign seconds_label = 'sections.countdown_timer.units.seconds' | t -%}
         <span class="valor-countdown__unit">
           <span class="valor-countdown__number" data-countdown-seconds>00</span>
-          <span class="valor-countdown__label">{{ section.settings.seconds_text | default: seconds_label | escape }}</span>
+          <span class="valor-countdown__label">{{ section.settings.seconds_text | default: seconds_label | escape_once }}</span>
         </span>
       </div>
       <p class="visually-hidden" data-countdown-summary aria-live="polite"></p>

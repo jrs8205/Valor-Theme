@@ -65,7 +65,7 @@
     type="button"
     class="valor-quantity__button valor-quantity__button--minus"
     name="minus"
-    aria-label="{{ quantity_decrease_label | escape }}"
+    aria-label="{{ quantity_decrease_label | escape_once }}"
     aria-controls="{{ quantity_id | escape }}"
     data-quantity-minus
     {% if disabled %}
@@ -94,7 +94,7 @@
     data-step="{{ quantity_step }}"
     inputmode="numeric"
     autocomplete="off"
-    aria-label="{{ quantity_aria_label | escape }}"
+    aria-label="{{ quantity_aria_label | escape_once }}"
     data-quantity-field
     {% if data_line != blank %}
       data-line="{{ data_line }}"
@@ -117,7 +117,7 @@
     type="button"
     class="valor-quantity__button valor-quantity__button--plus"
     name="plus"
-    aria-label="{{ quantity_increase_label | escape }}"
+    aria-label="{{ quantity_increase_label | escape_once }}"
     aria-controls="{{ quantity_id | escape }}"
     data-quantity-plus
     {% if disabled %}

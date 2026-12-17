@@ -537,7 +537,7 @@ test("translated and custom labels, repeated parent title, opt-outs, drawer iden
   assert.equal(await content(".valor-header-promo__resource-kicker"), "Tuote");
   assert.equal(await content(".valor-footer__newsletter-button"), "Tilaa");
   assert.equal(await content(".valor-back-to-top__label"), "Ylös");
-  assert.equal(await page.locator(".valor-link-arrow").count(), 0);
+  assert.equal(await page.locator(".valor-action-arrow").count(), 0);
   h.settings.menu = structuredClone(h.settings.menu);
   h.settings.menu.links[1].title = 'A & "B"';
   Object.assign(h.settings, {
@@ -559,7 +559,13 @@ test("translated and custom labels, repeated parent title, opt-outs, drawer iden
   assert.equal(await content(".valor-mobile-drawer__logo-text"), "Store");
   assert.equal(await content(".valor-header-promo__resource-kicker"), "Buy & save");
   assert.equal(await page.locator("[href='#collection'] .valor-header-promo__resource-kicker").count(), 0);
-  assert.equal(await page.locator('.valor-link-arrow[aria-hidden="true"]').count(), 6);
+  const drawings = page.locator('svg.valor-action-arrow[aria-hidden="true"]');
+  assert.equal(await drawings.count(), 6);
+  assert.ok(
+    await drawings.evaluateAll((arrows) =>
+      arrows.every((e) => getComputedStyle(e).height === getComputedStyle(e).fontSize),
+    ),
+  );
   assert.equal(await page.getByRole("button", { name: 'Join & "save"', exact: true }).count(), 1);
   await page.evaluate(() => {
     const e = document.querySelector(".valor-back-to-top");
@@ -577,7 +583,7 @@ test("translated and custom labels, repeated parent title, opt-outs, drawer iden
   assert.equal(
     await page
       .locator(
-        ".valor-header-promo__link-label,.valor-mobile-drawer__account,.valor-link-arrow,.valor-header__mega-view-all",
+        ".valor-header-promo__link-label,.valor-mobile-drawer__account,.valor-action-arrow,.valor-header__mega-view-all",
       )
       .count(),
     0,

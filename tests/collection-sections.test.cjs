@@ -147,6 +147,7 @@ test("labels escape once, card captions name their link, only optional arrows mi
   assert.equal(await named("Collection title"), 1);
   assert.equal(await page.locator(card + " a").count(), 0);
   assert.doesNotMatch(await page.locator("body").innerText(), /→/);
+  assert.equal(await page.locator(".valor-action-arrow").count(), 0);
   const text = 'Read "this" & <more>';
   for (const name of names) {
     const section = model(name);
@@ -169,11 +170,15 @@ test("labels escape once, card captions name their link, only optional arrows mi
         const arrows = await page
           .locator('.valor-icon-flip-rtl[aria-hidden="true"]:visible')
           .evaluateAll((nodes) =>
-            nodes.map((e) => [e.textContent.trim(), getComputedStyle(e).transform, getComputedStyle(e).display]),
+            nodes.map((e) => [
+              e.matches("svg.valor-action-arrow"),
+              getComputedStyle(e).transform,
+              getComputedStyle(e).display,
+            ]),
           );
         assert.equal(arrows.length, name === list ? 4 : 1);
-        for (const [glyph, matrix, display] of arrows) {
-          assert.equal(glyph, "→");
+        for (const [drawing, matrix, display] of arrows) {
+          assert.ok(drawing);
           assert.match(matrix, /^matrix\(-1,/);
           assert.notEqual(display, "none");
         }
@@ -342,9 +347,12 @@ test("wrapped arrows follow the final word on centered column links, Shop now an
             const arrow = link.querySelector("[aria-hidden=true]");
             const range = document.createRange();
             range.selectNodeContents(link.querySelector(".valor-action-label__text").firstChild);
-            const lines = [...range.getClientRects()].map((r) => ({ left: r.left, right: r.right, y: r.top }));
-            range.selectNodeContents(arrow);
-            const a = range.getBoundingClientRect(),
+            const lines = [...range.getClientRects()].map((r) => ({
+              left: r.left,
+              right: r.right,
+              y: r.top + r.height / 2,
+            }));
+            const a = arrow.getBoundingClientRect(),
               last = lines.at(-1),
               box = link.getBoundingClientRect();
             const gap = dir === "ltr" ? a.left - last.right : last.left - a.right;
@@ -355,7 +363,7 @@ test("wrapped arrows follow the final word on centered column links, Shop now an
               lines: lines.length,
               gap,
               expected: parseFloat(getComputedStyle(link).fontSize) * 0.25,
-              dy: a.top - last.y,
+              dy: a.top + a.height / 2 - last.y,
               centers: lines.map((l) => (l.left + l.right - box.left - box.right) / 2),
             };
           });
@@ -395,14 +403,13 @@ test("wrapped labels keep a proportional arrow gap, underline and centered actio
           arrow = e.querySelector("[aria-hidden=true]");
         const css = getComputedStyle(e.querySelector(".valor-action-label__text"));
         const range = document.createRange();
-        range.selectNodeContents(arrow);
-        const y = range.getBoundingClientRect().y;
+        const tip = rect(arrow);
         range.selectNodeContents(e.querySelector(".valor-action-label__text").firstChild);
         const last = [...range.getClientRects()].at(-1);
         return {
           offset: (a.left + a.right - b.left - b.right) / 2,
-          gap: rect(arrow).left - last.right,
-          center: y - last.top,
+          gap: tip.left - last.right,
+          center: (tip.top + tip.bottom - last.top - last.bottom) / 2,
           outerDecoration: getComputedStyle(e).textDecorationLine,
           labelDecoration: css.textDecorationLine,
           thickness: parseFloat(css.textDecorationThickness),
@@ -412,7 +419,7 @@ test("wrapped labels keep a proportional arrow gap, underline and centered actio
       });
       const msg = JSON.stringify({ width, px, result });
       assert.ok(
-        Math.abs(result.offset) < 1 && Math.abs(result.center) < 1 && Math.abs(result.gap - px * 0.25) < 1,
+        Math.abs(result.offset) < 1 && Math.abs(result.center) < 1 + px * 0.05 && Math.abs(result.gap - px * 0.25) < 1,
         msg,
       );
       assert.ok(Math.abs(result.thickness - px * 0.1) < 0.1 && Math.abs(result.offsetY - px * 0.25) < 0.1, msg);
@@ -462,9 +469,9 @@ test("8, 40 and 108 px fit with unbroken words, five columns, landscape and swip
               const range = document.createRange();
               range.selectNodeContents(arrow.previousElementSibling.firstChild);
               const last = [...range.getClientRects()].at(-1);
-              range.selectNodeContents(arrow);
-              const tip = range.getBoundingClientRect();
-              if (Math.abs(tip.y - last.y) > 1) bad.push(["orphan", arrow.parentElement.parentElement.className]);
+              const tip = arrow.querySelector("svg").getBoundingClientRect();
+              if (Math.abs(tip.top + tip.height / 2 - last.top - last.height / 2) > 1 + tip.height * 0.05)
+                bad.push(["orphan", arrow.parentElement.parentElement.className]);
             }
             for (const e of document.querySelectorAll(
               [

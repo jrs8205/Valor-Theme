@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const { read, schemaOf } = require("./footer-fixture.cjs");
-const { sections, themeBlocks, schemas } = require("./section-render.cjs");
+const { sections, themeBlocks, schemas, schemaLabel } = require("./section-render.cjs");
 
 const files = [...sections.map((s) => "sections/" + s + ".liquid"), ...themeBlocks.map((s) => s + ".liquid")];
 const sources = {};
@@ -121,6 +121,59 @@ test("visible_if stays off resource pickers in all section, block and theme sett
     if (/^(sections|blocks)\/.*\.liquid$/.test(file)) check(file, schemaOf(file));
   }
   assert.deepEqual(invalid, []);
+});
+
+test("exactly the sections with sized blocks explain where to find their sizes", () => {
+  const key = "t:labels.block_text_sizes_info";
+  const message = "Text sizes are in this section's blocks. Select a block to change them.";
+  const owners = [],
+    notes = [];
+  const isSize = (s) => s.type === "range" && /(_px|^price_font_size)(_mobile)?$/.test(s.id);
+  const after = {
+    "sections/footer-bar.liquid": "t:sections.footer_bar.settings.layout_info.content",
+    "sections/footer.liquid": "Columns",
+    "sections/slideshow.liquid": "t:general.layout",
+    "sections/featured-product.liquid": "Layout",
+  };
+  for (const file of Object.keys(sources).filter((f) => /^sections\/.*\.liquid$/.test(f))) {
+    const { blocks = [], settings = [] } = schemaOf(file);
+    if (blocks.some((b) => b.settings?.some(isSize))) owners.push(file);
+    for (const [i, field] of settings.entries()) {
+      if (field.content !== key && schemaLabel(field.content) !== message) continue;
+      notes.push(file);
+      assert.deepEqual(field, { type: "paragraph", content: key }, file);
+      if (file === "sections/header.liquid") assert.equal(settings[i + 1].id, "logo_position");
+      else if (file === "sections/main-product.liquid") assert.equal(settings[i + 1].id, "enable_sticky_info");
+      else assert.equal(settings[i - 1].content, after[file] || "t:labels.text", file);
+    }
+  }
+  assert.ok(owners.length >= 12);
+  assert.deepEqual(notes, owners);
+  assert.equal(schemaLabel(key), message);
+});
+
+test("only the shared drawing reads the arrow style and no storefront code prints a right arrow", () => {
+  const readers = [],
+    glyphs = [];
+  const storefront = { ...sources, "locales/en.default.json": read("locales/en.default.json") };
+  for (const [file, source] of Object.entries(storefront)) {
+    const code = file.endsWith(".liquid") ? template(file) + styles[file] : source;
+    if (/\barrow_style\b/.test(code) && file !== "config/settings_schema.json") readers.push(file);
+    const visible = code.replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, "");
+    if (/→|&(?:rarr|rightarrow|srarr|#0*8594|#x0*2192);|\\(?:u|0{0,2})2192/i.test(visible)) glyphs.push(file);
+  }
+  assert.deepEqual(glyphs, []);
+  assert.deepEqual(readers, ["snippets/action-arrow.liquid"]);
+  for (const file of [
+    "snippets/action-label.liquid",
+    "snippets/header-menu-promo.liquid",
+    "snippets/menu-view-all.liquid",
+    "snippets/product-description.liquid",
+    "sections/main-cart.liquid",
+    "sections/blog.liquid",
+    "sections/predictive-search.liquid",
+  ])
+    assert.match(withSnippets(file), /settings\.arrow_style/, file);
 });
 
 test("schema labels have a consumer", () => {

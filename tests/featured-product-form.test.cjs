@@ -321,6 +321,7 @@ test("the product page's blocks are left as they are: a field outside its buy bu
 
 const { Liquid } = require("liquidjs");
 const liquid = new Liquid({ root: path.join(root, "snippets"), extname: ".liquid" });
+require("./storefront-filters.cjs").registerStorefrontFilters(liquid);
 // Shopify's documentation blocks produce no storefront output.
 liquid.registerTag("doc", {
   parse(_tag, tokens) {

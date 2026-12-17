@@ -25,8 +25,8 @@
         <polyline points="5 12 12 5 19 12"></polyline>
       </svg>
       {%- assign short_label = 'accessibility.back_to_top_short' | t -%}
-      <span class="valor-back-to-top__label">{{ settings.back_to_top_text | default: short_label | escape }}</span>
-      <span class="valor-back-to-top__action">{{ 'accessibility.back_to_top' | t | escape }}</span>
+      <span class="valor-back-to-top__label">{{ settings.back_to_top_text | default: short_label | escape_once }}</span>
+      <span class="valor-back-to-top__action">{{ 'accessibility.back_to_top' | t }}</span>
     </button>
   </valor-back-to-top>
 {%- endif -%}

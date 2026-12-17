@@ -298,7 +298,7 @@
                   id="Subscribe"
                 >
                   {%- assign signup_label = 'newsletter.button_label' | t -%}
-                  {{- section.settings.newsletter_button_text | default: signup_label | escape -}}
+                  {{- section.settings.newsletter_button_text | default: signup_label | escape_once -}}
                 </button>
               </div>
               {%- if form.errors -%}
@@ -1363,6 +1363,10 @@
     {
       "type": "header",
       "content": "Columns"
+    },
+    {
+      "type": "paragraph",
+      "content": "t:labels.block_text_sizes_info"
     },
     {
       "type": "select",

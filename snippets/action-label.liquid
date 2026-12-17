@@ -3,9 +3,9 @@
   underline: 'link' for a text link or 'hover' for a card caption.
 {%- endcomment -%}
 <span class="valor-action-label{% if arrow %} valor-action-label--arrow{% endif %}{% if underline == 'link' or underline == 'hover' %} valor-action-label--{{ underline }}{% endif %}">
-  <span class="valor-action-label__text">{{- text | strip | escape -}}</span>
+  <span class="valor-action-label__text">{{- text | strip | escape_once -}}</span>
   {%- if arrow -%}
-    <span class="valor-action-label__arrow valor-icon-flip-rtl" aria-hidden="true">→</span>
+    <span class="valor-action-label__arrow">{% render 'action-arrow' %}</span>
   {%- endif -%}
 </span>
 
@@ -19,22 +19,25 @@
   /* Only the label may wrap. Keep the arrow on that last line even
      when the browser rounds the available width to a fractional pixel. */
   .valor-action-label--arrow {
+    --arrow-width: 1em;
     white-space: nowrap;
+  }
+  /* At large text sizes, narrow Long toward 1em to leave room for the last letter. */
+  .valor-action-label--arrow:has(.valor-action-arrow--long) {
+    --arrow-width: clamp(1em, 5rem, 38em / 24);
   }
   /* Inline end padding belongs to the last line, even when a long word
      breaks. Keep the arrow at its static position just after that span
      and move it back into the reserved space, leaving a 0.25em gap. */
   .valor-action-label--arrow .valor-action-label__text {
     white-space: normal;
-    padding-inline-end: 1.25em;
+    padding-inline-end: calc(var(--arrow-width) + 0.25em);
   }
   .valor-action-label__arrow {
-    display: inline-block;
     position: absolute;
-    margin-inline-start: -1em;
-    width: 1em;
-    text-align: center;
-    letter-spacing: normal;
+    width: var(--arrow-width);
+    margin-inline-start: calc(-1 * var(--arrow-width));
+    margin-block-start: calc((1lh - 1em) / 2);
   }
   .valor-action-label--link .valor-action-label__text,
   a:hover .valor-action-label--hover .valor-action-label__text {

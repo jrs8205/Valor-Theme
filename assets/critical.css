@@ -816,10 +816,11 @@ a:hover .valor-action-label--hover .valor-action-label__text {
 .valor-disclosures__symbol--fallback {
   width: 1.5rem;
 }
-/* Compare-at price label ("Lowest price in the last 30 days"), set in
-   Theme settings > Products. Sits before the struck-through price. */
-/* Left/right arrow icons that must point the other way in right-to-left
-   stores (previous/next controls). */
+/* Use the drawing's aspect ratio at the label's size, including fetched results. */
+.valor-action-arrow {
+  height: 1em;
+}
+/* Mirror action arrows and previous and next controls in right-to-left layouts. */
 [dir="rtl"] .valor-icon-flip-rtl {
   transform: scaleX(-1);
 }

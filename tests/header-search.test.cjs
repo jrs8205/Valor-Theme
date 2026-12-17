@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const playwright = require("playwright");
+const { render } = require("./section-render.cjs");
 
 // VALOR_BROWSER=webkit|firefox runs the same tests on another engine
 // (webkit = Safari's engine); chromium by default.
@@ -39,6 +40,14 @@ const TITLES = [
 const PIXEL = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
 
 function results(titles) {
+  const search = render("sections/predictive-search.liquid", {
+    predictive_search: {
+      performed: true,
+      resources: { products: [], collections: [], queries: [], pages: [], articles: [] },
+      terms: "top",
+    },
+  });
+  const viewAll = search.match(/<button\b[^>]*id="ValorSuggestion-all"[\s\S]*?<\/button>/)[0];
   const items = titles
     .map(
       (
@@ -69,10 +78,7 @@ function results(titles) {
       </ul>
     </div>
     <div class="valor-psearch__view-all-wrap">
-      <button type="submit" id="ValorSuggestion-all" class="valor-psearch__view-all" tabindex="-1" role="option" aria-selected="false">
-        <span>View all results for <strong>top</strong></span>
-        <span class="valor-psearch__view-all-arrow" aria-hidden="true">→</span>
-      </button>
+      ${viewAll}
     </div>
   </div>`;
 }
@@ -176,7 +182,7 @@ async function panel(t, width, options) {
       textRow: box(".valor-psearch__item--text span"),
       viewAllLine: box(".valor-psearch__view-all-wrap"),
       viewAllText: box(".valor-psearch__view-all > span"),
-      arrow: box(".valor-psearch__view-all-arrow"),
+      arrow: box(".valor-psearch__view-all-arrow svg"),
       cart: (() => {
         const style = getComputedStyle(document.querySelector(".valor-header__cart"));
         return { display: style.display, justify: style.justifyContent, align: style.alignItems };
@@ -384,6 +390,35 @@ for (const [name, width] of SIZES) {
     near(plain.close.left, withResults.close.left, "the close button's place");
   });
 }
+
+test("the results arrow follows a wrapped term, stays mirrored on hover and leaves the name editable", async (t) => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 900 } });
+  t.after(() => page.close());
+  await page.setContent(markup({ dir: "rtl" }));
+  await page.evaluate(() => document.getElementById("ValorSearchModal").showModal());
+  const button = page.locator("#ValorSuggestion-all");
+  const arrow = button.locator("svg.valor-action-arrow");
+  assert.equal(await arrow.count(), 1);
+  const term = "Summer clothes for a long journey with family & friends";
+  await button.locator("[data-suggestion-term]").evaluate((e, value) => (e.textContent = value), term);
+  assert.equal(await page.getByRole("option", { name: "View all results for " + term, exact: true }).count(), 1);
+  await button.hover();
+  const result = await arrow.evaluate((e) => {
+    const text = document.createRange();
+    text.selectNodeContents(document.querySelector("[data-suggestion-term]").firstChild);
+    const lines = [...text.getClientRects()];
+    const box = e.getBoundingClientRect();
+    return {
+      mirrored: getComputedStyle(e).transform.startsWith("matrix(-1,"),
+      height: box.height,
+      lines: lines.length,
+      center: box.top + box.height / 2 - lines.at(-1).top - lines.at(-1).height / 2,
+    };
+  });
+  assert.ok(result.lines > 1 && result.mirrored);
+  near(result.height, 15, "matches text");
+  near(result.center, 0, "last line", 2);
+});
 
 test("the header's own links keep their centred layout", async (t) => {
   const r = await panel(t, 1440);

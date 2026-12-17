@@ -124,8 +124,11 @@
     gap: var(--gap);
     grid-template-columns: repeat(auto-fill, minmax(min(100%, max(var(--minimum), var(--track))), 1fr));
   }
-  .valor-icon-columns__grid:has(.valor-icon-column__link .valor-icon-flip-rtl) {
+  .valor-icon-columns__grid:has(.valor-action-arrow:not(.valor-action-arrow--long)) {
     --link-width: 2.4;
+  }
+  .valor-icon-columns__grid:has(.valor-action-arrow--long) {
+    --link-width: 3;
   }
   .valor-icon-columns__grid:has(.valor-icon-column__text :is(h1, h2, h3, ul, ol)) {
     --copy-width: 2.6;

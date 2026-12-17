@@ -13,6 +13,7 @@ const engine = playwright[process.env.VALOR_BROWSER || "chromium"];
 // customer data, checkout or Shopify mutation endpoints are used.
 const root = path.resolve(__dirname, "..");
 const blockLiquid = new Liquid({ root: path.join(root, "snippets"), extname: ".liquid", cache: true });
+require("./storefront-filters.cjs").registerStorefrontFilters(blockLiquid);
 let browser;
 before(async () => {
   browser = await engine.launch({ headless: true });

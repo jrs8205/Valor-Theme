@@ -23,7 +23,7 @@
                 <input type="hidden" name="contact[tags]" value="newsletter">
                 <div class="valor-newsletter__field">
                   <label for="NewsletterForm--{{ section.id }}" class="visually-hidden">
-                    {{- 'newsletter.label' | t | escape -}}
+                    {{- 'newsletter.label' | t -}}
                   </label>
                   <input
                     id="NewsletterForm--{{ section.id }}"
@@ -42,7 +42,7 @@
                     {% elsif form.posted_successfully? %}
                       aria-describedby="ContactFooter-{{ section.id }}-success"
                     {% endif %}
-                    placeholder="{{ 'newsletter.label' | t | escape }}"
+                    placeholder="{{ 'newsletter.label' | t }}"
                     required
                   >
                   <button
@@ -50,7 +50,7 @@
                     class="valor-newsletter__button"
                     name="commit"
                   >
-                    {{- block.settings.button_text | strip | default: submit_label | escape -}}
+                    {{- block.settings.button_text | strip | default: submit_label | escape_once -}}
                   </button>
                 </div>
                 {%- if form.errors -%}
@@ -236,6 +236,10 @@
     {
       "type": "header",
       "content": "t:labels.text"
+    },
+    {
+      "type": "paragraph",
+      "content": "t:labels.block_text_sizes_info"
     },
     {
       "type": "select",

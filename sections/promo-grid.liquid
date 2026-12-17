@@ -103,7 +103,7 @@
                 <a
                   class="valor-promo-card__link"
                   href="{{ block.settings.link | escape }}"
-                  aria-label="{{ promo_aria_label | escape }}"
+                  aria-label="{{ promo_aria_label | escape_once }}"
                 ></a>
               {%- endif -%}
               <div class="valor-promo-card__content valor-align-{{ block.settings.content_alignment }}">
@@ -515,6 +515,10 @@
     {
       "type": "header",
       "content": "t:labels.text"
+    },
+    {
+      "type": "paragraph",
+      "content": "t:labels.block_text_sizes_info"
     },
     {
       "type": "richtext",

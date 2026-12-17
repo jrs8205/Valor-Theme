@@ -88,10 +88,7 @@
         {%- endif -%}
         {%- if show_label -%}
           <span class="valor-header-promo__link-label">
-            {{- block_settings.promo_link_label | escape -}}
-            {%- if block_settings.show_promo_arrow -%}
-              <span class="valor-link-arrow valor-icon-flip-rtl" aria-hidden="true">→</span>
-            {%- endif -%}
+            {%- render 'action-label', text: block_settings.promo_link_label, arrow: block_settings.show_promo_arrow -%}
           </span>
         {%- endif -%}
       </div>
@@ -119,7 +116,7 @@
         <span class="valor-header-promo__resource-copy">
           {%- if block_settings.show_product_label -%}
             {%- assign default_label = 'header.featured_product' | t -%}
-            <span class="valor-header-promo__resource-kicker">{{ block_settings.product_label_text | default: default_label | escape }}</span>
+            <span class="valor-header-promo__resource-kicker">{{ block_settings.product_label_text | default: default_label | escape_once }}</span>
           {%- endif -%}
           <span class="valor-header-promo__resource-title">{{ promo_product.title | escape }}</span>
           <span class="valor-header-promo__resource-price">{{ promo_product.price | money }}</span>
@@ -145,7 +142,7 @@
         <span class="valor-header-promo__resource-copy">
           {%- if block_settings.show_collection_label -%}
             {%- assign default_label = 'header.featured_collection' | t -%}
-            <span class="valor-header-promo__resource-kicker">{{ block_settings.collection_label_text | default: default_label | escape }}</span>
+            <span class="valor-header-promo__resource-kicker">{{ block_settings.collection_label_text | default: default_label | escape_once }}</span>
           {%- endif -%}
           <span class="valor-header-promo__resource-title">{{ promo_collection.title | escape }}</span>
         </span>

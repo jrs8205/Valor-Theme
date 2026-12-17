@@ -5,6 +5,7 @@ const assert = require("node:assert/strict");
 const path = require("node:path");
 const fs = require("node:fs");
 const { Liquid } = require("liquidjs");
+const { registerStorefrontFilters, escapeOnce } = require("./storefront-filters.cjs");
 const { engine, read, stylesheetOf, schemaOf } = require("./footer-fixture.cjs");
 
 const sections = [
@@ -39,7 +40,6 @@ const groups = JSON.parse(read("config/settings_schema.json"));
 const themeSettings = groups.flatMap((group) => group.settings || []);
 const defaults = (settings = []) =>
   Object.fromEntries(settings.filter((s) => s.id).map((s) => [s.id, s.default ?? ""]));
-const locales = JSON.parse(read("locales/en.default.json"));
 const countries = Array.from({ length: 10 }, (_, i) => ({
   name: "Country " + i,
   iso_code: "C" + i,
@@ -125,7 +125,10 @@ function source(s) {
       // LiquidJS treats a backslash in swatch-custom-background as an escape.
       .replaceAll("remove: '\\'", "remove: '\\\\'")
       .replace(/{% schema %}[\s\S]*?{% endschema %}/g, "")
-      .replace(/{% stylesheet %}[\s\S]*?{% endstylesheet %}/g, "")
+      // Only strip a stylesheet tag on its own line. Comments can quote it.
+      .replace(/^[ \t]*{% stylesheet %}[\s\S]*?{% endstylesheet %}/gm, "")
+      // The local article list already contains just one page.
+      .replace(/{%-?\s*paginate blog\.articles by per_page\s*-?%}([\s\S]*?){%-?\s*endpaginate\s*-?%}/g, "$1")
       .replace(/{%-?\s*form [^%]+%}/g, (tag) =>
         tag.includes("localization")
           ? '<form id="{{ form_id }}" class="valor-localization__form">'
@@ -139,6 +142,7 @@ function source(s) {
 }
 const root = path.resolve(__dirname, "../snippets");
 const globals = {
+  translations: {},
   shop: {
     name: "Store",
     enabled_payment_types: ["visa"],
@@ -194,7 +198,7 @@ liquid.registerFilter(
 liquid.registerFilter("image_url", (image) => image?.src ?? image);
 liquid.registerFilter("image_tag", (src, ...args) => {
   const { class: cls, alt } = Object.fromEntries(args);
-  return `<img class="${cls}" src="${src}" alt="${alt}">`;
+  return `<img class="${cls}" src="${src}" alt="${escapeOnce(alt)}">`;
 });
 liquid.registerFilter("video_tag", (video, ...args) => {
   const options = Object.fromEntries(args);
@@ -202,11 +206,7 @@ liquid.registerFilter("video_tag", (video, ...args) => {
   return `<video class="${options.class}" ${flags.join(" ")}${video.src ? ' src="' + video.src + '"' : ""}></video>`;
 });
 liquid.registerFilter("placeholder_svg_tag", (_, cls) => '<svg class="' + cls + '" aria-hidden="true"></svg>');
-liquid.registerFilter("t", (key, ...args) => {
-  const text = globals.translations[key] ?? key.split(".").reduce((n, k) => n?.[k], locales) ?? key;
-  const values = Object.fromEntries(args.filter(Array.isArray));
-  return String(text).replace(/\{\{\s*(\w+)\s*\}\}/g, (match, id) => values[id] ?? match);
-});
+registerStorefrontFilters(liquid);
 const templates = new Map();
 function render(file, ctx = {}) {
   if (!templates.has(file)) templates.set(file, liquid.parse(source(read(file))));
@@ -495,7 +495,8 @@ function checkFields(name, fields, expected) {
   const headers = [];
   for (const [i, field] of fields.entries()) {
     if (field.type === "header") {
-      const first = fields[i + 1];
+      const next = fields[i + 1];
+      const first = next?.content === "t:labels.block_text_sizes_info" ? fields[i + 2] : next;
       assert.ok(first?.id && first.visible_if === field.visible_if, name + " " + field.content);
       headers.push(schemaLabel(field.content));
     }

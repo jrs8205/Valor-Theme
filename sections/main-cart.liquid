@@ -134,7 +134,7 @@
   <div class="valor-cart__container">
     <header class="valor-cart__header">
       <h1 class="valor-heading {{ heading_size_class }} valor-cart__heading">
-        {{ cart_heading | escape }}
+        {{ cart_heading | escape_once }}
       </h1>
     </header>
 
@@ -602,6 +602,7 @@
     assign recs_show_secondary_image = section.settings.empty_recommendations_show_secondary_image
     assign recs_show_vendor = section.settings.empty_recommendations_show_vendor
     assign recs_show_view_all = section.settings.empty_recommendations_show_view_all
+    assign recs_view_all_text = 'sections.featured_collection.view_all' | t | default: 'View all'
     assign recs_view_all_style = section.settings.empty_recommendations_view_all_style | default: 'secondary'
     assign recs_full_width = section.settings.empty_recommendations_full_width
     assign recs_swipe_on_mobile = section.settings.empty_recommendations_swipe_on_mobile
@@ -641,8 +642,7 @@
                 href="{{ recs_view_all_url }}"
                 class="valor-featured-collection__view-all valor-featured-collection__view-all--desktop"
               >
-                {{ 'sections.featured_collection.view_all' | t | default: 'View all' }}
-                <span aria-hidden="true">→</span>
+                {%- render 'action-label', text: recs_view_all_text, arrow: true -%}
               </a>
             {%- endif -%}
           </header>
@@ -666,7 +666,7 @@
         {%- if recs_show_view_all and recs_view_all_url != blank -%}
           <div class="valor-featured-collection__view-all-mobile">
             <a href="{{ recs_view_all_url }}" class="valor-button valor-button--{{ recs_view_all_style }}">
-              {{ 'sections.featured_collection.view_all' | t | default: 'View all' }}
+              {{ recs_view_all_text }}
             </a>
           </div>
         {%- endif -%}

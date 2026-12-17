@@ -26,6 +26,7 @@
   assign show_date = section.settings.show_date
   assign show_author = section.settings.show_author
   assign show_excerpt = section.settings.show_excerpt
+  assign read_more = 'blog.read_more' | t | default: 'Read more'
 -%}
 
 <div
@@ -120,8 +121,7 @@
                   {%- endif -%}
 
                   <a href="{{ article.url }}" class="valor-blog-card__cta">
-                    {{ 'blog.read_more' | t | default: 'Read more' }}
-                    <span aria-hidden="true">&rarr;</span>
+                    {%- render 'action-label', text: read_more, arrow: true -%}
                   </a>
                 </div>
               </article>

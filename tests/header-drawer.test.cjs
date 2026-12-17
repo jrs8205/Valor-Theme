@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const playwright = require("playwright");
+const { translate } = require("./storefront-filters.cjs");
 
 // VALOR_BROWSER=webkit|firefox runs the same tests on another engine
 // (webkit = Safari's engine); chromium by default.
@@ -18,8 +19,7 @@ const criticalCss = fs.readFileSync(path.join(root, "assets", "critical.css"), "
 const drawerScript = [...liquid.matchAll(/<script>([\s\S]*?)<\/script>/g)]
   .map((m) => m[1])
   .find((s) => s.includes("getElementById('MobileDrawer')"))
-  .replace(/{{\s*"accessibility\.close_menu"\s*\|\s*t\s*}}/g, "Close menu")
-  .replace(/{{\s*"accessibility\.open_menu"\s*\|\s*t\s*}}/g, "Open menu");
+  .replace(/{{\s*"(accessibility\.(?:close|open)_menu)"\s*\|\s*t\s*}}/g, (_, key) => translate(key));
 
 let browser;
 before(async () => {

@@ -1,0 +1,26 @@
+{%- assign arrow_style = settings.arrow_style -%}
+<svg
+  class="valor-action-arrow valor-icon-flip-rtl{% if arrow_style == 'long' %} valor-action-arrow--long{% endif %}"
+  viewBox="0 0 {% if arrow_style == 'long' %}38{% else %}24{% endif %} 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  focusable="false"
+>
+  {%- case arrow_style -%}
+    {%- when 'long' -%}
+      <path d="M3 12h33M29 5l7 7-7 7" stroke-width="2"/>
+    {%- when 'chevron' -%}
+      <path d="M9 4.5l7.5 7.5L9 19.5" stroke-width="2.6"/>
+    {%- when 'solid' -%}
+      <path d="M3 12h11" stroke-width="2.4"/>
+      <path d="M13 6l8 6-8 6z" stroke-width="1.5" fill="currentColor"/>
+    {%- when 'circle' -%}
+      <circle cx="12" cy="12" r="10.5" stroke-width="1.8"/>
+      <path d="M7.5 12h9M12.8 8.2l3.8 3.8-3.8 3.8" stroke-width="1.8"/>
+    {%- else -%}
+      <path d="M4 12h16M13 5l7 7-7 7" stroke-width="{% if arrow_style == 'bold' %}3.2{% else %}2{% endif %}"/>
+  {%- endcase -%}
+</svg>

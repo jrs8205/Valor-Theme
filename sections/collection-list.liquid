@@ -113,8 +113,11 @@
   .valor-collection-list__grid:has(.valor-collection-list-card__cta) {
     --list-caption-width: calc(1.1 * var(--list-caption));
   }
-  .valor-collection-list__grid:has(.valor-collection-list-card__cta .valor-icon-flip-rtl) {
+  .valor-collection-list__grid:has(.valor-action-arrow:not(.valor-action-arrow--long)) {
     --list-caption-width: calc(2.5 * var(--list-caption));
+  }
+  .valor-collection-list__grid:has(.valor-action-arrow--long) {
+    --list-caption-width: calc(3 * var(--list-caption));
   }
 
   /* Collection card */

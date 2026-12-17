@@ -180,7 +180,7 @@
         <span>
           {{- 'general.search.view_all_for_html' | t: terms: '[[terms]]' | replace: '[[terms]]', searched_term -}}
         </span>
-        <span class="valor-psearch__view-all-arrow" aria-hidden="true">→</span>
+        <span class="valor-psearch__view-all-arrow">{% render 'action-arrow' %}</span>
       </button>
     </div>
   </div>

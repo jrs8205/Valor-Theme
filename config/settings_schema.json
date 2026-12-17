@@ -523,6 +523,24 @@
       },
       {
         "type": "header",
+        "content": "t:labels.buttons_and_links"
+      },
+      {
+        "type": "select",
+        "id": "arrow_style",
+        "label": "t:labels.arrow_style",
+        "options": [
+          { "value": "regular", "label": "t:labels.regular" },
+          { "value": "bold", "label": "t:labels.bold" },
+          { "value": "long", "label": "t:labels.long" },
+          { "value": "chevron", "label": "t:labels.chevron" },
+          { "value": "solid", "label": "t:labels.solid" },
+          { "value": "circle", "label": "t:labels.circle" }
+        ],
+        "default": "regular"
+      },
+      {
+        "type": "header",
         "content": "Back to top"
       },
       {

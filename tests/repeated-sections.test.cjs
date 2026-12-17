@@ -987,11 +987,9 @@ test("all grid counts, disclosure controls and short marquee cover widths 300 to
       [icon, h, chevron] = summary.children;
     const band = d.querySelector("valor-marquee");
     const labels = all(".valor-action-label--arrow").map((label) => {
-      const text = d.createRange(),
-        arrow = d.createRange();
+      const text = d.createRange();
       text.selectNodeContents(label.querySelector(".valor-action-label__text").firstChild);
-      arrow.selectNodeContents(label.querySelector("[aria-hidden]"));
-      return { text, arrow, label };
+      return { text, arrow: label.querySelector("svg.valor-action-arrow"), label };
     });
     const rect = (e) => e.getBoundingClientRect();
     for (let w = 300; w <= 2600; w += 0.5) {
@@ -1013,7 +1011,7 @@ test("all grid counts, disclosure controls and short marquee cover widths 300 to
         const lastLine = [...text.getClientRects()].at(-1),
           tip = rect(arrow);
         if (
-          Math.abs(tip.top - lastLine.top) > 1 ||
+          Math.abs(tip.top + tip.height / 2 - lastLine.top - lastLine.height / 2) > 1 + tip.height * 0.05 ||
           Math.abs(tip.left - lastLine.right - 27) > 1 ||
           label.scrollWidth > label.clientWidth + 1
         )

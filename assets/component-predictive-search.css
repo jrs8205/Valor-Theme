@@ -195,6 +195,7 @@ valor-predictive-search[data-state="loading"] .valor-psearch__results {
   font-weight: var(--font-body--weight-bold);
   cursor: pointer;
   text-align: start;
+  overflow-wrap: anywhere;
 }
 .valor-psearch__view-all:hover,
 .valor-psearch__view-all-wrap[aria-selected="true"] .valor-psearch__view-all {
@@ -202,11 +203,17 @@ valor-predictive-search[data-state="loading"] .valor-psearch__results {
 }
 .valor-psearch__view-all-arrow {
   flex: 0 0 auto;
-  font-size: 1.125rem;
+  align-self: flex-end;
+  display: flex;
+  align-items: center;
+  height: 1lh;
   transition: transform 0.15s ease;
 }
 .valor-psearch__view-all:hover .valor-psearch__view-all-arrow {
-  transform: translateX(3px);
+  transform: translateX(var(--arrow-shift, 3px));
+}
+[dir="rtl"] .valor-psearch__view-all-arrow {
+  --arrow-shift: -3px;
 }
 
 /* Reset button visibility */
