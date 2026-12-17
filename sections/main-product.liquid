@@ -1,89 +1,12 @@
 {{ 'product-info.css' | asset_url | stylesheet_tag }}
 <script src="{{ 'product-info.js' | asset_url }}" defer></script>
 
-{%- comment -%}
-  Main product section.
-
-  This is the section used by templates/product.json. It renders the
-  media gallery alongside merchant-configurable info blocks (title,
-  price, variant picker, buy buttons, etc.).
-
-  Structure:
-    - Block-level rendering for the more complex blocks (price, sku,
-      inventory, variant_picker, quantity_selector, buy_buttons, share,
-      rating, collapsible_tab, popup) lives in shared snippets under
-      snippets/product-*.liquid.
-    - Simple blocks (@app, vendor, text, title, description,
-      custom_liquid) render inline because they're trivial 1-5 line
-      HTML and don't benefit from the indirection.
-    - Component-level CSS (price, variants, quantity, rating,
-      collapsible, popup, etc.) lives in assets/product-info.css.
-      Section-level layout CSS (wrapper, grid, media column, sticky
-      info) stays in this file's {% stylesheet %}.
-    - All interactive JS lives in assets/product-info.js as a
-      <product-info> custom element. The info column is wrapped in
-      that element so the script's connectedCallback() can find its
-      own scope without DOM traversal from a section-id selector.
-{%- endcomment -%}
-
 {%- liquid
   assign sticky = section.settings.enable_sticky_info
   assign media_width = section.settings.media_width
   assign media_position = section.settings.media_position
-  assign media_fit = section.settings.media_fit
-  assign media_aspect = section.settings.media_aspect_ratio
   assign current_variant = product.selected_or_first_available_variant
   assign product_form_id = 'product-form-' | append: section.id
-
-  # Resolve gallery overrides. Legacy 'default' values are mapped to the
-  # direct section default so older saved product templates keep rendering.
-  assign enable_lightbox = settings.gallery_enable_lightbox
-  if section.settings.enable_lightbox == 'on'
-    assign enable_lightbox = true
-  elsif section.settings.enable_lightbox == 'off'
-    assign enable_lightbox = false
-  endif
-
-  assign show_thumbnails = settings.gallery_show_thumbnails
-  if section.settings.show_thumbnails == 'on'
-    assign show_thumbnails = true
-  elsif section.settings.show_thumbnails == 'off'
-    assign show_thumbnails = false
-  endif
-
-  assign show_arrows = settings.gallery_show_arrows
-  if section.settings.show_arrows == 'on'
-    assign show_arrows = true
-  elsif section.settings.show_arrows == 'off'
-    assign show_arrows = false
-  endif
-
-  assign mobile_indicator = section.settings.mobile_indicator | default: 'counter'
-  if mobile_indicator == 'default'
-    assign mobile_indicator = 'counter'
-  endif
-  assign desktop_gallery_layout = section.settings.desktop_gallery_layout | default: 'single'
-
-  assign use_inline_size_guide = false
-  for candidate_block in section.blocks
-    if candidate_block.type == 'variant_picker'
-      assign vp_size_style = candidate_block.settings.size_option_style
-      if vp_size_style == 'minimal' or vp_size_style == 'boxed'
-        assign use_inline_size_guide = true
-        break
-      endif
-    endif
-  endfor
-
-  assign inline_size_guide_block = null
-  if use_inline_size_guide
-    for candidate_block in section.blocks
-      if candidate_block.type == 'popup' and candidate_block.settings.display_style == 'inline_size'
-        assign inline_size_guide_block = candidate_block
-        break
-      endif
-    endfor
-  endif
 -%}
 
 <section
@@ -96,14 +19,7 @@
       {%- render 'product-media-gallery',
         product: product,
         section_id: section.id,
-        aspect: media_aspect,
-        enable_lightbox: enable_lightbox,
-        show_thumbnails: show_thumbnails,
-        show_arrows: show_arrows,
-        mobile_indicator: mobile_indicator,
-        desktop_layout: desktop_gallery_layout,
-        media_fit: media_fit,
-        color_grouping: section.settings.enable_color_media_grouping,
+        options: section.settings,
         priority: true
       -%}
     </div>
@@ -118,7 +34,7 @@
     ></valor-view-event>
 
     <product-info
-      class="valor-mp__info"
+      class="valor-mp__info valor-list valor-align-{{ section.settings.info_alignment | default: 'left' }}"
       data-section-id="{{ section.id }}"
       data-product-id="{{ product.id }}"
       data-product-url="{{ product.url }}"
@@ -126,166 +42,19 @@
       data-product-handle="{{ product.handle | escape }}"
       data-prefix="valor-mp"
     >
-      <script type="application/json" data-product-info-i18n>
-        {
-          "addToCart":       {{ 'product.add_to_cart'       | t | json }},
-          "soldOut":         {{ 'product.sold_out'          | t | json }},
-          "sale":            {{ 'product.sale'              | t | json }},
-          "sku":             {{ 'product.sku'               | t | json }},
-          "inCart":          {{ 'product.in_cart'           | t | json }},
-          "inCartCount":     {{ 'product.in_cart_count'     | t | json }},
-          "inCartOf":        {{ 'product.in_cart_of'        | t | json }},
-          "totalInCart":     {{ 'product.total_in_cart'     | t | json }},
-          "inStock":         {{ 'product.in_stock'          | t | json }},
-          "lowStock":        {{ 'product.low_stock'         | t | json }},
-          "lowStockCount":   {{ 'product.low_stock_count'   | t | json }},
-          "outOfStock":      {{ 'product.out_of_stock'      | t | json }},
-          "shareLinkCopied": {{ 'product.share_link_copied' | t | json }}
-        }
-      </script>
+      {%- render 'product-info-messages' -%}
       {%- for block in section.blocks -%}
-        {%- case block.type -%}
-          {%- when '@app' -%}
-            {%- render block -%}
-
-          {%- when 'vendor' -%}
-            {%- if product.vendor != blank -%}
-              <p
-                class="valor-mp__vendor valor-mp__vendor--{{ block.settings.text_style }}"
-                {{ block.shopify_attributes }}
-              >
-                {%- if block.settings.show_as_link -%}
-                  <a href="{{ product.vendor | url_for_vendor }}">{{ product.vendor }}</a>
-                {%- else -%}
-                  {{ product.vendor }}
-                {%- endif -%}
-              </p>
-            {%- endif -%}
-
-          {%- when 'text' -%}
-            {%- if block.settings.text != blank -%}
-              <p
-                class="valor-mp__text valor-mp__text--{{ block.settings.text_style }}"
-                {{ block.shopify_attributes }}
-              >
-                {{- block.settings.text -}}
-              </p>
-            {%- endif -%}
-
-          {%- when 'title' -%}
-            <h1
-              class="valor-mp__title valor-heading valor-heading--{{ block.settings.heading_size | default: 'medium' }}"
-              {{ block.shopify_attributes }}
-            >
-              {{- product.title | escape -}}
-            </h1>
-
-          {%- when 'price' -%}
-            {%- render 'product-price', variant: current_variant, block: block, section_id: section.id -%}
-
-          {%- when 'payment_terms' -%}
-            {%- assign payment_terms_form_id = 'payment-terms-'
-              | append: section.id
-              | append: '-'
-              | append: block.id
-            -%}
-            {%- render 'product-payment-terms',
-              product: product,
-              variant: current_variant,
-              block: block,
-              form_id: payment_terms_form_id
-            -%}
-
-          {%- when 'sku' -%}
-            {%- render 'product-sku', variant: current_variant, block: block, section_id: section.id -%}
-
-          {%- when 'inventory' -%}
-            {%- render 'product-inventory', variant: current_variant, block: block, section_id: section.id -%}
-
-          {%- when 'variant_picker' -%}
-            {%- render 'product-variant-picker',
-              product: product,
-              block: block,
-              section_id: section.id,
-              class_prefix: 'valor-mp',
-              swatch_shape: block.settings.swatch_shape,
-              swatch_size: block.settings.swatch_size,
-              size_guide_block: inline_size_guide_block
-            -%}
-
-          {%- when 'quantity_selector' -%}
-            {%- render 'product-quantity',
-              product: product,
-              variant: current_variant,
-              block: block,
-              section_id: section.id,
-              form_id: product_form_id
-            -%}
-
-          {%- when 'buy_buttons' -%}
-            {%- render 'product-buy-buttons',
-              product: product,
-              variant: current_variant,
-              block: block,
-              form_id: product_form_id,
-              section: section
-            -%}
-
-          {%- when 'pickup_availability' -%}
-            {%- render 'product-pickup-availability', variant: current_variant, block: block, section: section -%}
-
-          {%- when 'complementary' -%}
-            {%- render 'complementary-products', block: block, product: product, section_id: section.id -%}
-
-          {%- when 'description' -%}
-            {%- render 'product-description', product: product, block: block -%}
-
-          {%- when 'share' -%}
-            {%- render 'product-share', block: block -%}
-
-          {%- when 'rating' -%}
-            {%- render 'product-rating', product: product, block: block -%}
-
-          {%- when 'collapsible_tab' -%}
-            {%- render 'product-collapsible-tab', block: block -%}
-
-          {%- when 'disclosures' -%}
-            {%- render 'product-disclosures',
-              product: product,
-              block: block,
-              heading: block.settings.heading,
-              open: block.settings.open_by_default
-            -%}
-
-          {%- when 'legal_guarantee' -%}
-            {%- render 'product-legal-guarantee', block: block, section_id: section.id -%}
-
-          {%- when 'product_safety' -%}
-            {%- render 'product-safety',
-              block: block,
-              product: product,
-              variant: current_variant,
-              section_id: section.id
-            -%}
-
-          {%- when 'popup' -%}
-            {%- liquid
-              assign render_popup_block = true
-              if inline_size_guide_block != blank and block.settings.display_style == 'inline_size'
-                assign render_popup_block = false
-              endif
-            -%}
-            {%- if render_popup_block -%}
-              {%- render 'product-popup', block: block, section_id: section.id -%}
-            {%- endif -%}
-
-          {%- when 'custom_liquid' -%}
-            {%- if block.settings.custom_liquid != blank -%}
-              <div class="valor-mp__custom-liquid" {{ block.shopify_attributes }}>
-                {{ block.settings.custom_liquid }}
-              </div>
-            {%- endif -%}
-        {%- endcase -%}
+        {%- if block.type == '@app' -%}
+          {%- render block -%}
+        {%- else -%}
+          {%- render 'product-block',
+            block: block,
+            product: product,
+            current_variant: current_variant,
+            section: section,
+            product_form_id: product_form_id
+          -%}
+        {%- endif -%}
       {%- endfor -%}
     </product-info>
   </div>
@@ -427,35 +196,6 @@
   .valor-mp__media {
     width: 100%;
     min-width: 0; /* Prevent grid blowout from oversized children */
-  }
-
-  /* Full-width image on mobile — stretches ONLY the main image
-     edge-to-edge while thumbnails and product info stay within the
-     section's padding.
-
-     Theme shell wraps every section in a CSS grid where children are
-     constrained to the center column (.shopify-section > * { grid-column: 2 }).
-     A negative margin alone can only compensate the section's own padding,
-     not the grid's center column, so we first promote the section to
-     span the full grid (grid-column: 1 / -1), then apply the classic
-     full-bleed trick (width: 100vw + margin-inline-start: calc(50% - 50vw)) to
-     the main image element itself. Same approach as featured-product. */
-  @media (max-width: 749px) {
-    .shopify-section > .valor-mp--image-full-mobile {
-      grid-column: 1 / -1;
-    }
-    .valor-mp--image-full-mobile .valor-product-media__main {
-      width: 100vw;
-      max-width: 100vw;
-      margin-inline-start: calc(50% - 50vw);
-      margin-inline-end: calc(50% - 50vw);
-    }
-    .valor-mp--image-full-mobile .valor-product-media__progress {
-      width: 100vw;
-      max-width: 100vw;
-      margin-inline-start: calc(50% - 50vw);
-      margin-inline-end: calc(50% - 50vw);
-    }
   }
 
   /* === Info column ===
@@ -650,6 +390,30 @@
           "id": "show_as_link",
           "default": false,
           "label": "Link to vendor collection"
+        },
+        {
+          "type": "header",
+          "content": "t:labels.text_sizes"
+        },
+        {
+          "type": "range",
+          "id": "vendor_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 13,
+          "label": "t:labels.vendor_px"
+        },
+        {
+          "type": "range",
+          "id": "vendor_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 13,
+          "label": "t:labels.vendor_px_mobile"
         }
       ]
     },
@@ -662,6 +426,26 @@
           "id": "text",
           "default": "Text block",
           "label": "Text"
+        },
+        {
+          "type": "range",
+          "id": "text_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "label": "t:labels.text_px"
+        },
+        {
+          "type": "range",
+          "id": "text_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "label": "t:labels.text_px_mobile"
         },
         {
           "type": "select",
@@ -682,15 +466,28 @@
       "limit": 1,
       "settings": [
         {
-          "type": "select",
-          "id": "heading_size",
-          "label": "Heading size",
-          "options": [
-            { "value": "small", "label": "Small" },
-            { "value": "medium", "label": "Medium" },
-            { "value": "large", "label": "Large" }
-          ],
-          "default": "medium"
+          "type": "header",
+          "content": "t:labels.text_sizes"
+        },
+        {
+          "type": "range",
+          "id": "title_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 32,
+          "label": "t:labels.product_title_px"
+        },
+        {
+          "type": "range",
+          "id": "title_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 25,
+          "label": "t:labels.product_title_px_mobile"
         }
       ]
     },
@@ -700,14 +497,130 @@
       "limit": 1,
       "settings": [
         {
+          "type": "header",
+          "content": "t:labels.text_sizes"
+        },
+        {
           "type": "range",
           "id": "price_font_size",
-          "min": 12,
-          "max": 64,
+          "min": 8,
+          "max": 108,
           "step": 1,
           "unit": "px",
           "default": 24,
-          "label": "t:sections.main_product.blocks.price.settings.price_font_size.label"
+          "label": "t:labels.product_price_px"
+        },
+        {
+          "type": "range",
+          "id": "price_font_size_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 24,
+          "label": "t:labels.product_price_px_mobile"
+        },
+        {
+          "type": "range",
+          "id": "compare_price_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 18,
+          "label": "t:labels.compare_price_px"
+        },
+        {
+          "type": "range",
+          "id": "compare_price_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 18,
+          "label": "t:labels.compare_price_px_mobile"
+        },
+        {
+          "type": "range",
+          "id": "compare_label_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14,
+          "label": "t:labels.compare_label_px",
+          "visible_if": "{{ settings.compare_at_price_label != blank }}"
+        },
+        {
+          "type": "range",
+          "id": "compare_label_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14,
+          "label": "t:labels.compare_label_px_mobile",
+          "visible_if": "{{ settings.compare_at_price_label != blank }}"
+        },
+        {
+          "type": "range",
+          "id": "sale_badge_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 12,
+          "label": "t:labels.sale_badge_px"
+        },
+        {
+          "type": "range",
+          "id": "sale_badge_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 12,
+          "label": "t:labels.sale_badge_px_mobile"
+        },
+        {
+          "type": "range",
+          "id": "tax_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 13,
+          "label": "t:labels.tax_px"
+        },
+        {
+          "type": "range",
+          "id": "tax_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 13,
+          "label": "t:labels.tax_px_mobile"
+        },
+        {
+          "type": "range",
+          "id": "unit_price_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 13,
+          "label": "t:labels.unit_price_px"
+        },
+        {
+          "type": "range",
+          "id": "unit_price_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 13,
+          "label": "t:labels.unit_price_px_mobile"
         }
       ]
     },
@@ -715,7 +628,32 @@
       "type": "payment_terms",
       "name": "t:sections.main_product.blocks.payment_terms.name",
       "limit": 1,
-      "settings": []
+      "settings": [
+        {
+          "type": "header",
+          "content": "t:labels.text_sizes"
+        },
+        {
+          "type": "range",
+          "id": "payment_terms_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14,
+          "label": "t:labels.payment_terms_px"
+        },
+        {
+          "type": "range",
+          "id": "payment_terms_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14,
+          "label": "t:labels.payment_terms_px_mobile"
+        }
+      ]
     },
     {
       "type": "sku",
@@ -732,6 +670,30 @@
           ],
           "default": "body",
           "label": "Text style"
+        },
+        {
+          "type": "header",
+          "content": "t:labels.text_sizes"
+        },
+        {
+          "type": "range",
+          "id": "sku_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 13,
+          "label": "t:labels.sku_px"
+        },
+        {
+          "type": "range",
+          "id": "sku_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 13,
+          "label": "t:labels.sku_px_mobile"
         }
       ]
     },
@@ -755,6 +717,30 @@
           "id": "show_inventory_quantity",
           "default": true,
           "label": "Show exact quantity when low"
+        },
+        {
+          "type": "header",
+          "content": "t:labels.text_sizes"
+        },
+        {
+          "type": "range",
+          "id": "inventory_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14,
+          "label": "t:labels.inventory_px"
+        },
+        {
+          "type": "range",
+          "id": "inventory_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14,
+          "label": "t:labels.inventory_px_mobile"
         }
       ]
     },
@@ -1072,6 +1058,46 @@
           "id": "share_label",
           "default": "Share",
           "label": "Share label"
+        },
+        {
+          "type": "range",
+          "id": "share_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14,
+          "label": "t:labels.share_px"
+        },
+        {
+          "type": "range",
+          "id": "share_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14,
+          "label": "t:labels.share_px_mobile"
+        },
+        {
+          "type": "range",
+          "id": "share_message_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 13,
+          "label": "t:labels.share_message_px"
+        },
+        {
+          "type": "range",
+          "id": "share_message_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 13,
+          "label": "t:labels.share_message_px_mobile"
         }
       ]
     },
@@ -1083,6 +1109,30 @@
         {
           "type": "paragraph",
           "content": "Reads from product.metafields.reviews.rating — works with Judge.me, Loox, Shopify Product Reviews, and other apps that follow the standard reviews metafield. The block stays hidden until reviews are available."
+        },
+        {
+          "type": "header",
+          "content": "t:labels.text_sizes"
+        },
+        {
+          "type": "range",
+          "id": "rating_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 13,
+          "label": "t:labels.rating_px"
+        },
+        {
+          "type": "range",
+          "id": "rating_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 13,
+          "label": "t:labels.rating_px_mobile"
         }
       ]
     },
@@ -1142,7 +1192,7 @@
             { "value": "inline_size", "label": "Inline with size option" }
           ],
           "default": "block",
-          "info": "Inline style shows this pop-up link next to the Size option when the variant picker uses Minimal text for size options."
+          "info": "Inline style shows this pop-up link next to the Size option when the variant picker uses Minimal text or Boxed for size options."
         },
         {
           "type": "richtext",
@@ -1159,13 +1209,33 @@
     },
     {
       "type": "custom_liquid",
-      "name": "Custom Liquid",
+      "name": "t:sections.featured_product.blocks.custom_liquid.name",
       "settings": [
         {
           "type": "liquid",
           "id": "custom_liquid",
-          "label": "Custom Liquid",
-          "info": "Add app snippets or other Liquid code to create advanced customizations."
+          "label": "t:sections.featured_product.blocks.custom_liquid.settings.custom_liquid.label",
+          "info": "t:sections.featured_product.blocks.custom_liquid.settings.custom_liquid.info"
+        },
+        {
+          "type": "range",
+          "id": "custom_liquid_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 16,
+          "label": "t:labels.custom_liquid_px"
+        },
+        {
+          "type": "range",
+          "id": "custom_liquid_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 16,
+          "label": "t:labels.custom_liquid_px_mobile"
         }
       ]
     },
@@ -1322,8 +1392,23 @@
       "label": "t:labels.button_border"
     },
     {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
       "type": "paragraph",
       "content": "t:labels.block_text_sizes_info"
+    },
+    {
+      "type": "select",
+      "id": "info_alignment",
+      "label": "t:labels.info_alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "left"
     },
     {
       "type": "checkbox",

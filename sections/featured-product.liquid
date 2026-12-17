@@ -1,71 +1,11 @@
-{%- comment -%}
-  Shared component styles (price, sku, vendor, inventory, quantity, rating,
-  share, collapsible rows, size-guide popup) live in assets/product-info.css
-  with .valor-mp__* classes. featured-product reuses those component styles for
-  the blocks it shares with the main product page; its own {% stylesheet %}
-  below only adds the featured-specific layout and the .valor-fp__* picker /
-  price overrides. product-info.css carries no layout rules, so loading it here
-  never disturbs the featured-product grid.
-{%- endcomment -%}
 {{ 'product-info.css' | asset_url | stylesheet_tag }}
 
 {%- liquid
   assign product = section.settings.product
   assign media_position = section.settings.media_position
   assign media_width = section.settings.media_width
-  assign variant_style = section.settings.variant_style
   assign current_variant = product.selected_or_first_available_variant
   assign product_form_id = 'fp-form-' | append: section.id
-
-  # Resolve gallery overrides. Legacy 'default' values are mapped to the
-  # direct section default so older saved featured-product sections keep rendering.
-  assign enable_lightbox = settings.gallery_enable_lightbox
-  if section.settings.enable_lightbox == 'on'
-    assign enable_lightbox = true
-  elsif section.settings.enable_lightbox == 'off'
-    assign enable_lightbox = false
-  endif
-
-  assign show_thumbnails = settings.gallery_show_thumbnails
-  if section.settings.show_thumbnails == 'on'
-    assign show_thumbnails = true
-  elsif section.settings.show_thumbnails == 'off'
-    assign show_thumbnails = false
-  endif
-
-  assign show_arrows = settings.gallery_show_arrows
-  if section.settings.show_arrows == 'on'
-    assign show_arrows = true
-  elsif section.settings.show_arrows == 'off'
-    assign show_arrows = false
-  endif
-
-  assign mobile_indicator = section.settings.mobile_indicator | default: 'counter'
-  if mobile_indicator == 'default'
-    assign mobile_indicator = 'counter'
-  endif
-
-  assign media_aspect = section.settings.media_aspect_ratio | default: 'square'
-  assign media_fit = section.settings.media_fit | default: 'cover'
-  assign desktop_gallery_layout = section.settings.desktop_gallery_layout | default: 'single'
-
-  # Inline size guide: when the resolved size option style is minimal or
-  # boxed, a popup block set to "Inline with size option" renders next to the
-  # Size label instead of as a separate block (mirrors main-product.liquid).
-  assign resolved_size_style = section.settings.size_option_style | default: settings.product_size_option_style | default: 'default'
-  assign use_inline_size_guide = false
-  if resolved_size_style == 'minimal' or resolved_size_style == 'boxed'
-    assign use_inline_size_guide = true
-  endif
-  assign inline_size_guide_block = null
-  if use_inline_size_guide
-    for candidate_block in section.blocks
-      if candidate_block.type == 'popup' and candidate_block.settings.display_style == 'inline_size'
-        assign inline_size_guide_block = candidate_block
-        break
-      endif
-    endfor
-  endif
 
   assign gallery_priority = false
   if section.index == 1 and section.location == 'template'
@@ -106,20 +46,13 @@
         {%- render 'product-media-gallery',
           product: product,
           section_id: section.id,
-          aspect: media_aspect,
-          enable_lightbox: enable_lightbox,
-          show_thumbnails: show_thumbnails,
-          show_arrows: show_arrows,
-          mobile_indicator: mobile_indicator,
-          desktop_layout: desktop_gallery_layout,
-          media_fit: media_fit,
-          color_grouping: section.settings.enable_color_media_grouping,
+          options: section.settings,
           priority: gallery_priority
         -%}
       </div>
 
       <product-info
-        class="valor-fp__content"
+        class="valor-fp__content valor-list valor-align-{{ section.settings.info_alignment | default: 'left' }}"
         data-prefix="valor-fp"
         data-section-id="{{ section.id }}"
         data-product-id="{{ product.id }}"
@@ -127,23 +60,7 @@
         data-product-title="{{ product.title | escape }}"
         data-product-handle="{{ product.handle | escape }}"
       >
-        <script type="application/json" data-product-info-i18n>
-          {
-            "addToCart":       {{ 'product.add_to_cart'       | t | json }},
-            "soldOut":         {{ 'product.sold_out'          | t | json }},
-            "sale":            {{ 'product.sale'              | t | json }},
-            "sku":             {{ 'product.sku'               | t | json }},
-            "inCart":          {{ 'product.in_cart'           | t | json }},
-            "inCartCount":     {{ 'product.in_cart_count'     | t | json }},
-            "inCartOf":        {{ 'product.in_cart_of'        | t | json }},
-            "totalInCart":     {{ 'product.total_in_cart'     | t | json }},
-            "inStock":         {{ 'product.in_stock'          | t | json }},
-            "lowStock":        {{ 'product.low_stock'         | t | json }},
-            "lowStockCount":   {{ 'product.low_stock_count'   | t | json }},
-            "outOfStock":      {{ 'product.out_of_stock'      | t | json }},
-            "shareLinkCopied": {{ 'product.share_link_copied' | t | json }}
-          }
-        </script>
+        {%- render 'product-info-messages' -%}
         {%- comment -%}
           The product form wraps every block, as it did up to 2.3.0: a field
           that an app block or a Custom Liquid block puts here (a line item
@@ -198,30 +115,28 @@
               {%- elsif block.type == 'buy_buttons' -%}
                 {%- form 'product', product, id: product_form_id, class: 'valor-fp__form', novalidate: 'novalidate' -%}
                   <input type="hidden" name="id" value="{{ current_variant.id }}" data-variant-id-input="{{ section.id }}">
-                  {%- render 'featured-product-block',
+                  {%- render 'product-block',
                     block: block,
                     product: product,
                     current_variant: current_variant,
                     section: section,
                     product_form_id: product_form_id,
                     form: form,
-                    variant_style: variant_style,
-                    inline_size_guide_block: inline_size_guide_block
+                    featured: true
                   -%}
                   {%- comment -%}
                     Inline error target, as below: under the buy buttons here.
                   {%- endcomment -%}
-                  <div class="valor-fp__add-error" data-cart-error role="alert" hidden></div>
+                  <div class="valor-mp__add-error" data-cart-error role="alert" hidden></div>
                 {%- endform -%}
               {%- else -%}
-                {%- render 'featured-product-block',
+                {%- render 'product-block',
                   block: block,
                   product: product,
                   current_variant: current_variant,
                   section: section,
                   product_form_id: product_form_id,
-                  variant_style: variant_style,
-                  inline_size_guide_block: inline_size_guide_block
+                  featured: true
                 -%}
               {%- endif -%}
             {%- endfor -%}
@@ -233,15 +148,14 @@
               {%- if block.type == '@app' -%}
                 {%- render block -%}
               {%- else -%}
-                {%- render 'featured-product-block',
+                {%- render 'product-block',
                   block: block,
                   product: product,
                   current_variant: current_variant,
                   section: section,
                   product_form_id: product_form_id,
                   form: form,
-                  variant_style: variant_style,
-                  inline_size_guide_block: inline_size_guide_block
+                  featured: true
                 -%}
               {%- endif -%}
             {%- endfor -%}
@@ -250,7 +164,7 @@
               page. cart-drawer.js fills this in if /cart/add.js rejects
               (out of stock, sold out, etc.).
             {%- endcomment -%}
-            <div class="valor-fp__add-error" data-cart-error role="alert" hidden></div>
+            <div class="valor-mp__add-error" data-cart-error role="alert" hidden></div>
           {%- endform -%}
         {%- endif -%}
       </product-info>
@@ -264,14 +178,12 @@
           </div>
         </div>
       </div>
-      <div class="valor-fp__content">
-        <h2 class="valor-fp__title valor-heading valor-heading--medium">
-          {{ 'sections.featured_collection.example_product' | t | default: 'Example product title' }}
-        </h2>
-        <div class="valor-fp__price">
-          <span class="valor-fp__price-current">{{ 1999 | money }}</span>
-        </div>
-        <p class="valor-fp__description"><em>{{ 'sections.featured_product.placeholder' | t }}</em></p>
+      <div class="valor-fp__content valor-list valor-align-{{ section.settings.info_alignment | default: 'left' }}">
+        {%- assign examples = 'title,price,description' | split: ',' -%}
+        {%- for role in examples -%}
+          {%- assign source = section.blocks | where: 'type', role | first -%}
+          {%- render 'product-block', block: source, section: section, featured: true, example: role -%}
+        {%- endfor -%}
       </div>
     {%- endif -%}
   </div>
@@ -311,37 +223,27 @@
     width: 100%;
   }
 
-  /* Full-width image on mobile — stretches ONLY the main image edge-to-edge,
-     while thumbnails and product content stay within the section's padding.
-
-     The theme shell wraps every section in a CSS grid where children are
-     constrained to the center column (.shopify-section > * { grid-column: 2 }).
-     Negative margins alone can't escape that grid, so we first promote the
-     whole section to span the full grid (grid-column: 1 / -1), then use the
-     classic full-bleed trick: width: 100vw + margin-inline-start: calc(50% - 50vw).
-     The section already has overflow-x: hidden as a defensive guard. */
-  @media (max-width: 749px) {
-    .shopify-section > .valor-fp--image-full-mobile {
-      grid-column: 1 / -1;
-    }
-
-    .valor-fp--image-full-mobile .valor-product-media__main {
-      width: 100vw;
-      max-width: 100vw;
-      margin-inline-start: calc(50% - 50vw);
-      margin-inline-end: calc(50% - 50vw);
-    }
-
-    .valor-fp--image-full-mobile .valor-product-media__progress {
-      width: 100vw;
-      max-width: 100vw;
-      margin-inline-start: calc(50% - 50vw);
-      margin-inline-end: calc(50% - 50vw);
-    }
-  }
-
   /* Content */
   .valor-fp__content {
+    --valor-product-title-leading: 1.15;
+    --valor-product-vendor-default: 0.75rem;
+    --valor-product-vendor-opacity: 80%;
+    --valor-product-vendor-margin: -0.875rem;
+    --valor-product-price-default: 1.125rem;
+    --valor-product-price-gap: 0.625rem;
+    --valor-product-price-weight: 500;
+    --valor-product-compare-price-default: 0.875rem;
+    --valor-product-compare-opacity: 60%;
+    --valor-product-compare-label-default: 1rem;
+    --valor-product-sale-badge-default: 0.6875rem;
+    --valor-product-badge-padding: 0.125rem 0.5rem;
+    --valor-product-badge-radius: 2px;
+    --valor-product-unit-margin: -0.875rem;
+    --valor-product-description-margin: 0;
+    --valor-product-description-leading: 1.6;
+    --valor-product-description-color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
+    --valor-product-custom-liquid-default: 0.9375rem;
+    --valor-product-checkout-margin: 0.625rem;
     display: flex;
     flex-direction: column;
   }
@@ -357,471 +259,6 @@
   .valor-fp__title-link {
     color: inherit;
     text-decoration: none;
-  }
-
-  /* Vendor — base stays neutral; the text_style modifier (default uppercase)
-     controls the visual treatment so it matches the main product page's Vendor
-     block. The negative margin keeps the vendor tight to the title. */
-  .valor-fp__vendor {
-    font-size: 0.9375rem;
-    color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
-    margin-bottom: -0.875rem;
-  }
-  .valor-fp__vendor a {
-    color: inherit;
-    text-decoration: none;
-  }
-  .valor-fp__vendor a:hover {
-    text-decoration: underline;
-  }
-  .valor-fp__vendor--uppercase {
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    font-weight: 500;
-    color: color-mix(in srgb, var(--color-foreground) 80%, transparent);
-  }
-  .valor-fp__vendor--subtitle {
-    font-size: 1rem;
-    font-weight: 500;
-    color: var(--color-foreground);
-  }
-
-  /* SKU */
-  .valor-fp__sku {
-    font-size: 0.8125rem;
-    color: color-mix(in srgb, var(--color-foreground) 80%, transparent);
-    display: flex;
-    gap: 0.375rem;
-    align-items: baseline;
-  }
-  .valor-fp__sku-label {
-    font-weight: 500;
-  }
-  .valor-fp__sku--uppercase {
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    font-weight: 500;
-  }
-  .valor-fp__sku--subtitle {
-    font-size: 0.9375rem;
-    font-weight: 500;
-  }
-
-  /* Price */
-  .valor-fp__price {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.625rem;
-    /* Honors the Price block's "Price font size" setting (set by
-       product-price.liquid via --valor-product-price-size); falls back to the
-       featured default when no block setting is present. */
-    font-size: var(--valor-product-price-size, 1.125rem);
-    font-weight: 500;
-  }
-  .valor-fp__price-current--sale {
-    color: var(--valor-color-sale);
-  }
-  .valor-fp__price-compare {
-    color: color-mix(in srgb, var(--color-foreground) 60%, transparent);
-    font-size: var(--valor-product-compare-price-size, 1rem);
-  }
-  .valor-fp__price-badge {
-    background-color: var(--color-foreground);
-    color: var(--color-background);
-    padding: 0.125rem 0.5rem;
-    font-size: 0.6875rem;
-    font-weight: var(--font-body--weight-bold);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    border-radius: 2px;
-  }
-  .valor-fp__tax-note,
-  .valor-fp__tax {
-    width: 100%;
-    font-size: 0.8125rem;
-    color: color-mix(in srgb, var(--color-foreground) 80%, transparent);
-    font-weight: var(--font-body--weight);
-  }
-  .valor-fp__unit-price {
-    margin: -0.875rem 0 0;
-    font-size: 0.8125rem;
-    color: color-mix(in srgb, var(--color-foreground) 78%, transparent);
-  }
-  .valor-fp__payment-terms {
-    font-size: 0.875rem;
-    color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
-  }
-
-  /* Description */
-  .valor-fp__description {
-    font-size: 0.9375rem;
-    line-height: 1.6;
-    color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
-  }
-  .valor-fp__description > .rte > *:first-child {
-    margin-top: 0;
-  }
-  .valor-fp__description > .rte > *:last-child {
-    margin-bottom: 0;
-  }
-  .valor-fp__description-link {
-    display: inline-block;
-    margin-top: 0.625rem;
-    color: var(--color-foreground);
-    font-size: 0.875rem;
-    font-weight: 500;
-    text-decoration: none;
-    border-bottom: 1px solid currentColor;
-    padding-bottom: 1px;
-  }
-
-  .valor-fp__custom-text {
-    font-size: 0.875rem;
-    line-height: 1.5;
-    color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
-    padding: 0.75rem 0.875rem;
-    background-color: color-mix(in srgb, var(--color-foreground) 5%, transparent);
-    border-radius: var(--style-border-radius-inputs, 4px);
-  }
-  .valor-fp__custom-liquid {
-    font-size: 0.9375rem;
-    line-height: 1.5;
-  }
-
-  /* Variant picker */
-  .valor-fp__variants {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-  }
-  .valor-fp__option-group {
-    border: none;
-    padding: 0;
-    margin: 0;
-  }
-  .valor-fp__option-label {
-    display: block;
-    font-size: 0.8125rem;
-    font-weight: 500;
-    color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
-    margin-bottom: 0.5rem;
-    letter-spacing: 0.02em;
-  }
-  .valor-fp__option-selected {
-    color: var(--color-foreground);
-    font-weight: var(--font-body--weight-bold);
-  }
-  .valor-fp__option-label--size-text {
-    width: 100%;
-  }
-  .valor-fp__option-label-row {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 1rem;
-  }
-  .valor-fp__option-label-text {
-    min-width: 0;
-  }
-
-  /* Pills */
-  .valor-fp__option-values--pills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-  .valor-fp__option-input {
-    position: absolute;
-    opacity: 0;
-    pointer-events: none;
-    width: 0;
-    height: 0;
-  }
-  .valor-fp__option-pill {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 3rem;
-    padding: 0.625rem 1rem;
-    border: 1.5px solid var(--valor-border-strong);
-    border-radius: 999px;
-    cursor: pointer;
-    font-size: 0.875rem;
-    font-weight: 500;
-    line-height: 1;
-    transition:
-      border-color 0.15s ease,
-      background-color 0.15s ease,
-      color 0.15s ease;
-    -webkit-tap-highlight-color: transparent;
-  }
-  .valor-fp__option-input:checked + .valor-fp__option-pill {
-    background-color: var(--color-foreground);
-    color: var(--color-background);
-    border-color: var(--color-foreground);
-  }
-  .valor-fp__option-input:focus-visible + .valor-fp__option-pill {
-    outline: 2px solid var(--color-foreground);
-    outline-offset: 3px;
-  }
-  /* Disabled (sold out) variants */
-  .valor-fp__option-pill[data-disabled='true'] {
-    opacity: 0.65;
-    text-decoration: line-through;
-  }
-
-  .valor-fp__option-values--size-text {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.25rem 1.25rem;
-  }
-  .valor-fp__option-size-text {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 1.75rem;
-    padding: 0.375rem 0.125rem;
-    border: 0;
-    border-bottom: 1px solid transparent;
-    background: transparent;
-    color: color-mix(in srgb, var(--color-foreground) 62%, transparent);
-    cursor: pointer;
-    font-size: 0.875rem;
-    font-weight: 500;
-    line-height: 1.2;
-    transition:
-      color 0.15s ease,
-      border-color 0.15s ease;
-    -webkit-tap-highlight-color: transparent;
-  }
-  .valor-fp__option-input:checked + .valor-fp__option-size-text {
-    color: var(--color-foreground);
-    border-bottom-color: currentColor;
-  }
-  .valor-fp__option-input:focus-visible + .valor-fp__option-size-text {
-    outline: 2px solid var(--color-foreground);
-    outline-offset: 4px;
-    border-radius: 2px;
-  }
-  .valor-fp__option-size-text[data-disabled='true'] {
-    opacity: 0.4;
-    text-decoration: line-through;
-    cursor: not-allowed;
-  }
-
-  /* Boxed (segmented) size selector — mirrors the main product page
-     (.valor-mp__option-*--size-boxed in product-info.css). A full-width row of
-     equal cells; the 1px dividers are the grid gap revealing the container
-     background, so they survive wrapping. Selection, focus and sold-out reuse
-     the shared .valor-fp__option-input states. */
-  .valor-fp__option-label--size-boxed {
-    width: 100%;
-  }
-  .valor-fp__option-values--size-boxed {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(3rem, 1fr));
-    gap: 1px;
-    background-color: var(--valor-border-default);
-    border: 1px solid var(--valor-border-strong);
-    border-radius: var(--style-border-radius-inputs, 4px);
-    overflow: hidden;
-  }
-  .valor-fp__option-size-box {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0.875rem 0.5rem;
-    background-color: var(--color-background);
-    color: var(--color-foreground);
-    cursor: pointer;
-    font-size: 0.875rem;
-    font-weight: 500;
-    line-height: 1;
-    text-align: center;
-    transition:
-      background-color 0.15s ease,
-      color 0.15s ease;
-    -webkit-tap-highlight-color: transparent;
-  }
-  .valor-fp__option-input:checked + .valor-fp__option-size-box {
-    background-color: var(--color-foreground);
-    color: var(--color-background);
-  }
-  .valor-fp__option-input:focus-visible + .valor-fp__option-size-box {
-    /* Inset so the ring isn't clipped by the container's overflow:hidden */
-    outline: 2px solid var(--color-foreground);
-    outline-offset: -3px;
-  }
-  .valor-fp__option-size-box[data-disabled='true'] {
-    color: color-mix(in srgb, var(--color-foreground) 35%, transparent);
-    text-decoration: line-through;
-    cursor: not-allowed;
-  }
-
-  /* Swatches */
-  .valor-fp__option-values--swatches {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.625rem;
-  }
-  .valor-fp__option-swatch {
-    position: relative;
-    display: inline-block;
-    width: var(--valor-swatch-size);
-    height: var(--valor-swatch-size);
-    border-radius: 50%;
-    border: 1.5px solid var(--valor-border-strong);
-    background-color: var(--valor-swatch-color, transparent);
-    background-image: var(--valor-swatch-image, none);
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    cursor: pointer;
-    transition:
-      border-color 0.15s ease,
-      transform 0.15s ease;
-    -webkit-tap-highlight-color: transparent;
-    flex-shrink: 0;
-  }
-  .valor-fp__option-values--swatches-circle {
-    --valor-swatch-size: 36px;
-  }
-  .valor-fp__option-values--swatches-circle .valor-fp__option-swatch {
-    border-radius: 50%;
-  }
-  .valor-fp__option-values--swatches-square {
-    --valor-swatch-size: 36px;
-  }
-  .valor-fp__option-values--swatches-square .valor-fp__option-swatch {
-    border-radius: var(--style-border-radius-inputs, 4px);
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .valor-fp__option-swatch:hover {
-      border-color: color-mix(in srgb, var(--color-foreground) 75%, transparent);
-    }
-  }
-  .valor-fp__option-input:checked + .valor-fp__option-swatch {
-    border-color: var(--color-background);
-    box-shadow: 0 0 0 2px var(--color-foreground);
-  }
-  .valor-fp__option-input:focus-visible + .valor-fp__option-swatch {
-    outline: 2px solid var(--color-foreground);
-    outline-offset: 3px;
-  }
-  .valor-fp__option-swatch[data-disabled='true'] {
-    opacity: 0.65;
-    cursor: not-allowed;
-  }
-  .valor-fp__option-swatch[data-disabled='true']::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: linear-gradient(
-      to bottom right,
-      transparent calc(50% - 1px),
-      var(--color-foreground) calc(50% - 1px),
-      var(--color-foreground) calc(50% + 1px),
-      transparent calc(50% + 1px)
-    );
-    pointer-events: none;
-  }
-
-  /* Dropdown */
-  .valor-fp__option-select {
-    width: 100%;
-    padding: 0.75rem 0.875rem;
-    border: 1.5px solid var(--valor-border-strong);
-    border-radius: var(--style-border-radius-inputs, 4px);
-    background-color: var(--color-background);
-    color: var(--color-foreground);
-    font: inherit;
-    font-size: 0.9375rem;
-    cursor: pointer;
-    appearance: none;
-    background-image:
-      linear-gradient(45deg, transparent 50%, currentColor 50%),
-      linear-gradient(135deg, currentColor 50%, transparent 50%);
-    background-position:
-      calc(100% - 18px) calc(50% - 2px),
-      calc(100% - 13px) calc(50% - 2px);
-    background-size: 5px 5px;
-    background-repeat: no-repeat;
-    padding-inline-end: 2rem;
-  }
-  .valor-fp__option-select:focus {
-    outline: none;
-    border-color: var(--color-foreground);
-  }
-  [dir="rtl"] .valor-fp__option-select {
-    background-position:
-      8px calc(50% - 2px),
-      13px calc(50% - 2px);
-  }
-
-  /* Quantity — rendered by snippets/product-quantity.liquid using the shared
-     .valor-mp__quantity* component styles in product-info.css (so the Quantity
-     selector style setting works identically to the main product page). No
-     featured-specific quantity CSS is needed here. */
-
-  /* Buy buttons — Add to cart and dynamic checkout (Shop Pay/PayPal/GPay) */
-  .valor-fp__add {
-    width: 100%;
-    min-height: 52px;
-    padding: 1rem 1.5rem;
-    font-size: 0.9375rem;
-  }
-  .valor-fp__add:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-  /* Inline error shown by cart-drawer.js when /cart/add.js rejects a
-     request — same pattern as the main product page. Hidden via the
-     [hidden] attribute until cart-drawer.js fills it in. */
-  .valor-fp__add-error {
-    margin-top: 0.75rem;
-    padding: 0.75rem 0.9rem;
-    border-inline-start: 3px solid var(--valor-color-error);
-    background-color: color-mix(in srgb, var(--valor-color-error) 8%, transparent);
-    color: var(--valor-color-error);
-    font-size: 0.875rem;
-    line-height: 1.4;
-    border-start-start-radius: 0;
-    border-start-end-radius: var(--style-border-radius-inputs, 4px);
-    border-end-end-radius: var(--style-border-radius-inputs, 4px);
-    border-end-start-radius: 0;
-  }
-  /* Shopify renders dynamic checkout buttons inside .shopify-payment-button.
-     Force them to match Add to cart in size (Shopify defaults to a smaller pill). */
-  .valor-fp__blocks .shopify-payment-button {
-    width: 100%;
-    margin-top: 0.625rem;
-  }
-  .valor-fp__blocks .shopify-payment-button__button {
-    width: 100% !important;
-    min-height: 52px !important;
-    padding: 1rem 1.5rem !important;
-    border-radius: var(--style-border-radius-buttons, var(--style-border-radius-inputs, 4px)) !important;
-    font-size: 0.9375rem !important;
-    font-weight: var(--font-body--weight-bold) !important;
-    line-height: 1.2 !important;
-  }
-  /* Unbranded "Buy it now" (shown when no express wallet applies) uses the
-     theme's primary button colors; Shopify's default blue fails text contrast. */
-  .valor-fp__blocks .shopify-payment-button__button--unbranded {
-    background-color: var(--color-button-bg, var(--color-foreground)) !important;
-    color: var(--color-button-text, var(--color-background)) !important;
-  }
-  .valor-fp__blocks .shopify-payment-button__button--unbranded:hover:not([disabled]) {
-    background-color: var(--color-button-hover-bg, var(--color-button-bg, var(--color-foreground))) !important;
-    color: var(--color-button-hover-text, var(--color-button-text, var(--color-background))) !important;
-  }
-  .valor-fp__blocks .shopify-payment-button__more-options {
-    margin-top: 0.5rem;
-    font-size: 0.8125rem;
   }
 
   /* Desktop: side-by-side */
@@ -848,16 +285,6 @@
     }
     .valor-fp--media-large.valor-fp--media-right .valor-fp__inner {
       grid-template-columns: 1fr 2fr;
-    }
-  }
-
-  /* Reduced motion */
-  @media (prefers-reduced-motion: reduce) {
-    .valor-fp__option-pill,
-    .valor-fp__option-size-text,
-    .valor-fp__option-size-box,
-    .valor-fp__option-swatch {
-      transition: none;
     }
   }
 {% endstylesheet %}
@@ -902,6 +329,17 @@
     {
       "type": "paragraph",
       "content": "t:labels.block_text_sizes_info"
+    },
+    {
+      "type": "select",
+      "id": "info_alignment",
+      "label": "t:labels.info_alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "left"
     },
     {
       "type": "select",
@@ -1108,24 +546,6 @@
   "blocks": [
     { "type": "@app" },
     {
-      "type": "title",
-      "name": "Title",
-      "limit": 1,
-      "settings": [
-        {
-          "type": "select",
-          "id": "heading_size",
-          "label": "Heading size",
-          "options": [
-            { "value": "small", "label": "Small" },
-            { "value": "medium", "label": "Medium" },
-            { "value": "large", "label": "Large" }
-          ],
-          "default": "medium"
-        }
-      ]
-    },
-    {
       "type": "vendor",
       "name": "Vendor",
       "limit": 1,
@@ -1146,6 +566,268 @@
           "id": "show_as_link",
           "default": false,
           "label": "Link to vendor collection"
+        },
+        {
+          "type": "header",
+          "content": "t:labels.text_sizes"
+        },
+        {
+          "type": "range",
+          "id": "vendor_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 12,
+          "label": "t:labels.vendor_px"
+        },
+        {
+          "type": "range",
+          "id": "vendor_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 12,
+          "label": "t:labels.vendor_px_mobile"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "Text",
+      "settings": [
+        {
+          "type": "inline_richtext",
+          "id": "text",
+          "default": "Text block",
+          "label": "Text"
+        },
+        {
+          "type": "range",
+          "id": "text_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "label": "t:labels.text_px"
+        },
+        {
+          "type": "range",
+          "id": "text_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "label": "t:labels.text_px_mobile"
+        },
+        {
+          "type": "select",
+          "id": "text_style",
+          "options": [
+            { "value": "body", "label": "Body" },
+            { "value": "subtitle", "label": "Subtitle" },
+            { "value": "uppercase", "label": "Uppercase" }
+          ],
+          "default": "body",
+          "label": "Text style"
+        }
+      ]
+    },
+    {
+      "type": "title",
+      "name": "Title",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "header",
+          "content": "t:labels.text_sizes"
+        },
+        {
+          "type": "range",
+          "id": "title_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 32,
+          "label": "t:labels.product_title_px"
+        },
+        {
+          "type": "range",
+          "id": "title_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 25,
+          "label": "t:labels.product_title_px_mobile"
+        }
+      ]
+    },
+    {
+      "type": "price",
+      "name": "Price",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "header",
+          "content": "t:labels.text_sizes"
+        },
+        {
+          "type": "range",
+          "id": "price_font_size",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 18,
+          "label": "t:labels.product_price_px"
+        },
+        {
+          "type": "range",
+          "id": "price_font_size_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 18,
+          "label": "t:labels.product_price_px_mobile"
+        },
+        {
+          "type": "range",
+          "id": "compare_price_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14,
+          "label": "t:labels.compare_price_px"
+        },
+        {
+          "type": "range",
+          "id": "compare_price_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14,
+          "label": "t:labels.compare_price_px_mobile"
+        },
+        {
+          "type": "range",
+          "id": "compare_label_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 16,
+          "label": "t:labels.compare_label_px",
+          "visible_if": "{{ settings.compare_at_price_label != blank }}"
+        },
+        {
+          "type": "range",
+          "id": "compare_label_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 16,
+          "label": "t:labels.compare_label_px_mobile",
+          "visible_if": "{{ settings.compare_at_price_label != blank }}"
+        },
+        {
+          "type": "range",
+          "id": "sale_badge_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 11,
+          "label": "t:labels.sale_badge_px"
+        },
+        {
+          "type": "range",
+          "id": "sale_badge_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 11,
+          "label": "t:labels.sale_badge_px_mobile"
+        },
+        {
+          "type": "range",
+          "id": "tax_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 13,
+          "label": "t:labels.tax_px"
+        },
+        {
+          "type": "range",
+          "id": "tax_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 13,
+          "label": "t:labels.tax_px_mobile"
+        },
+        {
+          "type": "range",
+          "id": "unit_price_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 13,
+          "label": "t:labels.unit_price_px"
+        },
+        {
+          "type": "range",
+          "id": "unit_price_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 13,
+          "label": "t:labels.unit_price_px_mobile"
+        }
+      ]
+    },
+    {
+      "type": "payment_terms",
+      "name": "t:sections.main_product.blocks.payment_terms.name",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "header",
+          "content": "t:labels.text_sizes"
+        },
+        {
+          "type": "range",
+          "id": "payment_terms_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14,
+          "label": "t:labels.payment_terms_px"
+        },
+        {
+          "type": "range",
+          "id": "payment_terms_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14,
+          "label": "t:labels.payment_terms_px_mobile"
         }
       ]
     },
@@ -1164,87 +846,30 @@
           ],
           "default": "body",
           "label": "Text style"
-        }
-      ]
-    },
-    {
-      "type": "price",
-      "name": "Price",
-      "limit": 1,
-      "settings": [
+        },
+        {
+          "type": "header",
+          "content": "t:labels.text_sizes"
+        },
         {
           "type": "range",
-          "id": "price_font_size",
-          "min": 12,
-          "max": 64,
+          "id": "sku_px",
+          "min": 8,
+          "max": 108,
           "step": 1,
           "unit": "px",
-          "default": 18,
-          "label": "Price font size"
-        }
-      ]
-    },
-    {
-      "type": "payment_terms",
-      "name": "t:sections.featured_product.blocks.payment_terms.name",
-      "limit": 1
-    },
-    {
-      "type": "variant_picker",
-      "name": "Variant picker",
-      "limit": 1
-    },
-    {
-      "type": "quantity",
-      "name": "Quantity selector",
-      "limit": 1
-    },
-    {
-      "type": "buy_buttons",
-      "name": "Buy buttons",
-      "limit": 1,
-      "settings": [
-        {
-          "type": "checkbox",
-          "id": "show_dynamic_checkout",
-          "label": "Show dynamic checkout button",
-          "default": true,
-          "info": "Adds Shop Pay / PayPal / Google Pay below Add to cart."
+          "default": 13,
+          "label": "t:labels.sku_px"
         },
         {
-          "type": "checkbox",
-          "id": "show_gift_card_recipient",
-          "label": "t:sections.featured_product.blocks.buy_buttons.settings.show_gift_card_recipient.label",
-          "default": true,
-          "info": "t:sections.featured_product.blocks.buy_buttons.settings.show_gift_card_recipient.info"
-        }
-      ]
-    },
-    {
-      "type": "pickup_availability",
-      "name": "t:sections.featured_product.blocks.pickup_availability.name",
-      "limit": 1
-    },
-    {
-      "type": "text",
-      "name": "Text",
-      "settings": [
-        {
-          "type": "inline_richtext",
-          "id": "text",
-          "default": "Text block",
-          "label": "Text"
-        },
-        {
-          "type": "select",
-          "id": "text_style",
-          "options": [
-            { "value": "body", "label": "Body" },
-            { "value": "subtitle", "label": "Subtitle" },
-            { "value": "uppercase", "label": "Uppercase" }
-          ],
-          "default": "body",
-          "label": "Text style"
+          "type": "range",
+          "id": "sku_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 13,
+          "label": "t:labels.sku_px_mobile"
         }
       ]
     },
@@ -1268,17 +893,123 @@
           "id": "show_inventory_quantity",
           "default": true,
           "label": "Show exact quantity when low"
+        },
+        {
+          "type": "header",
+          "content": "t:labels.text_sizes"
+        },
+        {
+          "type": "range",
+          "id": "inventory_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14,
+          "label": "t:labels.inventory_px"
+        },
+        {
+          "type": "range",
+          "id": "inventory_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14,
+          "label": "t:labels.inventory_px_mobile"
         }
       ]
     },
     {
-      "type": "rating",
-      "name": "Rating",
+      "type": "variant_picker",
+      "name": "Variant picker",
+      "limit": 1
+    },
+    {
+      "type": "quantity",
+      "name": "Quantity selector",
+      "limit": 1
+    },
+    {
+      "type": "buy_buttons",
+      "name": "Buy buttons",
       "limit": 1,
       "settings": [
         {
-          "type": "paragraph",
-          "content": "Reads from product.metafields.reviews.rating — works with Judge.me, Loox, Shopify Product Reviews, and other apps that follow the standard reviews metafield. The block stays hidden until reviews are available."
+          "type": "checkbox",
+          "id": "show_dynamic_checkout",
+          "default": true,
+          "label": "Show dynamic checkout buttons",
+          "info": "By selecting this, each customer will see their preferred payment method (Shop Pay, Apple Pay, etc.)."
+        },
+        {
+          "type": "checkbox",
+          "id": "show_gift_card_recipient",
+          "default": true,
+          "label": "t:sections.main_product.blocks.buy_buttons.settings.show_gift_card_recipient.label",
+          "info": "t:sections.main_product.blocks.buy_buttons.settings.show_gift_card_recipient.info"
+        }
+      ]
+    },
+    {
+      "type": "pickup_availability",
+      "name": "t:sections.main_product.blocks.pickup_availability.name",
+      "limit": 1,
+      "settings": []
+    },
+    {
+      "type": "description",
+      "name": "Description",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "select",
+          "id": "display_style",
+          "label": "Display style",
+          "options": [
+            { "value": "text", "label": "Always visible" },
+            { "value": "collapsible", "label": "Collapsible row" }
+          ],
+          "default": "text"
+        },
+        {
+          "type": "text",
+          "id": "collapsible_heading",
+          "label": "Collapsible heading",
+          "default": "Description",
+          "visible_if": "{{ block.settings.display_style == 'collapsible' }}"
+        },
+        {
+          "type": "checkbox",
+          "id": "open_by_default",
+          "label": "Open by default",
+          "default": false,
+          "visible_if": "{{ block.settings.display_style == 'collapsible' }}"
+        },
+        {
+          "type": "checkbox",
+          "id": "truncate",
+          "label": "Truncate description",
+          "default": true,
+          "info": "Shortens long descriptions to the word limit below. Has no visible effect when the description already fits within the limit.",
+          "visible_if": "{{ block.settings.display_style == 'text' }}"
+        },
+        {
+          "type": "range",
+          "id": "truncate_words",
+          "label": "Word limit (when truncated)",
+          "min": 10,
+          "max": 100,
+          "step": 5,
+          "default": 30,
+          "visible_if": "{{ block.settings.display_style == 'text' }}"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_view_more_link",
+          "label": "Show \"View full details\" link",
+          "default": true,
+          "info": "Links to the full product page. Available in both display styles."
         }
       ]
     },
@@ -1292,6 +1023,81 @@
           "id": "share_label",
           "default": "Share",
           "label": "Share label"
+        },
+        {
+          "type": "range",
+          "id": "share_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14,
+          "label": "t:labels.share_px"
+        },
+        {
+          "type": "range",
+          "id": "share_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14,
+          "label": "t:labels.share_px_mobile"
+        },
+        {
+          "type": "range",
+          "id": "share_message_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 13,
+          "label": "t:labels.share_message_px"
+        },
+        {
+          "type": "range",
+          "id": "share_message_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 13,
+          "label": "t:labels.share_message_px_mobile"
+        }
+      ]
+    },
+    {
+      "type": "rating",
+      "name": "Rating",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "Reads from product.metafields.reviews.rating — works with Judge.me, Loox, Shopify Product Reviews, and other apps that follow the standard reviews metafield. The block stays hidden until reviews are available."
+        },
+        {
+          "type": "header",
+          "content": "t:labels.text_sizes"
+        },
+        {
+          "type": "range",
+          "id": "rating_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 13,
+          "label": "t:labels.rating_px"
+        },
+        {
+          "type": "range",
+          "id": "rating_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 13,
+          "label": "t:labels.rating_px_mobile"
         }
       ]
     },
@@ -1367,62 +1173,6 @@
       ]
     },
     {
-      "type": "description",
-      "name": "Description",
-      "limit": 1,
-      "settings": [
-        {
-          "type": "select",
-          "id": "display_style",
-          "label": "Display style",
-          "options": [
-            { "value": "text", "label": "Always visible" },
-            { "value": "collapsible", "label": "Collapsible row" }
-          ],
-          "default": "text"
-        },
-        {
-          "type": "text",
-          "id": "collapsible_heading",
-          "label": "Collapsible heading",
-          "default": "Description",
-          "visible_if": "{{ block.settings.display_style == 'collapsible' }}"
-        },
-        {
-          "type": "checkbox",
-          "id": "open_by_default",
-          "label": "Open by default",
-          "default": false,
-          "visible_if": "{{ block.settings.display_style == 'collapsible' }}"
-        },
-        {
-          "type": "checkbox",
-          "id": "truncate",
-          "label": "Truncate description",
-          "default": true,
-          "info": "Shortens long descriptions to the word limit below. Has no visible effect when the description already fits within the limit.",
-          "visible_if": "{{ block.settings.display_style == 'text' }}"
-        },
-        {
-          "type": "range",
-          "id": "truncate_words",
-          "label": "Word limit (when truncated)",
-          "min": 10,
-          "max": 100,
-          "step": 5,
-          "default": 30,
-          "visible_if": "{{ block.settings.display_style == 'text' }}"
-        },
-        {
-          "type": "checkbox",
-          "id": "show_view_more_link",
-          "label": "Show \"View full details\" link",
-          "default": true,
-          "info": "Links to the full product page. Available in both display styles."
-        }
-      ]
-    },
-    {
       "type": "custom_liquid",
       "name": "t:sections.featured_product.blocks.custom_liquid.name",
       "settings": [
@@ -1431,6 +1181,26 @@
           "id": "custom_liquid",
           "label": "t:sections.featured_product.blocks.custom_liquid.settings.custom_liquid.label",
           "info": "t:sections.featured_product.blocks.custom_liquid.settings.custom_liquid.info"
+        },
+        {
+          "type": "range",
+          "id": "custom_liquid_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "label": "t:labels.custom_liquid_px"
+        },
+        {
+          "type": "range",
+          "id": "custom_liquid_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "label": "t:labels.custom_liquid_px_mobile"
         }
       ]
     },
@@ -1444,6 +1214,26 @@
           "id": "text",
           "label": "Custom text",
           "default": "<p>Free shipping on orders over €50.</p>"
+        },
+        {
+          "type": "range",
+          "id": "text_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14,
+          "label": "t:labels.text_px"
+        },
+        {
+          "type": "range",
+          "id": "text_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14,
+          "label": "t:labels.text_px_mobile"
         }
       ]
     }

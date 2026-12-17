@@ -7,12 +7,17 @@
     block   {Block}   required — for settings.share_label and shopify_attributes
 {%- endcomment -%}
 
-<div class="valor-mp__share" {{ block.shopify_attributes }} data-share>
+{%- assign default_label = 'product.share' | t -%}
+<div
+  class="valor-mp__share"
+  style="{% render 'text-size', name: 'product-share', desktop: block.settings.share_px, mobile: block.settings.share_px_mobile %}{% render 'text-size', name: 'product-share-message', desktop: block.settings.share_message_px, mobile: block.settings.share_message_px_mobile %}"
+  {{ block.shopify_attributes }}
+  data-share
+>
   <button
     type="button"
     class="valor-mp__share-btn"
     data-share-button
-    aria-label="{{ block.settings.share_label | escape }}"
   >
     <span class="valor-mp__share-icon" aria-hidden="true">
       <svg
@@ -31,7 +36,11 @@
         <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
       </svg>
     </span>
-    <span class="valor-mp__share-label">{{ block.settings.share_label | escape }}</span>
+    <span class="valor-mp__share-label">{{ block.settings.share_label | strip | default: default_label | escape_once }}</span>
   </button>
   <span class="valor-mp__share-message" data-share-message hidden role="status"></span>
+  {%- if request.design_mode -%}
+    {%- comment -%}Preview the feedback even when the editor cannot use the clipboard.{%- endcomment -%}
+    <span class="valor-mp__share-message">{{ 'product.share_link_copied' | t }}</span>
+  {%- endif -%}
 </div>

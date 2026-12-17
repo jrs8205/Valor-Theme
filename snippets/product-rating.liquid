@@ -55,6 +55,7 @@
   -%}
   <div
     class="valor-mp__rating"
+    style="{% render 'text-size', name: 'product-rating', desktop: block.settings.rating_px, mobile: block.settings.rating_px_mobile %}"
     {{ block.shopify_attributes }}
   >
     <div

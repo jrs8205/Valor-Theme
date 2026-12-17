@@ -12,14 +12,7 @@
   Accepts:
     product           {Product}  required
     section_id        {String}   required (used for unique IDs)
-    aspect            {String}   optional 'square' | 'portrait' | 'adapt' (default 'square')
-    enable_lightbox   {Boolean}  optional (default: settings.gallery_enable_lightbox)
-    show_thumbnails   {Boolean}  optional (default: settings.gallery_show_thumbnails)
-    show_arrows       {Boolean}  optional (default: settings.gallery_show_arrows)
-    mobile_indicator  {String}   optional 'counter' | 'progress' (default: settings.gallery_mobile_indicator)
-    desktop_layout    {String}   optional 'single' | 'stacked' | 'column' | 'two_columns' (default 'single')
-    media_fit         {String}   optional 'cover' | 'contain' (default 'cover')
-    color_grouping    {Boolean}  optional show only the selected color's images (grouped by alt text); product page only
+    options           {Object}   section gallery settings
     priority          {Boolean}  optional eager-load and prioritize the active main image
 
   Used by:
@@ -28,22 +21,41 @@
 {%- endcomment -%}
 
 {%- liquid
-  assign aspect = aspect | default: 'square'
-  assign media_fit = media_fit | default: 'cover'
+  assign aspect = options.media_aspect_ratio | default: 'square'
+  assign media_fit = options.media_fit | default: 'cover'
+  assign color_grouping = options.enable_color_media_grouping
   assign current_variant = product.selected_or_first_available_variant
   assign featured_media = current_variant.featured_media | default: product.featured_media
 
-  if enable_lightbox == null
-    assign enable_lightbox = settings.gallery_enable_lightbox
+  # Resolve gallery overrides. Legacy 'default' values are mapped to the
+  # direct section default so older saved product templates keep rendering.
+  assign enable_lightbox = settings.gallery_enable_lightbox
+  if options.enable_lightbox == 'on'
+    assign enable_lightbox = true
+  elsif options.enable_lightbox == 'off'
+    assign enable_lightbox = false
   endif
-  if show_thumbnails == null
-    assign show_thumbnails = settings.gallery_show_thumbnails
+
+  assign show_thumbnails = settings.gallery_show_thumbnails
+  if options.show_thumbnails == 'on'
+    assign show_thumbnails = true
+  elsif options.show_thumbnails == 'off'
+    assign show_thumbnails = false
   endif
-  if show_arrows == null
-    assign show_arrows = settings.gallery_show_arrows
+
+  assign show_arrows = settings.gallery_show_arrows
+  if options.show_arrows == 'on'
+    assign show_arrows = true
+  elsif options.show_arrows == 'off'
+    assign show_arrows = false
   endif
-  assign mobile_indicator = mobile_indicator | default: settings.gallery_mobile_indicator | default: 'counter'
-  assign desktop_layout = desktop_layout | default: 'single'
+
+  assign mobile_indicator = options.mobile_indicator | default: settings.gallery_mobile_indicator | default: 'counter'
+  if mobile_indicator == 'default'
+    assign mobile_indicator = 'counter'
+  endif
+  assign desktop_layout = options.desktop_gallery_layout | default: 'single'
+
   if priority == null
     assign priority = false
   endif

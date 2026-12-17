@@ -66,7 +66,7 @@ test("contact form: a sent form and a failed one each say so to assistive techno
 
 // --- Buy buttons --------------------------------------------------------------
 
-const buy = read("snippets", "product-buy-buttons.liquid");
+const buy = read("snippets", "product-buy-buttons.liquid") + read("snippets", "product-submit.liquid");
 
 test("buy buttons: Shopify's product form with the hooks the product script reads", () => {
   assert.match(buy, /{%- form 'product', product, id: form_id, class: 'valor-mp__form', novalidate: 'novalidate' -%}/);

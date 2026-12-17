@@ -15,18 +15,6 @@
                                     used by the quantity input
 {%- endcomment -%}
 
-{%- liquid
-  assign gift_card_recipient_enabled = false
-  if block.settings.show_gift_card_recipient and product.gift_card?
-    assign gift_card_recipient_enabled = true
-  endif
-
-  assign show_dynamic_checkout = block.settings.show_dynamic_checkout
-  if gift_card_recipient_enabled
-    assign show_dynamic_checkout = false
-  endif
--%}
-
 <div class="valor-mp__buy" {{ block.shopify_attributes }}>
   {%- form 'product', product, id: form_id, class: 'valor-mp__form', novalidate: 'novalidate' -%}
     <input
@@ -35,29 +23,7 @@
       value="{{ variant.id }}"
       data-variant-id-input
     >
-    {%- if gift_card_recipient_enabled -%}
-      {%- render 'product-recipient-form', product: product, form: form, section: section -%}
-    {%- endif -%}
-    <button
-      type="submit"
-      name="add"
-      class="valor-button valor-button--primary valor-mp__add"
-      {% unless variant.available %}
-        disabled
-      {% endunless %}
-      data-add-button
-    >
-      <span data-add-button-text>
-        {%- if variant.available -%}
-          {{ 'product.add_to_cart' | t }}
-        {%- else -%}
-          {{ 'product.sold_out' | t }}
-        {%- endif -%}
-      </span>
-    </button>
-    {%- if show_dynamic_checkout -%}
-      {{ form | payment_button }}
-    {%- endif -%}
+    {%- render 'product-submit', product: product, variant: variant, block: block, section: section, form: form -%}
     {%- comment -%}
       Inline error target. Hidden by default; cart-drawer.js fills this
       in if /cart/add.js returns a Shopify error (out of stock, sold

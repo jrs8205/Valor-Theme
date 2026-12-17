@@ -129,6 +129,10 @@ function source(s) {
       .replace(/^[ \t]*{% stylesheet %}[\s\S]*?{% endstylesheet %}/gm, "")
       // The local lists each contain one page.
       .replace(/{%-?\s*paginate [\w.]+ by per_page\s*-?%}([\s\S]*?){%-?\s*endpaginate\s*-?%}/g, "$1")
+      .replace(/{%-?\s*form 'product'[^%]+%}/g, (tag) =>
+        "{% assign form = product_form %}" +
+        '<form action="/cart/add" method="post" id="{{ ' + tag.match(/id: (\w+)/)[1] +
+        ' }}" class="' + tag.match(/class: '([^']+)'/)[1] + '">')
       .replace(/{%-?\s*form [^%]+%}/g, (tag) =>
         tag.includes("localization")
           ? '<form id="{{ form_id }}" class="valor-localization__form">'
@@ -137,7 +141,7 @@ function source(s) {
       .replace(/{%-?\s*content_for 'blocks'\s*-?%}/g, "{{ children }}")
       .replace(/{%-?\s*endform\s*-?%}/g, "</form>")
       .replace(/{%-?\s*(end)?style\s*-?%}/g, (_, end) => (end ? "</style>" : "<style>"))
-      .replace(/<script\b(?! data-video-copy)[^>]*>[\s\S]*?<\/script>/g, "")
+      .replace(/<script\b(?! data-video-copy| type="application\/json" data-(?:section-variants|product-info-i18n))[^>]*>[\s\S]*?<\/script>/g, "")
   );
 }
 const root = path.resolve(__dirname, "../snippets");
@@ -191,6 +195,9 @@ liquid.registerFilter("inline_asset_content", (name) => read("assets", name));
 liquid.registerFilter("link_to", (x) => '<a href="#">' + x + "</a>");
 liquid.registerFilter("payment_type_svg_tag", () => '<svg width="38" height="24" aria-hidden="true"></svg>');
 liquid.registerFilter("money", (price) => "EUR " + price / 100);
+liquid.registerFilter("payment_terms", () => "<span>Four payments</span>");
+liquid.registerFilter("payment_button", () => '<div class="shopify-payment-button"><button type="button" class="shopify-payment-button__button">Buy now</button></div>');
+liquid.registerFilter("url_for_vendor", (vendor) => "/vendors?q=" + encodeURIComponent(vendor));
 liquid.registerFilter(
   "unit_price_with_measurement",
   (price, unit) => "EUR " + price / 100 + " / " + unit.reference_unit,

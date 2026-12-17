@@ -32,7 +32,7 @@ const sectionMarkup = () =>
     /{%\s*stylesheet\s*%}[\s\S]*?{%\s*endstylesheet\s*%}/,
     "",
   );
-const blockSnippet = () => withoutComments(read("snippets", "featured-product-block.liquid"));
+const blockSnippet = () => withoutComments(read("snippets", "product-block.liquid"));
 
 test("the Featured product section looks through its blocks for a form of their own", () => {
   const markup = sectionMarkup();
@@ -60,7 +60,7 @@ test("with no form in a block the product form wraps every block; with one it ho
   assert.match(wrapped, /<input type="hidden" name="id" value="{{ current_variant\.id }}" data-variant-id-input="{{ section\.id }}">/);
   assert.match(wrapped, /for block in section\.blocks/);
   assert.match(wrapped, /{%-?\s*render block\s*-?%}/, "app blocks");
-  assert.match(wrapped, /render 'featured-product-block',[\s\S]*?form: form/, "the blocks are given the form");
+  assert.match(wrapped, /render 'product-block',[\s\S]*?form: form/, "the blocks are given the form");
   assert.match(wrapped, /data-cart-error[\s\S]*?{%-?\s*endform\s*-?%}/, "the error message is inside the form");
   assert.equal((wrapped.match(/{%-?\s*form 'product'/g) || []).length, 1);
 
@@ -70,55 +70,39 @@ test("with no form in a block the product form wraps every block; with one it ho
   const buy = own.slice(own.search(/block\.type == 'buy_buttons'/), own.search(/{%-?\s*endform\s*-?%}/));
   assert.match(buy, /{%-?\s*form 'product', product, id: product_form_id, class: 'valor-fp__form', novalidate: 'novalidate'\s*-?%}/);
   assert.match(buy, /<input type="hidden" name="id" value="{{ current_variant\.id }}" data-variant-id-input="{{ section\.id }}">/);
-  assert.match(buy, /render 'featured-product-block',[\s\S]*?form: form/, "the buy buttons are given their form");
+  assert.match(buy, /render 'product-block',[\s\S]*?form: form/, "the buy buttons are given their form");
   assert.match(buy, /data-cart-error/, "the error message is inside it");
   assert.equal((own.match(/{%-?\s*form 'product'/g) || []).length, 1, "no other block is inside a form");
   const others = own.slice(own.search(/{%-?\s*endform\s*-?%}/));
-  assert.match(others, /render 'featured-product-block'/);
+  assert.match(others, /render 'product-block'/);
   assert.doesNotMatch(others.slice(0, others.search(/{%-?\s*endfor\s*-?%}/)), /form: form/, "the other blocks are given none");
 });
 
 test("the block snippet renders each block for either structure", () => {
   const snippet = blockSnippet();
-  for (const type of [
-    "title",
-    "vendor",
-    "text",
-    "inventory",
-    "sku",
-    "price",
-    "payment_terms",
-    "description",
-    "custom_text",
-    "custom_liquid",
-    "variant_picker",
-    "quantity",
-    "buy_buttons",
-    "pickup_availability",
-    "rating",
-    "share",
-    "collapsible_tab",
-    "popup",
-  ]) {
-    assert.ok(snippet.includes(`when '${type}'`), `the ${type} block`);
-  }
+  const cases = [...snippet.matchAll(/when ('.*?') -%}/g)].flatMap((m) => m[1].split(", "));
   const schema = JSON.parse(read("sections", "featured-product.liquid").match(/{%\s*schema\s*%}([\s\S]*?){%\s*endschema\s*%}/)[1]);
   for (const block of schema.blocks) {
     if (block.type === "@app") continue;
-    assert.ok(snippet.includes(`when '${block.type}'`), `every block of the schema is rendered: ${block.type}`);
+    assert.ok(cases.includes(`'${block.type}'`), `every block of the schema is rendered: ${block.type}`);
   }
   // Payment terms need a product form around them: the section's, or one of their own.
   const terms = snippet.slice(snippet.indexOf("when 'payment_terms'"), snippet.indexOf("when 'description'"));
-  assert.match(terms, /{%-?\s*if form\s*-?%}[\s\S]*?form: form[\s\S]*?{%-?\s*else\s*-?%}[\s\S]*?form_id: payment_terms_form_id/);
+  assert.match(terms, /render 'product-payment-terms',[\s\S]*?form: form,\s+form_id: payment_terms_form_id/);
+  const payment = read("snippets", "product-payment-terms.liquid");
+  assert.match(payment, /if form -%}[\s\S]*?form \| payment_terms[\s\S]*?form 'product'/);
   // Outside the form the picker and the quantity name it.
-  const picker = snippet.slice(snippet.indexOf("when 'variant_picker'"), snippet.indexOf("when 'quantity'"));
+  assert.match(snippet, /render 'product-options'/);
+  const picker = read("snippets", "product-options.liquid");
   assert.match(picker, /form_id: picker_form_id/);
-  assert.match(snippet, /unless form\s+assign picker_form_id = product_form_id/);
+  assert.match(picker, /unless form\s+assign picker_form_id = product_form_id/);
   const quantity = snippet.slice(snippet.indexOf("when 'quantity'"), snippet.indexOf("when 'buy_buttons'"));
   assert.match(quantity, /form_id: product_form_id/);
   const buy = snippet.slice(snippet.indexOf("when 'buy_buttons'"), snippet.indexOf("when 'pickup_availability'"));
-  assert.match(buy, /{{ form \| payment_button }}/);
-  assert.match(buy, /name="add"/);
+  assert.match(buy, /render 'product-submit',.*form: form/);
+  const submit = read("snippets", "product-submit.liquid");
+  assert.match(submit, /{{ form \| payment_button }}/);
+  assert.match(submit, /name="add"/);
 });
 
 test("the variant picker's choices name the product form when they are given one", () => {
@@ -130,24 +114,25 @@ test("the variant picker's choices name the product form when they are given one
 
 // --- How it lays out and behaves ---------------------------------------------------
 
-const css = (read("sections", "featured-product.liquid").match(/{%\s*stylesheet\s*%}([\s\S]*?){%\s*endstylesheet\s*%}/) || [])[1] || "";
+const css = read("assets", "product-info.css") +
+  ((read("sections", "featured-product.liquid").match(/{%\s*stylesheet\s*%}([\s\S]*?){%\s*endstylesheet\s*%}/) || [])[1] || "");
 
 // The section's content as sections/featured-product.liquid prints it.
 // ownForm: a Custom Liquid block puts out a form of its own.
-const buyButtons = `<div><button type="submit" name="add" class="valor-button valor-button--primary valor-fp__add" data-add-button="s1"><span data-add-button-text>Add to cart</span></button></div>`;
-const errorBox = `<div class="valor-fp__add-error" data-cart-error role="alert" hidden></div>`;
+const buyButtons = `<div><button type="submit" name="add" class="valor-button valor-button--primary valor-mp__add" data-add-button="s1"><span data-add-button-text>Add to cart</span></button></div>`;
+const errorBox = `<div class="valor-mp__add-error" data-cart-error role="alert" hidden></div>`;
 const idInput = `<input type="hidden" name="id" value="11" data-variant-id-input="s1">`;
 function content({ ownForm = false, custom = "", buy = true, id = "s1" } = {}) {
-  const customBlock = `<div class="valor-fp__custom-liquid" id="Custom">${custom}${ownForm ? '<form action="/contact" method="post" id="Own"><input name="contact[email]" id="Owned"><button id="OwnSubmit">Join</button></form>' : ""}</div>`;
+  const customBlock = `<div class="valor-mp__custom-liquid valor-fp__custom-liquid" id="Custom">${custom}${ownForm ? '<form action="/contact" method="post" id="Own"><input name="contact[email]" id="Owned"><button id="OwnSubmit">Join</button></form>' : ""}</div>`;
   const appBlock = `<div id="shopify-block-app1" class="shopify-block shopify-app-block"><input name="properties[From the app]" id="AppField" value="app"></div>`;
   const radios = (formAttr) =>
     ["S", "M"]
       .map(
         (value, i) =>
-          `<input type="radio" class="valor-fp__option-input" name="options[Size]" id="${id}-opt-${value}" value="${value}"${formAttr} data-option-position="1" data-option-name="Size" data-section-id="${id}"${i === 0 ? " checked" : ""}>`,
+          `<input type="radio" class="valor-mp__option-input valor-fp__option-input" name="options[Size]" id="${id}-opt-${value}" value="${value}"${formAttr} data-option-position="1" data-option-name="Size" data-section-id="${id}"${i === 0 ? " checked" : ""}>`,
       )
       .join("");
-  const title = `<h2 class="valor-fp__title" id="Title">Tee</h2>`;
+  const title = `<h2 class="valor-mp__title" id="Title">Tee</h2>`;
   const price = `<p id="Price">€10.00</p>`;
   const description = `<div id="Description">A tee.</div>`;
   const quantity = `<input type="number" name="quantity" value="1" form="fp-form-${id}" id="Quantity">`;
@@ -392,7 +377,7 @@ test("a picker without buy buttons has a section owner beside the main product's
   const structure = source.slice(start, end)
     .replace(/{%-?\s*form 'product'[^%]*%}/g, '<form id="{{ product_form_id }}">')
     .replace(/{%-?\s*endform\s*-?%}/g, "</form>")
-    .replace(/{%-?\s*render 'featured-product-block',[\s\S]*?%}/g,
+    .replace(/{%-?\s*render 'product-block',[\s\S]*?%}/g,
       `{% if block.type == 'variant_picker' %}<input form="{{ product_form_id }}" type="radio" name="options[Size]" value="M">{% endif %}`);
   const body = await liquid.parseAndRender(structure, {
     product_form_id: "fp-form-test", section: { blocks: [{ type: "variant_picker" }] },

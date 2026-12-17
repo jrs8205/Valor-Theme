@@ -17,14 +17,14 @@
     block         {Block}   required — settings: display_style, collapsible_heading,
                             open_by_default, truncate, truncate_words,
                             show_view_more_link; plus shopify_attributes
-    class_prefix  {String}  optional — 'valor-mp' (default) or 'valor-fp'
 {%- endcomment -%}
 
-{%- if product.description != blank -%}
-  {%- assign prefix = class_prefix | default: 'valor-mp' -%}
+{%- if example -%}
+  <p class="valor-mp__description"><em>{{ 'sections.featured_product.placeholder' | t }}</em></p>
+{%- elsif product.description != blank -%}
   {%- capture details_link -%}
     {%- if block.settings.show_view_more_link -%}
-      <a href="{{ product.url }}" class="{{ prefix }}__description-link">
+      <a href="{{ product.url }}" class="valor-mp__description-link">
         {%- assign label = 'product.view_full_details' | t | default: 'View full details' -%}
         {%- render 'action-label', text: label, arrow: true -%}
       </a>
@@ -59,7 +59,7 @@
     {{- details_link -}}
   {%- else -%}
     <div
-      class="{{ prefix }}__description{% if block.settings.truncate %} {{ prefix }}__description--truncate{% endif %}"
+      class="valor-mp__description{% if block.settings.truncate %} valor-mp__description--truncate{% endif %}"
       {{ block.shopify_attributes }}
     >
       <div class="rte">

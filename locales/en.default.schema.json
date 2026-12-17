@@ -77,6 +77,25 @@
     "promo_badge_px_mobile": "Badge size (mobile)",
     "product_label_px": "Product label size (desktop)",
     "product_label_px_mobile": "Product label size (mobile)",
+    "info_alignment": "Product information alignment",
+    "sku_px": "SKU size (desktop)",
+    "sku_px_mobile": "SKU size (mobile)",
+    "inventory_px": "Inventory status size (desktop)",
+    "inventory_px_mobile": "Inventory status size (mobile)",
+    "payment_terms_px": "Installment message size (desktop)",
+    "payment_terms_px_mobile": "Installment message size (mobile)",
+    "share_px": "Share button size (desktop)",
+    "share_px_mobile": "Share button size (mobile)",
+    "share_message_px": "Link copied message size (desktop)",
+    "share_message_px_mobile": "Link copied message size (mobile)",
+    "custom_liquid_px": "Custom Liquid text size (desktop)",
+    "custom_liquid_px_mobile": "Custom Liquid text size (mobile)",
+    "tax_px": "Tax message size (desktop)",
+    "tax_px_mobile": "Tax message size (mobile)",
+    "compare_label_px": "Compare-at price label size (desktop)",
+    "compare_label_px_mobile": "Compare-at price label size (mobile)",
+    "sale_badge_px": "Sale badge size (desktop)",
+    "sale_badge_px_mobile": "Sale badge size (mobile)",
     "product_title_px": "Product title size (desktop)",
     "product_title_px_mobile": "Product title size (mobile)",
     "product_price_px": "Product price size (desktop)",
@@ -380,13 +399,6 @@
         "payment_terms": {
           "name": "Shop Pay Installments"
         },
-        "price": {
-          "settings": {
-            "price_font_size": {
-              "label": "Price font size"
-            }
-          }
-        },
         "buy_buttons": {
           "settings": {
             "show_gift_card_recipient": {
@@ -432,20 +444,6 @@
     },
     "featured_product": {
       "blocks": {
-        "payment_terms": {
-          "name": "Shop Pay Installments"
-        },
-        "buy_buttons": {
-          "settings": {
-            "show_gift_card_recipient": {
-              "label": "Show recipient form for gift cards",
-              "info": "Lets customers send gift card products to a recipient. Dynamic checkout is hidden when the recipient form is active."
-            }
-          }
-        },
-        "pickup_availability": {
-          "name": "Pickup availability"
-        },
         "custom_liquid": {
           "name": "Custom Liquid",
           "settings": {

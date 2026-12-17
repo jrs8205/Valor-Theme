@@ -1,86 +1,111 @@
-/* Product information component styles.
+/* Product information blocks share their layout in both sections. */
+:is(.valor-mp__info, .valor-fp__content) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+:is(.valor-mp__info, .valor-fp__content).valor-align-center {
+  --valor-info-justify: center;
+}
+:is(.valor-mp__info, .valor-fp__content).valor-align-right {
+  --valor-info-justify: end;
+}
 
-   These rules govern how the inner blocks of a product page look —
-   price, SKU, inventory, variant picker, quantity, buy buttons, etc.
-   They are kept separate from sections/main-product.liquid's own
-   {% stylesheet %} block (which only handles section-level layout)
-   so that other product-rendering sections can adopt the same component
-   styles. */
+/* The section spans the grid. Only the image and progress bar reach the edges. */
+@media (max-width: 749px) {
+  .shopify-section > :is(.valor-mp--image-full-mobile, .valor-fp--image-full-mobile) {
+    grid-column: 1 / -1;
+  }
+  :is(.valor-mp--image-full-mobile, .valor-fp--image-full-mobile) :is(.valor-product-media__main, .valor-product-media__progress) {
+    width: 100vw;
+    max-width: 100vw;
+    margin-inline: calc(50% - 50vw);
+  }
+}
+
+.valor-mp__price,
+.valor-mp__rating,
+.valor-mp__share,
+.valor-mp__option-values,
+.valor-mp__complementary .valor-card-horizontal__price,
+.valor-mp__legal-guarantee,
+.valor-mp__garan,
+.valor-product-safety__id {
+  justify-content: var(--valor-info-justify, start);
+}
 
 /* === Text block (vendor-style or subtitle) === */
 .valor-mp__text {
+  font-size: var(--valor-product-text-size, 0.9375rem);
   margin: 0;
-  font-size: 0.9375rem;
   color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
 }
 .valor-mp__text--uppercase {
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  font-size: 0.8125rem;
   font-weight: 500;
 }
 .valor-mp__text--subtitle {
-  font-size: 1rem;
   font-weight: 500;
   color: var(--color-foreground);
 }
 
 /* === Title === */
 .valor-mp__title {
-  /* Font family, weight, style, and size now come from .valor-heading
-     and .valor-heading--{small|medium|large} classes (see critical.css)
-     — keeps the product page H1 visually consistent with featured-product
-     and other heading-bearing sections. We only set local layout here. */
+  font-size: var(--valor-product-title-size, 2rem);
   margin: 0;
-  line-height: 1.2;
+  line-height: var(--valor-product-title-leading, 1.2);
   letter-spacing: 0;
 }
 
 /* === Price === */
 .valor-mp__price {
-  --valor-product-price-size: 24px;
-  --valor-product-compare-price-size: 18px;
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
-  gap: 0.5rem 0.875rem;
+  gap: var(--valor-product-price-gap, 0.5rem 0.875rem);
+  font-weight: var(--valor-product-price-weight, inherit);
 }
 .valor-mp__price-current {
-  font-size: var(--valor-product-price-size);
-  font-weight: var(--font-body--weight-bold);
+  font-size: var(--valor-product-price-size, var(--valor-product-price-default, 1.5rem));
+  font-weight: var(--valor-product-price-weight, var(--font-body--weight-bold));
 }
-.valor-mp__price-current--sale {
-  color: var(--color-foreground);
+.valor-fp .valor-mp__price-current--sale {
+  color: var(--valor-color-sale);
+}
+.valor-mp__compare-label {
+  font-size: var(--valor-product-compare-label-size, var(--valor-product-compare-label-default, 0.875rem));
+  color: color-mix(in srgb, var(--color-foreground) 70%, transparent);
+  margin-inline-end: 0.25em;
 }
 .valor-mp__price-compare {
-  font-size: var(--valor-product-compare-price-size);
-  color: color-mix(in srgb, var(--color-foreground) 55%, transparent);
+  font-size: var(--valor-product-compare-price-size, var(--valor-product-compare-price-default, 1.125rem));
+  color: color-mix(in srgb, var(--color-foreground) var(--valor-product-compare-opacity, 55%), transparent);
   text-decoration: line-through;
 }
 .valor-mp__price-badge {
+  font-size: var(--valor-product-sale-badge-size, var(--valor-product-sale-badge-default, 0.75rem));
   display: inline-block;
-  padding: 0.25rem 0.625rem;
+  padding: var(--valor-product-badge-padding, 0.25rem 0.625rem);
   background-color: var(--color-foreground);
   color: var(--color-background);
-  font-size: 0.75rem;
   font-weight: var(--font-body--weight-bold);
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  border-radius: var(--style-border-radius-inputs, 4px);
+  border-radius: var(--valor-product-badge-radius, var(--style-border-radius-inputs, 4px));
 }
 .valor-mp__tax {
+  font-size: var(--valor-product-tax-size, 0.8125rem);
   margin: 0;
-  font-size: 0.8125rem;
   color: color-mix(in srgb, var(--color-foreground) 80%, transparent);
 }
 .valor-mp__unit-price {
-  margin: -0.75rem 0 0;
-  font-size: 0.8125rem;
+  font-size: var(--valor-product-unit-price-size, 0.8125rem);
+  margin: var(--valor-product-unit-margin, -0.75rem) 0 0;
   color: color-mix(in srgb, var(--color-foreground) 78%, transparent);
 }
 
 .valor-product-payment-terms {
-  font-size: 0.875rem;
+  font-size: var(--valor-product-payment-terms-size, 0.875rem);
   color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
 }
 
@@ -90,8 +115,8 @@
 
 /* === SKU === */
 .valor-mp__sku {
+  font-size: var(--valor-product-sku-size, 0.8125rem);
   margin: 0;
-  font-size: 0.8125rem;
   color: color-mix(in srgb, var(--color-foreground) 80%, transparent);
 }
 .valor-mp__sku--uppercase {
@@ -100,7 +125,6 @@
   font-weight: 500;
 }
 .valor-mp__sku--subtitle {
-  font-size: 0.9375rem;
   font-weight: 500;
 }
 
@@ -108,8 +132,10 @@
    A small colored dot signals state at-a-glance. Colors intentionally
    muted so they don't clash with merchant-chosen color palettes. */
 .valor-mp__inventory {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  font-size: var(--valor-product-inventory-size, 0.875rem);
   margin: 0;
-  font-size: 0.875rem;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -132,8 +158,8 @@
 
 /* === Vendor === */
 .valor-mp__vendor {
-  margin: 0;
-  font-size: 0.9375rem;
+  font-size: var(--valor-product-vendor-size, var(--valor-product-vendor-default, 0.8125rem));
+  margin: 0 0 var(--valor-product-vendor-margin, 0);
   color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
 }
 .valor-mp__vendor a {
@@ -144,13 +170,12 @@
   text-decoration: underline;
 }
 .valor-mp__vendor--uppercase {
+  color: color-mix(in srgb, var(--color-foreground) var(--valor-product-vendor-opacity, 85%), transparent);
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  font-size: 0.8125rem;
   font-weight: 500;
 }
 .valor-mp__vendor--subtitle {
-  font-size: 1rem;
   font-weight: 500;
   color: var(--color-foreground);
 }
@@ -165,6 +190,7 @@
   gap: 1rem;
 }
 .valor-mp__option-group {
+  min-width: 0;
   border: none;
   padding: 0;
   margin: 0;
@@ -176,25 +202,21 @@
   color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
   margin-bottom: 0.5rem;
   letter-spacing: 0.02em;
+  width: 100%;
 }
 .valor-mp__option-selected {
   color: var(--color-foreground);
   font-weight: var(--font-body--weight-bold);
 }
-.valor-mp__option-label--size-text {
-  width: 100%;
-}
 .valor-mp__option-label-row {
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
+  flex-wrap: wrap;
+  justify-content: var(--valor-info-justify, space-between);
+  gap: 0.5rem 1rem;
 }
 .valor-mp__option-label-text {
   min-width: 0;
-}
-.valor-mp__option-size-guide {
-  flex: 0 0 auto;
 }
 
 /* Pills */
@@ -369,6 +391,7 @@
    reliably across browsers (the browser-native arrow can collide with
    ours). Same approach as featured-product. */
 .valor-mp__option-select {
+  text-align: inherit;
   width: 100%;
   padding: 0.75rem 0.875rem;
   border: 1.5px solid var(--valor-border-strong);
@@ -397,6 +420,7 @@
 
 /* Right-to-left: the arrow moves into the reserved start-side padding. */
 [dir="rtl"] .valor-mp__option-select {
+  text-align: inherit;
   background-position:
     8px calc(50% - 2px),
     13px calc(50% - 2px);
@@ -404,6 +428,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .valor-mp__option-pill,
+  .valor-mp__option-swatch,
   .valor-mp__option-size-text {
     transition: none;
   }
@@ -487,11 +512,11 @@
 }
 /* Force Shopify dynamic checkout (Shop Pay, Apple Pay, Google Pay) to
    match Add to cart in size — Shopify defaults to a smaller pill. */
-.valor-mp__form .shopify-payment-button {
+:is(.valor-mp__form, .valor-fp__form) .shopify-payment-button {
   width: 100%;
-  margin-top: 0;
+  margin-top: var(--valor-product-checkout-margin, 0);
 }
-.valor-mp__form .shopify-payment-button__button {
+:is(.valor-mp__form, .valor-fp__form) .shopify-payment-button__button {
   width: 100% !important;
   min-height: 52px !important;
   padding: 1rem 1.5rem !important;
@@ -502,16 +527,16 @@
 }
 /* Unbranded "Buy it now" (shown when no express wallet applies) uses the
    theme's primary button colors; Shopify's default blue fails text contrast. */
-.valor-mp__form .shopify-payment-button__button--unbranded {
+:is(.valor-mp__form, .valor-fp__form) .shopify-payment-button__button--unbranded {
   background-color: var(--color-button-bg, var(--color-foreground)) !important;
   color: var(--color-button-text, var(--color-background)) !important;
 }
-.valor-mp__form .shopify-payment-button__button--unbranded:hover:not([disabled]) {
+:is(.valor-mp__form, .valor-fp__form) .shopify-payment-button__button--unbranded:hover:not([disabled]) {
   background-color: var(--color-button-hover-bg, var(--color-button-bg, var(--color-foreground))) !important;
   color: var(--color-button-hover-text, var(--color-button-text, var(--color-background))) !important;
 }
 
-.valor-mp__form .shopify-payment-button__more-options {
+:is(.valor-mp__form, .valor-fp__form) .shopify-payment-button__more-options {
   margin-top: 0.5rem;
   font-size: 0.8125rem;
 }
@@ -538,7 +563,9 @@
 
 /* === Description === */
 .valor-mp__description {
-  margin-top: 0.5rem;
+  margin-top: var(--valor-product-description-margin, 0.5rem);
+  line-height: var(--valor-product-description-leading, inherit);
+  color: var(--valor-product-description-color, inherit);
 }
 .valor-mp__description-link {
   display: inline-block;
@@ -553,12 +580,14 @@
 
 /* === Share === */
 .valor-mp__share {
+  flex-wrap: wrap;
   display: flex;
   align-items: center;
   gap: 0.75rem;
   margin-top: 0.5rem;
 }
 .valor-mp__share-btn {
+  font-size: var(--valor-product-share-size, 0.875rem);
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -566,23 +595,33 @@
   border: 0;
   color: var(--color-foreground);
   font-family: inherit;
-  font-size: 0.875rem;
   cursor: pointer;
-  padding: 0.375rem 0.5rem;
-  margin-inline-start: -0.5rem;
+  padding: 0.375rem 0;
+  max-width: 100%;
+  text-align: inherit;
+  overflow-wrap: anywhere;
   border-radius: var(--style-border-radius-inputs, 4px);
+}
+.valor-align-left .valor-mp__share-btn {
+  padding-inline: 0.5rem;
+  margin-inline-start: -0.5rem;
 }
 .valor-mp__share-btn:hover {
   background-color: color-mix(in srgb, var(--color-foreground) 6%, transparent);
 }
 .valor-mp__share-icon {
+  flex-shrink: 0;
   display: inline-flex;
   width: 1rem;
   height: 1rem;
 }
 .valor-mp__share-message {
-  font-size: 0.8125rem;
+  font-size: var(--valor-product-share-message-size, 0.8125rem);
   color: color-mix(in srgb, var(--color-foreground) 80%, transparent);
+}
+
+[data-share-message]:not([hidden]) + .valor-mp__share-message {
+  display: none;
 }
 
 /* === Rating ===
@@ -593,6 +632,9 @@
    on browsers that don't support custom properties (showing 5 muted
    stars, which reads as "no review data" rather than as broken UI). */
 .valor-mp__rating {
+  font-size: var(--valor-product-rating-size, 0.8125rem);
+  container-type: inline-size;
+  flex-wrap: wrap;
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -601,7 +643,8 @@
 .valor-mp__rating-stars {
   position: relative;
   display: inline-block;
-  font-size: 1rem;
+  font-size: min(calc(16em / 13), 16cqi);
+  white-space: nowrap;
   line-height: 1;
   letter-spacing: 0.1em;
 }
@@ -617,7 +660,6 @@
   color: var(--color-foreground);
 }
 .valor-mp__rating-text {
-  font-size: 0.8125rem;
   color: color-mix(in srgb, var(--color-foreground) 80%, transparent);
 }
 
@@ -649,6 +691,14 @@
 }
 .valor-mp__collapsible-summary::marker {
   content: "";
+}
+.valor-align-center .valor-mp__collapsible-summary::before {
+  content: "";
+  flex: 0 0 14px;
+}
+.valor-disclosures--product .valor-disclosures__summary-label,
+.valor-mp__collapsible-heading {
+  flex: 1;
 }
 .valor-mp__collapsible-heading {
   font-weight: var(--font-body--weight-bold);
@@ -751,13 +801,72 @@
   }
 }
 
-/* === Custom Liquid ===
-   A bare wrapper with no styling beyond a sensible margin so merchants'
-   own snippets don't collide with the next block visually. Anything
-   inside is fully merchant-controlled. */
+/* === Custom text and Liquid === */
+.valor-fp__custom-text {
+  font-size: var(--valor-product-custom-text-size, 0.875rem);
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
+  padding: 0.75rem 0.875rem;
+  background-color: color-mix(in srgb, var(--color-foreground) 5%, transparent);
+  border-radius: var(--style-border-radius-inputs, 4px);
+}
+
 .valor-mp__custom-liquid {
-  /* Spacing handled by parent .valor-mp__info gap; this is just a
-     reset wrapper for shopify_attributes. */
+  font-size: var(--valor-product-custom-liquid-size, var(--valor-product-custom-liquid-default, 1rem));
+}
+
+@media not all and (min-width: 750px) {
+  .valor-mp__title {
+    font-size: var(--valor-product-title-size-mobile, 1.5625rem);
+  }
+  .valor-mp__vendor {
+    font-size: var(--valor-product-vendor-size-mobile, var(--valor-product-vendor-default, 0.8125rem));
+  }
+  .valor-mp__text {
+    font-size: var(--valor-product-text-size-mobile, 0.9375rem);
+  }
+  .valor-mp__sku {
+    font-size: var(--valor-product-sku-size-mobile, 0.8125rem);
+  }
+  .valor-mp__inventory {
+    font-size: var(--valor-product-inventory-size-mobile, 0.875rem);
+  }
+  .valor-mp__price-current {
+    font-size: var(--valor-product-price-size-mobile, var(--valor-product-price-default, 1.5rem));
+  }
+  .valor-mp__price-compare {
+    font-size: var(--valor-product-compare-price-size-mobile, var(--valor-product-compare-price-default, 1.125rem));
+  }
+  .valor-mp__compare-label {
+    font-size: var(--valor-product-compare-label-size-mobile, var(--valor-product-compare-label-default, 0.875rem));
+  }
+  .valor-mp__price-badge {
+    font-size: var(--valor-product-sale-badge-size-mobile, var(--valor-product-sale-badge-default, 0.75rem));
+  }
+  .valor-mp__unit-price {
+    font-size: var(--valor-product-unit-price-size-mobile, 0.8125rem);
+  }
+  .valor-mp__tax {
+    font-size: var(--valor-product-tax-size-mobile, 0.8125rem);
+  }
+  .valor-product-payment-terms {
+    font-size: var(--valor-product-payment-terms-size-mobile, 0.875rem);
+  }
+  .valor-mp__rating {
+    font-size: var(--valor-product-rating-size-mobile, 0.8125rem);
+  }
+  .valor-mp__share-btn {
+    font-size: var(--valor-product-share-size-mobile, 0.875rem);
+  }
+  .valor-mp__share-message {
+    font-size: var(--valor-product-share-message-size-mobile, 0.8125rem);
+  }
+  .valor-mp__custom-liquid {
+    font-size: var(--valor-product-custom-liquid-size-mobile, var(--valor-product-custom-liquid-default, 1rem));
+  }
+  .valor-fp__custom-text {
+    font-size: var(--valor-product-custom-text-size-mobile, 0.875rem);
+  }
 }
 
 /* === Pop-up trigger ===
@@ -1177,9 +1286,6 @@
    .valor-mp__option-input states — sold-out cells line through
    automatically (product-info.js sets data-disabled on the label, the
    same mechanism used by pills and minimal size text). */
-.valor-mp__option-label--size-boxed {
-  width: 100%;
-}
 .valor-mp__option-values--size-boxed {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(3rem, 1fr));

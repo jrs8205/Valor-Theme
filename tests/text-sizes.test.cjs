@@ -1,6 +1,7 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { engine, read, schemaOf, stylesheetOf, pixel } = require("./footer-fixture.cjs");
+const { roles: productRoles, key: sizeId } = require("./product-sizes.cjs");
 const { hosts: cardHosts, sizes: cardSizes } = require("./card-fixture.cjs");
 const {
   sectionPages,
@@ -239,12 +240,25 @@ for (const [name, section] of Object.entries(schemas)) {
     if (!block.type.startsWith("@")) owners[name + "." + block.type] = block.settings || [];
   }
 }
+const productSections = ["main-product", "featured-product"];
+for (const name of productSections) {
+  const featured = name === "featured-product";
+  const blocks = schemaOf("sections/" + name + ".liquid").blocks;
+  for (const block of blocks) owners[name + "." + block.type] = block.settings || [];
+  for (const [type, role, selector, desktop, other = desktop, mobile] of productRoles) {
+    if (!featured && type === "custom_text") continue;
+    const owner = inventory[name + "." + type] ||= {};
+    owner[role] = [featured ? other : desktop, selector, mobile];
+  }
+}
+
 function ranges(owner) {
   const result = [];
   for (const [role, [desktop, target, mobile = desktop]] of Object.entries(inventory[owner] || {})) {
-    if (!mobileOnly.has(owner + "." + role)) result.push({ id: role + "_px", value: desktop, target, role });
+    const id = sizeId(role);
+    if (!mobileOnly.has(owner + "." + role)) result.push({ id, value: desktop, target, role });
     if (!(owner === "header" && desktopOnly.has(role)) && !popoverRoles.has(role))
-      result.push({ id: role + "_px_mobile", value: mobile, target, role });
+      result.push({ id: id + "_mobile", value: mobile, target, role });
   }
   return result;
 }
@@ -253,7 +267,6 @@ test("each finished owner has precisely the sized roles and partners, including 
     ["_px", "_px_mobile"].map((suffix) => ({ id: "card_" + role + suffix, value })),
   );
   const all = { ...owners };
-  all["main-product.complementary"] = schemaOf("sections/main-product.liquid").blocks.find((b) => b.type === "complementary").settings;
   for (const name of cardHosts) {
     if (!all[name]) all[name] = schemaOf("sections/" + name + ".liquid").settings;
   }
@@ -264,7 +277,7 @@ test("each finished owner has precisely the sized roles and partners, including 
     const expected = ranges(owner);
     if (settings === themeSettings || cardHosts.includes(owner)) expected.push(...cards);
     total += expected.length;
-    assert.deepEqual(ids.filter((id) => /_px(_mobile)?$/.test(id)).sort(), expected.map((s) => s.id).sort(), owner);
+    assert.deepEqual(ids.filter((id) => /(_px|^price_font_size)(_mobile)?$/.test(id)).sort(), expected.map((s) => s.id).sort(), owner);
     for (const { id, value } of expected) {
       const s = settings.find((setting) => setting.id === id);
       assert.deepEqual(
@@ -275,7 +288,7 @@ test("each finished owner has precisely the sized roles and partners, including 
     }
   }
   for (const owner of Object.keys(inventory)) assert.ok(all[owner], owner);
-  assert.equal(total, 400);
+  assert.equal(total, 466);
 });
 
 test("no old scales, checkbox or size reads and release metadata moves together", () => {
@@ -292,7 +305,7 @@ test("no old scales, checkbox or size reads and release metadata moves together"
     }
   }
   const retired = /\b(?:heading_size|text_size|font_size)\b/;
-  for (const file of [...sections.map((name) => "sections/" + name), ...themeBlocks, "snippets/lookbook-card"]) {
+  for (const file of [...sections.map((name) => "sections/" + name), ...themeBlocks, ...productSections.map((name) => "sections/" + name), "snippets/product-block", "snippets/lookbook-card"]) {
     assert.doesNotMatch(read(file + ".liquid"), retired, file);
   }
   for (const file of fs.readdirSync(path.join(__dirname, "../templates"), { recursive: true })) {

@@ -134,6 +134,7 @@ test("exactly the sections with sized blocks explain where to find their sizes",
     "sections/footer.liquid": "Columns",
     "sections/slideshow.liquid": "t:general.layout",
     "sections/featured-product.liquid": "Layout",
+    "sections/main-product.liquid": "Layout",
   };
   for (const file of Object.keys(sources).filter((f) => /^sections\/.*\.liquid$/.test(f))) {
     const { blocks = [], settings = [] } = schemaOf(file);
@@ -143,7 +144,6 @@ test("exactly the sections with sized blocks explain where to find their sizes",
       notes.push(file);
       assert.deepEqual(field, { type: "paragraph", content: key }, file);
       if (file === "sections/header.liquid") assert.equal(settings[i + 1].id, "logo_position");
-      else if (file === "sections/main-product.liquid") assert.equal(settings[i + 1].id, "enable_sticky_info");
       else assert.equal(settings[i - 1].content, after[file] || "t:labels.text", file);
     }
   }

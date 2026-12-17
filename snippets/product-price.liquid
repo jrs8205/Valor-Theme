@@ -6,57 +6,49 @@
   variant change — Liquid stays the single source of truth for money
   formatting (no client-side formatMoney).
 
-  Accepts:
-    variant       {Variant}  required — the currently selected variant
-    block         {Block}    optional — used for shopify_attributes
-    section_id    {String}   optional — for the section-scoped fragment id
-    class_prefix  {String}   optional — 'valor-mp' (default) or 'valor-fp'
-
-  Used by:
-    sections/main-product.liquid
-    sections/featured-product.liquid
+  The example uses its section's block settings without live variant targets.
 {%- endcomment -%}
 
-{%- liquid
-  assign prefix = class_prefix | default: 'valor-mp'
-  assign attrs = ''
-  assign price_font_size = 24
-  if block
-    assign attrs = block.shopify_attributes
-    assign price_font_size = block.settings.price_font_size | default: 24
-  endif
-  assign compare_price_font_size = price_font_size | times: 0.75 | round
-  assign unit_price_class = prefix | append: '__unit-price'
-  assign unit_price_wrapper_id = 'ProductUnitPrice-' | append: section_id
--%}
-
 <div
-  id="ProductPrice-{{ section_id }}"
-  class="{{ prefix }}__price"
-  style="--valor-product-price-size: {{ price_font_size }}px; --valor-product-compare-price-size: {{ compare_price_font_size }}px;"
-  {{ attrs }}
+  {% unless example %}id="ProductPrice-{{ section_id }}"{% endunless %}
+  class="valor-mp__price"
+  style="
+    {% render 'text-size', name: 'product-price', desktop: block.settings.price_font_size, mobile: block.settings.price_font_size_mobile %}
+    {% render 'text-size', name: 'product-compare-price', desktop: block.settings.compare_price_px, mobile: block.settings.compare_price_px_mobile %}
+    {% render 'text-size', name: 'product-compare-label', desktop: block.settings.compare_label_px, mobile: block.settings.compare_label_px_mobile %}
+    {% render 'text-size', name: 'product-sale-badge', desktop: block.settings.sale_badge_px, mobile: block.settings.sale_badge_px_mobile %}
+  "
+  {{ block.shopify_attributes }}
 >
-  {%- if variant.compare_at_price > variant.price -%}
-    <span class="{{ prefix }}__price-current {{ prefix }}__price-current--sale">
+  {%- if example -%}
+    <span class="valor-mp__price-current">{{ 1999 | money }}</span>
+  {%- elsif variant.compare_at_price > variant.price -%}
+    <span class="valor-mp__price-current valor-mp__price-current--sale">
       <span class="visually-hidden">{{ 'product.sale_price' | t }}</span>
       {{- variant.price | money -}}
     </span>
-    {%- render 'price-compare-label' -%}
-    <s class="{{ prefix }}__price-compare">
+    {%- render 'price-compare-label', class_name: 'valor-mp__compare-label' -%}
+    <s class="valor-mp__price-compare">
       {{- variant.compare_at_price | money -}}
     </s>
-    <span class="{{ prefix }}__price-badge">{{ 'product.sale' | t }}</span>
+    <span class="valor-mp__price-badge">{{ 'product.sale' | t }}</span>
   {%- else -%}
-    <span class="{{ prefix }}__price-current">
+    <span class="valor-mp__price-current">
       {{- variant.price | money -}}
     </span>
   {%- endif -%}
 </div>
-{%- render 'product-unit-price',
-  variant: variant,
-  class_name: unit_price_class,
-  wrapper_id: unit_price_wrapper_id
--%}
-{%- if cart.taxes_included -%}
-  <p class="{{ prefix }}__tax">{{ 'product.include_taxes' | t }}</p>
-{%- endif -%}
+{%- unless example -%}
+  {%- assign unit_price_wrapper_id = 'ProductUnitPrice-' | append: section_id -%}
+  {%- render 'product-unit-price',
+    variant: variant,
+    class_name: 'valor-mp__unit-price',
+    wrapper_id: unit_price_wrapper_id,
+    block: block
+  -%}
+  {%- if cart.taxes_included -%}
+    <p class="valor-mp__tax" style="{% render 'text-size', name: 'product-tax', desktop: block.settings.tax_px, mobile: block.settings.tax_px_mobile %}">
+      {{ 'product.include_taxes' | t }}
+    </p>
+  {%- endif -%}
+{%- endunless -%}

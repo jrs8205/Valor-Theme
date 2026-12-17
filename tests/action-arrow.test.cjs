@@ -197,7 +197,6 @@ test("both description placements keep the same translated link, drawing and vis
       const html = render("snippets/product-description.liquid", {
         product: { description: "Warm wool", url: "/coat" },
         block: { settings: { display_style, show_view_more_link } },
-        class_prefix: "valor-fp",
       });
       await screen(page, 390, html);
       const link = page.getByRole("link", { name: "View full details", exact: true });

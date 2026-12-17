@@ -124,7 +124,7 @@ test("every sale price shown in red uses the one token", () => {
   const red = rules.filter((rule) => !/^var\(--color-foreground\)$/.test(rule.color));
   assert.deepEqual(
     red.map((rule) => rule.file).sort(),
-    ["assets/lookbook.css", "assets/product-card.css", "sections/featured-product.liquid"],
+    ["assets/lookbook.css", "assets/product-card.css", "assets/product-info.css"],
     JSON.stringify(rules, null, 1),
   );
   for (const rule of red) {

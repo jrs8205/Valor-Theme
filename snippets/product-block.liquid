@@ -1,0 +1,165 @@
+{%- comment -%}
+  Both sections pass block, section, product, current_variant and product_form_id.
+  Featured passes its form only for blocks inside it. In the split layout the
+  picker names that form and the installments get a separate one, as on Main.
+  The empty Featured section supplies an example role even if its block is absent.
+{%- endcomment -%}
+
+{%- assign role = example | default: block.type -%}
+{%- case role -%}
+  {%- when 'title' -%}
+    {%- assign tag = 'h1' -%}
+    {%- if featured -%}{%- assign tag = 'h2' -%}{%- endif -%}
+    <{{ tag }}
+      class="valor-mp__title valor-heading"
+      style="{% render 'text-size', name: 'product-title', desktop: block.settings.title_px, mobile: block.settings.title_px_mobile %}"
+      {{ block.shopify_attributes }}
+    >
+      {%- if example -%}
+        {{ 'sections.featured_collection.example_product' | t }}
+      {%- elsif featured -%}
+        <a href="{{ product.url }}" class="valor-fp__title-link">{{ product.title | escape }}</a>
+      {%- else -%}
+        {{ product.title | escape }}
+      {%- endif -%}
+    </{{ tag }}>
+
+  {%- when 'vendor' -%}
+    {%- if product.vendor != blank -%}
+      <p
+        class="valor-mp__vendor valor-mp__vendor--{{ block.settings.text_style }}"
+        style="{% render 'text-size', name: 'product-vendor', desktop: block.settings.vendor_px, mobile: block.settings.vendor_px_mobile %}"
+        {{ block.shopify_attributes }}
+      >
+        {%- if block.settings.show_as_link -%}
+          <a href="{{ product.vendor | url_for_vendor }}">{{ product.vendor | escape }}</a>
+        {%- else -%}
+          {{ product.vendor | escape }}
+        {%- endif -%}
+      </p>
+    {%- endif -%}
+
+  {%- when 'text' -%}
+    {%- if block.settings.text != blank -%}
+      <p
+        class="valor-mp__text valor-mp__text--{{ block.settings.text_style }}"
+        style="{% render 'text-size', name: 'product-text', desktop: block.settings.text_px, mobile: block.settings.text_px_mobile %}"
+        {{ block.shopify_attributes }}
+      >
+        {{- block.settings.text -}}
+      </p>
+    {%- endif -%}
+
+  {%- when 'inventory' -%}
+    {%- render 'product-inventory', variant: current_variant, block: block, section_id: section.id -%}
+
+  {%- when 'sku' -%}
+    {%- render 'product-sku', variant: current_variant, block: block, section_id: section.id -%}
+
+  {%- when 'price' -%}
+    {%- render 'product-price', variant: current_variant, block: block, section_id: section.id, example: example -%}
+
+  {%- when 'payment_terms' -%}
+    {%- liquid
+      assign payment_terms_form_id = 'payment-terms-' | append: section.id | append: '-' | append: block.id
+      if featured
+        assign payment_terms_form_id = payment_terms_form_id | prepend: 'fp-'
+      endif
+    -%}
+    {%- render 'product-payment-terms',
+      product: product,
+      variant: current_variant,
+      block: block,
+      form: form,
+      form_id: payment_terms_form_id
+    -%}
+
+  {%- when 'description' -%}
+    {%- render 'product-description', product: product, block: block, example: example -%}
+
+  {%- when 'custom_text' -%}
+    {%- if block.settings.text != blank -%}
+      <div class="valor-fp__custom-text" style="{% render 'text-size', name: 'product-custom-text', desktop: block.settings.text_px, mobile: block.settings.text_px_mobile %}" {{ block.shopify_attributes }}>
+        {{ block.settings.text }}
+      </div>
+    {%- endif -%}
+
+  {%- when 'custom_liquid' -%}
+    {%- if block.settings.custom_liquid != blank -%}
+      <div
+        class="valor-mp__custom-liquid{% if featured %} valor-fp__custom-liquid{% endif %}"
+        style="{% render 'text-size', name: 'product-custom-liquid', desktop: block.settings.custom_liquid_px, mobile: block.settings.custom_liquid_px_mobile %}"
+        {{ block.shopify_attributes }}
+      >
+        {{ block.settings.custom_liquid }}
+      </div>
+    {%- endif -%}
+
+  {%- when 'variant_picker', 'popup' -%}
+    {%- render 'product-options',
+      block: block,
+      product: product,
+      section: section,
+      featured: featured,
+      form: form,
+      product_form_id: product_form_id
+    -%}
+
+  {%- when 'quantity', 'quantity_selector' -%}
+    {%- render 'product-quantity',
+      product: product,
+      variant: current_variant,
+      block: block,
+      section_id: section.id,
+      form_id: product_form_id
+    -%}
+
+  {%- when 'buy_buttons' -%}
+    {%- if featured -%}
+      <div {{ block.shopify_attributes }}>
+        {%- render 'product-submit', product: product, variant: current_variant, block: block, section: section, form: form, featured: true -%}
+      </div>
+    {%- else -%}
+      {%- render 'product-buy-buttons',
+        product: product,
+        variant: current_variant,
+        block: block,
+        form_id: product_form_id,
+        section: section
+      -%}
+    {%- endif -%}
+
+  {%- when 'pickup_availability' -%}
+    {%- render 'product-pickup-availability', variant: current_variant, block: block, section: section -%}
+
+  {%- when 'complementary' -%}
+    {%- render 'complementary-products', block: block, product: product, section_id: section.id -%}
+
+  {%- when 'share' -%}
+    {%- render 'product-share', block: block -%}
+
+  {%- when 'rating' -%}
+    {%- render 'product-rating', product: product, block: block -%}
+
+  {%- when 'collapsible_tab' -%}
+    {%- render 'product-collapsible-tab', block: block -%}
+
+  {%- when 'disclosures' -%}
+    {%- render 'product-disclosures',
+      product: product,
+      block: block,
+      heading: block.settings.heading,
+      open: block.settings.open_by_default
+    -%}
+
+  {%- when 'legal_guarantee' -%}
+    {%- render 'product-legal-guarantee', block: block, section_id: section.id -%}
+
+  {%- when 'product_safety' -%}
+    {%- render 'product-safety',
+      block: block,
+      product: product,
+      variant: current_variant,
+      section_id: section.id
+    -%}
+{%- endcase -%}

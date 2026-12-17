@@ -7,15 +7,14 @@
     form          {Form} optional, existing product form object
     form_id       {String} optional, used for standalone product form
     block         {Block} optional
-    class_name    {String} optional
 {%- endcomment -%}
 
-{%- assign payment_terms_class = class_name | default: 'valor-product-payment-terms' -%}
 {%- assign payment_terms_form_id = form_id | default: 'product-payment-terms' -%}
 
 {%- if variant != blank -%}
   <div
-    class="{{ payment_terms_class }}"
+    class="valor-product-payment-terms"
+    style="{% render 'text-size', name: 'product-payment-terms', desktop: block.settings.payment_terms_px, mobile: block.settings.payment_terms_px_mobile %}"
     {% if block %}
       {{- block.shopify_attributes -}}
     {% endif %}
