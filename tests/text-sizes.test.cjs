@@ -1,6 +1,7 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { engine, read, stylesheetOf, pixel } = require("./footer-fixture.cjs");
+const { engine, read, schemaOf, stylesheetOf, pixel } = require("./footer-fixture.cjs");
+const { hosts: cardHosts, sizes: cardSizes } = require("./card-fixture.cjs");
 const {
   sectionPages,
   schemaLabel,
@@ -238,11 +239,21 @@ function ranges(owner) {
   }
   return result;
 }
-test("every finished section, local block and Buttons has precisely the sized roles and partners", () => {
-  for (const [owner, settings] of Object.entries(owners)) {
+test("each finished owner has precisely the sized roles and partners, including all seven card groups", () => {
+  const cards = Object.entries(cardSizes).flatMap(([role, value]) =>
+    ["_px", "_px_mobile"].map((suffix) => ({ id: "card_" + role + suffix, value })),
+  );
+  const all = { ...owners };
+  for (const name of cardHosts) {
+    if (!all[name]) all[name] = schemaOf("sections/" + name + ".liquid").settings;
+  }
+  let total = 0;
+  for (const [owner, settings] of Object.entries(all)) {
     const ids = settings.filter((s) => s.id).map((s) => s.id);
     assert.equal(new Set(ids).size, ids.length, owner);
     const expected = ranges(owner);
+    if (settings === themeSettings || cardHosts.includes(owner)) expected.push(...cards);
+    total += expected.length;
     assert.deepEqual(ids.filter((id) => /_px(_mobile)?$/.test(id)).sort(), expected.map((s) => s.id).sort(), owner);
     for (const { id, value } of expected) {
       const s = settings.find((setting) => setting.id === id);
@@ -254,7 +265,7 @@ test("every finished section, local block and Buttons has precisely the sized ro
     }
   }
   for (const owner of Object.keys(inventory)) assert.ok(owners[owner], owner);
-  assert.equal(Object.keys(owners).flatMap(ranges).length, 260);
+  assert.equal(total, 386);
 });
 
 test("no old scales, checkbox or size reads and release metadata moves together", () => {

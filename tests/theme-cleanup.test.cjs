@@ -214,9 +214,13 @@ function withSnippets(file, seen = new Set()) {
 test("settings are read by their section or one of its snippets", () => {
   const unused = [];
   const config = JSON.parse(sources["config/settings_schema.json"]);
+  // Follow whole settings objects passed to snippets under a local name.
+  const reads = templates + "\n" + [...templates.matchAll(/render '([\w-]+)', (\w+): settings(?=,|\s)/g)]
+    .map(([, name, param]) => template("snippets/" + name + ".liquid").replaceAll(param + ".", "settings."))
+    .join("\n");
   for (const { settings = [] } of config)
     for (const { id } of settings) {
-      if (id && !new RegExp("\\bsettings\\." + id + "\\b").test(templates) && !templates.includes("'" + id + "'"))
+      if (id && !new RegExp("\\bsettings\\." + id + "\\b").test(reads) && !templates.includes("'" + id + "'"))
         unused.push("theme." + id);
     }
   for (const [name, schema] of Object.entries(schemas)) {

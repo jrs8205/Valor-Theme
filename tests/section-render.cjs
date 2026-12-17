@@ -127,8 +127,8 @@ function source(s) {
       .replace(/{% schema %}[\s\S]*?{% endschema %}/g, "")
       // Only strip a stylesheet tag on its own line. Comments can quote it.
       .replace(/^[ \t]*{% stylesheet %}[\s\S]*?{% endstylesheet %}/gm, "")
-      // The local article list already contains just one page.
-      .replace(/{%-?\s*paginate blog\.articles by per_page\s*-?%}([\s\S]*?){%-?\s*endpaginate\s*-?%}/g, "$1")
+      // The local lists each contain one page.
+      .replace(/{%-?\s*paginate [\w.]+ by per_page\s*-?%}([\s\S]*?){%-?\s*endpaginate\s*-?%}/g, "$1")
       .replace(/{%-?\s*form [^%]+%}/g, (tag) =>
         tag.includes("localization")
           ? '<form id="{{ form_id }}" class="valor-localization__form">'
@@ -419,7 +419,7 @@ function markup(name, section = model(name), extra = {}) {
     '<div id="shopify-section-' +
     section.id +
     '" class="shopify-section ' +
-    (schemas[name].class || "") +
+    ((schemas[name] ?? schemaOf("sections/" + name + ".liquid")).class || "") +
     '">' +
     render("sections/" + name + ".liquid", { section }) +
     "</div>"
@@ -524,5 +524,7 @@ module.exports = {
   collectionBlocks,
   themeBlocks,
   sampleImage,
+  products,
+  defaults,
   render,
 };

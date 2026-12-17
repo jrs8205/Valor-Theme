@@ -2,7 +2,8 @@
   Renders a single product card.
 
   Accepts:
-  - product: {Object} product object (required)
+  - product: {Object} product object (required except for examples)
+  - example: {Number} placeholder index for an empty collection
   - image_ratio: {String} 'adapt' | 'square' | 'portrait' | 'landscape' (default: 'adapt')
   - show_secondary_image: {Boolean} swap image on hover (default: false)
   - show_vendor: {Boolean} show vendor name (default: false)
@@ -14,218 +15,237 @@
 
 {%- liquid
   assign image_ratio = image_ratio | default: 'adapt'
-  assign view_context = view_context | default: 'collection'
-  assign card_variant = product.selected_or_first_available_variant
-  if show_price == null
+  if example
     assign show_price = true
-  endif
-
-  assign show_quick_add = settings.show_quick_add
-  assign show_card_swatches = settings.show_color_swatches
-  assign card_swatch_size = settings.product_card_swatch_size | default: 18
-  assign card_swatch_shape = settings.product_swatch_shape | default: 'circle'
-  assign show_card_rating = settings.show_product_card_rating
-  assign show_card_subtitle = settings.show_product_card_subtitle
-  assign show_sale_percentage = settings.show_sale_percentage
-
-  assign is_on_sale = false
-  assign sale_percent = 0
-  if product.compare_at_price > product.price and product.compare_at_price > 0
-    assign is_on_sale = true
-    assign sale_savings = product.compare_at_price | minus: product.price
-    assign sale_percent = sale_savings | times: 100.0 | divided_by: product.compare_at_price | round
-  endif
-
-  assign card_subtitle = product.metafields.descriptors.subtitle.value | default: product.metafields.descriptors.subtitle
-
-  assign rating_obj = product.metafields.reviews.rating.value
-  assign rating_count_meta = product.metafields.reviews.rating_count
-  assign rating_count = 0
-  if rating_count_meta.value
-    assign rating_count = rating_count_meta.value
-  elsif rating_count_meta != blank
-    assign rating_count = rating_count_meta
-  endif
-  assign rating_value = 0
-  assign rating_scale = 5
-  assign rating_percent = 0
-  if rating_obj != blank and rating_obj.rating != blank and rating_count > 0
-    assign rating_value = rating_obj.rating | times: 1.0
-    assign rating_scale = rating_obj.scale_max | default: 5
-    if rating_scale == 0
-      assign rating_scale = 5
+  else
+    assign view_context = view_context | default: 'collection'
+    assign card_variant = product.selected_or_first_available_variant
+    if show_price == null
+      assign show_price = true
     endif
-    assign rating_percent = rating_value | times: 100 | divided_by: rating_scale
-  endif
 
-  assign color_option = blank
-  assign color_option_index = 0
-  if show_card_swatches
-    for option in product.options_with_values
-      assign normalized_option = option.name | downcase | strip
-      assign is_color_option = false
-      if normalized_option == 'color' or normalized_option == 'colour' or normalized_option == 'väri' or normalized_option == 'färg' or normalized_option == 'farbe' or normalized_option == 'couleur' or normalized_option == 'colore'
-        assign is_color_option = true
-      endif
-      if is_color_option
-        assign color_option = option
-        assign color_option_index = forloop.index0
-        break
-      endif
-    endfor
-  endif
+    assign show_quick_add = settings.show_quick_add
+    assign show_card_swatches = settings.show_color_swatches
+    assign card_swatch_size = settings.product_card_swatch_size | default: 18
+    assign card_swatch_shape = settings.product_swatch_shape | default: 'circle'
+    assign show_card_rating = settings.show_product_card_rating
+    assign show_card_subtitle = settings.show_product_card_subtitle
+    assign show_sale_percentage = settings.show_sale_percentage
 
-  assign render_card_swatches = false
-  if color_option != blank and color_option.values.size > 0
-    assign all_card_values_have_swatch = true
-    for value in color_option.values
-      assign value_has_swatch = false
-      capture custom_swatch_check
-        render 'swatch-custom-background', value: value.name
-      endcapture
-      if custom_swatch_check != blank or value.swatch.color or value.swatch.image
-        assign value_has_swatch = true
-      else
-        for variant in product.variants
-          assign variant_color = variant.options[color_option_index]
-          if variant_color == value and variant.featured_media
-            assign value_has_swatch = true
-            break
-          endif
-        endfor
-      endif
-      unless value_has_swatch
-        assign all_card_values_have_swatch = false
-        break
-      endunless
-    endfor
-    if all_card_values_have_swatch
-      assign render_card_swatches = true
+    assign is_on_sale = false
+    assign sale_percent = 0
+    if product.compare_at_price > product.price and product.compare_at_price > 0
+      assign is_on_sale = true
+      assign sale_savings = product.compare_at_price | minus: product.price
+      assign sale_percent = sale_savings | times: 100.0 | divided_by: product.compare_at_price | round
     endif
-  endif
 
-  assign has_quantity_rules = false
-  if card_variant.quantity_rule.min > 1 or card_variant.quantity_rule.increment > 1 or card_variant.quantity_rule.max != null
-    assign has_quantity_rules = true
-  endif
+    assign card_subtitle = product.metafields.descriptors.subtitle.value | default: product.metafields.descriptors.subtitle
 
-  assign can_quick_add_direct = false
-  unless product.requires_selling_plan
-    if product.has_only_default_variant and card_variant.available and has_quantity_rules == false
-      assign can_quick_add_direct = true
+    assign rating_obj = product.metafields.reviews.rating.value
+    assign rating_count_meta = product.metafields.reviews.rating_count
+    assign rating_count = 0
+    if rating_count_meta.value
+      assign rating_count = rating_count_meta.value
+    elsif rating_count_meta != blank
+      assign rating_count = rating_count_meta
     endif
-  endunless
+    assign rating_value = 0
+    assign rating_scale = 5
+    assign rating_percent = 0
+    if rating_obj != blank and rating_obj.rating != blank and rating_count > 0
+      assign rating_value = rating_obj.rating | times: 1.0
+      assign rating_scale = rating_obj.scale_max | default: 5
+      if rating_scale == 0
+        assign rating_scale = 5
+      endif
+      assign rating_percent = rating_value | times: 100 | divided_by: rating_scale
+    endif
+
+    assign color_option = blank
+    assign color_option_index = 0
+    if show_card_swatches
+      for option in product.options_with_values
+        assign normalized_option = option.name | downcase | strip
+        assign is_color_option = false
+        if normalized_option == 'color' or normalized_option == 'colour' or normalized_option == 'väri' or normalized_option == 'färg' or normalized_option == 'farbe' or normalized_option == 'couleur' or normalized_option == 'colore'
+          assign is_color_option = true
+        endif
+        if is_color_option
+          assign color_option = option
+          assign color_option_index = forloop.index0
+          break
+        endif
+      endfor
+    endif
+
+    assign render_card_swatches = false
+    if color_option != blank and color_option.values.size > 0
+      assign all_card_values_have_swatch = true
+      for value in color_option.values
+        assign value_has_swatch = false
+        capture custom_swatch_check
+          render 'swatch-custom-background', value: value.name
+        endcapture
+        if custom_swatch_check != blank or value.swatch.color or value.swatch.image
+          assign value_has_swatch = true
+        else
+          for variant in product.variants
+            assign variant_color = variant.options[color_option_index]
+            if variant_color == value and variant.featured_media
+              assign value_has_swatch = true
+              break
+            endif
+          endfor
+        endif
+        unless value_has_swatch
+          assign all_card_values_have_swatch = false
+          break
+        endunless
+      endfor
+      if all_card_values_have_swatch
+        assign render_card_swatches = true
+      endif
+    endif
+
+    assign has_quantity_rules = false
+    if card_variant.quantity_rule.min > 1 or card_variant.quantity_rule.increment > 1 or card_variant.quantity_rule.max != null
+      assign has_quantity_rules = true
+    endif
+
+    assign can_quick_add_direct = false
+    unless product.requires_selling_plan
+      if product.has_only_default_variant and card_variant.available and has_quantity_rules == false
+        assign can_quick_add_direct = true
+      endif
+    endunless
+  endif
 -%}
 
 {%- if render_card_swatches -%}<valor-product-card>{%- endif -%}
-<article class="valor-card valor-card--ratio-{{ image_ratio }}{% if show_secondary_image and product.media.size > 1 %} valor-card--swap-image{% endif %}">
-  {%- comment -%}
-    shopify:product:view fires once, when half of the card is on screen.
-    An empty overlay sentinel (see product-card.css) rather than a wrapper,
-    because the <article> itself must stay the grid child.
-  {%- endcomment -%}
-  <valor-view-event
-    class="valor-card__view-event"
-    view-event-trigger="intersect"
-    view-event-payload="{{ product | standard_event_data: 'view', context: view_context | escape }}"
-  ></valor-view-event>
-  {%- comment -%}
-    The image link duplicates the title link, so it stays out of the tab
-    order and the accessibility tree; the title link is the card's one
-    named link (its name then matches its visible text).
-  {%- endcomment -%}
-  <a href="{{ product.url }}" class="valor-card__media-link" tabindex="-1" aria-hidden="true">
-    <div class="valor-card__media">
-      {%- if product.featured_media != blank -%}
-        {%- assign card_image = product.featured_media.preview_image -%}
-        <img
-          class="valor-card__image valor-card__image--primary valor-focal"
-          style="{% render 'focal-point', image: card_image %}"
-          srcset="{{ product.featured_media | image_url: width: 250 }} 250w, {{ product.featured_media | image_url: width: 400 }} 400w, {{ product.featured_media | image_url: width: 600 }} 600w, {{ product.featured_media | image_url: width: 800 }} 800w, {{ product.featured_media | image_url: width: 1100 }} 1100w"
-          src="{{ product.featured_media | image_url: width: 600 }}"
-          sizes="(min-width: 990px) 25vw, (min-width: 750px) 33vw, 50vw"
-          alt="{{ product.featured_media.alt | escape }}"
-          width="{{ product.featured_media.width }}"
-          height="{{ product.featured_media.height }}"
-          loading="lazy"
-        >
-        {%- if show_secondary_image and product.media.size > 1 -%}
-          {%- assign secondary = product.media[1] -%}
-          {%- assign hover_image = secondary.preview_image -%}
-          <img
-            class="valor-card__image valor-card__image--secondary valor-focal"
-            style="{% render 'focal-point', image: hover_image %}"
-            srcset="{{ secondary | image_url: width: 400 }} 400w, {{ secondary | image_url: width: 600 }} 600w, {{ secondary | image_url: width: 800 }} 800w"
-            src="{{ secondary | image_url: width: 600 }}"
-            sizes="(min-width: 990px) 25vw, (min-width: 750px) 33vw, 50vw"
-            alt="{{ secondary.alt | escape }}"
-            width="{{ secondary.width }}"
-            height="{{ secondary.height }}"
-            loading="lazy"
-          >
-        {%- endif -%}
-      {%- else -%}
+<article class="valor-card valor-card--ratio-{{ image_ratio }}{% if example %} valor-card--placeholder{% endif %}{% if show_secondary_image and product.media.size > 1 %} valor-card--swap-image{% endif %}">
+  {%- unless example -%}
+    {%- comment -%}
+      shopify:product:view fires once, when half of the card is on screen.
+      An empty overlay sentinel (see product-card.css) rather than a wrapper,
+      because the <article> itself must stay the grid child.
+    {%- endcomment -%}
+    <valor-view-event
+      class="valor-card__view-event"
+      view-event-trigger="intersect"
+      view-event-payload="{{ product | standard_event_data: 'view', context: view_context | escape }}"
+    ></valor-view-event>
+  {%- endunless -%}
+  <div class="valor-card__info">
+    {%- if example -%}
+      <div class="valor-card__media">
         <div class="valor-card__placeholder">
-          {{ 'product-1' | placeholder_svg_tag: 'valor-card__placeholder-svg' }}
+          {%- assign idx = example | modulo: 4 | plus: 1 -%}
+          {{ 'product-' | append: idx | placeholder_svg_tag: 'valor-card__placeholder-svg' }}
+        </div>
+      </div>
+      <h3 class="valor-card__title">{{ 'sections.featured_collection.example_product' | t | default: 'Example product title' }}</h3>
+    {%- else -%}
+      {%- comment -%}
+        The image link duplicates the title link, so it stays out of the tab
+        order and the accessibility tree; the title link is the card's one
+        named link (its name then matches its visible text).
+      {%- endcomment -%}
+      <a href="{{ product.url }}" class="valor-card__media-link" tabindex="-1" aria-hidden="true">
+        <div class="valor-card__media">
+          {%- if product.featured_media != blank -%}
+            {%- assign card_image = product.featured_media.preview_image -%}
+            <img
+              class="valor-card__image valor-card__image--primary valor-focal"
+              style="{% render 'focal-point', image: card_image %}"
+              srcset="{{ product.featured_media | image_url: width: 250 }} 250w, {{ product.featured_media | image_url: width: 400 }} 400w, {{ product.featured_media | image_url: width: 600 }} 600w, {{ product.featured_media | image_url: width: 800 }} 800w, {{ product.featured_media | image_url: width: 1100 }} 1100w"
+              src="{{ product.featured_media | image_url: width: 600 }}"
+              sizes="(min-width: 990px) 25vw, (min-width: 750px) 33vw, 50vw"
+              alt="{{ product.featured_media.alt | escape }}"
+              width="{{ product.featured_media.width }}"
+              height="{{ product.featured_media.height }}"
+              loading="lazy"
+            >
+            {%- if show_secondary_image and product.media.size > 1 -%}
+              {%- assign secondary = product.media[1] -%}
+              {%- assign hover_image = secondary.preview_image -%}
+              <img
+                class="valor-card__image valor-card__image--secondary valor-focal"
+                style="{% render 'focal-point', image: hover_image %}"
+                srcset="{{ secondary | image_url: width: 400 }} 400w, {{ secondary | image_url: width: 600 }} 600w, {{ secondary | image_url: width: 800 }} 800w"
+                src="{{ secondary | image_url: width: 600 }}"
+                sizes="(min-width: 990px) 25vw, (min-width: 750px) 33vw, 50vw"
+                alt="{{ secondary.alt | escape }}"
+                width="{{ secondary.width }}"
+                height="{{ secondary.height }}"
+                loading="lazy"
+              >
+            {%- endif -%}
+          {%- else -%}
+            <div class="valor-card__placeholder">
+              {{ 'product-1' | placeholder_svg_tag: 'valor-card__placeholder-svg' }}
+            </div>
+          {%- endif -%}
+
+          {%- if is_on_sale and product.available and settings.show_sale_badge -%}
+            <span class="valor-card__badge valor-card__badge--sale">
+              {%- if show_sale_percentage and sale_percent > 0 -%}
+                {{- 'product.save_percent' | t: percent: sale_percent -}}
+              {%- else -%}
+                {{- settings.sale_badge_text | default: 'Sale' | escape -}}
+              {%- endif -%}
+            </span>
+          {%- elsif product.available == false and settings.show_soldout_badge -%}
+            <span class="valor-card__badge valor-card__badge--soldout">
+              {{- settings.soldout_badge_text | default: 'Sold out' | escape -}}
+            </span>
+          {%- endif -%}
+        </div>
+      </a>
+      {%- if show_vendor and product.vendor != blank -%}
+        <div class="valor-card__vendor">{{ product.vendor }}</div>
+      {%- endif -%}
+      {%- capture card_title_link -%}
+        <a href="{{ product.url }}" class="valor-card__title-link">
+          {{- product.title | escape -}}
+          {%- if product.available == false -%}
+            <span class="visually-hidden"> ({{ 'product.sold_out' | t }})</span>
+          {%- endif -%}
+        </a>
+      {%- endcapture -%}
+      {%- if heading_tag == 'h2' -%}
+        <h2 class="valor-card__title">{{ card_title_link }}</h2>
+      {%- else -%}
+        <h3 class="valor-card__title">{{ card_title_link }}</h3>
+      {%- endif -%}
+      {%- if show_card_subtitle and card_subtitle != blank -%}
+        <p class="valor-card__subtitle">{{ card_subtitle | escape }}</p>
+      {%- endif -%}
+      {%- if show_card_rating and rating_obj != blank and rating_obj.rating != blank and rating_count > 0 -%}
+        <div class="valor-card__rating">
+          <span
+            class="valor-card__rating-stars"
+            role="img"
+            aria-label="{{ 'product.rating' | t: rating: rating_value, scale: rating_scale }}"
+            style="--valor-card-rating-percent: {{ rating_percent }}%;"
+          >
+            <span class="valor-card__rating-stars-empty" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+            <span class="valor-card__rating-stars-filled" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+          </span>
+          <span class="valor-card__rating-text">
+            {{- rating_value }}
+            ({{ 'product.review_count' | t: count: rating_count }})
+          </span>
         </div>
       {%- endif -%}
-
-      {%- if is_on_sale and product.available and settings.show_sale_badge -%}
-        <span class="valor-card__badge valor-card__badge--sale">
-          {%- if show_sale_percentage and sale_percent > 0 -%}
-            {{- 'product.save_percent' | t: percent: sale_percent -}}
-          {%- else -%}
-            {{- settings.sale_badge_text | default: 'Sale' | escape -}}
-          {%- endif -%}
-        </span>
-      {%- elsif product.available == false and settings.show_soldout_badge -%}
-        <span class="valor-card__badge valor-card__badge--soldout">
-          {{- settings.soldout_badge_text | default: 'Sold out' | escape -}}
-        </span>
-      {%- endif -%}
-    </div>
-  </a>
-
-  <div class="valor-card__info">
-    {%- if show_vendor and product.vendor != blank -%}
-      <div class="valor-card__vendor">{{ product.vendor }}</div>
     {%- endif -%}
-    {%- capture card_title_link -%}
-      <a href="{{ product.url }}" class="valor-card__title-link">
-        {{- product.title | escape -}}
-        {%- if product.available == false -%}
-          <span class="visually-hidden"> ({{ 'product.sold_out' | t }})</span>
-        {%- endif -%}
-      </a>
-    {%- endcapture -%}
-    {%- if heading_tag == 'h2' -%}
-      <h2 class="valor-card__title">{{ card_title_link }}</h2>
-    {%- else -%}
-      <h3 class="valor-card__title">{{ card_title_link }}</h3>
-    {%- endif -%}
-    {%- if show_card_subtitle and card_subtitle != blank -%}
-      <p class="valor-card__subtitle">{{ card_subtitle | escape }}</p>
-    {%- endif -%}
-    {%- if show_card_rating and rating_obj != blank and rating_obj.rating != blank and rating_count > 0 -%}
-      <div class="valor-card__rating">
-        <span
-          class="valor-card__rating-stars"
-          role="img"
-          aria-label="{{ 'product.rating' | t: rating: rating_value, scale: rating_scale }}"
-          style="--valor-card-rating-percent: {{ rating_percent }}%;"
-        >
-          <span class="valor-card__rating-stars-empty" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
-          <span class="valor-card__rating-stars-filled" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
-        </span>
-        <span class="valor-card__rating-text">
-          {{- rating_value }}
-          ({{ 'product.review_count' | t: count: rating_count }})
-        </span>
-      </div>
-    {%- endif -%}
+  </div>
+  <div>
     {%- if show_price -%}
       <div class="valor-card__price">
-        {%- if is_on_sale -%}
+        {%- if example -%}
+          <span class="valor-card__price-current">$19.99</span>
+        {%- elsif is_on_sale -%}
           <span class="valor-card__price-current valor-card__price-current--sale"><span class="visually-hidden">{{ 'product.sale_price' | t }}</span>{{ product.price | money }}</span>
           {%- comment -%}
             Hide the compare-at strikethrough when every variant shares the same
@@ -246,7 +266,9 @@
           <span class="valor-card__price-current">{{ product.price | money }}</span>
         {%- endif -%}
       </div>
-      {%- render 'product-unit-price', variant: card_variant, class_name: 'valor-card__unit-price' -%}
+      {%- unless example -%}
+        {%- render 'product-unit-price', variant: card_variant, class_name: 'valor-card__unit-price' -%}
+      {%- endunless -%}
     {%- endif -%}
 
     {%- if render_card_swatches -%}
@@ -358,19 +380,22 @@
       <div class="valor-card__quick-add">
         {%- if product.available == false -%}
           <button type="button" class="valor-button valor-button--secondary valor-card__quick-add-button" disabled>
-            {{- 'product.sold_out' | t -}}
+            {%- assign default_text = 'product.sold_out' | t -%}
+            {{- settings.card_sold_out_text | strip | default: default_text | escape_once -}}
           </button>
         {%- elsif can_quick_add_direct -%}
           <form method="post" action="{{ routes.cart_add_url }}" class="valor-card__quick-add-form">
             <input type="hidden" name="id" value="{{ card_variant.id }}">
             <button type="submit" name="add" class="valor-button valor-button--primary valor-card__quick-add-button">
-              {{- 'product.add_to_cart' | t -}}
+              {%- assign default_text = 'product.add_to_cart' | t -%}
+              {{- settings.card_add_to_cart_text | strip | default: default_text | escape_once -}}
             </button>
             <div class="valor-card__quick-add-error" data-cart-error role="alert" hidden></div>
           </form>
         {%- else -%}
           <a href="{{ product.url }}" class="valor-button valor-button--secondary valor-card__quick-add-button">
-            {{- 'product.choose_options' | t -}}
+            {%- assign default_text = 'product.choose_options' | t -%}
+            {{- settings.card_choose_options_text | strip | default: default_text | escape_once -}}
           </a>
         {%- endif -%}
       </div>

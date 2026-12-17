@@ -1,0 +1,14 @@
+{%- comment -%}Shared by the theme and each section that uses its own product card sizes.{%- endcomment -%}
+{%- liquid
+  if theme_defaults or options.use_own_text_sizes
+    render 'text-size', name: 'card-badge', desktop: options.card_badge_px, mobile: options.card_badge_px_mobile
+    render 'text-size', name: 'card-vendor', desktop: options.card_vendor_px, mobile: options.card_vendor_px_mobile
+    render 'text-size', name: 'card-title', desktop: options.card_title_px, mobile: options.card_title_px_mobile
+    render 'text-size', name: 'card-subtitle', desktop: options.card_subtitle_px, mobile: options.card_subtitle_px_mobile
+    render 'text-size', name: 'card-rating', desktop: options.card_rating_px, mobile: options.card_rating_px_mobile
+    render 'text-size', name: 'card-price', desktop: options.card_price_px, mobile: options.card_price_px_mobile
+    render 'text-size', name: 'card-compare-price', desktop: options.card_compare_price_px, mobile: options.card_compare_price_px_mobile
+    render 'text-size', name: 'card-unit-price', desktop: options.card_unit_price_px, mobile: options.card_unit_price_px_mobile
+    render 'text-size', name: 'card-button', desktop: options.card_button_px, mobile: options.card_button_px_mobile
+  endif
+-%}

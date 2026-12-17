@@ -75,7 +75,8 @@ class ValorRecentlyViewedProducts extends HTMLElement {
 
     const fragment = template.content.cloneNode(true);
     const card = fragment.querySelector(".valor-card");
-    return card || null;
+    // Keep the custom element that handles in-place swatch changes.
+    return card?.closest("valor-product-card") || card;
   }
 
   getRoutesRoot() {

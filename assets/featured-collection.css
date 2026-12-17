@@ -5,6 +5,7 @@
  * __grid / __view-all class set used by:
  *   - sections/featured-collection.liquid
  *   - sections/related-products.liquid
+ *   - sections/recently-viewed-products.liquid
  *   - sections/main-cart.liquid (empty cart recommendations block)
  *
  * The classes were originally scoped via {% stylesheet %} inside
@@ -117,11 +118,7 @@
   }
 }
 @media (max-width: 749px) {
-  /* When swipe-on-mobile is enabled, escape the theme's centered content
-     column so the carousel can run edge-to-edge on the left. The header,
-     grid and view-all stay inside the section, but the section itself
-     spans the full viewport — the swipe grid then resets its own left
-     padding to 0 to start at the very edge. */
+  /* Swipe rows span the viewport. The header and View all keep their gutters. */
   .shopify-section > .valor-featured-collection--mobile-full-bleed {
     grid-column: 1 / -1;
   }
@@ -137,22 +134,21 @@
   .valor-featured-collection__grid--mobile-2 {
     grid-template-columns: repeat(2, 1fr);
   }
-  /* Swipe-on-mobile: horizontal scroll. Asymmetric padding makes the
-     first card start flush with the viewport's left edge while keeping
-     a comfortable gutter on the right so the last card never sticks
-     to the screen edge. scroll-padding aligns snap points to match. */
+  /* Left insets the first card and each snap point by the page margin
+     in either reading direction. Center and Right start at the edge. */
   .valor-featured-collection__grid--swipe-mobile {
     grid-template-columns: none;
-    display: flex;
+    grid-auto-flow: column;
+    grid-auto-columns: var(--valor-mobile-card-width, 70%);
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     gap: var(--valor-grid-gap-mobile, var(--valor-grid-gap, 16px));
     margin-inline-start: calc(-1 * clamp(1rem, 4vw, 3rem));
     margin-inline-end: calc(-1 * clamp(1rem, 4vw, 3rem));
-    padding-inline-start: 0;
+    padding-inline-start: var(--valor-card-swipe-start, 0px);
     padding-inline-end: clamp(1rem, 4vw, 3rem);
-    scroll-padding-left: 0;
-    scroll-padding-right: clamp(1rem, 4vw, 3rem);
+    scroll-padding-left: var(--valor-card-swipe-start, 0px);
+    scroll-padding-right: var(--valor-card-swipe-start, clamp(1rem, 4vw, 3rem));
     -webkit-overflow-scrolling: touch;
     /* Hide scrollbar — partially visible next card is the visual cue to swipe */
     scrollbar-width: none; /* Firefox */
@@ -161,30 +157,8 @@
   .valor-featured-collection__grid--swipe-mobile::-webkit-scrollbar {
     display: none; /* Chrome / Safari / new Edge */
   }
-  /* Card width is merchant-controlled; lower values show more of the
-     next card as a swipe affordance, higher values feel more immersive. */
-  /* When a card renders colour swatches it is wrapped in
-     <valor-product-card> (display: contents), so the grid's direct child is
-     the wrapper, not the card. Target the promoted .valor-card too, otherwise
-     swatch-bearing cards lose their width and snap alignment. */
-  .valor-featured-collection__grid--swipe-mobile > *,
-  .valor-featured-collection__grid--swipe-mobile > valor-product-card > .valor-card {
-    flex: 0 0 var(--valor-mobile-card-width, 70%);
+  .valor-featured-collection__grid--swipe-mobile .valor-card {
     scroll-snap-align: start;
-  }
-
-  /* In swipe-on-mobile mode, the cards are visually anchored as a row
-     with the first card flush to the viewport's left edge. Left-aligned
-     card text reads awkwardly here because the title baseline pulls
-     against that hard edge — centering the text under each image
-     gives the carousel a cleaner, more intentional rhythm. Only
-     applies on mobile, only when swipe is active. Desktop and
-     non-swipe mobile keep the default left alignment. */
-  .valor-featured-collection__grid--swipe-mobile .valor-card__info {
-    text-align: center;
-  }
-  .valor-featured-collection__grid--swipe-mobile .valor-card__price {
-    justify-content: center;
   }
 }
 
@@ -200,23 +174,8 @@
   }
 }
 
-/* ==========================================================================
-   Related-products override (mobile only)
-
-   The shared .valor-featured-collection--mobile-full-bleed technique uses
-   negative horizontal margins to bleed the carousel to the viewport edges.
-   This works fine for featured-collection on the homepage, but inside the
-   product page the surrounding template wrappers (product gallery + info
-   layout) can interact with the negative margin in ways that drag the
-   whole page slightly to the left on mobile, leaving an empty strip on
-   the right.
-
-   Rather than removing the full-bleed effect from featured-collection
-   (which works correctly on the home page), we scope this rule specifically
-   to .valor-related-products. Trade-off: related-products on mobile loses
-   the edge-to-edge bleed and sits inside the regular page padding, but
-   the rest of the product page layout stays intact.
-   ========================================================================== */
+/* Related and recently viewed products use inline wrappers. Negative
+   margins there would pull the grid outside the product page. */
 @media (max-width: 749px) {
   .valor-section-related-products,
   .valor-related-products.valor-featured-collection--mobile-full-bleed {

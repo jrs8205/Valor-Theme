@@ -80,6 +80,13 @@
   {{ heading_font_bold_italic | font_face: font_display: 'swap' }}
 
   :root {
+    {% render 'product-card-sizes', options: settings, theme_defaults: true %}
+    --valor-card-alignment: {{ settings.card_alignment | default: 'left' | replace: 'left', 'start' | replace: 'right', 'end' }};
+    --valor-card-alignment-mobile: {{ settings.card_alignment_mobile | default: 'center' | replace: 'left', 'start' | replace: 'right', 'end' }};
+    {% if settings.card_alignment_mobile == 'left' %}
+      --valor-card-swipe-start: var(--page-margin);
+    {% endif %}
+
     /* Body font tokens */
     --font-body--family: {{ body_font.family }}, {{ body_font.fallback_families }};
     --font-body--style: {{ body_font.style }};
