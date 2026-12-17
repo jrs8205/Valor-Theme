@@ -32,7 +32,7 @@
                             the shopify:product:select event payload
      dataset.prefix       — class prefix for this skin ('valor-mp' default,
                             'valor-fp' for featured-product)
-     <script data-product-info-i18n> — JSON map of translated strings
+     dataset              — translated labels and messages for this product
      <script data-section-variants>  — JSON array of variant objects
 
    Swapped fragments (by section-scoped id, prefix-independent):
@@ -103,7 +103,7 @@ class ValorProductInfo extends HTMLElement {
     // field must NOT be named `this.prefix` — use `this.classPrefix`.
     this.classPrefix = this.dataset.prefix || "valor-mp";
 
-    this.i18n = this._readJsonScript("[data-product-info-i18n]") || {};
+    this.i18n = this.dataset;
     this.variants = this._readJsonScript("[data-section-variants]") || [];
 
     this.optionInputs = Array.prototype.slice.call(this.querySelectorAll("." + this.classPrefix + "__option-input"));
@@ -112,6 +112,7 @@ class ValorProductInfo extends HTMLElement {
     this.variantIdInput = this.querySelector("[data-variant-id-input]");
     this.addBtn = this.querySelector("[data-add-button]");
     this.addBtnText = this.querySelector("[data-add-button-text]");
+    this.buyExample = this.querySelector("[data-buy-example] .valor-mp__add");
     this.qtyInput = this.querySelector('input[name="quantity"]');
     this.cartQtyEl = this.querySelector("[data-mp-cart-qty]") || this.querySelector("[data-fp-cart-qty]");
     this.paymentTermsVariantInputs = Array.prototype.slice.call(
@@ -136,7 +137,7 @@ class ValorProductInfo extends HTMLElement {
     this._bindStickyAddToCart();
     this._bindBlockFields();
 
-    // Initial state
+    // The form and bar already agree on first paint. Only a change should rewrite them.
     if (this.optionInputs.length || this.optionSelects.length) {
       this.currentVariant = this.findVariant(this.getCurrentOptions());
       this.updateSoldOutPills(this.getCurrentOptions());
@@ -145,9 +146,6 @@ class ValorProductInfo extends HTMLElement {
       const initialVariantId = parseInt(this.variantIdInput.value, 10);
       this.currentVariant = this.variants.find((variant) => variant.id === initialVariantId) || null;
     }
-    // No fetch on first load — the server already rendered the default
-    // variant's price/SKU/inventory. We only sync the sticky button state.
-    this.updateStickyAddToCart(this.currentVariant);
   }
 
   disconnectedCallback() {
@@ -349,6 +347,7 @@ class ValorProductInfo extends HTMLElement {
   }
 
   findVariant(opts) {
+    if (!opts.length) return null;
     for (let i = 0; i < this.variants.length; i++) {
       const v = this.variants[i];
       let match = true;
@@ -454,13 +453,18 @@ class ValorProductInfo extends HTMLElement {
     this.updatePickupAvailability(null);
   }
 
+  _setAction(button, label, available) {
+    if (!button) return;
+    if ("disabled" in button) button.disabled = !available;
+    button.toggleAttribute("data-sold-out", !available);
+    if (label) label.textContent = available ? this.i18n.addToCart || "Add to cart" : this.i18n.soldOut || "Sold out";
+  }
+
   updateAddButton(variant) {
     if (!this.addBtn) return;
     const available = variant && variant.available;
-    this.addBtn.disabled = !available;
-    if (this.addBtnText) {
-      this.addBtnText.textContent = available ? this.i18n.addToCart || "Add to cart" : this.i18n.soldOut || "Sold out";
-    }
+    this._setAction(this.addBtn, this.addBtnText, available);
+    this._setAction(this.buyExample, this.buyExample, !available);
     if (this.variantIdInput) {
       this.variantIdInput.value = variant ? variant.id : "";
       this.variantIdInput.dispatchEvent(new Event("change", { bubbles: true }));
@@ -474,15 +478,7 @@ class ValorProductInfo extends HTMLElement {
   updateStickyAddToCart(variant) {
     if (!this.stickyAtc) return;
 
-    const available = variant && variant.available;
-    if (this.stickyAddBtn) {
-      this.stickyAddBtn.disabled = !available;
-    }
-    if (this.stickyAddBtnText) {
-      this.stickyAddBtnText.textContent = available
-        ? this.i18n.addToCart || "Add to cart"
-        : this.i18n.soldOut || "Sold out";
-    }
+    this._setAction(this.stickyAddBtn, this.stickyAddBtnText, variant && variant.available);
     if (this.stickyVariantTitleEl) {
       const title = variant && variant.title && variant.title !== "Default Title" ? variant.title : "";
       this.stickyVariantTitleEl.textContent = title;
@@ -599,7 +595,7 @@ class ValorProductInfo extends HTMLElement {
        - Selected variant + others      → "1 of 3 in cart"
        - Other variants only (no select)→ "2 total in cart"
        - Nothing in cart                → '' (caller hides the element)
-     Each string template comes from the JSON i18n block as the raw
+     Each string template comes from a data attribute as the raw
      locale value with placeholders intact (e.g. "{{ count }} in cart").
      We substitute at runtime here. The placeholder syntax is kept as
      "{{ key }}" with spaces — that's how the locale file writes them,

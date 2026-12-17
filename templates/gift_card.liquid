@@ -327,6 +327,7 @@
           type="button"
           class="valor-gift-card__button"
           id="GiftCardCopyButton"
+          data-success="{{ 'gift_cards.issued.copy_code_success' | t }}"
         >
           {{ 'gift_cards.issued.copy_code' | t }}
         </button>
@@ -364,7 +365,7 @@
             text: qrContainer.dataset.identifier,
             width: 160,
             height: 160,
-            imageAltText: {{ 'gift_cards.issued.qr_image_alt' | t | json }}
+            imageAltText: qrContainer.getAttribute('aria-label')
           });
         }
 
@@ -378,7 +379,7 @@
         if (copyBtn && codeEl && msgEl && navigator.clipboard) {
           copyBtn.addEventListener('click', function () {
             navigator.clipboard.writeText(codeEl.innerText.trim()).then(function () {
-              msgEl.textContent = {{ 'gift_cards.issued.copy_code_success' | t | json }};
+              msgEl.textContent = copyBtn.dataset.success;
               window.setTimeout(function () { msgEl.textContent = ''; }, 3000);
             });
           });

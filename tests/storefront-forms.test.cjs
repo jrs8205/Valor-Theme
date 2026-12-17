@@ -73,7 +73,7 @@ test("buy buttons: Shopify's product form with the hooks the product script read
   assert.match(buy, /<input\s+type="hidden"\s+name="id"\s+value="{{ variant\.id }}"\s+data-variant-id-input\s*>/);
   const add = buy.match(/<button\s+type="submit"\s+name="add"[\s\S]*?>/)[0];
   assert.match(add, /data-add-button/);
-  assert.match(add, /{% unless variant\.available %}\s+disabled\s+{% endunless %}/);
+  assert.match(add, /{% unless variant\.available %}\s+disabled\s+data-sold-out\s+{% endunless %}/);
   assert.match(buy, /<span data-add-button-text>/);
   assert.match(buy, /<div class="valor-mp__add-error" data-cart-error role="alert" hidden><\/div>/);
 });

@@ -69,7 +69,7 @@
               {%- if field == 'form' -%}
                 {{ form.errors.messages[field] }}
               {%- else -%}
-                <a href="#{{ recipient_id }}-{{ field | handleize }}">
+                <a href="#{{ recipient_id }}-{{ field | replace: '_', '-' | handleize }}">
                   {{ form.errors.messages[field] }}
                 </a>
               {%- endif -%}

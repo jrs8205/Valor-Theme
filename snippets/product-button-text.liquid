@@ -1,0 +1,2 @@
+{%- assign fallback = key | t -%}
+{{- text | strip | default: fallback | escape_once -}}

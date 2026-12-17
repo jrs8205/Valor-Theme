@@ -183,7 +183,7 @@ test("logical alignment moves text, prices, controls and rating together in both
           const edge = (r) => r.left + side * r.width;
           for (const info of document.querySelectorAll("product-info")) {
             for (const el of info.querySelectorAll("h1,h2,[data-test=vendor],[data-test=sku],[data-test=text],.valor-mp__tax,.valor-mp__unit-price"))
-              if (getComputedStyle(el).textAlign !== text) errors.push(el.className);
+              if (!el.closest("dialog, [role=dialog]") && getComputedStyle(el).textAlign !== text) errors.push(el.className);
             const preview = info.querySelector(".valor-pickup__preview");
             if (getComputedStyle(preview).justifyContent !== text) errors.push(preview.className);
             for (const heading of info.querySelectorAll(".valor-mp__collapsible-heading")) {

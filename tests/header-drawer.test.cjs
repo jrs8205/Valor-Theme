@@ -3,7 +3,6 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const playwright = require("playwright");
-const { translate } = require("./storefront-filters.cjs");
 
 // VALOR_BROWSER=webkit|firefox runs the same tests on another engine
 // (webkit = Safari's engine); chromium by default.
@@ -18,8 +17,7 @@ const headerCss = liquid.match(/{%\s*stylesheet\s*%}([\s\S]*?){%\s*endstylesheet
 const criticalCss = fs.readFileSync(path.join(root, "assets", "critical.css"), "utf8");
 const drawerScript = [...liquid.matchAll(/<script>([\s\S]*?)<\/script>/g)]
   .map((m) => m[1])
-  .find((s) => s.includes("getElementById('MobileDrawer')"))
-  .replace(/{{\s*"(accessibility\.(?:close|open)_menu)"\s*\|\s*t\s*}}/g, (_, key) => translate(key));
+  .find((s) => s.includes("getElementById('MobileDrawer')"));
 
 let browser;
 before(async () => {
@@ -46,7 +44,7 @@ function markup({ dir = "ltr", search = false } = {}) {
     <div id="shopify-section-header" class="shopify-section valor-section-header">
     <valor-sticky-header>
       <header class="color-scheme-1 valor-header valor-header--logo-center valor-header--desktop-menu-button">
-        <button type="button" class="valor-header__menu-toggle" aria-controls="MobileDrawer" aria-expanded="false" aria-label="Open menu" data-drawer-toggle>
+        <button type="button" class="valor-header__menu-toggle" aria-controls="MobileDrawer" aria-expanded="false" aria-label="Open menu" data-open-label="Open menu" data-close-label="Close menu" data-drawer-toggle>
           <span class="valor-header__menu-toggle-icon valor-header__menu-toggle-icon--open" aria-hidden="true">=</span>
           <span class="valor-header__menu-toggle-icon valor-header__menu-toggle-icon--close" aria-hidden="true">x</span>
         </button>

@@ -19,14 +19,15 @@
   class="valor-button valor-button--primary valor-mp__add"
   {% unless variant.available %}
     disabled
+    data-sold-out
   {% endunless %}
   data-add-button{% if featured %}="{{ section.id }}"{% endif %}
 >
   <span data-add-button-text>
     {%- if variant.available -%}
-      {{ 'product.add_to_cart' | t }}
+      {{ add_text }}
     {%- else -%}
-      {{ 'product.sold_out' | t }}
+      {{ sold_text }}
     {%- endif -%}
   </span>
 </button>

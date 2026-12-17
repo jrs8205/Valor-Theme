@@ -117,10 +117,12 @@
   {%- when 'buy_buttons' -%}
     {%- if featured -%}
       <div {{ block.shopify_attributes }}>
-        {%- render 'product-submit', product: product, variant: current_variant, block: block, section: section, form: form, featured: true -%}
+        {%- render 'product-submit', product: product, variant: current_variant, block: block, section: section, form: form, add_text: add_text, sold_text: sold_text, featured: true -%}
       </div>
     {%- else -%}
       {%- render 'product-buy-buttons',
+        add_text: add_text,
+        sold_text: sold_text,
         product: product,
         variant: current_variant,
         block: block,

@@ -523,6 +523,11 @@ test("a hosted video that ends naturally offers Play and can be replayed", async
   assert.deepEqual(await page.evaluate(() => window.replayed), { active: true, pauseIcon: true, label: "Pause video" });
   await page.waitForFunction(() => document.querySelector("video").ended, null, { timeout: 5000 });
   assert.deepEqual(await page.locator("video").evaluate((el) => [el.error?.code || 0, el.videoWidth > 0]), [0, true]);
+  await page.waitForFunction(
+    () => document.querySelector("[data-video-toggle]").getAttribute("aria-label") === "Play video",
+    null,
+    { timeout: 1000 },
+  );
   assert.equal((await look(page)).button, "Play video");
 });
 

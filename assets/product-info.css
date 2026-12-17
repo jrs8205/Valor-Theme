@@ -10,6 +10,11 @@
   --valor-info-justify: end;
 }
 
+/* A dialog has its own reading edge, independent of the product column. */
+product-info :is(dialog, [role="dialog"]) {
+  text-align: start;
+}
+
 /* The section spans the grid. Only the image and progress bar reach the edges. */
 @media (max-width: 749px) {
   .shopify-section > :is(.valor-mp--image-full-mobile, .valor-fp--image-full-mobile) {
@@ -642,12 +647,34 @@
   flex-direction: column;
   gap: 0.625rem;
 }
+product-info {
+  --product-add-size: var(--valor-product-add-size, 0.9375rem);
+  --product-sold-out-size: var(--valor-product-sold-out-size, 0.9375rem);
+}
+@media not all and (min-width: 750px) {
+  product-info {
+    --product-add-size: var(--valor-product-add-size-mobile, 0.9375rem);
+    --product-sold-out-size: var(--valor-product-sold-out-size-mobile, 0.9375rem);
+  }
+}
 .valor-mp__add {
   width: 100%;
+  overflow-wrap: anywhere;
+  text-align: center;
   min-height: 52px;
   padding: 1rem 1.5rem;
-  font-size: 0.9375rem;
+  font-size: var(--product-add-size);
 }
+.valor-mp__add[data-sold-out] {
+  font-size: var(--product-sold-out-size);
+}
+[data-buy-example] {
+  pointer-events: none;
+}
+product-info:has([data-cart-error]:not([hidden])) [data-buy-example] .valor-mp__add-error {
+  display: none;
+}
+.valor-mp__add[data-sold-out],
 .valor-mp__add[disabled] {
   opacity: 0.5;
   cursor: not-allowed;
@@ -695,7 +722,7 @@
   border-inline-start: 3px solid var(--valor-color-error);
   background-color: color-mix(in srgb, var(--valor-color-error) 8%, transparent);
   color: var(--valor-color-error);
-  font-size: 0.875rem;
+  font-size: max(0.5rem, calc(var(--product-add-size) * 14 / 15));
   line-height: 1.4;
   border-start-start-radius: 0;
   border-start-end-radius: var(--style-border-radius-inputs, 4px);

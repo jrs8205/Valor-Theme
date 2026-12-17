@@ -23,7 +23,7 @@
       value="{{ variant.id }}"
       data-variant-id-input
     >
-    {%- render 'product-submit', product: product, variant: variant, block: block, section: section, form: form -%}
+    {%- render 'product-submit', add_text: add_text, sold_text: sold_text, product: product, variant: variant, block: block, section: section, form: form -%}
     {%- comment -%}
       Inline error target. Hidden by default; cart-drawer.js fills this
       in if /cart/add.js returns a Shopify error (out of stock, sold

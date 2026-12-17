@@ -6,6 +6,13 @@
   assign media_width = section.settings.media_width
   assign media_position = section.settings.media_position
   assign current_variant = product.selected_or_first_available_variant
+  assign buy_block = section.blocks | where: 'type', 'buy_buttons' | first
+  capture add_text
+    render 'product-button-text', text: buy_block.settings.add_to_cart_text, key: 'product.add_to_cart'
+  endcapture
+  capture sold_text
+    render 'product-button-text', text: buy_block.settings.sold_out_text, key: 'product.sold_out'
+  endcapture
   assign product_form_id = 'product-form-' | append: section.id
 -%}
 
@@ -41,8 +48,8 @@
       data-product-title="{{ product.title | escape }}"
       data-product-handle="{{ product.handle | escape }}"
       data-prefix="valor-mp"
+      {% render 'product-info-messages', block: buy_block, add_text: add_text, sold_text: sold_text %}
     >
-      {%- render 'product-info-messages' -%}
       {%- for block in section.blocks -%}
         {%- if block.type == '@app' -%}
           {%- render block -%}
@@ -51,15 +58,18 @@
             block: block,
             product: product,
             current_variant: current_variant,
+            add_text: add_text,
+            sold_text: sold_text,
             section: section,
             product_form_id: product_form_id
           -%}
         {%- endif -%}
       {%- endfor -%}
+      {%- render 'product-buy-example', block: buy_block, variant: current_variant, add_text: add_text, sold_text: sold_text -%}
     </product-info>
   </div>
 
-  {%- if section.settings.enable_sticky_add_to_cart -%}
+  {%- if section.settings.enable_sticky_add_to_cart and buy_block -%}
     {%- liquid
       assign sticky_media = current_variant.featured_media | default: product.featured_media
       assign sticky_variant_title = current_variant.title
@@ -70,6 +80,14 @@
     <div
       class="valor-mp__sticky-atc"
       data-sticky-atc
+      style="
+        {% render 'text-size', name: 'sticky-title', desktop: section.settings.sticky_title_px, mobile: section.settings.sticky_title_px_mobile %}
+        {% render 'text-size', name: 'sticky-variant', desktop: section.settings.sticky_variant_px, mobile: section.settings.sticky_variant_px_mobile %}
+        {% render 'text-size', name: 'sticky-price', desktop: section.settings.sticky_price_px %}
+        {% render 'text-size', name: 'sticky-compare-price', desktop: section.settings.sticky_compare_price_px %}
+        {% render 'text-size', name: 'sticky-button', desktop: section.settings.sticky_button_px, mobile: section.settings.sticky_button_px_mobile %}
+        {% render 'divider-line', name: 'sticky', width: section.settings.sticky_line_width, color: section.settings.sticky_line_color, length: section.settings.sticky_line_length %}
+      "
       data-section-id="{{ section.id }}"
       hidden
     >
@@ -92,7 +110,7 @@
           <span class="valor-mp__sticky-atc-copy">
             <span class="valor-mp__sticky-atc-title">{{ product.title | escape }}</span>
             <span class="valor-mp__sticky-atc-variant" data-sticky-variant-title>
-              {{- sticky_variant_title -}}
+              {{- sticky_variant_title | escape -}}
             </span>
           </span>
         </div>
@@ -116,9 +134,9 @@
           >
             <span data-sticky-add-button-text>
               {%- if current_variant.available -%}
-                {{ 'product.add_to_cart' | t }}
+                {{ add_text }}
               {%- else -%}
-                {{ 'product.sold_out' | t }}
+                {{ sold_text }}
               {%- endif -%}
             </span>
           </button>
@@ -239,13 +257,28 @@
     right: 0;
     bottom: 0;
     z-index: 110;
-    padding: 0.75rem clamp(1rem, 4vw, 3rem) calc(0.75rem + env(safe-area-inset-bottom, 0px));
+    --sticky-pad: clamp(1rem, 4vw, 3rem);
+    --sticky-action-size: var(--valor-sticky-button-size, 0.9375rem);
+    --valor-line-content: min(75rem, calc(100% - 2 * var(--sticky-pad)));
+    padding: calc(0.75rem + var(--valor-sticky-width, 1px)) var(--sticky-pad) calc(0.75rem + env(safe-area-inset-bottom, 0px));
+    max-height: 60dvh;
+    overflow: auto;
+    overflow-wrap: anywhere;
     background-color: var(--color-background);
     color: var(--color-foreground);
-    border-top: 1px solid color-mix(in srgb, var(--color-foreground) 12%, transparent);
     box-shadow: 0 -0.75rem 2rem color-mix(in srgb, var(--color-foreground) 9%, transparent);
     transform: translateY(110%);
     transition: transform 0.22s ease;
+  }
+  .valor-mp__sticky-atc::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: var(--valor-sticky-length, 100%);
+    height: var(--valor-sticky-width, 1px);
+    background-color: var(--valor-sticky-color, color-mix(in srgb, var(--color-foreground) 12%, transparent));
   }
   .valor-mp__sticky-atc.is-visible {
     transform: translateY(0);
@@ -255,6 +288,7 @@
     margin: 0 auto;
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     justify-content: space-between;
     gap: 1rem;
   }
@@ -281,24 +315,20 @@
     display: grid;
     gap: 0.15rem;
   }
-  .valor-mp__sticky-atc-title,
-  .valor-mp__sticky-atc-variant {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
   .valor-mp__sticky-atc-title {
+    font-size: var(--valor-sticky-title-size, 1rem);
     font-weight: var(--font-body--weight-bold);
   }
   .valor-mp__sticky-atc-variant {
-    font-size: 0.875rem;
+    font-size: var(--valor-sticky-variant-size, 0.875rem);
     color: color-mix(in srgb, var(--color-foreground) 68%, transparent);
   }
   .valor-mp__sticky-atc-variant:empty {
     display: none;
   }
   .valor-mp__sticky-atc-actions {
-    flex: 0 0 auto;
+    min-width: 0;
+    flex-wrap: wrap;
     display: flex;
     align-items: center;
     gap: 1rem;
@@ -307,16 +337,21 @@
     display: flex;
     align-items: baseline;
     gap: 0.5rem;
-    white-space: nowrap;
+    flex-wrap: wrap;
   }
   .valor-mp__sticky-atc-price-current {
+    font-size: var(--valor-sticky-price-size, 1rem);
     font-weight: var(--font-body--weight-bold);
   }
   .valor-mp__sticky-atc-price-compare {
+    font-size: var(--valor-sticky-compare-price-size, 1rem);
     color: color-mix(in srgb, var(--color-foreground) 55%, transparent);
   }
   .valor-mp__sticky-atc-button {
     min-width: 10rem;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    font-size: var(--sticky-action-size);
   }
   .valor-mp__sticky-atc-error {
     width: min(100%, 75rem);
@@ -325,16 +360,23 @@
     border-inline-start: 3px solid var(--valor-color-error);
     background-color: color-mix(in srgb, var(--valor-color-error) 8%, transparent);
     color: var(--valor-color-error);
-    font-size: 0.875rem;
+    font-size: max(0.5rem, calc(var(--sticky-action-size) * 14 / 15));
     line-height: 1.4;
     border-start-start-radius: 0;
     border-start-end-radius: var(--style-border-radius-inputs, 4px);
     border-end-end-radius: var(--style-border-radius-inputs, 4px);
     border-end-start-radius: 0;
   }
-  @media (max-width: 749px) {
+  @media not all and (min-width: 750px) {
     .valor-mp__sticky-atc {
-      padding-inline: 0.75rem;
+      --sticky-pad: 0.75rem;
+      --sticky-action-size: var(--valor-sticky-button-size-mobile, 0.9375rem);
+    }
+    .valor-mp__sticky-atc-title {
+      font-size: var(--valor-sticky-title-size-mobile, 1rem);
+    }
+    .valor-mp__sticky-atc-variant {
+      font-size: var(--valor-sticky-variant-size-mobile, 0.875rem);
     }
     .valor-mp__sticky-atc-inner {
       align-items: stretch;
@@ -346,9 +388,6 @@
     }
     .valor-mp__sticky-atc-product {
       flex: 1 1 auto;
-    }
-    .valor-mp__sticky-atc-actions {
-      flex: 0 0 auto;
     }
     .valor-mp__sticky-atc-button {
       min-width: 8.5rem;
@@ -980,6 +1019,58 @@
       "limit": 1,
       "settings": [
         {
+          "type": "text",
+          "id": "add_to_cart_text",
+          "label": "t:labels.card_add_to_cart_text",
+          "info": "t:labels.translated_text_info"
+        },
+        {
+          "type": "range",
+          "id": "add_to_cart_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "label": "t:labels.add_to_cart_px"
+        },
+        {
+          "type": "range",
+          "id": "add_to_cart_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "label": "t:labels.add_to_cart_px_mobile"
+        },
+        {
+          "type": "text",
+          "id": "sold_out_text",
+          "label": "t:labels.card_sold_out_text",
+          "info": "t:labels.translated_text_info"
+        },
+        {
+          "type": "range",
+          "id": "sold_out_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "label": "t:labels.sold_out_px"
+        },
+        {
+          "type": "range",
+          "id": "sold_out_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "label": "t:labels.sold_out_px_mobile"
+        },
+        {
           "type": "checkbox",
           "id": "show_dynamic_checkout",
           "default": true,
@@ -992,6 +1083,28 @@
           "default": true,
           "label": "t:sections.main_product.blocks.buy_buttons.settings.show_gift_card_recipient.label",
           "info": "t:sections.main_product.blocks.buy_buttons.settings.show_gift_card_recipient.info"
+        },
+        {
+          "type": "range",
+          "id": "recipient_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "label": "t:labels.recipient_px",
+          "visible_if": "{{ block.settings.show_gift_card_recipient }}"
+        },
+        {
+          "type": "range",
+          "id": "recipient_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "label": "t:labels.recipient_px_mobile",
+          "visible_if": "{{ block.settings.show_gift_card_recipient }}"
         }
       ]
     },
@@ -1658,6 +1771,144 @@
       "default": false,
       "label": "Enable sticky add to cart",
       "info": "Shows a compact add-to-cart bar after the main buy button has been scrolled past."
+    },
+    {
+      "type": "header",
+      "content": "t:labels.sticky_bar_text_sizes",
+      "visible_if": "{{ section.settings.enable_sticky_add_to_cart }}"
+    },
+    {
+      "type": "range",
+      "id": "sticky_title_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16,
+      "label": "t:labels.product_title_px",
+      "visible_if": "{{ section.settings.enable_sticky_add_to_cart }}"
+    },
+    {
+      "type": "range",
+      "id": "sticky_title_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16,
+      "label": "t:labels.product_title_px_mobile",
+      "visible_if": "{{ section.settings.enable_sticky_add_to_cart }}"
+    },
+    {
+      "type": "range",
+      "id": "sticky_variant_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 14,
+      "label": "t:labels.sticky_variant_px",
+      "visible_if": "{{ section.settings.enable_sticky_add_to_cart }}"
+    },
+    {
+      "type": "range",
+      "id": "sticky_variant_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 14,
+      "label": "t:labels.sticky_variant_px_mobile",
+      "visible_if": "{{ section.settings.enable_sticky_add_to_cart }}"
+    },
+    {
+      "type": "range",
+      "id": "sticky_price_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16,
+      "label": "t:labels.sticky_price_px",
+      "visible_if": "{{ section.settings.enable_sticky_add_to_cart }}"
+    },
+    {
+      "type": "range",
+      "id": "sticky_compare_price_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16,
+      "label": "t:labels.compare_price_px",
+      "visible_if": "{{ section.settings.enable_sticky_add_to_cart }}"
+    },
+    {
+      "type": "range",
+      "id": "sticky_button_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 15,
+      "label": "t:labels.button_px",
+      "visible_if": "{{ section.settings.enable_sticky_add_to_cart }}"
+    },
+    {
+      "type": "range",
+      "id": "sticky_button_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 15,
+      "label": "t:labels.button_px_mobile",
+      "visible_if": "{{ section.settings.enable_sticky_add_to_cart }}"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.sticky_bar_top_line",
+      "visible_if": "{{ section.settings.enable_sticky_add_to_cart }}"
+    },
+    {
+      "type": "range",
+      "id": "sticky_line_width",
+      "label": "t:labels.line_width",
+      "info": "t:labels.line_width_info",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "default": 1,
+      "visible_if": "{{ section.settings.enable_sticky_add_to_cart }}"
+    },
+    {
+      "type": "color",
+      "id": "sticky_line_color",
+      "label": "t:labels.color",
+      "info": "t:labels.line_color_info",
+      "visible_if": "{{ section.settings.enable_sticky_add_to_cart and section.settings.sticky_line_width > 0 }}"
+    },
+    {
+      "type": "select",
+      "id": "sticky_line_length",
+      "label": "t:labels.width",
+      "options": [
+        {
+          "value": "content",
+          "label": "t:general.content"
+        },
+        {
+          "value": "page",
+          "label": "t:general.page"
+        },
+        {
+          "value": "full",
+          "label": "t:labels.line_full"
+        }
+      ],
+      "default": "full",
+      "visible_if": "{{ section.settings.enable_sticky_add_to_cart and section.settings.sticky_line_width > 0 }}"
     },
     {
       "type": "header",

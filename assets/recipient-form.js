@@ -60,6 +60,7 @@
 
     onProductFormError(event) {
       if (!event.detail || event.detail.form !== this.form) return;
+      if (!this.toggle || !this.toggle.checked) return;
       this.displayErrors(event.detail.body);
     }
 

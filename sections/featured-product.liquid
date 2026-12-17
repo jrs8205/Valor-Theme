@@ -5,6 +5,13 @@
   assign media_position = section.settings.media_position
   assign media_width = section.settings.media_width
   assign current_variant = product.selected_or_first_available_variant
+  assign buy_block = section.blocks | where: 'type', 'buy_buttons' | first
+  capture add_text
+    render 'product-button-text', text: buy_block.settings.add_to_cart_text, key: 'product.add_to_cart'
+  endcapture
+  capture sold_text
+    render 'product-button-text', text: buy_block.settings.sold_out_text, key: 'product.sold_out'
+  endcapture
   assign product_form_id = 'fp-form-' | append: section.id
 
   assign gallery_priority = false
@@ -59,8 +66,8 @@
         data-product-url="{{ product.url }}"
         data-product-title="{{ product.title | escape }}"
         data-product-handle="{{ product.handle | escape }}"
+        {% render 'product-info-messages', block: buy_block, add_text: add_text, sold_text: sold_text %}
       >
-        {%- render 'product-info-messages' -%}
         {%- comment -%}
           The product form wraps every block, as it did up to 2.3.0: a field
           that an app block or a Custom Liquid block puts here (a line item
@@ -105,7 +112,6 @@
         -%}
         {%- if block_has_form -%}
           <div class="valor-fp__blocks">
-            {%- assign buy_block = section.blocks | where: 'type', 'buy_buttons' | first -%}
             {%- unless buy_block -%}
               <form id="{{ product_form_id }}" hidden><button type="submit" disabled></button></form>
             {%- endunless -%}
@@ -119,6 +125,8 @@
                     block: block,
                     product: product,
                     current_variant: current_variant,
+                    add_text: add_text,
+                    sold_text: sold_text,
                     section: section,
                     product_form_id: product_form_id,
                     form: form,
@@ -152,6 +160,8 @@
                   block: block,
                   product: product,
                   current_variant: current_variant,
+                  add_text: add_text,
+                  sold_text: sold_text,
                   section: section,
                   product_form_id: product_form_id,
                   form: form,
@@ -167,6 +177,7 @@
             <div class="valor-mp__add-error" data-cart-error role="alert" hidden></div>
           {%- endform -%}
         {%- endif -%}
+        {%- render 'product-buy-example', block: buy_block, variant: current_variant, add_text: add_text, sold_text: sold_text -%}
       </product-info>
     {%- else -%}
       <div class="valor-fp__media">
@@ -1094,6 +1105,58 @@
       "limit": 1,
       "settings": [
         {
+          "type": "text",
+          "id": "add_to_cart_text",
+          "label": "t:labels.card_add_to_cart_text",
+          "info": "t:labels.translated_text_info"
+        },
+        {
+          "type": "range",
+          "id": "add_to_cart_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "label": "t:labels.add_to_cart_px"
+        },
+        {
+          "type": "range",
+          "id": "add_to_cart_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "label": "t:labels.add_to_cart_px_mobile"
+        },
+        {
+          "type": "text",
+          "id": "sold_out_text",
+          "label": "t:labels.card_sold_out_text",
+          "info": "t:labels.translated_text_info"
+        },
+        {
+          "type": "range",
+          "id": "sold_out_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "label": "t:labels.sold_out_px"
+        },
+        {
+          "type": "range",
+          "id": "sold_out_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "label": "t:labels.sold_out_px_mobile"
+        },
+        {
           "type": "checkbox",
           "id": "show_dynamic_checkout",
           "default": true,
@@ -1106,6 +1169,28 @@
           "default": true,
           "label": "t:sections.main_product.blocks.buy_buttons.settings.show_gift_card_recipient.label",
           "info": "t:sections.main_product.blocks.buy_buttons.settings.show_gift_card_recipient.info"
+        },
+        {
+          "type": "range",
+          "id": "recipient_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "label": "t:labels.recipient_px",
+          "visible_if": "{{ block.settings.show_gift_card_recipient }}"
+        },
+        {
+          "type": "range",
+          "id": "recipient_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "label": "t:labels.recipient_px_mobile",
+          "visible_if": "{{ block.settings.show_gift_card_recipient }}"
         }
       ]
     },

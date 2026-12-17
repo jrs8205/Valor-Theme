@@ -1,17 +1,24 @@
-<script type="application/json" data-product-info-i18n>
-  {
-    "addToCart":       {{ 'product.add_to_cart'       | t | json }},
-    "soldOut":         {{ 'product.sold_out'          | t | json }},
-    "sale":            {{ 'product.sale'              | t | json }},
-    "sku":             {{ 'product.sku'               | t | json }},
-    "inCart":          {{ 'product.in_cart'           | t | json }},
-    "inCartCount":     {{ 'product.in_cart_count'     | t | json }},
-    "inCartOf":        {{ 'product.in_cart_of'        | t | json }},
-    "totalInCart":     {{ 'product.total_in_cart'     | t | json }},
-    "inStock":         {{ 'product.in_stock'          | t | json }},
-    "lowStock":        {{ 'product.low_stock'         | t | json }},
-    "lowStockCount":   {{ 'product.low_stock_count'   | t | json }},
-    "outOfStock":      {{ 'product.out_of_stock'      | t | json }},
-    "shareLinkCopied": {{ 'product.share_link_copied' | t | json }}
-  }
-</script>
+{%- comment -%}
+  Attributes on product-info. All forms and their error targets inherit
+  the buy block sizes, even when the form wraps the whole column.
+{%- endcomment -%}
+data-add-to-cart="{{ add_text }}"
+data-sold-out="{{ sold_text }}"
+data-sale="{{ 'product.sale' | t }}"
+data-sku="{{ 'product.sku' | t }}"
+data-in-cart="{{ 'product.in_cart' | t }}"
+data-in-cart-count="{{ 'product.in_cart_count' | t }}"
+data-in-cart-of="{{ 'product.in_cart_of' | t }}"
+data-total-in-cart="{{ 'product.total_in_cart' | t }}"
+data-in-stock="{{ 'product.in_stock' | t }}"
+data-low-stock="{{ 'product.low_stock' | t }}"
+data-low-stock-count="{{ 'product.low_stock_count' | t }}"
+data-out-of-stock="{{ 'product.out_of_stock' | t }}"
+data-share-link-copied="{{ 'product.share_link_copied' | t }}"
+{% if block %}
+  style="
+    {% render 'text-size', name: 'product-add', desktop: block.settings.add_to_cart_px, mobile: block.settings.add_to_cart_px_mobile %}
+    {% render 'text-size', name: 'product-sold-out', desktop: block.settings.sold_out_px, mobile: block.settings.sold_out_px_mobile %}
+    {% render 'text-size', name: 'product-recipient', desktop: block.settings.recipient_px, mobile: block.settings.recipient_px_mobile %}
+  "
+{% endif %}

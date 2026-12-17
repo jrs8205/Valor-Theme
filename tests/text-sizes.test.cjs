@@ -233,6 +233,14 @@ const desktopOnly = new Set([
 // Only the phone center position displays the Back to top text.
 const popoverRoles = new Set(["popover_title", "popover_price", "view_product"]);
 const mobileOnly = new Set(["buttons.back_to_top"]);
+const stickyAmounts = new Set(["sticky_price", "sticky_compare_price"]);
+inventory["main-product"] = {
+  sticky_title: [16, ".valor-mp__sticky-atc-title"],
+  sticky_variant: [14, "[data-sticky-variant-title]"],
+  sticky_price: [16, ".valor-mp__sticky-atc-price-current"],
+  sticky_compare_price: [16, ".valor-mp__sticky-atc-price-compare"],
+  sticky_button: [15, "[data-sticky-add-button]"],
+};
 const owners = { buttons: themeSettings };
 for (const [name, section] of Object.entries(schemas)) {
   owners[name] = section.settings;
@@ -243,7 +251,14 @@ for (const [name, section] of Object.entries(schemas)) {
 const productSections = ["main-product", "featured-product"];
 for (const name of productSections) {
   const featured = name === "featured-product";
-  const blocks = schemaOf("sections/" + name + ".liquid").blocks;
+  const schema = schemaOf("sections/" + name + ".liquid");
+  owners[name] = schema.settings;
+  inventory[name + ".buy_buttons"] = {
+    add_to_cart: [15, "[data-add-button]"],
+    sold_out: [15, "[data-add-button][data-sold-out]"],
+    recipient: [15, "valor-recipient-form"],
+  };
+  const blocks = schema.blocks;
   for (const block of blocks) owners[name + "." + block.type] = block.settings || [];
   for (const [type, role, selector, desktop, other = desktop, mobile] of [...productRoles, ...optionRoles]) {
     if (!featured && type === "custom_text") continue;
@@ -258,7 +273,7 @@ function ranges(owner) {
   for (const [role, [desktop, target, mobile = desktop]] of Object.entries(inventory[owner] || {})) {
     const id = sizeId(role);
     if (!mobileOnly.has(owner + "." + role)) result.push({ id, value: desktop, target, role });
-    if (!(owner === "header" && desktopOnly.has(role)) && !popoverRoles.has(role))
+    if (!(owner === "header" && desktopOnly.has(role)) && !popoverRoles.has(role) && !stickyAmounts.has(role))
       result.push({ id: id + "_mobile", value: mobile, target, role });
   }
   return result;
@@ -289,7 +304,7 @@ test("each finished owner has precisely the sized roles and partners, including 
     }
   }
   for (const owner of Object.keys(inventory)) assert.ok(all[owner], owner);
-  assert.equal(total, 506);
+  assert.equal(total, 526);
 });
 
 test("no old scales, checkbox or size reads and release metadata moves together", () => {
