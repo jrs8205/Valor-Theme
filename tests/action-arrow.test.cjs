@@ -193,15 +193,15 @@ test("the blog and empty cart share the drawing while the cart's mobile button s
 test("both description placements keep the same translated link, drawing and visibility", async (t) => {
   const page = await open(t);
   for (const display_style of ["text", "collapsible"]) {
-    for (const show_view_more_link of [true, false]) {
+    for (const [show_view_more_link, show_view_more_arrow] of [[true, false], [true, true], [false, true]]) {
       const html = render("snippets/product-description.liquid", {
         product: { description: "Warm wool", url: "/coat" },
-        block: { settings: { display_style, show_view_more_link } },
+        block: { settings: { display_style, show_view_more_link, show_view_more_arrow } },
       });
       await screen(page, 390, html);
       const link = page.getByRole("link", { name: "View full details", exact: true });
       assert.equal(await link.count(), Number(show_view_more_link));
-      assert.equal(await link.locator("svg.valor-action-arrow").count(), Number(show_view_more_link));
+      assert.equal(await link.locator("svg.valor-action-arrow").count(), Number(show_view_more_link && show_view_more_arrow));
       assert.equal(await page.locator("a[href='/coat']").count(), Number(show_view_more_link));
     }
   }

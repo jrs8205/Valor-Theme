@@ -422,6 +422,8 @@ test("the editor shows both button sizes without a second submit or announcement
       assert.deepEqual(labels, [[actions.add_to_cart_text, "25px"], [actions.sold_out_text, "31px"]].sort());
     }
     assert.equal(await info.locator("form [data-buy-example], [data-buy-example] :is(button,[role=alert])").count(), 0);
+    const hint = info.locator("[data-buy-example] > :first-child");
+    assert.match(await hint.innerText(), /examples.*theme editor.*error/i);
     const example = info.locator("[data-buy-example] .valor-mp__add-error");
     assert.equal(await example.isVisible(), true);
     await info.locator("[data-cart-error]").evaluate((el) => { el.hidden = false; });
@@ -534,4 +536,37 @@ test("buy settings agree in both sections and depend only on the switches that o
   const fallback = (id) => sticky.find((s) => s.id === id).default;
   assert.equal(fallback("sticky_line_width"), 1);
   assert.equal(fallback("sticky_line_length"), "full");
+});
+
+test("sticky height depends on the chosen sizes, never on the length of the names", async (t) => {
+  const page = await open(t);
+  const titles = ["Coat", "Organic cotton oversized t-shirt", "Organic cotton oversized t-shirt with a long embroidered sleeve and collar"];
+  for (const large of [false, true]) {
+    const html = titles.map((title, i) => {
+      const product = sample(0, title);
+      product.selected_or_first_available_variant.title = title + " / S";
+      const sizes = large ? Object.fromEntries(Object.keys(bar).filter((key) => key.includes("_px")).map((key) => [key, 40])) : {};
+      return section(main, { id: "sticky-" + i, product, types: ["buy_buttons"], local: { enable_sticky_add_to_cart: true, ...sizes } });
+    });
+    await page.setContent(pageHtml(html.join("")));
+    for (const width of [320, 390, 750, 800, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      const rows = await page.locator("[data-sticky-atc]").evaluateAll((bars) => bars.map((el) => {
+        el.hidden = false;
+        const names = el.querySelector(".valor-mp__sticky-atc-copy");
+        const action = el.querySelector("button");
+        return {
+          height: el.offsetHeight, below: action.getBoundingClientRect().top >= names.getBoundingClientRect().bottom,
+          fits: el.scrollWidth <= el.clientWidth && action.scrollWidth <= action.clientWidth,
+          names: [...names.children].map((n) => [n.textContent, getComputedStyle(n).textOverflow, getComputedStyle(n).whiteSpace]),
+        };
+      }));
+      assert.deepEqual(rows.map((r) => r.height), Array(3).fill(rows[0].height), String(width));
+      for (const [i, row] of rows.entries()) {
+        assert.equal(row.fits, true);
+        if (!large || width < 750) assert.equal(row.below, large);
+        assert.deepEqual(row.names, [titles[i], titles[i] + " / S"].map((s) => [s, "ellipsis", "nowrap"]));
+      }
+    }
+  }
 });

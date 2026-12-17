@@ -18,7 +18,7 @@
 
 <section
   class="color-{{ section.settings.color_scheme }} valor-mp valor-mp--media-{{ media_width }} valor-mp--media-{{ media_position }}{% if sticky %} valor-mp--sticky{% endif %}{% if section.settings.image_size_mobile == 'full' %} valor-mp--image-full-mobile{% endif %}"
-  style="--valor-section-padding-top: {{ section.settings.padding_top }}px; --valor-section-padding-bottom: {{ section.settings.padding_bottom }}px;{% render 'button-colors', background: section.settings.button_background_color, text: section.settings.button_text_color, border: section.settings.button_border_color %}"
+  style="--valor-section-padding-top: {{ section.settings.padding_top }}px; --valor-section-padding-bottom: {{ section.settings.padding_bottom }}px;{% render 'divider-line', name: 'row', width: section.settings.row_line_width, color: section.settings.row_line_color %}{% render 'button-colors', background: section.settings.button_background_color, text: section.settings.button_text_color, border: section.settings.button_border_color %}"
   data-section-id="{{ section.id }}"
 >
   <div class="valor-mp__inner">
@@ -293,6 +293,9 @@
     gap: 1rem;
   }
   .valor-mp__sticky-atc-product {
+    /* Reserve the thumbnail, gap and a short name before wrapping the actions. */
+    flex: 1 1 calc(4.5rem + 8em);
+    font-size: var(--valor-sticky-title-size, 1rem);
     min-width: 0;
     display: flex;
     align-items: center;
@@ -315,8 +318,13 @@
     display: grid;
     gap: 0.15rem;
   }
+  .valor-mp__sticky-atc-title,
+  .valor-mp__sticky-atc-variant {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   .valor-mp__sticky-atc-title {
-    font-size: var(--valor-sticky-title-size, 1rem);
     font-weight: var(--font-body--weight-bold);
   }
   .valor-mp__sticky-atc-variant {
@@ -372,9 +380,6 @@
       --sticky-pad: 0.75rem;
       --sticky-action-size: var(--valor-sticky-button-size-mobile, 0.9375rem);
     }
-    .valor-mp__sticky-atc-title {
-      font-size: var(--valor-sticky-title-size-mobile, 1rem);
-    }
     .valor-mp__sticky-atc-variant {
       font-size: var(--valor-sticky-variant-size-mobile, 0.875rem);
     }
@@ -387,7 +392,8 @@
       display: none;
     }
     .valor-mp__sticky-atc-product {
-      flex: 1 1 auto;
+      flex-basis: 8em;
+      font-size: var(--valor-sticky-title-size-mobile, 1rem);
     }
     .valor-mp__sticky-atc-button {
       min-width: 8.5rem;
@@ -1300,10 +1306,52 @@
           "default": "text"
         },
         {
+          "type": "range",
+          "id": "description_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 16,
+          "label": "t:labels.description_px"
+        },
+        {
+          "type": "range",
+          "id": "description_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 16,
+          "label": "t:labels.description_px_mobile"
+        },
+        {
           "type": "text",
           "id": "collapsible_heading",
           "label": "Collapsible heading",
           "default": "Description",
+          "visible_if": "{{ block.settings.display_style == 'collapsible' }}"
+        },
+        {
+          "type": "range",
+          "id": "heading_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "label": "t:labels.row_heading_px",
+          "visible_if": "{{ block.settings.display_style == 'collapsible' }}"
+        },
+        {
+          "type": "range",
+          "id": "heading_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "label": "t:labels.row_heading_px_mobile",
           "visible_if": "{{ block.settings.display_style == 'collapsible' }}"
         },
         {
@@ -1415,6 +1463,26 @@
           "info": "Falls back to the selected page's title if left blank."
         },
         {
+          "type": "range",
+          "id": "heading_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "label": "t:labels.row_heading_px"
+        },
+        {
+          "type": "range",
+          "id": "heading_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "label": "t:labels.row_heading_px_mobile"
+        },
+        {
           "type": "richtext",
           "id": "content",
           "label": "Row content"
@@ -1424,6 +1492,26 @@
           "id": "page",
           "label": "Page",
           "info": "Use the contents of a page as a fallback for Row content. Pages are managed in Online Store \u2192 Pages."
+        },
+        {
+          "type": "range",
+          "id": "content_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "label": "t:labels.row_content_px"
+        },
+        {
+          "type": "range",
+          "id": "content_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "label": "t:labels.row_content_px_mobile"
         }
       ]
     },
@@ -1603,6 +1691,88 @@
           "label": "Heading"
         },
         {
+          "type": "range",
+          "id": "heading_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "label": "t:labels.heading_px",
+          "visible_if": "{{ block.settings.heading != blank }}"
+        },
+        {
+          "type": "range",
+          "id": "heading_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "label": "t:labels.heading_px_mobile",
+          "visible_if": "{{ block.settings.heading != blank }}"
+        },
+        {
+          "type": "range",
+          "id": "summary_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14,
+          "label": "t:labels.summary_px"
+        },
+        {
+          "type": "range",
+          "id": "summary_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14,
+          "label": "t:labels.summary_px_mobile"
+        },
+        {
+          "type": "range",
+          "id": "item_heading_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14,
+          "label": "t:labels.item_heading_px"
+        },
+        {
+          "type": "range",
+          "id": "item_heading_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14,
+          "label": "t:labels.item_heading_px_mobile"
+        },
+        {
+          "type": "range",
+          "id": "content_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14,
+          "label": "t:labels.content_px"
+        },
+        {
+          "type": "range",
+          "id": "content_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14,
+          "label": "t:labels.content_px_mobile"
+        },
+        {
           "type": "checkbox",
           "id": "open_by_default",
           "default": false,
@@ -1626,16 +1796,96 @@
           "label": "Heading"
         },
         {
+          "type": "range",
+          "id": "heading_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "label": "t:labels.row_heading_px"
+        },
+        {
+          "type": "range",
+          "id": "heading_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "label": "t:labels.row_heading_px_mobile"
+        },
+        {
+          "type": "range",
+          "id": "label_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "label": "t:labels.safety_label_px"
+        },
+        {
+          "type": "range",
+          "id": "label_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "label": "t:labels.safety_label_px_mobile"
+        },
+        {
           "type": "richtext",
           "id": "manufacturer",
           "label": "Manufacturer",
           "info": "Name or trademark, postal address, and an email address or website."
         },
         {
+          "type": "range",
+          "id": "manufacturer_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 16,
+          "label": "t:labels.manufacturer_px"
+        },
+        {
+          "type": "range",
+          "id": "manufacturer_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 16,
+          "label": "t:labels.manufacturer_px_mobile"
+        },
+        {
           "type": "richtext",
           "id": "responsible_person",
           "label": "EU responsible person",
           "info": "Needed when the manufacturer is outside the EU. Name, postal address, and an email address or website."
+        },
+        {
+          "type": "range",
+          "id": "responsible_person_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 16,
+          "label": "t:labels.responsible_person_px"
+        },
+        {
+          "type": "range",
+          "id": "responsible_person_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 16,
+          "label": "t:labels.responsible_person_px_mobile"
         },
         {
           "type": "checkbox",
@@ -1645,9 +1895,51 @@
           "info": "Brand (vendor), SKU, and barcode of the selected variant."
         },
         {
+          "type": "range",
+          "id": "identifiers_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "label": "t:labels.identifiers_px",
+          "visible_if": "{{ block.settings.show_identifiers }}"
+        },
+        {
+          "type": "range",
+          "id": "identifiers_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "label": "t:labels.identifiers_px_mobile",
+          "visible_if": "{{ block.settings.show_identifiers }}"
+        },
+        {
           "type": "richtext",
           "id": "warnings",
           "label": "Warnings and safety information"
+        },
+        {
+          "type": "range",
+          "id": "warnings_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 16,
+          "label": "t:labels.warnings_px"
+        },
+        {
+          "type": "range",
+          "id": "warnings_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 16,
+          "label": "t:labels.warnings_px_mobile"
         },
         {
           "type": "checkbox",
@@ -1676,7 +1968,30 @@
           "type": "text",
           "id": "text",
           "label": "Link text",
-          "info": "Leave blank to use the text from Theme settings > EU legal guarantee."
+          "info": "Leave blank to use the text from Theme settings > EU legal guarantee.",
+          "visible_if": "{{ block.settings.show_notice }}"
+        },
+        {
+          "type": "range",
+          "id": "link_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14,
+          "label": "t:labels.legal_link_px",
+          "visible_if": "{{ block.settings.show_notice }}"
+        },
+        {
+          "type": "range",
+          "id": "link_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14,
+          "label": "t:labels.legal_link_px_mobile",
+          "visible_if": "{{ block.settings.show_notice }}"
         },
         {
           "type": "header",
@@ -1758,6 +2073,28 @@
         { "value": "right", "label": "Right" }
       ],
       "default": "left"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.row_dividers"
+    },
+    {
+      "type": "range",
+      "id": "row_line_width",
+      "label": "t:labels.line_width",
+      "info": "t:labels.line_width_info",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "default": 1
+    },
+    {
+      "type": "color",
+      "id": "row_line_color",
+      "label": "t:labels.color",
+      "info": "t:labels.line_color_info",
+      "visible_if": "{{ section.settings.row_line_width > 0 }}"
     },
     {
       "type": "checkbox",

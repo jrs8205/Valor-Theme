@@ -670,7 +670,8 @@ a:hover .valor-action-label--hover .valor-action-label__text {
 .valor-disclosures__heading {
   margin: 0 0 0.5rem;
   font-family: var(--font-body--family);
-  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+  font-size: var(--valor-disclosure-heading-size, 0.9375rem);
   font-weight: var(--font-body--weight-bold);
   letter-spacing: 0;
 }
@@ -752,7 +753,8 @@ a:hover .valor-action-label--hover .valor-action-label__text {
   overflow-wrap: anywhere;
 }
 /* Rich text from the metafield follows the panel's type size. */
-.valor-disclosures__text :is(p, ul, ol, li, h1, h2, h3, h4, h5, h6) {
+.valor-disclosures__text :is(p, ul, ol, li, h1, h2, h3, h4, h5, h6),
+.valor-disclosures--product .rte.valor-disclosures__text :is(h1, h2, h3, h4, h5, h6) {
   margin: 0 0 0.375em;
   font-size: inherit;
   line-height: inherit;
@@ -772,6 +774,7 @@ a:hover .valor-action-label--hover .valor-action-label__text {
   line-height: 1.5;
 }
 .valor-disclosures--product .valor-disclosures__summary {
+  font-size: var(--valor-disclosure-summary-size, 0.875rem);
   padding: 0.875rem 1rem;
   font-weight: var(--font-body--weight-bold);
 }
@@ -781,7 +784,29 @@ a:hover .valor-action-label--hover .valor-action-label__text {
 }
 .valor-disclosures--product .valor-disclosures__list {
   padding: 0.875rem 1rem 1rem;
-  border-top: 1px solid var(--valor-border-subtle);
+  border-top: var(--valor-row-width, 1px) solid var(--valor-row-color, var(--valor-border-subtle));
+}
+.valor-disclosures--product .valor-disclosures__item-title {
+  font-size: var(--valor-disclosure-item-size, 0.875rem);
+  overflow-wrap: anywhere;
+}
+.valor-disclosures--product .valor-disclosures__text {
+  font-size: var(--valor-disclosure-content-size, 0.875rem);
+  line-height: inherit;
+}
+@media not all and (min-width: 750px) {
+  .valor-disclosures__heading {
+    font-size: var(--valor-disclosure-heading-size-mobile, 0.9375rem);
+  }
+  .valor-disclosures--product .valor-disclosures__summary {
+    font-size: var(--valor-disclosure-summary-size-mobile, 0.875rem);
+  }
+  .valor-disclosures--product .valor-disclosures__item-title {
+    font-size: var(--valor-disclosure-item-size-mobile, 0.875rem);
+  }
+  .valor-disclosures--product .valor-disclosures__text {
+    font-size: var(--valor-disclosure-content-size-mobile, 0.875rem);
+  }
 }
 
 /* Cart line item: a small inline toggle. */

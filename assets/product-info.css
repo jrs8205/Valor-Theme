@@ -738,13 +738,12 @@ product-info:has([data-cart-error]:not([hidden])) [data-buy-example] .valor-mp__
 }
 .valor-mp__description-link {
   display: inline-block;
+  max-width: 100%;
   margin-top: 0.625rem;
   color: var(--color-foreground);
-  font-size: 0.875rem;
+  font-size: var(--valor-view-more-size, 0.875rem);
   font-weight: 500;
   text-decoration: none;
-  border-bottom: 1px solid currentColor;
-  padding-bottom: 1px;
 }
 
 /* === Share === */
@@ -832,16 +831,13 @@ product-info:has([data-cart-error]:not([hidden])) [data-buy-example] .valor-mp__
   color: color-mix(in srgb, var(--color-foreground) 80%, transparent);
 }
 
-/* === Collapsible rows ===
-   Native <details>/<summary> for accordion behaviour without JS.
-   Several collapsible blocks stack with a shared border between them,
-   so we put a top border on each — the first one's border is its
-   visual "lid", the others continue the divider line. */
+/* Each visible run shares the next row's top edge. A single safety block
+   can disappear and return when the selected variant changes. */
 .valor-mp__collapsible {
-  border-top: 1px solid var(--valor-border-strong);
+  border-block: var(--valor-row-width, 1px) solid var(--valor-row-color, var(--valor-border-strong));
 }
-.valor-mp__collapsible:last-of-type {
-  border-bottom: 1px solid var(--valor-border-strong);
+.valor-mp__collapsible:has(+ .valor-mp__collapsible:not([hidden]), + .valor-product-safety[hidden] + .valor-mp__collapsible) {
+  border-bottom: 0;
 }
 .valor-mp__collapsible-summary {
   display: flex;
@@ -871,7 +867,7 @@ product-info:has([data-cart-error]:not([hidden])) [data-buy-example] .valor-mp__
 }
 .valor-mp__collapsible-heading {
   font-weight: var(--font-body--weight-bold);
-  font-size: 0.9375rem;
+  font-size: var(--valor-row-heading-size, 0.9375rem);
 }
 .valor-mp__collapsible-icon {
   flex-shrink: 0;
@@ -884,6 +880,7 @@ product-info:has([data-cart-error]:not([hidden])) [data-buy-example] .valor-mp__
 /* Product safety (GPSR) block — reuses the collapsible row look. */
 .valor-product-safety__content {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
 }
 .valor-product-safety[hidden],
@@ -891,6 +888,8 @@ product-info:has([data-cart-error]:not([hidden])) [data-buy-example] .valor-mp__
   display: none;
 }
 .valor-product-safety__label {
+  font-size: var(--valor-safety-label-size, 0.9375rem);
+  overflow-wrap: anywhere;
   margin: 0 0 0.25rem;
   font-weight: 600;
 }
@@ -901,6 +900,7 @@ product-info:has([data-cart-error]:not([hidden])) [data-buy-example] .valor-mp__
   margin-bottom: 0;
 }
 .valor-product-safety__ids {
+  font-size: var(--valor-safety-ids-size, 0.9375rem);
   display: grid;
   gap: 0.25rem;
   margin: 0;
@@ -921,9 +921,16 @@ product-info:has([data-cart-error]:not([hidden])) [data-buy-example] .valor-mp__
   overflow-wrap: anywhere;
 }
 
+.valor-mp__description-copy,
+.valor-product-safety__value {
+  font-size: var(--valor-copy-text-size, 1rem);
+}
+.valor-mp__tab-copy {
+  --prose-base: 15;
+  font-size: var(--valor-copy-text-size, 0.9375rem);
+}
 .valor-mp__collapsible-content {
   padding: 0 0 1.25rem;
-  font-size: 0.9375rem;
   line-height: 1.6;
   color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
 }
@@ -940,6 +947,42 @@ product-info:has([data-cart-error]:not([hidden])) [data-buy-example] .valor-mp__
 }
 .valor-mp__collapsible-content a {
   color: var(--color-foreground);
+}
+
+/* Let wide tables scroll within the copy, keeping the column in place. */
+.rte.valor-mp__description-copy,
+.valor-mp__tab-copy,
+.valor-product-safety__value,
+.valor-disclosures--product .valor-disclosures__text {
+  overflow-x: auto;
+}
+.valor-mp__legal-guarantee-link {
+  font-size: var(--valor-notice-link-size, 0.875rem);
+  overflow-wrap: anywhere;
+}
+@media not all and (min-width: 750px) {
+  .valor-mp__description-copy,
+  .valor-product-safety__value {
+    font-size: var(--valor-copy-text-size-mobile, 1rem);
+  }
+  .valor-mp__description-link {
+    font-size: var(--valor-view-more-size-mobile, 0.875rem);
+  }
+  .valor-mp__collapsible-heading {
+    font-size: var(--valor-row-heading-size-mobile, 0.9375rem);
+  }
+  .valor-mp__tab-copy {
+    font-size: var(--valor-copy-text-size-mobile, 0.9375rem);
+  }
+  .valor-product-safety__label {
+    font-size: var(--valor-safety-label-size-mobile, 0.9375rem);
+  }
+  .valor-product-safety__ids {
+    font-size: var(--valor-safety-ids-size-mobile, 0.9375rem);
+  }
+  .valor-mp__legal-guarantee-link {
+    font-size: var(--valor-notice-link-size-mobile, 0.875rem);
+  }
 }
 
 /* Empty-state shown only in Theme Editor, when a collapsible row has

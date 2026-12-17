@@ -66,11 +66,15 @@
 -%}
 
 {%- if show_notice or garan_label != blank -%}
-  <div class="valor-mp__legal-guarantee" {{ block.shopify_attributes }}>
+  <div
+    class="valor-mp__legal-guarantee"
+    style="{% render 'text-size', name: 'notice-link', desktop: block.settings.link_px, mobile: block.settings.link_px_mobile %}"
+    {{ block.shopify_attributes }}
+  >
     {%- if show_notice -%}
       {%- render 'legal-guarantee-notice',
         mode: 'trigger',
-        class: 'valor-mp__legal-guarantee-link',
+        class: 'valor-mp__legal-guarantee-link valor-scaled-link',
         label: block.settings.text
       -%}
     {%- endif -%}

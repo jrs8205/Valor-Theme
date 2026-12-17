@@ -32,7 +32,7 @@
 
 <section
   class="color-{{ section.settings.color_scheme }} valor-fp valor-fp--media-{{ media_position }} valor-fp--media-{{ media_width }}{% if section.settings.image_size_mobile == 'full' %} valor-fp--image-full-mobile{% endif %}"
-  style="--valor-section-padding-top: {{ section.settings.padding_top }}px; --valor-section-padding-bottom: {{ section.settings.padding_bottom }}px;{% render 'button-colors', background: section.settings.button_background_color, text: section.settings.button_text_color, border: section.settings.button_border_color %}"
+  style="--valor-section-padding-top: {{ section.settings.padding_top }}px; --valor-section-padding-bottom: {{ section.settings.padding_bottom }}px;{% render 'divider-line', name: 'row', width: section.settings.row_line_width, color: section.settings.row_line_color %}{% render 'button-colors', background: section.settings.button_background_color, text: section.settings.button_text_color, border: section.settings.button_border_color %}"
 >
   {%- if product != blank -%}
     {%- comment -%}
@@ -351,6 +351,28 @@
         { "value": "right", "label": "Right" }
       ],
       "default": "left"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.row_dividers"
+    },
+    {
+      "type": "range",
+      "id": "row_line_width",
+      "label": "t:labels.line_width",
+      "info": "t:labels.line_width_info",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "default": 1
+    },
+    {
+      "type": "color",
+      "id": "row_line_color",
+      "label": "t:labels.color",
+      "info": "t:labels.line_color_info",
+      "visible_if": "{{ section.settings.row_line_width > 0 }}"
     },
     {
       "type": "select",
@@ -1216,10 +1238,52 @@
           "default": "text"
         },
         {
+          "type": "range",
+          "id": "description_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 16,
+          "label": "t:labels.description_px"
+        },
+        {
+          "type": "range",
+          "id": "description_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 16,
+          "label": "t:labels.description_px_mobile"
+        },
+        {
           "type": "text",
           "id": "collapsible_heading",
           "label": "Collapsible heading",
           "default": "Description",
+          "visible_if": "{{ block.settings.display_style == 'collapsible' }}"
+        },
+        {
+          "type": "range",
+          "id": "heading_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "label": "t:labels.row_heading_px",
+          "visible_if": "{{ block.settings.display_style == 'collapsible' }}"
+        },
+        {
+          "type": "range",
+          "id": "heading_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "label": "t:labels.row_heading_px_mobile",
           "visible_if": "{{ block.settings.display_style == 'collapsible' }}"
         },
         {
@@ -1253,6 +1317,42 @@
           "label": "Show \"View full details\" link",
           "default": true,
           "info": "Links to the full product page. Available in both display styles."
+        },
+        {
+          "type": "text",
+          "id": "view_more_text",
+          "label": "t:labels.link_label",
+          "info": "t:labels.translated_text_info",
+          "visible_if": "{{ block.settings.show_view_more_link }}"
+        },
+        {
+          "type": "range",
+          "id": "view_more_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14,
+          "label": "t:labels.link_px",
+          "visible_if": "{{ block.settings.show_view_more_link }}"
+        },
+        {
+          "type": "range",
+          "id": "view_more_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14,
+          "label": "t:labels.link_px_mobile",
+          "visible_if": "{{ block.settings.show_view_more_link }}"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_view_more_arrow",
+          "default": false,
+          "label": "t:labels.show_arrow",
+          "visible_if": "{{ block.settings.show_view_more_link }}"
         }
       ]
     },
@@ -1356,6 +1456,26 @@
           "info": "Falls back to the selected page's title if left blank."
         },
         {
+          "type": "range",
+          "id": "heading_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "label": "t:labels.row_heading_px"
+        },
+        {
+          "type": "range",
+          "id": "heading_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "label": "t:labels.row_heading_px_mobile"
+        },
+        {
           "type": "richtext",
           "id": "content",
           "label": "Row content"
@@ -1365,6 +1485,26 @@
           "id": "page",
           "label": "Page",
           "info": "Use the contents of a page as a fallback for Row content. Pages are managed in Online Store → Pages."
+        },
+        {
+          "type": "range",
+          "id": "content_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "label": "t:labels.row_content_px"
+        },
+        {
+          "type": "range",
+          "id": "content_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 15,
+          "label": "t:labels.row_content_px_mobile"
         }
       ]
     },

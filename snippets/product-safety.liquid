@@ -60,6 +60,10 @@
   <details
     class="valor-mp__collapsible valor-product-safety"
     id="ProductSafety-{{ section_id }}"
+    style="
+      {% render 'text-size', name: 'safety-label', desktop: block.settings.label_px, mobile: block.settings.label_px_mobile %}
+      {% render 'text-size', name: 'safety-ids', desktop: block.settings.identifiers_px, mobile: block.settings.identifiers_px_mobile %}
+    "
     {% if block.settings.open_by_default %}
       open
     {% endif %}
@@ -71,33 +75,31 @@
       {{ block.shopify_attributes }}
     {% endif %}
   >
-    <summary class="valor-mp__collapsible-summary">
-      <span class="valor-mp__collapsible-heading">
-        {{- block.settings.heading | default: 'Product safety' | escape -}}
-      </span>
-      <svg
-        class="valor-mp__collapsible-icon"
-        xmlns="http://www.w3.org/2000/svg"
-        width="14"
-        height="14"
-        viewBox="0 0 14 14"
-        fill="none"
-        aria-hidden="true"
-      >
-        <path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-    </summary>
+    {%- assign heading = block.settings.heading | default: 'Product safety' -%}
+    {%- render 'product-row-summary', block: block, heading: heading -%}
     <div class="valor-mp__collapsible-content valor-product-safety__content">
       {%- if manufacturer != blank -%}
         <div class="valor-product-safety__group">
           <p class="valor-product-safety__label">{{ 'product.safety.manufacturer' | t }}</p>
-          <div class="valor-product-safety__value rte">{{ manufacturer }}</div>
+          {%- render 'section-prose',
+            copy: manufacturer,
+            copy_class: 'valor-product-safety__value',
+            alignment: 'text',
+            desktop_size: block.settings.manufacturer_px,
+            mobile_size: block.settings.manufacturer_px_mobile
+          -%}
         </div>
       {%- endif -%}
       {%- if responsible_person != blank -%}
         <div class="valor-product-safety__group">
           <p class="valor-product-safety__label">{{ 'product.safety.responsible_person' | t }}</p>
-          <div class="valor-product-safety__value rte">{{ responsible_person }}</div>
+          {%- render 'section-prose',
+            copy: responsible_person,
+            copy_class: 'valor-product-safety__value',
+            alignment: 'text',
+            desktop_size: block.settings.responsible_person_px,
+            mobile_size: block.settings.responsible_person_px_mobile
+          -%}
         </div>
       {%- endif -%}
       {%- if show_identifiers -%}
@@ -134,7 +136,13 @@
       {%- if warnings != blank -%}
         <div class="valor-product-safety__group">
           <p class="valor-product-safety__label">{{ 'product.safety.warnings' | t }}</p>
-          <div class="valor-product-safety__value rte">{{ warnings }}</div>
+          {%- render 'section-prose',
+            copy: warnings,
+            copy_class: 'valor-product-safety__value',
+            alignment: 'text',
+            desktop_size: block.settings.warnings_px,
+            mobile_size: block.settings.warnings_px_mobile
+          -%}
         </div>
       {%- endif -%}
     </div>

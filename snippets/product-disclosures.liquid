@@ -132,9 +132,12 @@
           <div class="valor-disclosures__item-body">
             <p class="valor-disclosures__item-title">{{ disclosure_title | escape }}</p>
             {%- if disclosure.content != blank -%}
-              <div class="valor-disclosures__text">
-                {{- disclosure.content | metafield_tag -}}
-              </div>
+              {%- assign body = disclosure.content | metafield_tag -%}
+              {%- if surface == 'cart' -%}
+                <div class="valor-disclosures__text">{{- body -}}</div>
+              {%- else -%}
+                {%- render 'section-prose', copy: body, copy_class: 'valor-disclosures__text', alignment: 'text' -%}
+              {%- endif -%}
             {%- endif -%}
           </div>
         </li>
@@ -156,6 +159,12 @@
   {%- else -%}
     <div
       class="valor-disclosures valor-disclosures--product"
+      style="
+        {% render 'text-size', name: 'disclosure-heading', desktop: block.settings.heading_px, mobile: block.settings.heading_px_mobile %}
+        {% render 'text-size', name: 'disclosure-summary', desktop: block.settings.summary_px, mobile: block.settings.summary_px_mobile %}
+        {% render 'text-size', name: 'disclosure-item', desktop: block.settings.item_heading_px, mobile: block.settings.item_heading_px_mobile %}
+        {% render 'text-size', name: 'disclosure-content', desktop: block.settings.content_px, mobile: block.settings.content_px_mobile %}
+      "
       {% if block %}
         {{ block.shopify_attributes }}
       {% endif %}

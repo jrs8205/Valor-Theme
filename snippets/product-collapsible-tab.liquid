@@ -31,39 +31,22 @@
   endif
 
   assign content = block.settings.content
-  assign page_content = block.settings.page.content
-
-  assign has_content = false
-  if content != blank or page_content != blank
-    assign has_content = true
+  if content == blank
+    assign content = block.settings.page.content
   endif
 -%}
 
-{%- if has_content -%}
+{%- if content != blank -%}
   <details class="valor-mp__collapsible" {{ block.shopify_attributes }}>
-    <summary class="valor-mp__collapsible-summary">
-      <span class="valor-mp__collapsible-heading">
-        {{- heading | default: 'Heading' | escape -}}
-      </span>
-      <svg
-        class="valor-mp__collapsible-icon"
-        xmlns="http://www.w3.org/2000/svg"
-        width="14"
-        height="14"
-        viewBox="0 0 14 14"
-        fill="none"
-        aria-hidden="true"
-      >
-        <path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-    </summary>
-    <div class="valor-mp__collapsible-content">
-      {%- if content != blank -%}
-        {{ content }}
-      {%- elsif page_content != blank -%}
-        {{ page_content }}
-      {%- endif -%}
-    </div>
+    {%- assign title = heading | default: 'Heading' -%}
+    {%- render 'product-row-summary', block: block, heading: title -%}
+    {%- render 'section-prose',
+      copy: content,
+      copy_class: 'valor-mp__collapsible-content valor-mp__tab-copy',
+      alignment: 'text',
+      desktop_size: block.settings.content_px,
+      mobile_size: block.settings.content_px_mobile
+    -%}
   </details>
 {%- elsif request.design_mode -%}
   <div class="valor-mp__collapsible-empty" {{ block.shopify_attributes }}>

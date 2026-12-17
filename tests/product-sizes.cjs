@@ -33,4 +33,23 @@ const optionRoles = [
   ["popup", "content", ".valor-mp__popup-dialog-content", 15],
 ];
 
-module.exports = { roles, optionRoles, key };
+const rowRoles = [
+  ["description", "description", "[data-test=description] .rte", 16],
+  ["description", "heading", "[data-test=description] summary span", 15],
+  ["description", "view_more", ".valor-mp__description-link", 14],
+  ["collapsible_tab", "heading", "[data-test=collapsible_tab] summary span", 15],
+  ["collapsible_tab", "content", "[data-test=collapsible_tab] .valor-mp__collapsible-content", 15],
+  ["disclosures", "heading", ".valor-disclosures__heading", 15],
+  ["disclosures", "summary", ".valor-disclosures__summary-title", 14],
+  ["disclosures", "item_heading", ".valor-disclosures__item-title", 14],
+  ["disclosures", "content", ".valor-disclosures__text p", 14],
+  ["product_safety", "heading", ".valor-product-safety summary span", 15],
+  ["product_safety", "label", ".valor-product-safety__label", 15],
+  ["product_safety", "manufacturer", ".valor-product-safety__group:first-child .rte", 16],
+  ["product_safety", "responsible_person", ".valor-product-safety__group:nth-child(2) .rte", 16],
+  ["product_safety", "identifiers", ".valor-product-safety__id dd", 15],
+  ["product_safety", "warnings", ".valor-product-safety__group:last-child .rte", 16],
+  ["legal_guarantee", "link", ".valor-mp__legal-guarantee-link", 14],
+];
+
+module.exports = { roles, optionRoles, rowRoles, key };

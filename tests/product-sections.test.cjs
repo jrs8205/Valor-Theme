@@ -121,7 +121,7 @@ test("both sections keep their block types and saved controls and share the new 
     normalized.push(shared.map((b) => {
       const type = b.type.replace("quantity_selector", "quantity");
       if (["variant_picker","quantity"].includes(type)) return type;
-      const fields = (b.settings || []).filter((s) => !["truncate","truncate_words","show_view_more_link"].includes(s.id));
+      const fields = (b.settings || []).filter((s) => !["truncate","truncate_words","show_view_more_link","view_more_text","view_more_px","view_more_px_mobile","show_view_more_arrow"].includes(s.id));
       return { ...b, settings: fields.map((s) => s.type === "range" ? { ...s, default: 0 } : s) };
     }));
   }
@@ -258,6 +258,7 @@ test("the empty Featured product takes its example sizes from the blocks and wor
   const page = await open(t);
   for (const types of [["price", "description", "title"], []]) {
     const fields = fieldsFor(36, 20, 1);
+    fields.description = { description_px: 26, description_px_mobile: 19 };
     const local = { info_alignment: "right" };
     await page.setContent(pageHtml(section(featured, { product: null, types, fields, local })));
     assert.equal(await page.locator(".valor-fp__content :is(a,form,button)").count(), 0);
@@ -266,7 +267,7 @@ test("the empty Featured product takes its example sizes from the blocks and wor
       const sizes = await page.locator(".valor-fp__content :is(h2,.valor-mp__price-current,p)").evaluateAll((nodes) =>
         nodes.map((el) => parseFloat(getComputedStyle(el).fontSize)));
       const base = width < 750 ? 20 : 36;
-      assert.deepEqual(sizes, types.length ? [base + 8, base + 1, 16] : [width < 750 ? 25 : 32, 18, 16]);
+      assert.deepEqual(sizes, types.length ? [base + 8, base + 1, width < 750 ? 19 : 26] : [width < 750 ? 25 : 32, 18, 16]);
     }
   }
 });

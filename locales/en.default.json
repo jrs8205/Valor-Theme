@@ -257,6 +257,7 @@
   },
   "product": {
     "add_to_cart": "Add to cart",
+    "buy_examples": "Examples shown only in the theme editor — the other button text and an error message.",
     "choose_options": "Choose options",
     "sale": "Sale",
     "save_percent": "Save {{ percent }}%",

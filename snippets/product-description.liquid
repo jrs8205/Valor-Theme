@@ -20,13 +20,41 @@
 {%- endcomment -%}
 
 {%- if example -%}
-  <p class="valor-mp__description"><em>{{ 'sections.featured_product.placeholder' | t }}</em></p>
+  <p
+    class="valor-mp__description valor-mp__description-copy"
+    style="{% render 'text-size', name: 'copy-text', desktop: block.settings.description_px, mobile: block.settings.description_px_mobile %}"
+  >
+    <em>{{ 'sections.featured_product.placeholder' | t }}</em>
+  </p>
 {%- elsif product.description != blank -%}
+  {%- liquid
+    assign copy = product.description
+    assign copy_class = 'valor-mp__description-copy'
+    if block.settings.display_style == 'collapsible'
+      assign copy_class = copy_class | append: ' valor-mp__collapsible-content'
+    elsif block.settings.truncate
+      assign copy = copy | strip_html | truncatewords: block.settings.truncate_words
+    endif
+  -%}
+  {%- capture body -%}
+    {%- render 'section-prose',
+      copy: copy,
+      copy_class: copy_class,
+      alignment: 'text',
+      desktop_size: block.settings.description_px,
+      mobile_size: block.settings.description_px_mobile
+    -%}
+  {%- endcapture -%}
   {%- capture details_link -%}
     {%- if block.settings.show_view_more_link -%}
-      <a href="{{ product.url }}" class="valor-mp__description-link">
-        {%- assign label = 'product.view_full_details' | t | default: 'View full details' -%}
-        {%- render 'action-label', text: label, arrow: true -%}
+      {%- assign fallback = 'product.view_full_details' | t -%}
+      {%- assign label = block.settings.view_more_text | strip | default: fallback -%}
+      <a
+        href="{{ product.url }}"
+        class="valor-mp__description-link"
+        style="{% render 'text-size', name: 'view-more', desktop: block.settings.view_more_px, mobile: block.settings.view_more_px_mobile %}"
+      >
+        {%- render 'action-label', text: label, arrow: block.settings.show_view_more_arrow, underline: 'link' -%}
       </a>
     {%- endif -%}
   {%- endcapture -%}
@@ -36,25 +64,9 @@
       {% if block.settings.open_by_default %}open{% endif %}
       {{ block.shopify_attributes }}
     >
-      <summary class="valor-mp__collapsible-summary">
-        <span class="valor-mp__collapsible-heading">
-          {{- block.settings.collapsible_heading | default: 'Description' | escape -}}
-        </span>
-        <svg
-          class="valor-mp__collapsible-icon"
-          xmlns="http://www.w3.org/2000/svg"
-          width="14"
-          height="14"
-          viewBox="0 0 14 14"
-          fill="none"
-          aria-hidden="true"
-        >
-          <path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </summary>
-      <div class="valor-mp__collapsible-content rte">
-        {{ product.description }}
-      </div>
+      {%- assign heading = block.settings.collapsible_heading | default: 'Description' -%}
+      {%- render 'product-row-summary', block: block, heading: heading -%}
+      {{- body -}}
     </details>
     {{- details_link -}}
   {%- else -%}
@@ -62,13 +74,7 @@
       class="valor-mp__description{% if block.settings.truncate %} valor-mp__description--truncate{% endif %}"
       {{ block.shopify_attributes }}
     >
-      <div class="rte">
-        {%- if block.settings.truncate -%}
-          {{ product.description | strip_html | truncatewords: block.settings.truncate_words }}
-        {%- else -%}
-          {{ product.description }}
-        {%- endif -%}
-      </div>
+      {{- body -}}
       {{- details_link -}}
     </div>
   {%- endif -%}
