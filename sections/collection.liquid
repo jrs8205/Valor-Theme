@@ -421,7 +421,7 @@
             {%- endfor -%}
           </div>
 
-          {%- render 'pagination', paginate: paginate -%}
+          {%- render 'pagination', paginate: paginate, options: section.settings, small: true -%}
         {%- else -%}
           <div class="valor-collection__empty">
             <p class="valor-collection__empty-text">{{ 'collection.no_products' | t }}</p>
@@ -564,6 +564,38 @@
       "max": 48,
       "step": 4,
       "default": 24
+    },
+    {
+      "type": "text",
+      "id": "pagination_previous_text",
+      "label": "t:labels.pagination_previous_text",
+      "info": "t:labels.translated_text_info"
+    },
+    {
+      "type": "text",
+      "id": "pagination_next_text",
+      "label": "t:labels.pagination_next_text",
+      "info": "t:labels.translated_text_info"
+    },
+    {
+      "type": "range",
+      "id": "pagination_px",
+      "label": "t:labels.pagination_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "pagination_px_mobile",
+      "label": "t:labels.pagination_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 14
     },
     {
       "type": "range",

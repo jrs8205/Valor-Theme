@@ -106,7 +106,7 @@
         </ul>
 
         {%- if paginate.pages > 1 -%}
-          {%- render 'pagination', paginate: paginate -%}
+          {%- render 'pagination', paginate: paginate, options: section.settings -%}
         {%- endif -%}
       {%- else -%}
         <p class="valor-collections-page__empty">{{ 'collections.empty' | t }}</p>
@@ -351,6 +351,38 @@
       "max": 30,
       "step": 1,
       "default": 12
+    },
+    {
+      "type": "text",
+      "id": "pagination_previous_text",
+      "label": "t:labels.pagination_previous_text",
+      "info": "t:labels.translated_text_info"
+    },
+    {
+      "type": "text",
+      "id": "pagination_next_text",
+      "label": "t:labels.pagination_next_text",
+      "info": "t:labels.translated_text_info"
+    },
+    {
+      "type": "range",
+      "id": "pagination_px",
+      "label": "t:labels.pagination_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "pagination_px_mobile",
+      "label": "t:labels.pagination_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16
     },
     {
       "type": "header",

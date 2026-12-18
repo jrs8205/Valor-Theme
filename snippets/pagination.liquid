@@ -1,30 +1,48 @@
 {%- comment -%}
-  Pagination — renders Previous / page numbers / Next links for any
-  paginated context (collection, search, blog, etc.). The output is
-  a real <nav> with proper aria attributes.
-
-  We don't use Shopify's `default_pagination` filter because it
-  doesn't give us BEM-friendly class hooks and renders disabled
-  states differently than we'd like.
-
-  Accepts:
-    paginate  {Paginate}  required — the paginate object from {% paginate %}
+  paginate supplies the links and numeric current page. Optional section
+  options supply the wording and sizes. Small uses the product grid size
+  when a range is absent.
 {%- endcomment -%}
 
-{%- if paginate.parts.size > 0 -%}
-  <nav class="valor-pagination" role="navigation" aria-label="{{ 'accessibility.pagination' | t }}">
-    {%- if paginate.previous -%}
-      <a
-        class="valor-pagination__link valor-pagination__link--prev"
-        href="{{ paginate.previous.url }}"
-        aria-label="{{ 'accessibility.previous_page' | t }}"
-      >
+{%- if paginate.pages > 1 and paginate.parts.size > 0 -%}
+  <nav
+    class="valor-pagination{% if small %} valor-pagination--small{% endif %}"
+    role="navigation"
+    aria-label="{{ 'accessibility.pagination' | t }}"
+    {% if options %}
+      style="{% render 'text-size', name: 'pagination', desktop: options.pagination_px, mobile: options.pagination_px_mobile %}"
+    {% endif %}
+  >
+    {%- for direction in (1..2) -%}
+      {%- liquid
+        assign accessible_name = nil
+        if direction == 1
+          assign link = paginate.previous
+          assign modifier = 'prev'
+          assign points = '15 18 9 12 15 6'
+          assign label = options.pagination_previous_text | strip
+          if label == blank
+            assign label = 'general.pagination.previous' | t
+            assign accessible_name = 'accessibility.previous_page' | t
+          endif
+        else
+          assign link = paginate.next
+          assign modifier = 'next'
+          assign points = '9 18 15 12 9 6'
+          assign label = options.pagination_next_text | strip
+          if label == blank
+            assign label = 'general.pagination.next' | t
+            assign accessible_name = 'accessibility.next_page' | t
+          endif
+        endif
+      -%}
+      {%- capture chevron -%}
         <svg
-            class="valor-icon-flip-rtl"
+          class="valor-icon-flip-rtl"
           aria-hidden="true"
           focusable="false"
-          width="14"
-          height="14"
+          width="1em"
+          height="1em"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -32,105 +50,141 @@
           stroke-linecap="round"
           stroke-linejoin="round"
         >
-          <polyline points="15 18 9 12 15 6"></polyline>
+          <polyline points="{{ points }}"></polyline>
         </svg>
-        <span>{{ 'general.pagination.previous' | t }}</span>
-      </a>
-    {%- else -%}
-      <span
-        class="valor-pagination__link valor-pagination__link--prev valor-pagination__link--disabled"
-        aria-hidden="true"
-      >
-        <svg
-            class="valor-icon-flip-rtl"
-          aria-hidden="true"
-          focusable="false"
-          width="14"
-          height="14"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
+      {%- endcapture -%}
+      {%- capture content -%}
+        {%- if direction == 1 -%}{{ chevron }}{%- endif -%}
+        <span>{{ label | escape_once }}</span>
+        {%- if direction == 2 -%}{{ chevron }}{%- endif -%}
+      {%- endcapture -%}
+      {%- if link -%}
+        <a
+          class="valor-pagination__link valor-pagination__link--{{ modifier }}"
+          href="{{ link.url | escape_once }}"
+          {% if accessible_name %}aria-label="{{ accessible_name }}"{% endif %}
         >
-          <polyline points="15 18 9 12 15 6"></polyline>
-        </svg>
-        <span>{{ 'general.pagination.previous' | t }}</span>
-      </span>
-    {%- endif -%}
+          {{- content -}}
+        </a>
+      {%- else -%}
+        <span class="valor-pagination__link valor-pagination__link--{{ modifier }} valor-pagination__link--disabled" aria-hidden="true">
+          {{- content -}}
+        </span>
+      {%- endif -%}
 
-    <ol class="valor-pagination__list" role="list">
-      {%- for part in paginate.parts -%}
-        <li class="valor-pagination__item">
-          {%- if part.is_link -%}
-            <a
-              class="valor-pagination__page"
-              href="{{ part.url }}"
-              aria-label="{{ 'accessibility.page' | t: number: part.title }}"
-            >
-              {{- part.title -}}
-            </a>
-          {%- elsif part.title == paginate.current_page -%}
-            <span
-              class="valor-pagination__page valor-pagination__page--current"
-              aria-current="page"
-              aria-label="{{ 'accessibility.current_page' | t: number: part.title }}"
-            >
-              {{- part.title -}}
-            </span>
-          {%- else -%}
-            <span class="valor-pagination__page valor-pagination__page--gap" aria-hidden="true">{{ part.title }}</span>
-          {%- endif -%}
-        </li>
-      {%- endfor -%}
-    </ol>
-
-    {%- if paginate.next -%}
-      <a
-        class="valor-pagination__link valor-pagination__link--next"
-        href="{{ paginate.next.url }}"
-        aria-label="{{ 'accessibility.next_page' | t }}"
-      >
-        <span>{{ 'general.pagination.next' | t }}</span>
-        <svg
-            class="valor-icon-flip-rtl"
-          aria-hidden="true"
-          focusable="false"
-          width="14"
-          height="14"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <polyline points="9 18 15 12 9 6"></polyline>
-        </svg>
-      </a>
-    {%- else -%}
-      <span
-        class="valor-pagination__link valor-pagination__link--next valor-pagination__link--disabled"
-        aria-hidden="true"
-      >
-        <span>{{ 'general.pagination.next' | t }}</span>
-        <svg
-            class="valor-icon-flip-rtl"
-          aria-hidden="true"
-          focusable="false"
-          width="14"
-          height="14"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <polyline points="9 18 15 12 9 6"></polyline>
-        </svg>
-      </span>
-    {%- endif -%}
+      {%- if direction == 1 -%}
+        <ol class="valor-pagination__list" role="list">
+          {%- for part in paginate.parts -%}
+            <li class="valor-pagination__item">
+              {%- if part.is_link -%}
+                <a
+                  class="valor-pagination__page"
+                  href="{{ part.url | escape_once }}"
+                  aria-label="{{ 'accessibility.page' | t: number: part.title }}"
+                >
+                  {{- part.title -}}
+                </a>
+              {%- elsif part.title == paginate.current_page -%}
+                <span
+                  class="valor-pagination__page valor-pagination__page--current"
+                  aria-current="page"
+                  aria-label="{{ 'accessibility.current_page' | t: number: part.title }}"
+                >
+                  {{- part.title -}}
+                </span>
+              {%- else -%}
+                <span class="valor-pagination__page valor-pagination__page--gap" aria-hidden="true">{{ part.title }}</span>
+              {%- endif -%}
+            </li>
+          {%- endfor -%}
+        </ol>
+      {%- endif -%}
+    {%- endfor -%}
   </nav>
 {%- endif -%}
+
+{% stylesheet %}
+  .valor-pagination,
+  .valor-pagination__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+  }
+  .valor-pagination {
+    gap: 0.5rem;
+    margin-top: 2.5rem;
+    font-size: var(--valor-pagination-size, var(--pagination-default, 1rem));
+    overflow-wrap: anywhere;
+  }
+  .valor-pagination--small {
+    --pagination-default: var(--font-size-body-sm);
+  }
+  .valor-pagination__list {
+    gap: 0.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+  }
+  .valor-pagination__item {
+    display: flex;
+    max-width: 100%;
+  }
+  .valor-pagination__page,
+  .valor-pagination__link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    min-width: 2rem;
+    max-width: 100%;
+    min-height: 2rem;
+    padding: 0 0.5rem;
+    border-radius: var(--style-border-radius-inputs, 4px);
+    color: var(--color-foreground);
+    text-decoration: none;
+  }
+  .valor-pagination__link {
+    flex-wrap: wrap;
+  }
+  .valor-pagination__link span {
+    flex: 1 1 min-content;
+  }
+  .valor-pagination__link svg {
+    flex: none;
+  }
+  .valor-pagination__link--prev {
+    text-align: start;
+  }
+  .valor-pagination__link--next {
+    text-align: end;
+  }
+  .valor-pagination__link--disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+  .valor-pagination__page--current {
+    background: var(--color-foreground);
+    color: var(--color-background);
+    font-weight: 500;
+  }
+  .valor-pagination__page--gap {
+    cursor: default;
+  }
+  .valor-pagination a:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+  @media (max-width: 749.98px) {
+    .valor-pagination {
+      font-size: var(--valor-pagination-size-mobile, var(--pagination-default, 1rem));
+    }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    a.valor-pagination__page:hover,
+    a.valor-pagination__link:hover {
+      background: color-mix(in srgb, var(--color-foreground) 8%, transparent);
+    }
+  }
+{% endstylesheet %}

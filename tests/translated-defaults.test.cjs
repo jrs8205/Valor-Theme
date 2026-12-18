@@ -56,6 +56,10 @@ test("empty fields that use a translation tell the merchant so and have no schem
   for (const f of [
     ...["legal_guarantee_label", "sale_badge_text", "soldout_badge_text"].map((id) => field(themeSettings, id)),
     field(cartSchema.settings, "heading"), field(list.settings, "title"),
+    ...["collection", "collections", "search"].flatMap((name) => {
+      const { settings } = schemaOf("sections/" + name + ".liquid");
+      return ["pagination_previous_text", "pagination_next_text"].map((id) => field(settings, id));
+    }),
     ...[product, featured].map((s) => field(blockFields(s, "description"), "collapsible_heading")),
   ]) {
     assert.ok(!("default" in f), f.id);

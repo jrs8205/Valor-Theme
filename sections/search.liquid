@@ -458,7 +458,7 @@
             {%- endfor -%}
           </ul>
 
-          {%- render 'pagination', paginate: paginate -%}
+          {%- render 'pagination', paginate: paginate, options: section.settings, small: true -%}
           {%- else -%}
           <p class="valor-search__status valor-search__status--filtered" role="status">
             {{ 'templates.search.no_results_filtered_html' | t: link: search_clear_url }}
@@ -526,7 +526,7 @@
               {%- endfor -%}
             </ul>
 
-            {%- render 'pagination', paginate: paginate -%}
+            {%- render 'pagination', paginate: paginate, options: section.settings, small: true -%}
           </div>
         </div>
       {%- endpaginate -%}
@@ -901,6 +901,38 @@
       "max": 48,
       "step": 4,
       "default": 24
+    },
+    {
+      "type": "text",
+      "id": "pagination_previous_text",
+      "label": "t:labels.pagination_previous_text",
+      "info": "t:labels.translated_text_info"
+    },
+    {
+      "type": "text",
+      "id": "pagination_next_text",
+      "label": "t:labels.pagination_next_text",
+      "info": "t:labels.translated_text_info"
+    },
+    {
+      "type": "range",
+      "id": "pagination_px",
+      "label": "t:labels.pagination_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "pagination_px_mobile",
+      "label": "t:labels.pagination_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 14
     },
     {
       "type": "header",

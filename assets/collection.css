@@ -521,55 +521,6 @@
   transition: opacity 0.15s ease;
 }
 
-/* === Pagination ================================================== */
-.valor-pagination {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  margin-top: 2.5rem;
-  font-size: var(--font-size-body-sm);
-}
-.valor-pagination__list {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.valor-pagination__page,
-.valor-pagination__link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  min-width: 2rem;
-  height: 2rem;
-  padding: 0 0.5rem;
-  border-radius: var(--style-border-radius-inputs, 4px);
-  color: var(--color-foreground);
-  text-decoration: none;
-  justify-content: center;
-}
-.valor-pagination__page--current {
-  background: var(--color-foreground);
-  color: var(--color-background);
-  font-weight: 500;
-}
-.valor-pagination__page--gap {
-  cursor: default;
-}
-@media (hover: hover) and (pointer: fine) {
-  a.valor-pagination__page:hover,
-  a.valor-pagination__link:hover {
-    background: color-mix(in srgb, var(--color-foreground) 8%, transparent);
-  }
-}
-.valor-pagination__link--disabled {
-  opacity: 0.3;
-  cursor: default;
-}
-
 /* === Facets ====================================================== */
 .valor-facets {
   background: var(--color-background);

@@ -36,6 +36,7 @@ const scoped = [
   "assets/critical.css",
   "assets/lookbook.css",
   "snippets/lookbook-card.liquid",
+  "snippets/pagination.liquid",
   ...files,
   ...Object.keys(styles).filter((f) =>
     /^snippets\/(section-|action-label|collection-heading|header-menu|back-to-top|locale-picker|menu-view-all)|^assets\/(footer-bar|back-to-top)\.css/.test(
@@ -43,6 +44,21 @@ const scoped = [
     ),
   ),
 ];
+
+test("the six pagination calls share one stylesheet and one set of controls", () => {
+  assert.deepEqual(Object.keys(styles).filter((file) => /\.valor-pagination\b/.test(styles[file])), ["snippets/pagination.liquid"]);
+  const calls = Object.keys(sources).filter((file) => file.startsWith("sections/")).flatMap((file) =>
+    [...template(file).matchAll(/render 'pagination'/g)].map(() => file));
+  assert.deepEqual(calls.sort(), ["article", "blog", "collection", "collections", "search", "search"].map((n) => "sections/" + n + ".liquid"));
+  for (const file of new Set(calls)) {
+    const fields = schemaOf(file).settings.filter((f) => f.id?.startsWith("pagination_"));
+    if (/\/(article|blog)\./.test(file)) assert.deepEqual(fields, []);
+    else {
+      assert.equal(fields.length, 4, file);
+      for (const field of fields) assert.ok(template("snippets/pagination.liquid").includes("." + field.id), field.id);
+    }
+  }
+});
 
 test("continuations line up with the first word of a style comment", () => {
   const misplaced = [];

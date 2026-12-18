@@ -242,6 +242,10 @@ inventory["main-product"] = {
   sticky_button: [15, "[data-sticky-add-button]"],
 };
 const owners = { buttons: themeSettings };
+for (const name of ["collection", "collections", "search"]) {
+  owners[name] = schemaOf("sections/" + name + ".liquid").settings;
+  inventory[name] = { pagination: [name === "collections" ? 16 : 14, ".valor-pagination"] };
+}
 for (const [name, section] of Object.entries(schemas)) {
   owners[name] = section.settings;
   for (const block of section.blocks || []) {
@@ -321,7 +325,7 @@ test("each finished owner has precisely the sized roles and partners, including 
     }
   }
   for (const owner of Object.keys(inventory)) assert.ok(all[owner], owner);
-  assert.equal(total, 588);
+  assert.equal(total, 594);
 });
 
 test("no old scales, checkbox or size reads and release metadata moves together", () => {
@@ -376,6 +380,7 @@ test("every font-size in finished components is bound or explicitly accounted fo
     "snippets/section-prose.liquid",
     "snippets/header-menu-promo.liquid",
     "snippets/back-to-top.liquid",
+    "snippets/pagination.liquid",
     "assets/back-to-top.css",
     "assets/footer-bar.css",
     "assets/featured-collection.css",

@@ -127,6 +127,18 @@ function collectionBlocks(count) {
     }));
 }
 
+// Supply the current slice of results and its navigation independently.
+function pagination(current_page, titles, { pages = 12, items = pages, page_param = "page", url = (n) => "/?" + page_param + "=" + n } = {}) {
+  const link = (n, title) => ({ title, url: url(n), is_link: true });
+  return {
+    pages, items, page_param, current_page,
+    previous: current_page > 1 ? link(current_page - 1, "&laquo; Previous") : null,
+    next: current_page < pages ? link(current_page + 1, "Next &raquo;") : null,
+    parts: titles.map((title) => title === current_page || title === "&hellip;"
+      ? { title, is_link: false, url: null } : link(title, title)),
+  };
+}
+
 function source(s) {
   return (
     s
@@ -136,17 +148,16 @@ function source(s) {
       .replace(/{% schema %}[\s\S]*?{% endschema %}/g, "")
       // Only strip a stylesheet tag on its own line. Comments can quote it.
       .replace(/^[ \t]*{% stylesheet %}[\s\S]*?{% endstylesheet %}/gm, "")
-      // The local lists each contain one page.
-      .replace(/{%-?\s*paginate [\w.]+ by per_page\s*-?%}([\s\S]*?){%-?\s*endpaginate\s*-?%}/g, "$1")
+      .replace(/{%-?\s*paginate [\w.]+ by (?:per_page|\d+)\s*-?%}([\s\S]*?){%-?\s*endpaginate\s*-?%}/g, "$1")
       .replace(/{%-?\s*form 'product'[^%]+%}/g, (tag) =>
         "{% assign form = product_form %}" +
         '<form action="/cart/add" method="post" id="{{ ' + tag.match(/id: (\w+)/)[1] +
         ' }}" class="' + tag.match(/class: '([^']+)'/)[1] + '">')
-      .replace(/{%-?\s*form [^%]+%}/g, (tag) =>
-        tag.includes("localization")
-          ? '<form id="{{ form_id }}" class="valor-localization__form">'
-          : '<form class="' + tag.match(/class: '([^']+)'/)[1] + '">',
-      )
+      .replace(/{%-?\s*form [^%]+%}/g, (tag) => {
+        if (tag.includes("localization")) return '<form id="{{ form_id }}" class="valor-localization__form">';
+        const cls = tag.match(/class: '([^']+)'/)?.[1];
+        return cls ? '<form class="' + cls + '">' : "<form>";
+      })
       .replace(/{%-?\s*content_for 'blocks'\s*-?%}/g, "{{ children }}")
       .replace(/{%-?\s*endform\s*-?%}/g, "</form>")
       .replace(/{%-?\s*(end)?style\s*-?%}/g, (_, end) => (end ? "</style>" : "<style>"))
@@ -423,6 +434,7 @@ function markup(name, section = model(name), extra = {}) {
       request: { page_type: "index", locale: { iso_code: "en" } },
       translations: {},
       customer: null,
+      paginate: null,
       collections,
       form: { "posted_successfully?": true },
     },
@@ -544,5 +556,6 @@ module.exports = {
   sampleImage,
   products,
   defaults,
+  pagination,
   render,
 };
