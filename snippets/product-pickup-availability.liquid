@@ -22,10 +22,6 @@
       {% render 'text-size', name: 'pickup-heading', desktop: block.settings.pickup_heading_px, mobile: block.settings.pickup_heading_px_mobile %}
       {% render 'text-size', name: 'pickup-text', desktop: block.settings.pickup_text_px, mobile: block.settings.pickup_text_px_mobile %}
       {% render 'text-size', name: 'pickup-button', desktop: block.settings.pickup_button_px, mobile: block.settings.pickup_button_px_mobile %}
-      {% if block.settings.pickup_heading_px == 15 %}--pickup-heading-dot: 0.25rem;{% endif %}
-      {% if block.settings.pickup_heading_px_mobile == 15 %}--pickup-heading-dot-mobile: 0.25rem;{% endif %}
-      {% if block.settings.pickup_text_px == 13 %}--pickup-text-dot: 0.25rem;{% endif %}
-      {% if block.settings.pickup_text_px_mobile == 13 %}--pickup-text-dot-mobile: 0.25rem;{% endif %}
     "
     {% if block %}
       {{- block.shopify_attributes -}}

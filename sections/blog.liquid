@@ -26,7 +26,7 @@
   assign show_date = section.settings.show_date
   assign show_author = section.settings.show_author
   assign show_excerpt = section.settings.show_excerpt
-  assign read_more = 'blog.read_more' | t | default: 'Read more'
+  assign read_more = 'blog.read_more' | t
 -%}
 
 <div
@@ -133,7 +133,7 @@
           {%- render 'pagination', paginate: paginate -%}
         {%- endif -%}
       {%- else -%}
-        <p class="valor-blog__empty">{{ 'blog.empty' | t | default: 'No articles yet — check back soon.' }}</p>
+        <p class="valor-blog__empty">{{ 'blog.empty' | t }}</p>
       {%- endif -%}
     {%- endpaginate -%}
   </div>

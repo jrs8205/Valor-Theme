@@ -43,7 +43,6 @@
 
 .valor-pickup__preview-title,
 .valor-pickup__status-dot:has(+ .valor-pickup__preview-content) {
-  --dot-offset: var(--pickup-heading-dot);
   font-size: var(--valor-pickup-heading-size, 0.9375rem);
   font-weight: 500;
   line-height: 1.35;
@@ -52,7 +51,6 @@
 .valor-pickup__preview-time,
 .valor-pickup__preview-text,
 .valor-pickup__status-dot:has(+ .valor-pickup__failure) {
-  --dot-offset: var(--pickup-text-dot);
   font-size: var(--valor-pickup-text-size, 0.8125rem);
   color: color-mix(in srgb, var(--color-foreground) 80%, transparent);
 }
@@ -64,9 +62,9 @@
   flex: 0 0 auto;
 }
 
-/* Keep the default inset. Otherwise center the dot on the first line. */
+/* Center the dot on the first line. */
 .valor-pickup__preview > .valor-pickup__status-dot {
-  margin-top: var(--dot-offset, calc(0.5lh - 0.3125rem));
+  margin-top: calc(0.5lh - 0.3125rem);
 }
 
 .valor-pickup__status-dot--available {
@@ -106,13 +104,11 @@
 @media not all and (min-width: 750px) {
   .valor-pickup__preview-title,
   .valor-pickup__status-dot:has(+ .valor-pickup__preview-content) {
-    --dot-offset: var(--pickup-heading-dot-mobile);
     font-size: var(--valor-pickup-heading-size-mobile, 0.9375rem);
   }
   .valor-pickup__preview-time,
   .valor-pickup__preview-text,
   .valor-pickup__status-dot:has(+ .valor-pickup__failure) {
-    --dot-offset: var(--pickup-text-dot-mobile);
     font-size: var(--valor-pickup-text-size-mobile, 0.8125rem);
   }
   .valor-pickup__button {

@@ -144,7 +144,7 @@
           {{ 'product-' | append: idx | placeholder_svg_tag: 'valor-card__placeholder-svg' }}
         </div>
       </div>
-      <h3 class="valor-card__title">{{ 'sections.featured_collection.example_product' | t | default: 'Example product title' }}</h3>
+      <h3 class="valor-card__title">{{ 'sections.featured_collection.example_product' | t }}</h3>
     {%- else -%}
       {%- comment -%}
         The image link duplicates the title link, so it stays out of the tab
@@ -192,12 +192,14 @@
               {%- if show_sale_percentage and sale_percent > 0 -%}
                 {{- 'product.save_percent' | t: percent: sale_percent -}}
               {%- else -%}
-                {{- settings.sale_badge_text | default: 'Sale' | escape -}}
+                {%- assign default_text = 'product.sale' | t -%}
+                {{- settings.sale_badge_text | default: default_text | escape_once -}}
               {%- endif -%}
             </span>
           {%- elsif product.available == false and settings.show_soldout_badge -%}
             <span class="valor-card__badge valor-card__badge--soldout">
-              {{- settings.soldout_badge_text | default: 'Sold out' | escape -}}
+              {%- assign default_text = 'product.sold_out' | t -%}
+              {{- settings.soldout_badge_text | default: default_text | escape_once -}}
             </span>
           {%- endif -%}
         </div>

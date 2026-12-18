@@ -310,6 +310,40 @@ test("narrow columns wrap long names, warnings and identifiers, with wide tables
   }
 });
 
+test("two long warning titles share the column between the icons while their words fit", async (t) => {
+  const page = await open(t);
+  const product = warnings();
+  const [first, second] = product.metafields.shopify.disclosure.value;
+  first.title.value = "California Proposition 65";
+  second.title.value = "Choking hazard for children";
+  await show(page, [14, 28].map((size) => section(main, {
+    product, id: "warning" + size, types: ["disclosures"], local: { media_width: "large" },
+    fields: { disclosures: { summary_px: size } },
+  })).join(""));
+  for (const width of [390, 750, 800, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const dir of ["ltr", "rtl"]) {
+      const result = await page.evaluate((dir) => {
+        document.documentElement.dir = dir;
+        const rtl = dir === "rtl";
+        const start = (r) => rtl ? -r.right : r.left;
+        const end = (r) => rtl ? -r.left : r.right;
+        return [...document.querySelectorAll(".valor-disclosures__summary")].map((summary) => {
+          const box = (el) => el.getBoundingClientRect();
+          const icon = box(summary.querySelector(".valor-disclosures__warning-icon"));
+          const arrow = box(summary.querySelector(".valor-disclosures__chevron"));
+          const titles = [...summary.querySelectorAll(".valor-disclosures__summary-title")].map(box);
+          const beside = titles.every((r) => start(r) >= end(icon) + 9 && end(r) <= start(arrow) - 9);
+          const below = titles.every((r) => r.top >= icon.bottom);
+          return [titles.length, beside, below, Math.abs(icon.top + icon.height / 2 - arrow.top - arrow.height / 2) < 1];
+        });
+      }, dir);
+      assert.deepEqual(result[0], [2, true, false, true], width + dir);
+      assert.deepEqual(result[1], [2, width !== 750 && width !== 800, width === 750 || width === 800, true], width + dir);
+    }
+  }
+});
+
 test("a warning uses the full line before breaking a word", async (t) => {
   const page = await open(t);
   await page.setViewportSize({ width: 800, height: 900 });

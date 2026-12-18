@@ -8,7 +8,13 @@
     <button
       type="button"
       class="valor-back-to-top valor-back-to-top--desktop-{{ settings.back_to_top_position_desktop }} valor-back-to-top--mobile-{{ settings.back_to_top_position_mobile }}"
-      style="{% render 'text-size', name: 'back-to-top', mobile: settings.back_to_top_px_mobile %}"
+      style="
+        --top-desktop: {{ settings.back_to_top_button_px }}px;
+        --top-mobile: {{ settings.back_to_top_button_px_mobile }}px;
+        --top-border: {{ settings.back_to_top_border_width }}px;
+        {% render 'text-size', name: 'back-to-top', mobile: settings.back_to_top_px_mobile %}
+        {% render 'button-colors', background: settings.back_to_top_background_color, text: settings.back_to_top_text_color, border: settings.back_to_top_border_color %}
+      "
       hidden
     >
       <svg

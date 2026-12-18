@@ -97,7 +97,7 @@
         {%- endif -%}
 
         {%- if item.selling_plan_allocation -%}
-          <dt class="visually-hidden">{{ 'cart.selling_plan' | t | default: 'Subscription' }}</dt>
+          <dt class="visually-hidden">{{ 'cart.selling_plan' | t }}</dt>
           <dd class="valor-cart-item__meta-item valor-cart-item__selling-plan">
             {{- item.selling_plan_allocation.selling_plan.name | escape -}}
           </dd>

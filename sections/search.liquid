@@ -430,7 +430,7 @@
                         </div>
                       {%- endif -%}
                       <div class="valor-search__resource-body">
-                        <span class="valor-search__resource-badge">{{ 'blog.article' | t | default: 'Article' }}</span>
+                        <span class="valor-search__resource-badge">{{ 'blog.article' | t }}</span>
                         <h2 class="valor-search__resource-title">{{ item.title | escape }}</h2>
                         {%- if item.excerpt_or_content != blank -%}
                           <p class="valor-search__resource-excerpt">
@@ -443,7 +443,7 @@
                     <a href="{{ item.url }}" class="valor-search__resource valor-search__resource--text">
                       <div class="valor-search__resource-body">
                         <span class="valor-search__resource-badge">
-                          {{- 'templates.search.page' | t | default: 'Page' -}}
+                          {{- 'templates.search.page' | t -}}
                         </span>
                         <h2 class="valor-search__resource-title">{{ item.title | escape }}</h2>
                         {%- if item.content != blank -%}

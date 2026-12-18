@@ -75,6 +75,33 @@ test("shopper-facing text comes from the locale file or settings, so stores can 
   assert.deepEqual(hardcodedStrings(), []);
 });
 
+// Defaults for layout choices, identifiers and CSS tokens are not copy.
+// Quantity is the input id. Editor-only hints may keep a literal title.
+test("a customer-facing fallback cannot be an English literal, even after a translation", () => {
+  const tokens = new Set([
+    "adapt", "always", "center", "centered", "circle", "collection", "copy-caption", "copy-heading", "counter",
+    "cover", "default", "desktop", "grid", "landscape", "large", "layout", "lazy", "left", "list", "ltr", "medium",
+    "narrow", "overlay-button-first", "overlay-button-second", "pills", "product-payment-terms", "product_page",
+    "quantity", "secondary", "single", "square", "text", "valor-copy-caption", "valor-copy-heading", "valor-mp",
+    "valor-price-compare-label", "valor-product-unit-price",
+  ]);
+  const found = [];
+  for (const dir of ["sections", "snippets", "blocks", "layout", "templates"]) {
+    for (const name of fs.readdirSync(path.join(root, dir)).filter((f) => f.endsWith(".liquid"))) {
+      const file = dir + "/" + name;
+      const source = fs.readFileSync(path.join(root, file), "utf8").replace(STRIP[0], "").replace(STRIP[1], "");
+      for (const m of source.matchAll(/\|\s*default:\s*(['"])(.*?)\1/g)) {
+        const value = m[2];
+        if (!/[a-z]/i.test(value) || /^#[\da-f]+$/i.test(value) || tokens.has(value)) continue;
+        if (name === "quantity-input.liquid" && value === "Quantity") continue;
+        if (name === "product-popup.liquid" && value === "Pop-up") continue;
+        found.push(file + ": " + value);
+      }
+    }
+  }
+  assert.deepEqual(found, []);
+});
+
 test("the scan finds text written straight into markup", () => {
   // The scan itself: text and attributes are caught, Liquid output is not.
   const sample = `<span class="a">Days</span><div aria-label="{{ n }} out of 5 stars"></div><p>{{ 'x' | t }}</p><a>&rarr;</a>`;

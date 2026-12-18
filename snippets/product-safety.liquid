@@ -21,6 +21,10 @@
   {% render 'product-safety', block: block, product: product, variant: current_variant, section_id: section.id %}
 {%- enddoc -%}
 {%- liquid
+  assign heading = block.settings.heading
+  if heading == blank
+    assign heading = 'product.safety.heading' | t
+  endif
   assign manufacturer = block.settings.manufacturer
   assign responsible_person = block.settings.responsible_person
   assign warnings = block.settings.warnings
@@ -75,7 +79,6 @@
       {{ block.shopify_attributes }}
     {% endif %}
   >
-    {%- assign heading = block.settings.heading | default: 'Product safety' -%}
     {%- render 'product-row-summary', block: block, heading: heading -%}
     <div class="valor-mp__collapsible-content valor-product-safety__content">
       {%- if manufacturer != blank -%}
@@ -151,7 +154,7 @@
 {%- if has_content == false and request.design_mode -%}
   <div class="valor-mp__collapsible-empty" {{ block.shopify_attributes }}>
     <p class="valor-mp__collapsible-empty-heading">
-      {{- block.settings.heading | default: 'Product safety' | escape -}}
+      {{- heading | escape_once -}}
     </p>
     <p class="valor-mp__collapsible-empty-text">{{ 'product.safety.editor_empty' | t }}</p>
   </div>

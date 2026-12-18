@@ -1,0 +1,11 @@
+{%- comment -%}
+  Clearing an optional cart field hides it. Translate its untouched schema
+  value and keep the merchant's rich text or plain heading otherwise.
+{%- endcomment -%}
+{%- if text == original -%}
+  {{- key | t -}}
+{%- elsif rich -%}
+  {{- text -}}
+{%- else -%}
+  {{- text | escape_once -}}
+{%- endif -%}

@@ -308,7 +308,9 @@ test("each finished owner has precisely the sized roles and partners, including 
       expected.push({ id: "lightbox_counter_px", value: 13 }, { id: "lightbox_counter_px_mobile", value: 13 });
     }
     total += expected.length;
-    assert.deepEqual(ids.filter((id) => /(_px|^price_font_size)(_mobile)?$/.test(id)).sort(), expected.map((s) => s.id).sort(), owner);
+    // The two round button diameters are geometry, covered with the button's border.
+    const textIds = ids.filter((id) => /(_px|^price_font_size)(_mobile)?$/.test(id) && !/^back_to_top_button_px(_mobile)?$/.test(id));
+    assert.deepEqual(textIds.sort(), expected.map((s) => s.id).sort(), owner);
     for (const { id, value } of expected) {
       const s = settings.find((setting) => setting.id === id);
       assert.deepEqual(

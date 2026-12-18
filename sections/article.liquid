@@ -138,7 +138,7 @@
           {%- if article.comments_count > 0 -%}
             {{ 'blog.comments_count' | t: count: article.comments_count | default: article.comments_count }}
           {%- else -%}
-            {{ 'blog.comments' | t | default: 'Comments' }}
+            {{ 'blog.comments' | t }}
           {%- endif -%}
         </h2>
 
@@ -166,19 +166,15 @@
 
         {%- form 'new_comment', article -%}
           <h3 class="valor-article__comment-form-title valor-heading valor-heading--small">
-            {{ 'blog.comment_form_title' | t | default: 'Leave a comment' }}
+            {{ 'blog.comment_form_title' | t }}
           </h3>
 
           {%- if form.posted_successfully? -%}
             <p class="valor-article__comment-success" role="status">
               {%- if blog.moderated? -%}
-                {{
-                  'blog.comment_pending'
-                  | t
-                  | default: 'Your comment was posted successfully. We will publish it in a little while, as our blog is moderated.'
-                }}
+                {{ 'blog.comment_pending' | t }}
               {%- else -%}
-                {{ 'blog.comment_added' | t | default: 'Your comment was posted successfully.' }}
+                {{ 'blog.comment_added' | t }}
               {%- endif -%}
             </p>
           {%- endif -%}
@@ -191,7 +187,7 @@
 
           <div class="valor-article__comment-fields">
             <label for="CommentAuthor" class="valor-article__comment-label">
-              {{ 'blog.comment_name' | t | default: 'Name' }}
+              {{ 'blog.comment_name' | t }}
             </label>
             <input
               type="text"
@@ -204,7 +200,7 @@
             >
 
             <label for="CommentEmail" class="valor-article__comment-label">
-              {{ 'blog.comment_email' | t | default: 'Email' }}
+              {{ 'blog.comment_email' | t }}
             </label>
             <input
               type="email"
@@ -217,7 +213,7 @@
             >
 
             <label for="CommentBody" class="valor-article__comment-label">
-              {{ 'blog.comment_body' | t | default: 'Message' }}
+              {{ 'blog.comment_body' | t }}
             </label>
             <textarea
               name="comment[body]"
@@ -230,16 +226,12 @@
 
           {%- if blog.moderated? -%}
             <p class="valor-article__comment-moderation">
-              {{
-                'blog.comment_moderated_html'
-                | t
-                | default: 'Please note, comments need to be approved before they are published.'
-              }}
+              {{ 'blog.comment_moderated_html' | t }}
             </p>
           {%- endif -%}
 
           <button type="submit" class="valor-button valor-button--primary valor-article__comment-submit">
-            {{ 'blog.comment_post' | t | default: 'Post comment' }}
+            {{ 'blog.comment_post' | t }}
           </button>
         {%- endform -%}
       </div>

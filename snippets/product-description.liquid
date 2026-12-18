@@ -64,7 +64,8 @@
       {% if block.settings.open_by_default %}open{% endif %}
       {{ block.shopify_attributes }}
     >
-      {%- assign heading = block.settings.collapsible_heading | default: 'Description' -%}
+      {%- assign default_heading = 'product.description' | t -%}
+      {%- assign heading = block.settings.collapsible_heading | default: default_heading -%}
       {%- render 'product-row-summary', block: block, heading: heading -%}
       {{- body -}}
     </details>

@@ -170,6 +170,7 @@ test("the blog and empty cart share the drawing while the cart's mobile button s
   const cart = render("sections/main-cart.liquid", {
     section: {
       settings: {
+        heading: "",
         show_empty_recommendations: true,
         empty_recommendations_collection: "winter",
         empty_recommendations_show_view_all: true,

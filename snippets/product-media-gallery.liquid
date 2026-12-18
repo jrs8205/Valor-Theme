@@ -133,7 +133,7 @@
             data-media-src="{{ img | image_url: width: 1500 }}"
             data-media-srcset="{{ img | image_url: width: 600 }} 600w, {{ img | image_url: width: 1000 }} 1000w, {{ img | image_url: width: 1500 }} 1500w, {{ img | image_url: width: 2000 }} 2000w"
             data-media-alt="{{ img.alt | escape }}"
-            aria-label="{{ 'accessibility.open_image' | t | default: 'Open image' }} {{ forloop.index }}"
+            aria-label="{{ 'accessibility.open_image' | t }} {{ forloop.index }}"
             {%- unless is_active %}
               hidden
             {% endunless -%}
@@ -176,7 +176,7 @@
             type="button"
             class="valor-product-media__nav valor-product-media__nav--prev{{ nav_modifier }}"
             data-gallery-prev
-            aria-label="{{ 'accessibility.previous' | t | default: 'Previous image' }}"
+            aria-label="{{ 'accessibility.previous' | t }}"
           >
             <svg
               viewBox="0 0 24 24"
@@ -195,7 +195,7 @@
             type="button"
             class="valor-product-media__nav valor-product-media__nav--next{{ nav_modifier }}"
             data-gallery-next
-            aria-label="{{ 'accessibility.next' | t | default: 'Next image' }}"
+            aria-label="{{ 'accessibility.next' | t }}"
           >
             <svg
               viewBox="0 0 24 24"
@@ -270,7 +270,7 @@
     {%- if desktop_layout == 'stacked' -%}
       <div
         class="valor-product-media__desktop-grid"
-        aria-label="{{ 'accessibility.product_media_slides' | t | default: 'Product media slides' }}"
+        aria-label="{{ 'accessibility.product_media_slides' | t }}"
       >
         {%- for media in product.media -%}
           {%- liquid
@@ -305,7 +305,7 @@
             data-media-id="{{ media.id }}"
             data-media-index="{{ forloop.index0 }}"
             data-media-type="image"
-            aria-label="{{ 'accessibility.open_image' | t | default: 'Open image' }} {{ forloop.index }}"
+            aria-label="{{ 'accessibility.open_image' | t }} {{ forloop.index }}"
           >
             <img
               class="valor-focal"
@@ -354,7 +354,7 @@
         style="--gallery-progress-width: {{ progress_width }}%; --gallery-progress-left: {{ progress_left }}%;"
       >
         <legend class="visually-hidden">
-          {{- 'accessibility.product_media_slides' | t | default: 'Product media slides' -}}
+          {{- 'accessibility.product_media_slides' | t -}}
         </legend>
         <span class="valor-product-media__progress-indicator" aria-hidden="true"></span>
         {%- for media in product.media -%}
@@ -369,7 +369,7 @@
             data-media-id="{{ media.id }}"
             data-media-index="{{ forloop.index0 }}"
             aria-current="{% if is_active %}true{% else %}false{% endif %}"
-            aria-label="{{ 'accessibility.go_to_slide' | t: number: forloop.index | default: 'Go to slide' }}"
+            aria-label="{{ 'accessibility.go_to_slide' | t: number: forloop.index }}"
           ></button>
         {%- endfor -%}
       </fieldset>
@@ -381,7 +381,7 @@
           type="button"
           class="valor-product-media__thumbs-nav valor-product-media__thumbs-nav--prev"
           data-thumbs-prev
-          aria-label="{{ 'accessibility.previous' | t | default: 'Scroll thumbnails left' }}"
+          aria-label="{{ 'accessibility.previous' | t }}"
           hidden
         >
           <svg
@@ -449,7 +449,7 @@
           type="button"
           class="valor-product-media__thumbs-nav valor-product-media__thumbs-nav--next"
           data-thumbs-next
-          aria-label="{{ 'accessibility.next' | t | default: 'Scroll thumbnails right' }}"
+          aria-label="{{ 'accessibility.next' | t }}"
           hidden
         >
           <svg

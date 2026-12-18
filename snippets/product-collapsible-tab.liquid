@@ -38,7 +38,8 @@
 
 {%- if content != blank -%}
   <details class="valor-mp__collapsible" {{ block.shopify_attributes }}>
-    {%- assign title = heading | default: 'Heading' -%}
+    {%- assign default_heading = 'general.heading' | t -%}
+    {%- assign title = heading | default: default_heading -%}
     {%- render 'product-row-summary', block: block, heading: title -%}
     {%- render 'section-prose',
       copy: content,
@@ -51,14 +52,11 @@
 {%- elsif request.design_mode -%}
   <div class="valor-mp__collapsible-empty" {{ block.shopify_attributes }}>
     <p class="valor-mp__collapsible-empty-heading">
-      {{- heading | default: 'Collapsible row' | escape -}}
+      {%- assign default_heading = 'general.collapsible_row' | t -%}
+      {{- heading | default: default_heading | escape_once -}}
     </p>
     <p class="valor-mp__collapsible-empty-text">
-      {{
-        'sections.main_product.collapsible_empty_editor'
-        | t
-        | default: 'Add row content or select a page to show this collapsible row on the product page.'
-      }}
+      {{ 'sections.main_product.collapsible_empty_editor' | t }}
     </p>
   </div>
 {%- endif -%}

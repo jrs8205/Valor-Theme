@@ -5,6 +5,7 @@
     "back_to_shopping": "Back to shopping"
   },
   "accessibility": {
+    "logo": "Logo",
     "open_menu": "Open menu",
     "close_menu": "Close menu",
     "close": "Close",
@@ -66,6 +67,7 @@
   "cart": {
     "checkout": "Checkout",
     "title": "Cart",
+    "heading": "Shopping cart",
     "update": "Update",
     "remove": "Remove",
     "remove_discount": "Remove discount",
@@ -114,6 +116,8 @@
     "shipping_discount_notice": "Shipping discount will be applied at checkout.",
     "active_discounts": "Active discounts",
     "recommendations_heading": "You may also like",
+    "shipping_note_html": "<p>Shipping and taxes calculated at checkout</p>",
+    "secure_checkout": "Secure checkout",
     "discounts": "Discounts",
     "selling_plan": "Subscription",
     "quantity_label": "Quantity",
@@ -162,6 +166,8 @@
     }
   },
   "general": {
+    "heading": "Heading",
+    "collapsible_row": "Collapsible row",
     "vendor": "Vendor",
     "pagination": {
       "previous": "Previous",
@@ -256,6 +262,7 @@
     "admin_link_html": "Are you the store owner? <a href=\"/admin\">Log in here</a>"
   },
   "product": {
+    "description": "Description",
     "add_to_cart": "Add to cart",
     "space_example": "Example shown only in the theme editor. Customers need a supported device.",
     "buy_examples": "Examples shown only in the theme editor — the other button text and an error message.",
@@ -266,6 +273,7 @@
     "from_price": "From {{ price }}",
     "regular_price": "Regular price",
     "safety": {
+      "heading": "Product safety",
       "manufacturer": "Manufacturer",
       "responsible_person": "EU responsible person",
       "identifiers": "Product identifiers",
@@ -365,6 +373,7 @@
       "placeholder": "Select a product in the section settings."
     },
     "collection_list": {
+      "placeholder": "Collection title",
       "view_all": "View all collections",
       "shop_now": "Shop now"
     },

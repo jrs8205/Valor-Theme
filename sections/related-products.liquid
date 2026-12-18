@@ -72,11 +72,7 @@
     {%- elsif request.design_mode -%}
       <div class="valor-related-products__editor-info">
         <p>
-          {{
-            'sections.related_products.editor_info'
-            | t
-            | default: 'Related products will appear here when product recommendations are available.'
-          }}
+          {{ 'sections.related_products.editor_info' | t }}
         </p>
       </div>
     {%- endif -%}

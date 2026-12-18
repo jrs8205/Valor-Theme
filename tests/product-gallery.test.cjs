@@ -298,8 +298,7 @@ test("pickup dots follow the first line of the location and failure at both brea
       return [offset, offset + dot.height / 2 - parseFloat(getComputedStyle(line).lineHeight) / 2];
     }));
     assert.equal(dots.length, 6);
-    assert.deepEqual(dots.slice(0, 2).map(([offset]) => offset), [4, 4]);
-    for (const [, delta] of dots.slice(2)) assert.ok(Math.abs(delta) < 0.02, JSON.stringify({ width, dots }));
+    for (const [, delta] of dots) assert.ok(Math.abs(delta) < 0.02, JSON.stringify({ width, dots }));
   }
 });
 

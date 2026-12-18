@@ -4,6 +4,7 @@ const { read, stylesheetOf } = require("./footer-fixture.cjs");
 const {
   sectionPages,
   checkFields,
+  defaults,
   schemaLabel,
   model,
   markup,
@@ -21,8 +22,7 @@ function preset(i) {
   Object.assign(s.settings, p.settings, { video: { id: 1 }, cover_image: sampleImage(0) });
   s.blocks = (p.blocks || []).map((b) => {
     const fields = schemas.video.blocks.find((x) => x.type === b.type).settings;
-    const defaults = Object.fromEntries(fields.filter((x) => x.id).map((x) => [x.id, x.default ?? ""]));
-    return { type: b.type, settings: { ...defaults, ...b.settings } };
+    return { type: b.type, settings: defaults(fields, b.settings) };
   });
   return s;
 }

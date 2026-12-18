@@ -38,8 +38,17 @@ const schemas = Object.fromEntries(sections.map((name) => [name, schemaOf("secti
 for (const name of themeBlocks) schemas[name] = schemaOf(name + ".liquid");
 const groups = JSON.parse(read("config/settings_schema.json"));
 const themeSettings = groups.flatMap((group) => group.settings || []);
-const defaults = (settings = []) =>
-  Object.fromEntries(settings.filter((s) => s.id).map((s) => [s.id, s.default ?? ""]));
+// Empty values measured in the store. A cleared field overrides its schema default.
+function defaults(settings = [], saved = {}) {
+  const values = {};
+  for (const { id, type, default: initial } of settings) {
+    if (!id) continue;
+    const value = Object.hasOwn(saved, id) ? saved[id] : initial;
+    if (type === "liquid" || type === "url") values[id] = value || null;
+    else values[id] = value ?? (type === "inline_richtext" ? null : "");
+  }
+  return values;
+}
 const countries = Array.from({ length: 10 }, (_, i) => ({
   name: "Country " + i,
   iso_code: "C" + i,

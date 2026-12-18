@@ -33,7 +33,7 @@
 
   assign cart_heading = section.settings.heading
   if cart_heading == blank
-    assign cart_heading = 'cart.title' | t
+    assign cart_heading = 'cart.heading' | t
   endif
 
   assign cart_is_empty = false
@@ -424,7 +424,12 @@
                           class="valor-cart__block valor-cart__block--shipping-note rte"
                           {{ block.shopify_attributes }}
                         >
-                          {{ block.settings.note }}
+                          {%- render 'cart-default-text',
+                            text: block.settings.note,
+                            original: '<p>Shipping and taxes calculated at checkout</p>',
+                            key: 'cart.shipping_note_html',
+                            rich: true
+                          -%}
                         </div>
                       {%- endif -%}
 
@@ -482,7 +487,11 @@
                       <div class="valor-cart__block valor-cart__block--trust-badges" {{ block.shopify_attributes }}>
                         {%- if block.settings.heading != blank -%}
                           <h3 class="valor-cart__trust-badges-heading">
-                            {{ block.settings.heading | escape }}
+                            {%- render 'cart-default-text',
+                              text: block.settings.heading,
+                              original: 'Secure checkout',
+                              key: 'cart.secure_checkout'
+                            -%}
                           </h3>
                         {%- endif -%}
                         {%- if block.settings.content != blank -%}
@@ -602,7 +611,7 @@
     assign recs_show_secondary_image = section.settings.empty_recommendations_show_secondary_image
     assign recs_show_vendor = section.settings.empty_recommendations_show_vendor
     assign recs_show_view_all = section.settings.empty_recommendations_show_view_all
-    assign recs_view_all_text = 'sections.featured_collection.view_all' | t | default: 'View all'
+    assign recs_view_all_text = 'sections.featured_collection.view_all' | t
     assign recs_view_all_style = section.settings.empty_recommendations_view_all_style | default: 'secondary'
     assign recs_full_width = section.settings.empty_recommendations_full_width
     assign recs_swipe_on_mobile = section.settings.empty_recommendations_swipe_on_mobile
@@ -633,7 +642,12 @@
           <header class="valor-featured-collection__header valor-featured-collection__header--align-{{ recs_heading_alignment }}">
             {%- if recs_heading != blank -%}
               <h2 class="valor-featured-collection__title valor-heading valor-heading--{{ recs_heading_size }}">
-                {{ recs_heading }}
+                {%- render 'cart-default-text',
+                  text: recs_heading,
+                  original: 'You may also like',
+                  key: 'cart.recommendations_heading',
+                  rich: true
+                -%}
               </h2>
             {%- endif -%}
 
@@ -707,7 +721,7 @@
       "type": "text",
       "id": "heading",
       "label": "Heading",
-      "default": "Shopping cart"
+      "info": "t:labels.translated_text_info"
     },
     {
       "type": "select",

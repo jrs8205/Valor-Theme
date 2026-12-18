@@ -699,10 +699,7 @@ a:hover .valor-action-label--hover .valor-action-label__text {
 .valor-disclosures__panel[open] .valor-disclosures__chevron {
   transform: rotate(180deg);
 }
-.valor-disclosures--product .valor-disclosures__summary-label {
-  display: block;
-}
-/* Short titles stay together. Longer ones can use the full line below the icons. */
+/* Short titles stay together. A long title can wrap within the column. */
 .valor-disclosures__summary-title {
   display: inline-block;
   max-width: 100%;
@@ -767,10 +764,14 @@ a:hover .valor-action-label--hover .valor-action-label__text {
   line-height: 1.5;
 }
 .valor-disclosures--product .valor-disclosures__summary {
-  display: flow-root;
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
   overflow-wrap: break-word;
   font-size: var(--valor-disclosure-summary-size, 0.875rem);
   padding: 0.875rem 1rem;
+  padding-inline-end: calc(1.625rem + min(1em, 20%));
   font-weight: var(--font-body--weight-bold);
 }
 .valor-disclosures--product .valor-disclosures__warning-icon,
@@ -782,12 +783,16 @@ a:hover .valor-action-label--hover .valor-action-label__text {
 }
 .valor-disclosures--product .valor-disclosures__warning-icon {
   --disclosure-icon-size: calc(16em / 14);
-  float: inline-start;
-  margin-inline-end: 0.625rem;
 }
 .valor-disclosures--product .valor-disclosures__chevron {
-  float: inline-end;
-  margin-inline-start: 0.625rem;
+  position: absolute;
+  top: 0.875rem;
+  inset-inline-end: 1rem;
+}
+/* All titles move below the triangle together when the longest word needs more room. */
+.valor-disclosures--product .valor-disclosures__summary-label {
+  flex: 1 1 min-content;
+  min-width: 0;
 }
 .valor-disclosures--product .valor-disclosures__list {
   grid-template-columns: minmax(0, 1fr);

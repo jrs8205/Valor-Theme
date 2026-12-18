@@ -18,6 +18,7 @@
       <div
         class="valor-logo-list__grid valor-logo-list__grid--cols-{{ columns_desktop }}{% if section.settings.grayscale %} valor-logo-list__grid--grayscale{% endif %}"
       >
+        {%- assign default_alt = 'accessibility.logo' | t -%}
         {%- for block in section.blocks -%}
           {%- assign logo_loading = 'lazy' -%}
           {%- assign logo_fetchpriority = 'auto' -%}
@@ -43,7 +44,7 @@
                 src="{{ img | image_url: width: 240 }}"
                 srcset="{{ img | image_url: width: 120 }} 120w, {{ img | image_url: width: 240 }} 240w, {{ img | image_url: width: 480 }} 480w"
                 sizes="(min-width: 750px) 200px, 140px"
-                alt="{{ img.alt | default: 'Logo' | escape }}"
+                alt="{{ img.alt | default: default_alt | escape_once }}"
                 width="{{ img.width }}"
                 height="{{ img.height }}"
                 loading="{{ logo_loading }}"

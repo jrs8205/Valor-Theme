@@ -90,11 +90,7 @@
     {%- elsif request.design_mode -%}
       <div class="valor-mp__complementary-editor">
         <p>
-          {{
-            'sections.main_product.complementary_empty_editor'
-            | t
-            | default: 'Complementary products will appear here once they are set up in the Shopify Search and Discovery app.'
-          }}
+          {{ 'sections.main_product.complementary_empty_editor' | t }}
         </p>
       </div>
     {%- endif -%}

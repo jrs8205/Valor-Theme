@@ -33,9 +33,6 @@
   assign cols_mobile = section.settings.columns_mobile | default: 2
   assign per_page = section.settings.collections_per_page | default: 12
 
-  # Heading: use the merchant-set inline_richtext as-is. Don't pipe through
-  # the translation filter, since `t` would try to translate the literal
-  # string "Collections" and fall back to "Translation missing".
   assign list_title = section.settings.title
   if list_title == blank
     assign list_title = 'collections.title' | t
@@ -97,14 +94,9 @@
                   </h2>
                   <span class="valor-collection-card__count">
                     {%- if collection.all_products_count == 1 -%}
-                      {{ 'collections.product_count_singular' | t | default: '1 product' }}
+                      {{ 'collections.product_count_singular' | t }}
                     {%- else -%}
-                      {{
-                        'collections.product_count'
-                        | t: count: collection.all_products_count
-                        | default: collection.all_products_count
-                        | append: ' products'
-                      }}
+                      {{ 'collections.product_count' | t: count: collection.all_products_count }}
                     {%- endif -%}
                   </span>
                 </div>
@@ -117,7 +109,7 @@
           {%- render 'pagination', paginate: paginate -%}
         {%- endif -%}
       {%- else -%}
-        <p class="valor-collections-page__empty">{{ 'collections.empty' | t | default: 'No collections yet.' }}</p>
+        <p class="valor-collections-page__empty">{{ 'collections.empty' | t }}</p>
       {%- endif -%}
     {%- endpaginate -%}
   </div>
@@ -293,7 +285,7 @@
       "type": "inline_richtext",
       "id": "title",
       "label": "Heading",
-      "default": "Collections"
+      "info": "t:labels.translated_text_info"
     },
     {
       "type": "select",

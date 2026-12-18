@@ -3,7 +3,7 @@
   style="{% render 'text-size', name: 'row-heading', desktop: block.settings.heading_px, mobile: block.settings.heading_px_mobile %}"
 >
   <span class="valor-mp__collapsible-heading">
-    {{- heading | escape -}}
+    {{- heading | escape_once -}}
   </span>
   <svg
     class="valor-mp__collapsible-icon"

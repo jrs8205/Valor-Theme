@@ -257,7 +257,7 @@
         "type": "text",
         "id": "sale_badge_text",
         "label": "Sale badge text",
-        "default": "Sale"
+        "info": "t:labels.translated_text_info"
       },
       {
         "type": "text",
@@ -280,7 +280,7 @@
         "type": "text",
         "id": "soldout_badge_text",
         "label": "Sold out badge text",
-        "default": "Sold out"
+        "info": "t:labels.translated_text_info"
       },
       {
         "type": "header",
@@ -867,6 +867,57 @@
         "info": "Center renders a pill-shaped button instead of a circle."
       },
       {
+        "type": "color",
+        "id": "back_to_top_background_color",
+        "label": "Background color",
+        "visible_if": "{{ settings.enable_back_to_top }}"
+      },
+      {
+        "type": "color",
+        "id": "back_to_top_text_color",
+        "label": "Arrow and text color",
+        "visible_if": "{{ settings.enable_back_to_top }}"
+      },
+      {
+        "type": "color",
+        "id": "back_to_top_border_color",
+        "label": "Border color",
+        "visible_if": "{{ settings.enable_back_to_top and settings.back_to_top_border_width > 0 }}"
+      },
+      {
+        "type": "range",
+        "id": "back_to_top_border_width",
+        "min": 0,
+        "max": 8,
+        "step": 0.5,
+        "unit": "px",
+        "label": "Border thickness",
+        "default": 1.5,
+        "visible_if": "{{ settings.enable_back_to_top }}"
+      },
+      {
+        "type": "range",
+        "id": "back_to_top_button_px",
+        "min": 32,
+        "max": 88,
+        "step": 2,
+        "unit": "px",
+        "label": "t:labels.button_px",
+        "default": 44,
+        "visible_if": "{{ settings.enable_back_to_top }}"
+      },
+      {
+        "type": "range",
+        "id": "back_to_top_button_px_mobile",
+        "min": 32,
+        "max": 88,
+        "step": 2,
+        "unit": "px",
+        "label": "t:labels.button_px_mobile",
+        "default": 44,
+        "visible_if": "{{ settings.enable_back_to_top and settings.back_to_top_position_mobile != 'center' }}"
+      },
+      {
         "type": "text",
         "id": "back_to_top_text",
         "label": "Back to top label",
@@ -881,6 +932,7 @@
         "step": 1,
         "unit": "px",
         "label": "t:labels.back_to_top_px_mobile",
+        "info": "The label size also sets the size of the center button.",
         "default": 13,
         "visible_if": "{{ settings.enable_back_to_top and settings.back_to_top_position_mobile == 'center' }}"
       }
@@ -963,7 +1015,7 @@
         "type": "text",
         "id": "legal_guarantee_label",
         "label": "Link text",
-        "default": "Your legal guarantee rights"
+        "info": "t:labels.translated_text_info"
       },
       {
         "type": "text",
