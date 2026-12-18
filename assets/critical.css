@@ -640,13 +640,16 @@ a:hover .valor-action-label--hover .valor-action-label__text {
      reads comfortably across the small/medium/large size tokens. */
   letter-spacing: 0;
 }
-/* Size modifiers — all sections use the same small/medium/large values,
-   so a "Small" heading is visually identical across the theme regardless
-   of section. Maps onto the md/lg/xl tokens of the centralised scale.
-   If a section ever needs a larger editorial heading (hero-style on a
-   rich-text or image-with-text block, for example), add an "Extra large"
-   or "Display" option to that section's schema rather than reusing the
-   existing small/medium/large names with different sizes. */
+.valor-page-heading {
+  width: 100%;
+  font-size: var(--valor-page-heading-size-mobile, 2.0625rem);
+  overflow-wrap: anywhere;
+}
+@media (min-width: 750px) {
+  .valor-page-heading {
+    font-size: var(--valor-page-heading-size, 2.75rem);
+  }
+}
 .valor-heading--small {
   font-size: var(--font-size-heading-md);
 }

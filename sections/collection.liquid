@@ -13,9 +13,7 @@
 {%- liquid
   assign banner_height = section.settings.banner_height
   assign show_description = section.settings.show_description
-  assign heading_size = section.settings.heading_size | default: 'large'
   assign heading_align = section.settings.heading_alignment | default: 'center'
-  assign body_size = section.settings.body_size | default: 'medium'
   assign body_align = section.settings.body_alignment | default: 'center'
   assign cols_desktop = section.settings.columns_desktop
   assign cols_mobile = section.settings.columns_mobile
@@ -280,12 +278,21 @@
     </div>
   {%- endif -%}
 
-  <header class="valor-collection__header valor-collection__header--{{ heading_align }}">
-    <h1 class="valor-collection__title valor-heading valor-heading--{{ heading_size }}">{{ collection.title }}</h1>
+  <header class="valor-collection__header valor-stack-{{ body_align }}">
+    <h1
+      class="valor-heading valor-page-heading valor-align-{{ heading_align }}"
+      style="{% render 'text-size', name: 'page-heading', desktop: section.settings.heading_px, mobile: section.settings.heading_px_mobile %}"
+    >
+      {{- collection.title -}}
+    </h1>
     {%- if show_description and collection.description != blank -%}
-      <div class="valor-collection__description valor-collection__description--{{ body_align }} valor-collection__description--body-{{ body_size }} rte">
-        {{ collection.description }}
-      </div>
+      {%- render 'section-prose',
+        copy: collection.description,
+        copy_class: 'valor-collection__description',
+        alignment: body_align,
+        desktop_size: section.settings.text_px,
+        mobile_size: section.settings.text_px_mobile
+      -%}
     {%- endif -%}
   </header>
 
@@ -302,12 +309,6 @@
       endfor
     -%}
 
-    {%- comment -%}
-      Mobile-only toolbar. Shows just the count and the "Filter and
-      sort" button that opens the drawer. The desktop sort dropdown
-      that used to live here moved into the horizontal filter bar
-      below to avoid showing it twice.
-    {%- endcomment -%}
     <div class="valor-collection__toolbar valor-collection__toolbar--mobile">
       <span class="valor-collection__count">
         {%- if collection.products_count == 1 -%}
@@ -348,12 +349,6 @@
       {%- render 'grid-view-toggle', viewport: 'mobile' -%}
     </div>
 
-    {%- comment -%}
-      Horizontal filter bar — desktop-only (CSS hides it on mobile).
-      Renders filters as click-down popovers with a sort select on
-      the right. Replaces the desktop sidebar/toolbar combo with a
-      cleaner top-of-grid bar.
-    {%- endcomment -%}
     {%- if has_filters or has_sorting -%}
       {%- render 'facets-bar',
         results: collection,
@@ -365,17 +360,9 @@
       -%}
     {%- endif -%}
 
-    <div class="valor-collection__layout{% unless has_filters %} valor-collection__layout--no-sidebar{% endunless %}">
+    <div class="valor-collection__layout">
       <div class="valor-collection__overlay" data-facets-close aria-hidden="true"></div>
 
-      {%- comment -%}
-        Mobile drawer aside. The same DOM hosts both the sort and the
-        filter list; CSS slides it in from the right when the drawer
-        opens, and pins it to the left in the layout otherwise. The
-        whole aside is hidden on desktop now (where the horizontal
-        filterbar above takes over) — see CSS rule for
-        `.valor-collection__sidebar` inside the desktop media query.
-      {%- endcomment -%}
       <aside class="valor-collection__sidebar">
         {%- if has_sorting -%}
           <div class="valor-collection__sort-wrap valor-collection__sort-wrap--mobile">
@@ -421,11 +408,26 @@
 
           {%- render 'pagination', paginate: paginate, options: section.settings, small: true -%}
         {%- else -%}
-          <div class="valor-collection__empty">
-            <p class="valor-collection__empty-text">{{ 'collection.no_products' | t }}</p>
+          <div class="valor-collection__empty valor-align-{{ section.settings.empty_alignment }}">
+            <p
+              class="valor-collection__empty-text"
+              style="{% render 'text-size', name: 'collection-empty-text', desktop: section.settings.empty_text_px, mobile: section.settings.empty_text_px_mobile %}"
+            >
+              {{- 'collection.no_products' | t -}}
+            </p>
             {%- if active_filter_count > 0 -%}
-              <a href="{{ collection.url }}" class="valor-button valor-button--secondary">
-                {{ 'collection.filters.clear_all' | t }}
+              {%- liquid
+                assign empty_button_text = section.settings.empty_button_text | strip
+                if empty_button_text == blank
+                  assign empty_button_text = 'collection.filters.clear_all' | t
+                endif
+              -%}
+              <a
+                href="{{ collection.url }}"
+                class="valor-button valor-button--secondary valor-collection__empty-button"
+                style="{% render 'text-size', name: 'collection-empty-button', desktop: section.settings.empty_button_px, mobile: section.settings.empty_button_px_mobile %}"
+              >
+                {%- render 'action-label', text: empty_button_text -%}
               </a>
             {%- endif -%}
           </div>
@@ -511,7 +513,38 @@
     },
     {
       "type": "header",
-      "content": "Header"
+      "content": "t:general.header"
+    },
+    {
+      "type": "range",
+      "id": "heading_px",
+      "label": "t:labels.heading_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 44
+    },
+    {
+      "type": "range",
+      "id": "heading_px_mobile",
+      "label": "t:labels.heading_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 33
+    },
+    {
+      "type": "select",
+      "id": "heading_alignment",
+      "label": "t:labels.heading_alignment",
+      "options": [
+        { "value": "left", "label": "t:options.alignment.left" },
+        { "value": "center", "label": "t:options.alignment.center" },
+        { "value": "right", "label": "t:options.alignment.right" }
+      ],
+      "default": "center"
     },
     {
       "type": "checkbox",
@@ -520,48 +553,99 @@
       "default": true
     },
     {
-      "type": "select",
-      "id": "heading_size",
-      "label": "Heading size",
-      "options": [
-        { "value": "small", "label": "Small" },
-        { "value": "medium", "label": "Medium" },
-        { "value": "large", "label": "Large" }
-      ],
-      "default": "large"
+      "type": "range",
+      "id": "text_px",
+      "label": "t:labels.description_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 15,
+      "visible_if": "{{ section.settings.show_description }}"
     },
     {
-      "type": "select",
-      "id": "heading_alignment",
-      "label": "Heading alignment",
-      "options": [
-        { "value": "left", "label": "Left" },
-        { "value": "center", "label": "Center" },
-        { "value": "right", "label": "Right" }
-      ],
-      "default": "center"
-    },
-    {
-      "type": "select",
-      "id": "body_size",
-      "label": "Description size",
-      "options": [
-        { "value": "small", "label": "Small" },
-        { "value": "medium", "label": "Medium" },
-        { "value": "large", "label": "Large" }
-      ],
-      "default": "medium"
+      "type": "range",
+      "id": "text_px_mobile",
+      "label": "t:labels.description_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 15,
+      "visible_if": "{{ section.settings.show_description }}"
     },
     {
       "type": "select",
       "id": "body_alignment",
       "label": "Description alignment",
       "options": [
-        { "value": "left", "label": "Left" },
-        { "value": "center", "label": "Center" },
-        { "value": "right", "label": "Right" }
+        { "value": "left", "label": "t:options.alignment.left" },
+        { "value": "center", "label": "t:options.alignment.center" },
+        { "value": "right", "label": "t:options.alignment.right" }
+      ],
+      "default": "center",
+      "visible_if": "{{ section.settings.show_description }}"
+    },
+    {
+      "type": "header",
+      "content": "No products"
+    },
+    {
+      "type": "range",
+      "id": "empty_text_px",
+      "label": "t:labels.text_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "empty_text_px_mobile",
+      "label": "t:labels.text_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "select",
+      "id": "empty_alignment",
+      "label": "t:labels.alignment",
+      "options": [
+        { "value": "left", "label": "t:options.alignment.left" },
+        { "value": "center", "label": "t:options.alignment.center" },
+        { "value": "right", "label": "t:options.alignment.right" }
       ],
       "default": "center"
+    },
+    {
+      "type": "text",
+      "id": "empty_button_text",
+      "label": "Clear all button text",
+      "info": "t:labels.translated_text_info"
+    },
+    {
+      "type": "range",
+      "id": "empty_button_px",
+      "label": "t:labels.button_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "empty_button_px_mobile",
+      "label": "t:labels.button_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 15
     },
     {
       "type": "header",

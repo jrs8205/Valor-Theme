@@ -34,6 +34,8 @@ const styles = Object.fromEntries(
 
 const scoped = [
   "assets/critical.css",
+  "sections/collection.liquid",
+  "assets/collection.css",
   "assets/lookbook.css",
   "snippets/lookbook-card.liquid",
   "snippets/pagination.liquid",
@@ -238,7 +240,7 @@ test("settings are read by their section or one of its snippets", () => {
       if (id && !new RegExp("\\bsettings\\." + id + "\\b").test(reads) && !templates.includes("'" + id + "'"))
         unused.push("theme." + id);
     }
-  for (const [name, schema] of Object.entries(schemas)) {
+  for (const [name, schema] of Object.entries({ ...schemas, collection: schemaOf("sections/collection.liquid") })) {
     const liquid = withSnippets((name.startsWith("blocks/") ? "" : "sections/") + name + ".liquid");
     for (const owner of [schema, ...(schema.blocks || [])]) {
       for (const { id } of owner.settings || []) {
@@ -271,7 +273,7 @@ test("section classes connect markup and styles or scripts", () => {
     for (const [, name] of styles[file].matchAll(/\.([a-zA-Z_][\w-]*)/g)) {
       if (
         file === "assets/critical.css" &&
-        !/^valor-(align-|stack-|self-|list$|scaled-link|media-(heading|subheading))/.test(name)
+        !/^valor-(page-heading|align-|stack-|self-|list$|scaled-link|media-(heading|subheading))/.test(name)
       )
         continue;
       if (!declared.has(name) && !dynamic.some((prefix) => name.startsWith(prefix)) && !scripts.includes(name))

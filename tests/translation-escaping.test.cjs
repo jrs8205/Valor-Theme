@@ -89,6 +89,9 @@ function pages() {
     html[name] = markup(name, s, extra);
   }
   const product = model("lookbook").blocks[0].settings.product;
+  html.collection = markup("collection", { id: "empty", settings: { empty_button_text: "" } }, {
+    ...extra, collection: { products: [], filters: [{ active_values: [{ label: "Blue" }] }], url: "/winter" },
+  });
   html.variant = render("sections/lookbook-variant.liquid", { product_variant: { ...product.variants[0], product } });
   html.search = render("sections/predictive-search.liquid", {
     predictive_search: {
@@ -171,6 +174,7 @@ test("all rendered sections and snippets decode each text and attribute exactly 
     "collection-list sections.collection_list.view_all", "collection-list sections.collection_list.shop_now",
     "featured-collection sections.featured_collection.view_all", "featured-collection swatch price",
     "blog blog.read_more", "details product.view_full_details",
+    "collection collection.no_products", "collection collection.filters.clear_all",
     "cart cart.heading", "cart sections.featured_collection.view_all", "item cart.quantity_label",
     "quantity cart.quantity_decrease", "quantity cart.quantity_increase", "quantity cart.quantity_label",
     "country general.search.results_with_count.one", "country general.search.results_with_count.other",

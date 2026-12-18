@@ -5,6 +5,7 @@ const { roles: productRoles, optionRoles, rowRoles, key: sizeId } = require("./p
 const { hosts: cardHosts, sizes: cardSizes } = require("./card-fixture.cjs");
 const {
   sectionPages,
+  defaults,
   schemaLabel,
   schemas,
   themeSettings,
@@ -246,6 +247,12 @@ for (const name of ["collection", "collections", "search"]) {
   owners[name] = schemaOf("sections/" + name + ".liquid").settings;
   inventory[name] = { pagination: [name === "collections" ? 16 : 14, ".valor-pagination"] };
 }
+Object.assign(inventory.collection, {
+  heading: [44, ".valor-collection__header > h1", 33],
+  text: [15, ".valor-collection__description"],
+  empty_text: [18, ".valor-collection__empty p"],
+  empty_button: [15, ".valor-collection__empty a"],
+});
 for (const [name, section] of Object.entries(schemas)) {
   owners[name] = section.settings;
   for (const block of section.blocks || []) {
@@ -325,7 +332,7 @@ test("each finished owner has precisely the sized roles and partners, including 
     }
   }
   for (const owner of Object.keys(inventory)) assert.ok(all[owner], owner);
-  assert.equal(total, 594);
+  assert.equal(total, 602);
 });
 
 test("no old scales, checkbox or size reads and release metadata moves together", () => {
@@ -341,15 +348,16 @@ test("no old scales, checkbox or size reads and release metadata moves together"
       assert.doesNotMatch(read(dir, file), /heading_scale|body_scale|--font-(?:body|heading)-scale/, file);
     }
   }
-  const retired = /\b(?:heading_size|text_size|font_size)\b/;
-  for (const file of [...sections.map((name) => "sections/" + name), ...themeBlocks, ...productSections.map((name) => "sections/" + name), "snippets/product-block", "snippets/lookbook-card"]) {
+  const retired = /\b(?:heading_size|body_size|text_size|font_size)\b/;
+  const finished = [...sections, "collection"];
+  for (const file of [...finished.map((name) => "sections/" + name), ...themeBlocks, ...productSections.map((name) => "sections/" + name), "snippets/product-block", "snippets/lookbook-card"]) {
     assert.doesNotMatch(read(file + ".liquid"), retired, file);
   }
   for (const file of fs.readdirSync(path.join(__dirname, "../templates"), { recursive: true })) {
     if (!file.endsWith(".json")) continue;
     const template = JSON.parse(read("templates", file).replace(/^\s*\/\*[\s\S]*?\*\//, ""));
     for (const entry of Object.values(template.sections || {})) {
-      if (sections.includes(entry.type)) assert.doesNotMatch(JSON.stringify(entry), retired, file + " " + entry.type);
+      if (finished.includes(entry.type)) assert.doesNotMatch(JSON.stringify(entry), retired, file + " " + entry.type);
     }
   }
   for (const name of ["footer", "footer-bar", "announcement-bar"]) {
@@ -384,6 +392,8 @@ test("every font-size in finished components is bound or explicitly accounted fo
     "assets/back-to-top.css",
     "assets/footer-bar.css",
     "assets/featured-collection.css",
+    "assets/collection.css",
+    "assets/critical.css",
     "assets/lookbook.css",
     "snippets/lookbook-card.liquid",
   ];
@@ -391,6 +401,8 @@ test("every font-size in finished components is bound or explicitly accounted fo
   for (const file of files) {
     const css = (file.endsWith(".css") ? read(file) : stylesheetOf(file)).replace(/\/\*[\s\S]*?\*\//g, "");
     for (const [, selector, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      if (file === "assets/critical.css" && !selector.includes(".valor-page-heading")) continue;
+      if (file === "assets/collection.css" && !/\.valor-collection__(header|title|description|empty)/.test(selector)) continue;
       for (const [, value] of body.matchAll(/font-size:\s*([^;}]+)/g)) {
         if (/var\(--valor-[\w-]+-size(?:-mobile)?,/.test(value)) continue;
         exceptions.push([file, selector.trim(), value.trim()]);
@@ -510,6 +522,32 @@ async function measure(page, html, target) {
     { html, target },
   );
 }
+test("each collection copy range changes only its own text, with the same fallback in a second section", async (t) => {
+  const page = await open(t, 1440, "", read("assets/collection.css") + read("assets/facets-bar.css"));
+  const collection = { title: "Winter", description: "<p>Warm layers</p>", products: [], products_count: 0,
+    url: "/winter", filters: [{ type: "list", active_values: [{ label: "Blue" }], values: [] }] };
+  const instance = (id, local) => markup("collection", { id, settings: { ...defaults(owners.collection), ...local } }, { collection });
+  const control = instance("other", { heading_px: 25, text_px_mobile: 22 });
+  const render = (local) => instance("subject", local) + control;
+  const base = render({});
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const { id, value, target, role } of ranges("collection")) {
+      if (role === "pagination") continue; // Only the grid branch has pages.
+      const selector = "#shopify-section-subject " + target;
+      const before = await measure(page, base, selector);
+      const after = await measure(page, render({ [id]: 37 }), selector);
+      const active = id.endsWith("_mobile") === (width < 750);
+      if (active) {
+        assert.deepEqual(before.sizes, [value], id);
+        assert.deepEqual(await measure(page, render({ [id]: null }), selector), before, id + " fallback");
+      }
+      assert.deepEqual(after.sizes, active ? [37] : before.sizes, id);
+      assert.deepEqual(after.unrelated, before.unrelated, id + " leaked");
+    }
+  }
+});
+
 for (const name of [...sections, ...themeBlocks, "buttons"]) {
   const cases = Object.keys(inventory).filter((key) => key.split(".")[0] === name);
   if (!cases.some((k) => ranges(k).length)) continue;

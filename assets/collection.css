@@ -1,19 +1,4 @@
-/* Valor Collection page styles
-   ------------------------------------------------------------------
-   Layout:
-     Mobile  : single column. Filter button + sort dropdown sit above
-               the grid. Facets panel slides in from the right as a
-               drawer when the filter button is tapped.
-     Desktop : two columns. Facets sidebar fixed-width on the left,
-               product grid takes the remaining space. Sort dropdown
-               sits above the grid in the toolbar row.
-
-   Loading state:
-     During AJAX fetch the wrapper gets .valor-collection--loading
-     which fades the grid + facets to give feedback. We deliberately
-     don't show a spinner because the fetches are short and a fade
-     is less jarring than a spinner that flashes for 200ms.
-*/
+/* Collection and search results use a filter bar on desktop and a drawer on phones. */
 
 .valor-collection {
   background-color: var(--color-background);
@@ -111,54 +96,21 @@
 
 /* === Header ====================================================== */
 .valor-collection__header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
   margin-bottom: 1.5rem;
 }
-/* Alignment modifiers — let the merchant choose how the title and
-   description sit relative to the page width. Defaults to center to
-   match the original collection page look. */
-.valor-collection__header--left {
-  text-align: start;
-}
-.valor-collection__header--center {
-  text-align: center;
-}
-.valor-collection__header--right {
-  text-align: end;
-}
-.valor-collection__title {
-  /* Font size and weight come from .valor-heading--{size} classes in
-     the critical stylesheet — keeps this title visually consistent
-     with rich-text, featured-collection, and other heading-bearing
-     sections. We only set local layout (margin) here, so changing the
-     global heading scale in theme settings reflows every page header
-     consistently. */
-  margin: 0 0 0.5rem;
-}
 .valor-collection__description {
-  max-width: 60ch;
-  margin: 0 auto;
-  color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
+  --prose-width: 60ch;
+  --prose-base: 15;
+  width: 100%;
+  font-size: var(--valor-copy-text-size-mobile, 0.9375rem);
   line-height: 1.6;
+  color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
 }
-.valor-collection__description--left {
-  text-align: start;
-}
-.valor-collection__description--center {
-  text-align: center;
-}
-.valor-collection__description--right {
-  text-align: end;
-}
-/* Body size modifiers — affects the description's base font-size;
-   rte child elements scale proportionally via em-based sizing. */
-.valor-collection__description--body-small {
-  font-size: var(--font-size-body-sm);
-}
-.valor-collection__description--body-medium {
-  font-size: var(--font-size-body-md);
-}
-.valor-collection__description--body-large {
-  font-size: var(--font-size-body-lg);
+.valor-collection__description:has(table) {
+  overflow-x: auto;
 }
 
 /* === Toolbar (count + filter button + sort) ====================== */
@@ -252,9 +204,6 @@
     justify-content: center;
     width: 100%;
   }
-  .valor-collection__sort-wrap--desktop {
-    display: none;
-  }
 }
 
 @media (min-width: 750px) {
@@ -295,14 +244,6 @@
   gap: 1.5rem;
 }
 @media (min-width: 750px) {
-  /* Desktop now uses the horizontal filter bar above the grid; the
-     sidebar aside is mobile-drawer-only, so it stays out of the
-     desktop layout entirely. valor-collection__main expands to the
-     full content width. */
-  .valor-collection__layout {
-    flex-direction: column;
-    align-items: stretch;
-  }
   .valor-collection__sidebar {
     display: none;
   }
@@ -486,13 +427,27 @@
 
 /* === Empty state ================================================= */
 .valor-collection__empty {
-  text-align: center;
   padding: 4rem 1rem;
 }
 .valor-collection__empty-text {
-  font-size: var(--font-size-body-lg);
+  font-size: var(--valor-collection-empty-text-size-mobile, 1.125rem);
   margin: 0 0 1.5rem;
   color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
+}
+.valor-collection__empty-button {
+  max-width: 100%;
+  font-size: var(--valor-collection-empty-button-size-mobile, 0.9375rem);
+}
+@media (min-width: 750px) {
+  .valor-collection__description {
+    font-size: var(--valor-copy-text-size, 0.9375rem);
+  }
+  .valor-collection__empty-text {
+    font-size: var(--valor-collection-empty-text-size, 1.125rem);
+  }
+  .valor-collection__empty-button {
+    font-size: var(--valor-collection-empty-button-size, 0.9375rem);
+  }
 }
 
 /* === Loading state =============================================== */
