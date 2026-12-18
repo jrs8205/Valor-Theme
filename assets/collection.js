@@ -10,6 +10,8 @@
   const OPENER = "[data-facets-open]";
   const GROUP = "[data-facets-bar-group]";
   const PANEL = ".valor-facets-bar__panel";
+  const COUNT = ".valor-facets-bar__count, .valor-collection__count, .valor-search__count";
+  const START = COUNT + ", .valor-facets-bar__heading, .valor-search__list-heading";
   const PRICE = "[data-facets-price-min], [data-facets-price-max]";
   const SORT = "[data-collection-sort]";
   const PILL = ".valor-facets__pill";
@@ -54,6 +56,7 @@
         if (this._desktop.matches) this._closeDrawer();
       }, { signal });
       window.addEventListener("resize", () => this._positionPanel(), { signal });
+      window.addEventListener("pagehide", () => this._releaseScroll(), { signal });
       window.addEventListener("popstate", () => this._fetchAndReplace(location.search, false), { signal });
 
       if (!this._initialSearch && window.ValorEvents?.afterPageView) {
@@ -68,6 +71,7 @@
     disconnectedCallback() {
       this._listeners?.abort();
       this._listeners = null;
+      this._releaseScroll();
       this._editing = null;
       this._clearPriceWait();
       this._cancelRequest();
@@ -149,7 +153,7 @@
       this._editing = null;
       if (!immediate && !this._pending && !this._priceWait && field.value === field.defaultValue) return;
       const search = this._formQuery(field);
-      if (immediate) return this._fetchAndReplace(search, true, true);
+      if (immediate) return this._fetchAndReplace(search, true, "price");
 
       this._clearPriceWait();
       this._cancelRequest();
@@ -159,7 +163,7 @@
         search,
         filter: group.dataset.filter,
         bounds: [...group.querySelectorAll(PRICE)].map((input) => [input.name, input.value]),
-        timer: setTimeout(() => this._fetchAndReplace(search, true, true), 350),
+        timer: setTimeout(() => this._fetchAndReplace(search, true, "price"), 350),
       };
     }
 
@@ -174,7 +178,17 @@
         e.preventDefault();
         this._commitPrice(e.target, true);
       }
-      if (e.key !== "Tab" || !this.hasAttribute("data-drawer-open")) return;
+      if (e.key !== "Tab") return;
+      if (!e.shiftKey && e.target.matches(".valor-facets-bar__count, .valor-facets-bar__heading")) {
+        const first = e.target.matches(".valor-facets-bar__heading")
+          ? this.querySelector('.valor-collection__grid a[href]:not([tabindex="-1"])')
+          : this.querySelector(GROUP + " summary");
+        if (first) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+      if (!this.hasAttribute("data-drawer-open")) return;
       const fields = [...this.querySelector(DRAWER).querySelectorAll("button, a[href], summary, input, select")].filter(visible);
       const first = fields[0];
       const last = fields[fields.length - 1];
@@ -193,7 +207,7 @@
       e.preventDefault();
       const waiting = this._priceWait;
       if (!waiting || link.matches(CLEAR) || link.dataset.filter === waiting.filter) {
-        return this._fetchAndReplace(link.search);
+        return this._fetchAndReplace(link.search, true, link.closest(".valor-pagination") ? "page" : undefined);
       }
 
       // Keep the link's other choices, including repeated values and single removals.
@@ -329,25 +343,34 @@
           target.value = state.value;
           target.setSelectionRange(...state.selection);
         }
-      } else if (field.closest(".valor-pagination")) {
-        const nav = this.querySelector(".valor-pagination");
-        if (field.matches(".valor-pagination__page")) {
-          target = [...(nav?.querySelectorAll(".valor-pagination__page") || [])].find((el) =>
-            el.textContent.trim() === field.textContent.trim());
-        } else {
-          const direction = field.matches(".valor-pagination__link--prev") ? "prev" : "next";
-          target = nav?.querySelector("a.valor-pagination__link--" + direction);
-        }
-        target ||= nav?.querySelector('[aria-current="page"]');
+      } else if (field.matches(START)) {
+        target = find(START);
       } else if (field.matches("[data-grid-view-toggle]")) {
         target = find('[data-grid-view-toggle="' + field.dataset.gridViewToggle + '"]');
       }
       if (!visible(target)) target = group?.querySelector("summary");
       if (!visible(target)) target = find(drawer ? "button[data-facets-close]" : OPENER);
-      if (!target) target = find(".valor-facets-bar__count, .valor-collection__count, .valor-search__count") || find("h1");
+      if (!target) target = find(COUNT) || find("h1");
       if (!target) return;
       if (target.tabIndex < 0) target.tabIndex = -1;
-      target.focus({ preventScroll: price || drawerClosed });
+      target.focus({ preventScroll: true });
+    }
+
+    _releaseScroll() {
+      if (!this._manualScroll) return;
+      history.scrollRestoration = "auto";
+      this._manualScroll = false;
+    }
+
+    _startResults() {
+      const target = [...this.querySelectorAll(START)].find(visible);
+      if (!target) return;
+      const row = target.matches(".valor-facets-bar__heading")
+        ? this.querySelector(".valor-collection__layout")
+        : target.closest("[data-facets-bar], .valor-collection__toolbar--mobile") || target;
+      target.tabIndex = -1;
+      target.focus({ preventScroll: true });
+      row.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
     }
 
     _replaceResults(fresh, response) {
@@ -385,7 +408,8 @@
       }
     }
 
-    _swap(fresh, response, price) {
+    _swap(fresh, response, action) {
+      const price = action === "price";
       const focus = this._rememberFocus();
       this._editing = null;
       const drawer = this.hasAttribute("data-drawer-open") && this.querySelector(DRAWER);
@@ -402,7 +426,7 @@
         for (const group of next.querySelectorAll("details")) group.open = !collapsed.includes(group.dataset.filter);
         next.scrollTop = scroll;
       }
-      this._restoreFocus(focus, drawer && !keepDrawer, price);
+      if (action !== "page") this._restoreFocus(focus, drawer && !keepDrawer, price);
     }
 
     _cancelRequest() {
@@ -413,7 +437,7 @@
       previous.operation?.fail(new DOMException("Section refresh cancelled", "AbortError"));
     }
 
-    async _fetchAndReplace(search, updateHistory = true, price = false) {
+    async _fetchAndReplace(search, updateHistory = true, action) {
       if (!this.isConnected) return;
       this._clearPriceWait();
       this._cancelRequest();
@@ -437,16 +461,24 @@
         const fresh = response.querySelector("[" + SECTION_DATA_ATTR + "]");
         if (!fresh || fresh.getAttribute(SECTION_DATA_ATTR) !== this._sectionId) throw new Error("Section markup missing");
 
-        this._swap(fresh, response, price);
+        this._swap(fresh, response, action);
         if (this._pending !== request) return;
         const count = fresh.getAttribute("data-results-count");
         if (count != null) this.setAttribute("data-results-count", count);
-        if (updateHistory) history.pushState({}, "", url);
+        if (updateHistory) {
+          // Both entries belong to this list. Traversing them must leave the viewport in place.
+          if (history.scrollRestoration === "auto") {
+            history.scrollRestoration = "manual";
+            this._manualScroll = true;
+          }
+          history.pushState({}, "", url);
+        }
         this._lastFilterKey = this._filterKey(url.search);
         this._pending = null;
         this.classList.remove("valor-collection--loading");
         request.operation?.resolve(count);
         this.dispatchEvent(new CustomEvent("valor:collection:refreshed", { bubbles: true }));
+        if (action === "page") this._startResults();
       } catch (error) {
         if (this._pending !== request) return;
         this._pending = null;

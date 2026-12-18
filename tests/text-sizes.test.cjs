@@ -233,7 +233,8 @@ const desktopOnly = new Set([
 ]);
 // Only the phone center position displays the Back to top text.
 const popoverRoles = new Set(["popover_title", "popover_price", "view_product"]);
-const mobileOnly = new Set(["buttons.back_to_top"]);
+const { filterRoles } = require("./filter-fixture.cjs");
+const mobileOnly = new Set(["buttons.back_to_top", "collection.filter_button", "search.filter_button"]);
 const stickyAmounts = new Set(["sticky_price", "sticky_compare_price"]);
 inventory["main-product"] = {
   sticky_title: [16, ".valor-mp__sticky-atc-title"],
@@ -247,6 +248,7 @@ for (const name of ["collection", "collections", "search"]) {
   owners[name] = schemaOf("sections/" + name + ".liquid").settings;
   inventory[name] = { pagination: [name === "collections" ? 16 : 14, ".valor-pagination"] };
 }
+for (const name of ["collection", "search"]) Object.assign(inventory[name], filterRoles);
 Object.assign(inventory.collection, {
   heading: [44, ".valor-collection__header > h1", 33],
   text: [15, ".valor-collection__description"],
@@ -339,7 +341,7 @@ test("each finished owner has precisely the sized roles and partners, including 
     }
   }
   for (const owner of Object.keys(inventory)) assert.ok(all[owner], owner);
-  assert.equal(total, 612);
+  assert.equal(total, 654);
 });
 
 test("no old scales, checkbox or size reads and release metadata moves together", () => {
@@ -402,6 +404,7 @@ test("every font-size in finished components is bound or explicitly accounted fo
     "assets/footer-bar.css",
     "assets/featured-collection.css",
     "assets/collection.css",
+    "assets/facets-bar.css",
     "assets/critical.css",
     "assets/lookbook.css",
     "snippets/lookbook-card.liquid",
@@ -411,7 +414,6 @@ test("every font-size in finished components is bound or explicitly accounted fo
     const css = (file.endsWith(".css") ? read(file) : stylesheetOf(file)).replace(/\/\*[\s\S]*?\*\//g, "");
     for (const [, selector, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
       if (file === "assets/critical.css" && !selector.includes(".valor-page-heading")) continue;
-      if (file === "assets/collection.css" && !/\.valor-collection__(header|title|description|empty)/.test(selector)) continue;
       for (const [, value] of body.matchAll(/font-size:\s*([^;}]+)/g)) {
         if (/var\(--valor-[\w-]+-size(?:-mobile)?,/.test(value)) continue;
         exceptions.push([file, selector.trim(), value.trim()]);
@@ -421,6 +423,11 @@ test("every font-size in finished components is bound or explicitly accounted fo
   assert.deepEqual(
     exceptions.sort(),
     [
+      ["assets/collection.css", ".valor-collection__filter-count", "max(0.5rem, calc(12em / 14))"],
+      ["assets/collection.css", ".valor-facets__price-label", "max(0.5rem, calc(12em / 14))"],
+      ["assets/collection.css", ".valor-facets__price-input", "inherit"],
+      ["assets/facets-bar.css", ".valor-facets__price-label", "max(0.5rem, calc(12em / 15))"],
+      ["assets/facets-bar.css", ".valor-facets__price-currency", "max(0.5rem, calc(14em / 15))"],
       ["assets/lookbook.css", ".valor-lookbook__card-note", "0.8125rem"], // Editor only.
       ["sections/header.liquid", ".valor-cart-count", "0.6875rem"],
       ["assets/featured-collection.css", ".valor-featured-collection__view-all", "0.9375rem"], // Cart recommendations still own this link.
@@ -545,7 +552,7 @@ for (const name of ["collection", "collections"]) {
     };
     const control = instance("other", { heading_px: 25, text_px_mobile: 22 });
     for (const { id, value, target, role } of ranges(name)) {
-      if (role === "pagination") continue; // Covered with actual page parts in pagination.test.cjs.
+      if (role === "pagination" || role in filterRoles) continue; // Exercised with real page parts and filter forms.
       const render = (local) => instance("subject", local, role === "empty_text") + control;
       const base = render({});
       const selector = "#shopify-section-subject " + target;

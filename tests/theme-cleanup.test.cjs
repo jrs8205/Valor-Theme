@@ -35,6 +35,10 @@ const styles = Object.fromEntries(
 const scoped = [
   "assets/critical.css",
   "sections/collection.liquid",
+  "snippets/facets-bar.liquid",
+  "snippets/facets.liquid",
+  "snippets/filter-styles.liquid",
+  "assets/facets-bar.css",
   "sections/collections.liquid",
   "snippets/collection-card.liquid",
   "assets/collection.css",
@@ -253,7 +257,7 @@ test("settings are read by their section or one of its snippets", () => {
       if (id && !new RegExp("\\bsettings\\." + id + "\\b").test(reads) && !templates.includes("'" + id + "'"))
         unused.push("theme." + id);
     }
-  const pages = { collection: schemaOf("sections/collection.liquid"), collections: schemaOf("sections/collections.liquid") };
+  const pages = { search: schemaOf("sections/search.liquid"), collection: schemaOf("sections/collection.liquid"), collections: schemaOf("sections/collections.liquid") };
   for (const [name, schema] of Object.entries({ ...schemas, ...pages })) {
     const liquid = withSnippets((name.startsWith("blocks/") ? "" : "sections/") + name + ".liquid");
     for (const owner of [schema, ...(schema.blocks || [])]) {

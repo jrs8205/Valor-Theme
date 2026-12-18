@@ -191,3 +191,28 @@ test("all rendered sections and snippets decode each text and attribute exactly 
     ...["days", "hours", "minutes", "seconds"].map((unit) => "countdown-timer sections.countdown_timer.units." + unit),
   ]) assert.ok(result.seen.includes(key), key);
 });
+
+const { section, queries, active, documentHtml } = require("./filter-fixture.cjs");
+for (const name of ["collection", "search"]) {
+  test(name + " opener, dialog and both clear links use one translation or merchant value, even after turning features off and on", async (t) => {
+    const p = await open(t);
+    const translations = { "collection.filters.filter_and_sort": "L'été & tri", "collection.filters.clear_all": "L'été & tout" };
+    for (const text of [undefined, "", "   ", "Tom & Jo's <more>"]) {
+      const local = text === undefined ? {} : { filter_button_text: text, filter_clear_text: text };
+      const expected = text?.trim();
+      const label = expected || "L'été & tri";
+      for (const on of [true, false, true]) {
+        await p.setContent(documentHtml(section(name, queries(name, active), {
+          local: { ...local, enable_filtering: on, enable_sorting: on }, translations,
+        })));
+        const button = p.locator("[data-facets-open]");
+        assert.equal(await button.count(), +on);
+        if (!on) continue;
+        assert.equal(await button.locator("span").first().textContent(), label);
+        assert.equal(await button.getAttribute("aria-label"), label);
+        assert.equal(await p.locator("[role=dialog]").getAttribute("aria-label"), label);
+        assert.deepEqual(await p.locator(".valor-facets__clear").allTextContents(), Array(2).fill(expected || "L'été & tout"));
+      }
+    }
+  });
+}

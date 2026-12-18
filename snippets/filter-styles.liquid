@@ -1,0 +1,19 @@
+{%- comment -%}Both filter forms inherit these values from the results section.{%- endcomment -%}
+{%- liquid
+  render 'text-size', name: 'results-count', desktop: options.results_count_px, mobile: options.results_count_px_mobile
+  render 'text-size', name: 'filter-button', mobile: options.filter_button_px_mobile
+  render 'text-size', name: 'filter-heading', desktop: options.filter_heading_px, mobile: options.filter_heading_px_mobile
+  render 'text-size', name: 'sort-label', desktop: options.sort_label_px, mobile: options.sort_label_px_mobile
+  render 'text-size', name: 'sort-value', desktop: options.sort_value_px, mobile: options.sort_value_px_mobile
+  render 'text-size', name: 'filter-group', desktop: options.filter_group_px, mobile: options.filter_group_px_mobile
+  render 'text-size', name: 'filter-value', desktop: options.filter_value_px, mobile: options.filter_value_px_mobile
+  render 'text-size', name: 'filter-value-count', desktop: options.filter_value_count_px, mobile: options.filter_value_count_px_mobile
+  render 'text-size', name: 'filter-price', desktop: options.filter_price_px, mobile: options.filter_price_px_mobile
+  render 'text-size', name: 'selected-filter', desktop: options.selected_filter_px, mobile: options.selected_filter_px_mobile
+  render 'text-size', name: 'filter-clear', desktop: options.filter_clear_px, mobile: options.filter_clear_px_mobile
+
+  render 'divider-line', name: 'filter-bar', width: options.filter_bar_border_width, color: options.filter_bar_border_color, length: options.filter_bar_line_length
+  render 'divider-line', name: 'filter-group-line', width: options.filter_group_line_width, color: options.filter_group_line_color
+  render 'divider-line', name: 'filter-heading-line', width: options.filter_heading_line_width, color: options.filter_heading_line_color
+  render 'divider-line', name: 'filter-sort-line', width: options.filter_sort_line_width, color: options.filter_sort_line_color
+-%}

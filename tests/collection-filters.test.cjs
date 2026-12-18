@@ -3,9 +3,9 @@ const assert = require("node:assert/strict");
 const { writeFileSync } = require("node:fs");
 const { tmpdir } = require("node:os");
 const { join } = require("node:path");
-const { read, stylesheetOf } = require("./footer-fixture.cjs");
-const { host, goods, html } = require("./card-fixture.cjs");
-const { pagination, sectionPages, renderString } = require("./section-render.cjs");
+const { read } = require("./footer-fixture.cjs");
+const { sectionPages, renderString } = require("./section-render.cjs");
+const { stock, price, sale, context, active, paths, queries, section, documentHtml } = require("./filter-fixture.cjs");
 
 const open = sectionPages(3500, false);
 const bar = "[data-facets-bar]";
@@ -18,78 +18,7 @@ const clear = 'a[class$="__clear"]';
 const group = "[data-facets-bar-group]";
 const minimum = "[data-facets-price-min]";
 const maximum = "[data-facets-price-max]";
-const stock = "filter.v.availability";
-const price = "filter.v.price";
 const check = 'input[value="1"]';
-const sale = "sort_by=price-ascending";
-const context = "q=valor&type=product%2Cpage%2Carticle&options%5Bprefix%5D=last";
-const active = stock + "=1&" + price + ".gte=0&" + price + ".lte=50.5";
-const paths = { collection: "/collections/all", search: "/search" };
-const queries = (name, query) => [name === "search" && context, query].filter(Boolean).join("&");
-const theme = { enable_predictive_search: true };
-
-// Model the two measured filters, with synthetic options only for the unmeasured presentations.
-function section(name, query, { local, count, reverse, extra, formatted, many, suggestions, noFilters, pageLinks, id = "results" } = {}) {
-  const params = new URLSearchParams(query);
-  params.delete("section_id");
-  const url = (fn) => {
-    const next = new URLSearchParams(params);
-    fn(next);
-    next.sort();
-    return paths[name] + (next.size ? "?" + next : "");
-  };
-  const total = count ?? (params.has(stock) ? 9 : 12);
-  function list(key, label, entries, type = "list", presentation = "text") {
-    const values = entries.map(([value, title, n, swatch = null]) => ({
-      param_name: key, value, label: title, count: total ? n : 0, active: params.getAll(key).includes(value), swatch,
-      url_to_add: url((p) => p.append(key, value)), url_to_remove: url((p) => p.delete(key, value)),
-    }));
-    if (reverse) values.reverse();
-    return { type, label, param_name: key, presentation, values, active_values: values.filter((v) => v.active),
-      url_to_remove: url((p) => p.delete(key)) };
-  }
-  const bound = (key) => ({ param_name: key, value: params.has(key) ? Math.round(Number(params.get(key)) * 100) : null,
-    url_to_remove: null });
-  const filters = [
-    list(stock, "Availability", [["1", "In stock", 9], ["0", "Out of stock", 3]]),
-    { type: "price_range", param_name: price, label: formatted ? "Price & tax" : "Price", range_max: 14000, active_values: null, presentation: null,
-      min_value: bound(price + ".gte"), max_value: bound(price + ".lte"),
-      url_to_remove: url((p) => { p.delete(price + ".gte"); p.delete(price + ".lte"); }) },
-  ];
-  if (extra) {
-    filters.push(list("filter.v.sale", "Sale", [["1", "Sale only", 0]], "boolean"),
-      list("filter.v.color", "Tom & Jo's", [
-        ["red", "Red", 1, { color: { rgb: "1 2 3" } }], ["two", "Split", 0, { image: { src: "/unused" } }],
-        ["green", "Green", 2, { color: { rgb: "0 128 0" } }], ["blue", "Blue", 1, { image: { src: "/blue" } }],
-        ["word", "Tom & Jo's", 1],
-      ], "list", "swatch"));
-  }
-  for (let i = 0; i < (many || 0); i++) filters.push(list("filter.v." + i, "Winter accessories " + i, [["y", "Yes", 2]]));
-  if (reverse) filters.reverse();
-  const search = name === "search";
-  const items = total ? goods(1, false) : [];
-  const first = search ? "relevance" : "title-ascending";
-  const drop = {
-    filters: noFilters ? [] : filters, sort_by: params.get("sort_by") || (search ? first : ""), default_sort_by: first,
-    sort_options: [{ value: first, name: search ? "Relevance" : "Alphabetically, A-Z" },
-      { value: "price-ascending", name: "Price, low to high" }, { value: "price-descending", name: "Price, high to low" }],
-  };
-  const current = Number(params.get("page") || 1);
-  const paginate = pageLinks ? pagination(current, [1, 2, 3], { pages: 3, url: (n) => url((p) => p.set("page", n)) }) : null;
-  const data = search ?
-    { ...drop, terms: params.get("q"), url: null, types: ["article", "page", "product"], performed: true, results: items, results_count: total } :
-    { ...drop, title: "Winter", handle: "all", id: 1, url: paths.collection, products: items, products_count: total, all_products_count: 12 };
-  return host(name, { id, local, items, theme: extra ? { ...theme, swatch_custom_colors: "Red: #fa0000\nSplit: black, white" } : theme,
-    extra: { [name]: data, paginate, ...(suggestions && { collections: { all: { products: goods(1) } } }),
-      shop: { money_format: formatted ? '<span class="money">${{amount}}</span>' : "${{amount}}" },
-      routes: { search_url: paths.search }, cart: { currency: { symbol: "$" } } } });
-}
-
-function documentHtml(content) {
-  return html('<button id="outside">Outside</button>' + content, theme)
-    .replace("<head>", '<head><meta charset="utf-8">')
-    .replace("</head>", "<style>" + stylesheetOf("snippets/pagination.liquid") + "</style></head>");
-}
 
 // Resolve body reads out of order even if the request was cancelled in the meantime.
 async function start(t, name = "collection", width = 1280, query = "", options = {}) {
@@ -516,7 +445,7 @@ test("focus that moved to the search input keeps the same connected control and 
   await focusIs(p, "#outside");
 });
 
-test("number, direction, Back and Forward retain navigation focus, stored grids and history without filter events", async (t) => {
+test("number, direction, Back and Forward retain results focus, stored grids and history without filter events", async (t) => {
   const p = await start(t, "collection", 1280, "", { pageLinks: true });
   const button = (view) => '[data-grid-view-toggle="' + view + '"]';
   await p.locator(button("compact")).click();
@@ -526,19 +455,19 @@ test("number, direction, Back and Forward retain navigation focus, stored grids 
   const number = '.valor-pagination__page';
   await enter(p.locator(number).nth(1));
   await p.send();
-  await focusIs(p, '[aria-current="page"]');
+  await focusIs(p, ".valor-collection__count");
   await p.goBack();
   await p.send(1);
-  await focusIs(p, number + '[href*="page=2"]');
+  await focusIs(p, ".valor-collection__count");
   await p.goForward();
   await p.send(2);
-  await focusIs(p, '[aria-current="page"]');
+  await focusIs(p, ".valor-collection__count");
   await enter(p.locator("a.valor-pagination__link--prev"));
   await p.send(3);
-  await focusIs(p, '[aria-current="page"]');
+  await focusIs(p, ".valor-collection__count");
   await enter(p.locator("a.valor-pagination__link--next"));
   await p.send(4);
-  await focusIs(p, "a.valor-pagination__link--next");
+  await focusIs(p, ".valor-collection__count");
   assert.deepEqual(await p.evaluate(() => [history.length, done, log]), [length + 3, 5, []]);
   assert.equal(await p.locator('[data-grid-view-desktop="compact"][data-grid-view-mobile="single"]').count(), 1);
   for (const view of ["compact", "single"]) assert.equal(await p.locator(button(view)).getAttribute("aria-pressed"), "true");
@@ -765,8 +694,8 @@ for (const width of [390, 1280]) {
     const p = await start(t, "collection", width, range);
     if (width === 390) await p.locator(opener).click();
     const pill = p.locator(root + " " + pills);
-    assert.equal(await collapsed(pill), "Price:$30.00 –$100.00");
-    assert.equal(await pill.getAttribute("aria-label"), "Remove Price:$30.00 –$100.00");
+    assert.equal(await collapsed(pill), "Price: $30.00–$100.00");
+    assert.equal(await pill.getAttribute("aria-label"), "Remove Price: $30.00–$100.00");
   });
 
   test(width + " formatted money stays markup in the price pill and plain text in its name", async (t) => {
@@ -775,8 +704,8 @@ for (const width of [390, 1280]) {
     const pill = p.locator(root + " " + pills);
     assert.doesNotMatch(await collapsed(pill), /[<>]/);
     assert.doesNotMatch(await pill.getAttribute("aria-label"), /[<>]/);
-    assert.equal(await collapsed(pill), "Price & tax:$30.00 –$100.00");
-    assert.equal(await pill.getAttribute("aria-label"), "Remove Price & tax:$30.00 –$100.00");
+    assert.equal(await collapsed(pill), "Price & tax: $30.00–$100.00");
+    assert.equal(await pill.getAttribute("aria-label"), "Remove Price & tax: $30.00–$100.00");
     assert.deepEqual(await pill.locator("span.money").allTextContents(), ["$30.00", "$100.00"]);
   });
 }
@@ -880,3 +809,115 @@ for (const name of Object.keys(paths)) {
     }
   });
 }
+
+const countSelector = ".valor-collection__count, .valor-search__count, .valor-facets-bar__count";
+const scrollYOf = (p) => p.evaluate(() => scrollY);
+async function longPage(p) {
+  await p.addStyleTag({ content: `
+    html { --valor-sticky-header-height: 72px }
+    body::before { content:""; position:fixed; inset:0 0 auto; height:72px; background:white; z-index:5 }
+    #outside { margin-top:1000px }
+    .valor-collection__grid { min-height:1800px; align-content:start }
+    body::after { content:""; display:block; height:900px }
+  ` });
+}
+
+for (const name of Object.keys(paths)) {
+  for (const width of [390, 1280]) {
+    const phone = width < 750;
+    const scope = phone ? drawer : bar;
+    const row = phone ? ".valor-collection__toolbar--mobile" : bar;
+    const local = {
+      filter_group_px: 25, filter_group_px_mobile: 22, filter_bar_border_width: 7, filter_heading_line_width: 6,
+      filter_group_line_width: 4, filter_sort_line_width: 3, filter_price_px: 23, filter_price_px_mobile: 19,
+    };
+
+    test(name + " " + width + " page links land below the sticky header, focus the count and keep the first control next", async (t) => {
+      const p = await start(t, name, width, "", { pageLinks: true, local });
+      await longPage(p);
+      let i = 0;
+      for (const selector of ['a.valor-pagination__page[href*="page=2"]', "a.valor-pagination__link--prev", "a.valor-pagination__link--next"]) {
+        await p.locator(selector).click();
+        const y = await scrollYOf(p);
+        assert.ok(y > 1800);
+        await p.send(i++);
+        await focusIs(p, countSelector);
+        const box = await p.locator(row).boundingBox();
+        assert.ok(Math.abs(box.y - 72) < 1, "instant scroll to " + box.y);
+        const first = await p.locator(".valor-collection__grid > :first-child").boundingBox();
+        assert.ok(first.y >= box.y + box.height && first.y < 850, "first product at " + first.y);
+        await checkStyles(p);
+        await p.keyboard.press("Tab");
+        await focusIs(p, phone ? opener : group + ":first-of-type summary");
+      }
+    });
+
+    async function checkStyles(p) {
+      const values = await p.locator(scope).evaluate((form) => {
+        const css = (selector) => getComputedStyle(form.querySelector(selector));
+        const lines = form.matches("[data-facets-bar]") ? [css(".valor-divider").height] :
+          [".valor-facets__header", "details", ".valor-facets__sort-wrap"].map((s) => css(s).borderBottomWidth);
+        return [css("summary").fontSize, css("[inputmode]").fontSize, ...lines];
+      });
+      assert.deepEqual(values, phone ? ["22px", "19px", "6px", "4px", "3px"] : ["25px", "23px", "7px"]);
+    }
+
+    test(name + " " + width + " selection, sort, price, removal, clear and history preserve scroll and control styles", async (t) => {
+      const p = await start(t, name, width, "", { local });
+      await longPage(p);
+      let i = 0;
+      for (const action of ["value", "sort", "price", "remove", "clear", "Back", "Forward"]) {
+        const history = ["Back", "Forward"].includes(action);
+        if (!history && phone && !await p.locator("[data-drawer-open]").count()) await p.click(opener);
+        if (!phone && ["value", "price"].includes(action)) await show(p, action === "value" ? "Availability" : "Price");
+        const current = p.locator(scope);
+        if (action === "value") await current.locator(check).press("Space");
+        if (action === "sort") await current.locator(sort).selectOption("price-ascending");
+        if (action === "price") {
+          await current.locator(minimum).fill("30");
+          await current.locator(minimum).press("Enter");
+        }
+        if (action === "remove") await enter(current.locator(pills).first());
+        if (action === "clear") await enter(current.locator(clear));
+        await p.evaluate((y) => scrollTo(0, y), 600 + i * 40);
+        const y = await scrollYOf(p);
+        if (action === "Back") await p.goBack();
+        if (action === "Forward") await p.goForward();
+        await p.send(i++);
+        assert.equal(await scrollYOf(p), y, action);
+        await checkStyles(p);
+        if (action === "price" || (!phone && action === "value")) await focusIs(p, scope + " " + (action === "price" ? minimum : check));
+        const active = !["clear", "Forward"].includes(action);
+        assert.equal(await p.locator(bar + " .valor-divider").count(), active ? 3 : 2);
+        assert.equal(await p.locator(scope + " " + clear).count(), +active);
+      }
+    });
+  }
+}
+
+for (const name of Object.keys(paths)) {
+  test(name + " with controls off focuses the results heading and tabs to the first product", async (t) => {
+    const local = { enable_filtering: false, enable_sorting: false };
+    const p = await start(t, name, 1280, "", { local, pageLinks: true });
+    await longPage(p);
+    await p.locator("a.valor-pagination__link--next").click();
+    await p.send();
+    await focusIs(p, "h2.valor-facets-bar__heading");
+    const box = await p.locator(".valor-collection__grid").boundingBox();
+    assert.ok(Math.abs(box.y - 72) < 1, "grid at " + box.y);
+    await p.keyboard.press("Tab");
+    await focusIs(p, ".valor-collection__grid > :first-child a");
+  });
+}
+
+test("Search browse pages land at their results heading with the grid switch in view", async (t) => {
+  const p = await start(t, "search", 390, "", { browse: true, pageLinks: true });
+  await longPage(p);
+  await p.locator("a.valor-pagination__link--next").click();
+  await p.send();
+  await focusIs(p, ".valor-search__list-heading");
+  const box = await p.locator(".valor-search__list-heading").boundingBox();
+  assert.ok(Math.abs(box.y - 72) < 1, "heading at " + box.y);
+  await p.keyboard.press("Tab");
+  await focusIs(p, ".valor-search__empty-toolbar button");
+});

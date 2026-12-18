@@ -11,6 +11,17 @@
   if options.enable_sorting and results.sort_options.size > 1
     assign has_sorting = true
   endif
+  assign filter_title = 'collection.filters.title' | t
+  assign button_text = options.filter_button_text | strip
+  if button_text == blank
+    assign button_text = 'collection.filters.filter_and_sort' | t
+  endif
+  assign button_text = button_text | escape_once
+  assign clear_text = options.filter_clear_text | strip
+  if clear_text == blank
+    assign clear_text = 'collection.filters.clear_all' | t
+  endif
+  assign clear_text = clear_text | escape_once
   assign sort_by = results.sort_by | default: results.default_sort_by
   assign count_key = 'collection.product_count.other'
   if results_count == 1
@@ -26,7 +37,10 @@
     endif
   endif
 -%}
-<div class="{% if is_search %}valor-search__toolbar{% else %}valor-collection__toolbar{% endif %} valor-collection__toolbar--mobile">
+{%- capture bar_line -%}
+  <div class="valor-divider valor-facets-bar__line" aria-hidden="true"></div>
+{%- endcapture -%}
+{%- capture mobile_row -%}
   <span class="{% if is_search %}valor-search__count{% else %}valor-collection__count{% endif %}"{% if is_search %} role="status"{% endif %}>
     {{- mobile_count -}}
   </span>
@@ -38,7 +52,7 @@
       aria-expanded="false"
       aria-controls="FilterDrawer-{{ section_id }}"
       aria-haspopup="dialog"
-      aria-label="{{ 'collection.filters.filter_and_sort' | t }}"
+      aria-label="{{ button_text }}"
     >
       <svg
         aria-hidden="true"
@@ -54,19 +68,28 @@
       >
         <line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line>
       </svg>
-      <span>{{ 'collection.filters.filter_and_sort' | t }}</span>
+      <span>{{ button_text }}</span>
       {%- if active_count > 0 -%}
         <span class="valor-collection__filter-count">{{ active_count }}</span>
       {%- endif -%}
     </button>
   {%- endif -%}
   {%- render 'grid-view-toggle', viewport: 'mobile' -%}
-</div>
+{%- endcapture -%}
+{%- if is_search -%}
+  <div class="valor-search__toolbar valor-collection__toolbar--mobile">{{ mobile_row }}</div>
+{%- else -%}
+  <div class="valor-collection__toolbar valor-collection__toolbar--mobile">
+    {{- bar_line -}}
+    <div class="valor-collection__toolbar-inner">{{ mobile_row }}</div>
+    {{- bar_line -}}
+  </div>
+{%- endif -%}
 
 {%- if has_filters or has_sorting -%}
   {%- if active_count > 0 -%}
     {%- capture clear -%}
-      <a class="valor-facets__clear" href="{{ clear_url | escape }}">{{ 'collection.filters.clear_all' | t }}</a>
+      <a class="valor-facets__clear" href="{{ clear_url | escape }}">{{ clear_text }}</a>
     {%- endcapture -%}
     {%- capture pills -%}
       {%- for filter in results.filters -%}
@@ -84,7 +107,7 @@
               assign remove_url = filter.url_to_remove
               assign low = filter.min_value.value | default: 0 | money
               assign high = filter.max_value.value | default: filter.range_max | money
-              assign amounts = ':' | append: low | append: ' –' | append: high
+              assign amounts = ': ' | append: low | append: '–' | append: high
               assign description = filter.label | escape_once | append: amounts
               assign plain_amounts = amounts | strip_html
               assign spoken = filter.label | append: plain_amounts
@@ -144,9 +167,10 @@
   {%- endif -%}
 
   <form class="valor-facets-bar" data-facets data-facets-bar>
+    {{- bar_line -}}
     <div class="valor-facets-bar__inner">
       {%- if has_filters -%}
-        <div class="valor-facets-bar__filters" role="group" aria-label="{{ 'collection.filters.title' | t }}">
+        <div class="valor-facets-bar__filters" role="group" aria-label="{{ filter_title }}">
           <span class="valor-facets-bar__label">{{ 'collection.filters.filter_by' | t }}</span>
           {%- render 'facets', filters: results.filters, desktop: true -%}
         </div>
@@ -158,11 +182,13 @@
       </div>
     </div>
     {%- if active_count > 0 -%}
+      {{- bar_line -}}
       <div class="valor-facets-bar__active" role="list">
         {{- pills -}}
         <div role="listitem">{{ clear }}</div>
       </div>
     {%- endif -%}
+    {{- bar_line -}}
   </form>
 
   <div class="valor-collection__overlay" data-facets-close aria-hidden="true"></div>
@@ -171,14 +197,14 @@
     class="valor-collection__sidebar"
     role="dialog"
     aria-modal="true"
-    aria-label="{{ 'collection.filters.filter_and_sort' | t }}"
+    aria-label="{{ button_text }}"
     inert
   >
     <form class="valor-facets" data-facets>
       {{- sort_control -}}
       <div class="valor-facets__header">
         {%- if has_filters -%}
-          <h2 class="valor-facets__heading">{{ 'collection.filters.title' | t }}</h2>
+          <h2 class="valor-facets__heading">{{ filter_title }}</h2>
           {{ clear }}
         {%- endif -%}
         <button
@@ -213,4 +239,6 @@
       {%- endif -%}
     </form>
   </div>
+{%- else -%}
+  <h2 class="visually-hidden valor-facets-bar__heading">{{ product_count }}</h2>
 {%- endif -%}

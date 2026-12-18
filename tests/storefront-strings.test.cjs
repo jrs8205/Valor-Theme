@@ -132,3 +132,12 @@ test("every translation key the Liquid uses exists in the locale file", () => {
   }
   assert.deepEqual(missing, []);
 });
+
+test("filter labels keep their store language keys and each action resolves its fallback once", () => {
+  const sources = ["facets-bar", "facets"].map((n) => fs.readFileSync(path.join(root, "snippets", n + ".liquid"), "utf8")).join("\n");
+  for (const key of ["filter_and_sort", "clear_all", "filter_by", "title", "from", "to", "sort_by"]) {
+    const id = (key === "sort_by" ? "collection." : "collection.filters.") + key;
+    assert.ok(lookup(id), id);
+    assert.equal(sources.split("'" + id + "' | t").length, 2, id);
+  }
+});

@@ -101,7 +101,7 @@
   data-collection-handle="{{ collection.handle | escape }}"
   data-products-count="{{ collection.all_products_count }}"
   data-results-count="{{ collection.products_count }}"
-  style="{% render 'product-card-sizes', options: section.settings %}--valor-section-padding-top: {{ section.settings.padding_top }}px; --valor-section-padding-bottom: {{ section.settings.padding_bottom }}px; --valor-filter-bar-border-width: {{ section.settings.filter_bar_border_width }}px;{% if section.settings.filter_bar_border_color != blank %} --valor-filter-bar-border-color: {{ section.settings.filter_bar_border_color }};{% endif %}{% render 'button-colors', background: section.settings.button_background_color, text: section.settings.button_text_color, border: section.settings.button_border_color %}"
+  style="{% render 'product-card-sizes', options: section.settings %}--valor-section-padding-top: {{ section.settings.padding_top }}px; --valor-section-padding-bottom: {{ section.settings.padding_bottom }}px; {% render 'filter-styles', options: section.settings %}{% render 'button-colors', background: section.settings.button_background_color, text: section.settings.button_text_color, border: section.settings.button_border_color %}"
 >
   {%- if has_banner_video or desktop_still != blank or mobile_still != blank -%}
     {%- liquid
@@ -869,12 +869,278 @@
       "default": true
     },
     {
+      "type": "header",
+      "content": "t:labels.results_count"
+    },
+    {
+      "type": "range",
+      "id": "results_count_px",
+      "label": "t:labels.results_count_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "results_count_px_mobile",
+      "label": "t:labels.results_count_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "header",
+      "content": "t:labels.filter_button",
+      "visible_if": "{{ section.settings.enable_filtering or section.settings.enable_sorting }}"
+    },
+    {
+      "type": "text",
+      "id": "filter_button_text",
+      "label": "t:labels.filter_button_text",
+      "info": "t:labels.translated_text_info",
+      "visible_if": "{{ section.settings.enable_filtering or section.settings.enable_sorting }}"
+    },
+    {
+      "type": "range",
+      "id": "filter_button_px_mobile",
+      "label": "t:labels.filter_button_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 14,
+      "visible_if": "{{ section.settings.enable_filtering or section.settings.enable_sorting }}"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.filter_sort",
+      "visible_if": "{{ section.settings.enable_sorting }}"
+    },
+    {
+      "type": "range",
+      "id": "sort_label_px",
+      "label": "t:labels.sort_label_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 14,
+      "visible_if": "{{ section.settings.enable_sorting }}"
+    },
+    {
+      "type": "range",
+      "id": "sort_label_px_mobile",
+      "label": "t:labels.sort_label_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 13,
+      "visible_if": "{{ section.settings.enable_sorting }}"
+    },
+    {
+      "type": "range",
+      "id": "sort_value_px",
+      "label": "t:labels.sort_value_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 14,
+      "visible_if": "{{ section.settings.enable_sorting }}"
+    },
+    {
+      "type": "range",
+      "id": "sort_value_px_mobile",
+      "label": "t:labels.sort_value_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 14,
+      "visible_if": "{{ section.settings.enable_sorting }}"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.filter_text",
+      "visible_if": "{{ section.settings.enable_filtering }}"
+    },
+    {
+      "type": "range",
+      "id": "filter_heading_px",
+      "label": "t:labels.filter_heading_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 14,
+      "visible_if": "{{ section.settings.enable_filtering }}"
+    },
+    {
+      "type": "range",
+      "id": "filter_heading_px_mobile",
+      "label": "t:labels.filter_heading_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16,
+      "visible_if": "{{ section.settings.enable_filtering }}"
+    },
+    {
+      "type": "range",
+      "id": "filter_group_px",
+      "label": "t:labels.filter_group_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 14,
+      "visible_if": "{{ section.settings.enable_filtering }}"
+    },
+    {
+      "type": "range",
+      "id": "filter_group_px_mobile",
+      "label": "t:labels.filter_group_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 15,
+      "visible_if": "{{ section.settings.enable_filtering }}"
+    },
+    {
+      "type": "range",
+      "id": "filter_value_px",
+      "label": "t:labels.filter_value_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 15,
+      "visible_if": "{{ section.settings.enable_filtering }}"
+    },
+    {
+      "type": "range",
+      "id": "filter_value_px_mobile",
+      "label": "t:labels.filter_value_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 14,
+      "visible_if": "{{ section.settings.enable_filtering }}"
+    },
+    {
+      "type": "range",
+      "id": "filter_value_count_px",
+      "label": "t:labels.filter_value_count_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 13,
+      "visible_if": "{{ section.settings.enable_filtering }}"
+    },
+    {
+      "type": "range",
+      "id": "filter_value_count_px_mobile",
+      "label": "t:labels.filter_value_count_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 13,
+      "visible_if": "{{ section.settings.enable_filtering }}"
+    },
+    {
+      "type": "range",
+      "id": "filter_price_px",
+      "label": "t:labels.filter_price_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 15,
+      "visible_if": "{{ section.settings.enable_filtering }}"
+    },
+    {
+      "type": "range",
+      "id": "filter_price_px_mobile",
+      "label": "t:labels.filter_price_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 14,
+      "visible_if": "{{ section.settings.enable_filtering }}"
+    },
+    {
+      "type": "range",
+      "id": "selected_filter_px",
+      "label": "t:labels.selected_filter_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 13,
+      "visible_if": "{{ section.settings.enable_filtering }}"
+    },
+    {
+      "type": "range",
+      "id": "selected_filter_px_mobile",
+      "label": "t:labels.selected_filter_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 13,
+      "visible_if": "{{ section.settings.enable_filtering }}"
+    },
+    {
+      "type": "text",
+      "id": "filter_clear_text",
+      "label": "t:labels.filter_clear_text",
+      "info": "t:labels.translated_text_info",
+      "visible_if": "{{ section.settings.enable_filtering }}"
+    },
+    {
+      "type": "range",
+      "id": "filter_clear_px",
+      "label": "t:labels.filter_clear_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 13,
+      "visible_if": "{{ section.settings.enable_filtering }}"
+    },
+    {
+      "type": "range",
+      "id": "filter_clear_px_mobile",
+      "label": "t:labels.filter_clear_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 13,
+      "visible_if": "{{ section.settings.enable_filtering }}"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.filter_bar_lines"
+    },
+    {
       "type": "range",
       "id": "filter_bar_border_width",
-      "label": "Line thickness",
-      "info": "The lines above and below the filter and sort bar. Set to 0 to remove them.",
+      "label": "t:labels.line_width",
+      "info": "t:labels.line_width_info",
       "min": 0,
-      "max": 6,
+      "max": 10,
       "step": 1,
       "unit": "px",
       "default": 1
@@ -882,8 +1148,102 @@
     {
       "type": "color",
       "id": "filter_bar_border_color",
-      "label": "Line color",
-      "info": "Leave empty to use the color scheme's border color."
+      "label": "t:labels.color",
+      "info": "t:labels.line_color_info",
+      "visible_if": "{{ section.settings.filter_bar_border_width > 0 }}"
+    },
+    {
+      "type": "select",
+      "id": "filter_bar_line_length",
+      "label": "t:labels.width",
+      "options": [
+        {
+          "value": "content",
+          "label": "t:general.content"
+        },
+        {
+          "value": "page",
+          "label": "t:general.page"
+        },
+        {
+          "value": "full",
+          "label": "t:labels.line_full"
+        }
+      ],
+      "default": "page",
+      "visible_if": "{{ section.settings.filter_bar_border_width > 0 }}"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.filter_group_line",
+      "visible_if": "{{ section.settings.enable_filtering }}"
+    },
+    {
+      "type": "range",
+      "id": "filter_group_line_width",
+      "label": "t:labels.line_width",
+      "info": "t:labels.line_width_info",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "default": 1,
+      "visible_if": "{{ section.settings.enable_filtering }}"
+    },
+    {
+      "type": "color",
+      "id": "filter_group_line_color",
+      "label": "t:labels.color",
+      "info": "t:labels.line_color_info",
+      "visible_if": "{{ section.settings.enable_filtering and section.settings.filter_group_line_width > 0 }}"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.filter_heading_line",
+      "visible_if": "{{ section.settings.enable_filtering }}"
+    },
+    {
+      "type": "range",
+      "id": "filter_heading_line_width",
+      "label": "t:labels.line_width",
+      "info": "t:labels.line_width_info",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "default": 1,
+      "visible_if": "{{ section.settings.enable_filtering }}"
+    },
+    {
+      "type": "color",
+      "id": "filter_heading_line_color",
+      "label": "t:labels.color",
+      "info": "t:labels.line_color_info",
+      "visible_if": "{{ section.settings.enable_filtering and section.settings.filter_heading_line_width > 0 }}"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.filter_sort_line",
+      "visible_if": "{{ section.settings.enable_sorting }}"
+    },
+    {
+      "type": "range",
+      "id": "filter_sort_line_width",
+      "label": "t:labels.line_width",
+      "info": "t:labels.line_width_info",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "default": 1,
+      "visible_if": "{{ section.settings.enable_sorting }}"
+    },
+    {
+      "type": "color",
+      "id": "filter_sort_line_color",
+      "label": "t:labels.color",
+      "info": "t:labels.line_color_info",
+      "visible_if": "{{ section.settings.enable_sorting and section.settings.filter_sort_line_width > 0 }}"
     },
     {
       "type": "header",

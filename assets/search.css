@@ -201,8 +201,6 @@
 
 .valor-search__count {
   flex: 1 1 auto;
-  font-size: var(--font-size-body-sm);
-  color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
 }
 
 /* ---------------------------------------------------------------------------
