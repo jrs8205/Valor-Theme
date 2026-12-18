@@ -111,7 +111,59 @@ test("each host loads its own navigation with the expected default metrics", asy
     const size = ["collections", "blog", "article"].includes(path) ? 16 : 14;
     assert.deepEqual([display, margin, list], ["flex", "40px", "none"], path);
     assert.ok(boxes.every((b) => b[4] === size + "px" && b[0] >= -0.02 && b[0] + b[2] <= available + 0.02), path + width);
-    if (width >= 749 || (width === 390 && size === 14 && current !== 5)) assert.equal(height, 32, path + width);
+    if (width >= 750) assert.equal(height, 32, path + width);
+    else if (width >= 390 || current !== 5) assert.equal(height, 72, path + width);
+  }
+});
+
+test("phones center the numbers above a single pair of directions in every host and reading direction", async (t) => {
+  const page = await open(t);
+  const two = pagination(1, [1, 2], { pages: 2 });
+  const labels = {
+    "general.pagination.previous": "Go back to the previous page of results",
+    "general.pagination.next": "Continue to the next page of results",
+  };
+  const cases = [two, ...states].flatMap((p) => [{ p }, { p, labels }]);
+  for (const path of paths) {
+    const content = cases.map(({ p, labels }, i) => body(path, p, {}, labels, "p" + i)).join("");
+    for (const dir of ["ltr", "rtl"]) {
+      await page.setContent(html(path, content, dir));
+      for (const width of [320, 360, 390, 749]) {
+        await page.setViewportSize({ width, height: 900 });
+        const rows = await page.locator(nav).evaluateAll((navs) => navs.map((row) => {
+          const [prev, list, next] = row.children;
+          const box = row.getBoundingClientRect();
+          const [a, numbers, b] = [prev, list, next].map((el) => el.getBoundingClientRect());
+          const links = [prev, next];
+          const items = [...list.children].map((el) => el.getBoundingClientRect());
+          const lines = [...new Set(items.map((r) => r.top))].map((top) => items.filter((r) => r.top === top));
+          const centered = (rects) => Math.abs(Math.min(...rects.map((r) => r.left)) +
+            Math.max(...rects.map((r) => r.right)) - box.left - box.right) < 0.1;
+          return {
+            order: prev.matches(".valor-pagination__link--prev") && list.matches("ol") && next.matches(".valor-pagination__link--next"),
+            above: numbers.top === box.top && numbers.bottom + 7.9 <= Math.min(a.top, b.top),
+            paired: Math.abs(a.top + a.bottom - b.top - b.bottom) < 0.1 &&
+              (document.dir === "rtl" ? b.right < a.left : a.right < b.left),
+            centered: lines.every(centered) && centered([a, b]),
+            fits: items.reduce((sum, item) => sum + item.width, 4 * (items.length - 1)) <= box.width + 0.01,
+            single: lines.length === 1,
+            contained: links.every((el) => el.scrollWidth <= el.clientWidth + 1) &&
+              [a, b, ...items].every((r) => r.left >= box.left - 0.1 && r.right <= box.right + 0.1),
+            disabled: links.map((el) => !el.matches("a") && getComputedStyle(el).opacity === "0.3"),
+            height: box.height,
+          };
+        }));
+        assert.equal(rows.length, cases.length);
+        for (const [i, row] of rows.entries()) {
+          const { p, labels } = cases[i];
+          const info = [path, dir, width, p.current_page, p.pages, !!labels, JSON.stringify(row)].join(" ");
+          assert.ok(row.order && row.above && row.paired && row.centered && row.contained, info);
+          assert.deepEqual(row.disabled, [!p.previous, !p.next], info);
+          assert.equal(row.single, row.fits, info);
+          if (!labels && row.fits) assert.equal(row.height, 72, info);
+        }
+      }
+    }
   }
 });
 
@@ -218,6 +270,7 @@ test("long translations and page numbers wrap at 320 px with keyboard focus in e
               els[i].scrollHeight <= els[i].clientHeight + 1),
             separate: bounds.every((r, i) => bounds.slice(i + 1).every((b) =>
               r.bottom <= b.top || b.bottom <= r.top || r.right <= b.left || b.right <= r.left)),
+            paired: Math.abs(bounds[0].top + bounds[0].bottom - bounds.at(-1).top - bounds.at(-1).bottom) < 0.1,
             icons: links.map((el) => getComputedStyle(el.querySelector("svg")).transform),
             ends: links.map((el) => {
               const icon = el.querySelector("svg").getBoundingClientRect();
@@ -229,7 +282,7 @@ test("long translations and page numbers wrap at 320 px with keyboard focus in e
           };
         }, root);
         const mirror = dir === "rtl" ? "matrix(-1, 0, 0, 1, 0, 0)" : "none";
-        assert.deepEqual(layout, { inside: true, separate: true, icons: [mirror, mirror], ends: [true, false],
+        assert.deepEqual(layout, { inside: true, separate: true, paired: true, icons: [mirror, mirror], ends: [true, false],
           px: 108 * root / 16 + "px" }, path + dir + root);
       }
       const links = page.locator(nav + " a");

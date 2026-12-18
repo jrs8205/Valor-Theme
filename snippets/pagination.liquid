@@ -176,9 +176,19 @@
     outline: 2px solid currentColor;
     outline-offset: 2px;
   }
-  @media (max-width: 749.98px) {
+  @media not all and (min-width: 750px) {
     .valor-pagination {
       font-size: var(--valor-pagination-size-mobile, var(--pagination-default, 1rem));
+      /* Leave room for one full letter per direction even at the largest text size. */
+      margin-inline: min(0px, 50% - 1em - 0.75rem);
+    }
+    .valor-pagination__list {
+      order: -1;
+      flex-basis: 100%;
+    }
+    .valor-pagination__link {
+      max-width: calc((100% - 0.5rem) / 2);
+      padding-inline: 0.25rem;
     }
   }
   @media (hover: hover) and (pointer: fine) {
