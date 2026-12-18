@@ -463,6 +463,7 @@ const css = [
   ...themeBlocks.map((name) => stylesheetOf(name + ".liquid")),
   stylesheetOf("snippets/locale-picker.liquid"),
   stylesheetOf("snippets/collection-heading.liquid"),
+  stylesheetOf("snippets/collection-card.liquid"),
   stylesheetOf("snippets/action-label.liquid"),
   stylesheetOf("snippets/section-button.liquid"),
   stylesheetOf("snippets/section-buttons.liquid"),

@@ -35,6 +35,8 @@ const styles = Object.fromEntries(
 const scoped = [
   "assets/critical.css",
   "sections/collection.liquid",
+  "sections/collections.liquid",
+  "snippets/collection-card.liquid",
   "assets/collection.css",
   "assets/lookbook.css",
   "snippets/lookbook-card.liquid",
@@ -46,6 +48,17 @@ const scoped = [
     ),
   ),
 ];
+
+test("the two collection grids use one card with a single image, placeholder, link and zoom", () => {
+  const card = "snippets/collection-card.liquid";
+  for (const file of ["sections/collections.liquid", "sections/collection-list.liquid"]) {
+    assert.equal(template(file).match(/render 'collection-card'/g)?.length, 1, file);
+    assert.doesNotMatch(styles[file], /\.valor-collection(?:-list)?-card__image/);
+  }
+  for (const pattern of [/<img\b/g, /<a\b/g, /placeholder_svg_tag/g, /render 'focal-point'/g])
+    assert.equal(template(card).match(pattern)?.length, 1, String(pattern));
+  assert.equal(styles[card].match(/scale\(1\.04\)/g)?.length, 1);
+});
 
 test("the six pagination calls share one stylesheet and one set of controls", () => {
   assert.deepEqual(Object.keys(styles).filter((file) => /\.valor-pagination\b/.test(styles[file])), ["snippets/pagination.liquid"]);
@@ -240,7 +253,8 @@ test("settings are read by their section or one of its snippets", () => {
       if (id && !new RegExp("\\bsettings\\." + id + "\\b").test(reads) && !templates.includes("'" + id + "'"))
         unused.push("theme." + id);
     }
-  for (const [name, schema] of Object.entries({ ...schemas, collection: schemaOf("sections/collection.liquid") })) {
+  const pages = { collection: schemaOf("sections/collection.liquid"), collections: schemaOf("sections/collections.liquid") };
+  for (const [name, schema] of Object.entries({ ...schemas, ...pages })) {
     const liquid = withSnippets((name.startsWith("blocks/") ? "" : "sections/") + name + ".liquid");
     for (const owner of [schema, ...(schema.blocks || [])]) {
       for (const { id } of owner.settings || []) {

@@ -1,5 +1,4 @@
 {%- liquid
-  assign default_title = 'sections.collection_list.placeholder' | t
   assign columns_desktop = section.settings.columns_desktop
   assign columns_mobile = section.settings.columns_mobile
   assign view_all_label = 'sections.collection_list.view_all' | t
@@ -14,60 +13,19 @@
     {%- render 'collection-heading', options: section.settings, url: routes.collections_url, label: view_all_label -%}
 
     <div
-      class="valor-collection-list__grid valor-collection-list__grid--cols-{{ columns_desktop }} valor-collection-list__grid--mobile-{{ columns_mobile }}{% if section.settings.swipe_on_mobile %} valor-collection-list__grid--swipe-mobile{% endif %}"
-      style="{% render 'text-size', name: 'collection-list-card-title', desktop: section.settings.card_title_px, mobile: section.settings.card_title_px_mobile %}{% if section.settings.show_shop_now %}{% render 'text-size', name: 'collection-list-shop-now', desktop: section.settings.shop_now_px, mobile: section.settings.shop_now_px_mobile %}{% endif %}"
+      class="valor-collection-cards valor-collection-list__grid valor-collection-cards--cols-{{ columns_desktop }} valor-collection-cards--mobile-{{ columns_mobile }}{% if section.settings.swipe_on_mobile %} valor-collection-list__grid--swipe-mobile{% endif %}"
+      style="{% render 'text-size', name: 'collection-card-title', desktop: section.settings.card_title_px, mobile: section.settings.card_title_px_mobile %}{% if section.settings.show_shop_now %}{% render 'text-size', name: 'collection-list-shop-now', desktop: section.settings.shop_now_px, mobile: section.settings.shop_now_px_mobile %}{% endif %}"
     >
       {%- for block in section.blocks -%}
-        {%- assign collection = block.settings.collection -%}
-        {%- assign card_loading = 'lazy' -%}
-        {%- assign card_fetchpriority = 'auto' -%}
-        {%- if section.location == 'template' and section.index == 1 and forloop.first -%}
-          {%- assign card_loading = 'eager' -%}
-          {%- assign card_fetchpriority = 'high' -%}
-        {%- endif -%}
-        <a
-          href="{{ collection.url | default: '#' }}"
-          class="valor-collection-list-card valor-collection-list-card--ratio-{{ section.settings.image_ratio }}"
-          {{ block.shopify_attributes }}
-        >
-          <div class="valor-collection-list-card__media">
-            {%- assign card_image = collection.featured_image -%}
-            {%- if card_image != blank -%}
-              <img
-                class="valor-collection-list-card__image valor-focal"
-                style="{% render 'focal-point', image: card_image %}"
-                srcset="{{ card_image | image_url: width: 400 }} 400w, {{ card_image | image_url: width: 600 }} 600w, {{ card_image | image_url: width: 800 }} 800w, {{ card_image | image_url: width: 1100 }} 1100w"
-                src="{{ card_image | image_url: width: 600 }}"
-                sizes="(min-width: 990px) 33vw, 50vw"
-                alt="{{ card_image.alt | escape }}"
-                width="{{ card_image.width }}"
-                height="{{ card_image.height }}"
-                loading="{{ card_loading }}"
-                fetchpriority="{{ card_fetchpriority }}"
-              >
-            {%- else -%}
-              <div class="valor-collection-list-card__placeholder">
-                {{ 'collection-1' | placeholder_svg_tag: 'valor-collection-list-card__placeholder-svg' }}
-              </div>
-            {%- endif -%}
-            <div class="valor-collection-list-card__overlay" aria-hidden="true"></div>
-          </div>
-
-          <div class="valor-collection-list-card__info">
-            <h3 class="valor-collection-list-card__title valor-self-{{ section.settings.card_title_alignment }}">
-              {{- collection.title | default: default_title | escape_once -}}
-            </h3>
-            {%- if collection != blank and section.settings.show_shop_now -%}
-              <span class="valor-collection-list-card__cta valor-self-{{ section.settings.card_text_alignment }}">
-                {%- render 'action-label',
-                  text: shop_now_label,
-                  arrow: section.settings.show_shop_now_arrow,
-                  underline: 'hover'
-                -%}
-              </span>
-            {%- endif -%}
-          </div>
-        </a>
+        {%- render 'collection-card',
+          host: section,
+          collection: block.settings.collection,
+          heading_tag: 'h3',
+          overlay: true,
+          first: forloop.first,
+          attributes: block.shopify_attributes,
+          shop_now_label: shop_now_label
+        -%}
       {%- endfor -%}
     </div>
 
@@ -94,22 +52,15 @@
     padding: 0 clamp(1rem, 4vw, 3rem);
   }
 
-  /* Keep the requested columns until even one letter and its optional arrow would not fit.
-     Reserve the same space in the swipe row. */
+  /* Reserve the same space for titles and actions in the grid and the swipe row. */
   .valor-collection-list__grid {
-    --list-title: var(--valor-collection-list-card-title-size-mobile, 1.125rem);
     --list-caption: var(--valor-collection-list-shop-now-size-mobile, 0.875rem);
     --list-padding: clamp(1rem, 2vw, 1.5rem);
     --list-gap: var(--valor-grid-gap-mobile, 12px);
-    --list-columns: 2;
     --list-caption-width: 0px;
     --list-min: calc(2 * var(--list-padding) + max(1.1 * var(--list-title), var(--list-caption-width)));
-    --list-track: calc((100% + var(--list-gap)) / var(--list-columns) - var(--list-gap));
-    display: grid;
     /* Use the outer gutters if even one caption needs more room. */
     margin-inline: clamp(-1rem, (100% - var(--list-caption-width)) / 2, 0px);
-    gap: var(--list-gap);
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(var(--list-min), var(--list-track))), 1fr));
   }
   .valor-collection-list__grid:has(.valor-collection-list-card__cta) {
     --list-caption-width: calc(1.1 * var(--list-caption));
@@ -121,113 +72,15 @@
     --list-caption-width: calc(3 * var(--list-caption));
   }
 
-  /* Collection card */
-  .valor-collection-list-card {
-    position: relative;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    min-width: 0;
-    color: inherit;
-    text-decoration: none;
-  }
-  .valor-collection-list-card__media {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-    background-color: color-mix(in srgb, var(--color-foreground) 4%, transparent);
-  }
-
-  /* The ratio sets a minimum height. Wrapped copy can make the row taller. */
-  .valor-collection-list-card::before {
-    content: '';
-    grid-area: 1 / 1;
-    width: 100%;
-    aspect-ratio: 1 / 1;
-  }
-  .valor-collection-list-card--ratio-portrait::before {
-    aspect-ratio: 4 / 5;
-  }
-  .valor-collection-list-card--ratio-landscape::before {
-    aspect-ratio: 16 / 9;
-  }
-  .valor-collection-list-card__image,
-  .valor-collection-list-card__placeholder {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    transition: transform 0.5s ease;
-  }
-  .valor-collection-list-card__placeholder-svg {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  .valor-collection-list-card:hover .valor-collection-list-card__image {
-    transform: scale(1.04);
-  }
-  .valor-collection-list-card__overlay {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(to top, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.1) 50%, transparent 100%);
-    pointer-events: none;
-  }
-  .valor-collection-list-card__info {
-    position: relative;
-    grid-area: 1 / 1;
-    align-self: end;
-    padding: var(--list-padding);
-    padding-inline: clamp(
-      0.25rem,
-      (100% - max(var(--list-caption-width), var(--list-copy-width, 0px))) / 2,
-      var(--list-padding)
-    );
-    overflow-wrap: anywhere;
-    color: #fff;
-    display: flex;
-    flex-direction: column;
-    gap: 0.375rem;
-  }
-  .valor-collection-list-card__title {
-    margin: 0;
-    max-width: 100%;
-    font-family: var(--font-heading--family);
-    font-style: var(--font-heading--style);
-    font-size: var(--valor-collection-list-card-title-size-mobile, 1.125rem);
-    font-weight: var(--font-heading--weight);
-    letter-spacing: 0;
-    line-height: 1.2;
-  }
-  .valor-collection-list-card__cta {
-    max-width: 100%;
-    font-size: var(--valor-collection-list-shop-now-size-mobile, 0.875rem);
-    opacity: 0.9;
-  }
-
   @media (min-width: 750px) {
     .valor-collection-list__grid {
-      --list-title: var(--valor-collection-list-card-title-size, 1.5rem);
       --list-caption: var(--valor-collection-list-shop-now-size, 0.875rem);
       --list-gap: var(--valor-grid-gap, 16px);
-      --list-columns: 3;
-    }
-    .valor-collection-list__grid--cols-2 {
-      --list-columns: 2;
-    }
-    .valor-collection-list-card__title {
-      font-size: var(--valor-collection-list-card-title-size, 1.5rem);
-    }
-    .valor-collection-list-card__cta {
-      font-size: var(--valor-collection-list-shop-now-size, 0.875rem);
     }
   }
 
   @media (min-width: 990px) {
-    .valor-collection-list__grid--cols-4 {
-      --list-columns: 4;
-    }
-    .valor-collection-list__grid--cols-5 {
-      --list-columns: 5;
+    .valor-collection-list__grid.valor-collection-cards--cols-5 {
       /* Ease the side insets on the narrowest five-up cards. Keep room
          for a typical long word at the desktop default. */
       --list-copy-width: 9rem;
@@ -241,9 +94,6 @@
        own left padding to 0 to start at the very edge. */
     .shopify-section > .valor-collection-list--mobile-full-bleed {
       grid-column: 1 / -1;
-    }
-    .valor-collection-list__grid--mobile-1 {
-      --list-columns: 1;
     }
 
     /* Swipe-on-mobile: horizontal scroll. Asymmetric padding makes the first card start flush
@@ -482,7 +332,7 @@
     {
       "type": "select",
       "id": "card_title_alignment",
-      "label": "Collection title alignment",
+      "label": "t:labels.collection_title_alignment",
       "options": [
         {
           "value": "left",

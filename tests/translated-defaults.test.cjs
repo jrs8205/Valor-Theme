@@ -161,11 +161,11 @@ test("the notice, both badges and the collection list follow the language unless
     }));
     await page.setContent(cards.join("") + render("snippets/legal-guarantee-notice.liquid", { settings, translations: locale }) +
       markup("collections", section, { translations: locale, collections: [] }));
-    const actual = await page.locator(".valor-card__badge,.valor-legal-guarantee-trigger,.valor-collections-page__title").allTextContents();
+    const actual = await page.locator(".valor-card__badge,.valor-legal-guarantee-trigger,.valor-collections-page__header > h1").allTextContents();
     assert.deepEqual(actual.map((s) => s.trim()), state === "english" ?
       ["Sale", "Sold out", "Your legal guarantee rights", "Collections"] :
       ["product.sale", "product.sold_out", "general.legal_guarantee.default_label", "collections.title"].map((key) => value || locale[key]), state);
-    if (value) assert.equal(await page.locator(".valor-collections-page__title em").count(), 1);
+    if (value) assert.equal(await page.locator(".valor-collections-page__header > h1 em").count(), 1);
   }
 });
 

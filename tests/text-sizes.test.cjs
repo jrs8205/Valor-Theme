@@ -253,6 +253,13 @@ Object.assign(inventory.collection, {
   empty_text: [18, ".valor-collection__empty p"],
   empty_button: [15, ".valor-collection__empty a"],
 });
+Object.assign(inventory.collections, {
+  heading: [44, ".valor-collections-page__header > h1", 33],
+  text: [16, ".valor-collections-page__header .rte"],
+  card_title: [24, ".valor-collection-card__title", 18],
+  card_count: [14, ".valor-collection-card__count"],
+  empty_text: [16, ".valor-collections-page__empty"],
+});
 for (const [name, section] of Object.entries(schemas)) {
   owners[name] = section.settings;
   for (const block of section.blocks || []) {
@@ -332,7 +339,7 @@ test("each finished owner has precisely the sized roles and partners, including 
     }
   }
   for (const owner of Object.keys(inventory)) assert.ok(all[owner], owner);
-  assert.equal(total, 602);
+  assert.equal(total, 612);
 });
 
 test("no old scales, checkbox or size reads and release metadata moves together", () => {
@@ -349,7 +356,7 @@ test("no old scales, checkbox or size reads and release metadata moves together"
     }
   }
   const retired = /\b(?:heading_size|body_size|text_size|font_size)\b/;
-  const finished = [...sections, "collection"];
+  const finished = [...sections, "collection", "collections"];
   for (const file of [...finished.map((name) => "sections/" + name), ...themeBlocks, ...productSections.map((name) => "sections/" + name), "snippets/product-block", "snippets/lookbook-card"]) {
     assert.doesNotMatch(read(file + ".liquid"), retired, file);
   }
@@ -380,6 +387,8 @@ test("every font-size in finished components is bound or explicitly accounted fo
     ...themeBlocks.map((n) => n + ".liquid"),
     "snippets/locale-picker.liquid",
     "snippets/collection-heading.liquid",
+    "snippets/collection-card.liquid",
+    "sections/collections.liquid",
     "snippets/action-label.liquid",
     "snippets/section-button.liquid",
     "snippets/section-buttons.liquid",
@@ -522,31 +531,39 @@ async function measure(page, html, target) {
     { html, target },
   );
 }
-test("each collection copy range changes only its own text, with the same fallback in a second section", async (t) => {
-  const page = await open(t, 1440, "", read("assets/collection.css") + read("assets/facets-bar.css"));
-  const collection = { title: "Winter", description: "<p>Warm layers</p>", products: [], products_count: 0,
-    url: "/winter", filters: [{ type: "list", active_values: [{ label: "Blue" }], values: [] }] };
-  const instance = (id, local) => markup("collection", { id, settings: { ...defaults(owners.collection), ...local } }, { collection });
-  const control = instance("other", { heading_px: 25, text_px_mobile: 22 });
-  const render = (local) => instance("subject", local) + control;
-  const base = render({});
-  for (const width of [390, 1440]) {
-    await page.setViewportSize({ width, height: 900 });
-    for (const { id, value, target, role } of ranges("collection")) {
-      if (role === "pagination") continue; // Only the grid branch has pages.
+for (const name of ["collection", "collections"]) {
+  test(name + ": copy ranges change only their own text, with matching fallbacks and a second section", async (t) => {
+    const style = name === "collection" ? read("assets/collection.css") + read("assets/facets-bar.css") :
+      stylesheetOf("sections/collections.liquid");
+    const page = await open(t, 1440, "", style);
+    const collection = { title: "Winter", description: "<p>Warm layers</p>", products: [], products_count: 0,
+      url: "/winter", filters: [{ type: "list", active_values: [{ label: "Blue" }], values: [] }] };
+    const instance = (id, local, empty) => {
+      const settings = { ...defaults(owners[name]), ...local };
+      if (name === "collections") settings.text = collection.description;
+      return markup(name, { id, settings }, { collection, collections: empty ? [] : [{ ...collection, all_products_count: 3 }] });
+    };
+    const control = instance("other", { heading_px: 25, text_px_mobile: 22 });
+    for (const { id, value, target, role } of ranges(name)) {
+      if (role === "pagination") continue; // Covered with actual page parts in pagination.test.cjs.
+      const render = (local) => instance("subject", local, role === "empty_text") + control;
+      const base = render({});
       const selector = "#shopify-section-subject " + target;
-      const before = await measure(page, base, selector);
-      const after = await measure(page, render({ [id]: 37 }), selector);
-      const active = id.endsWith("_mobile") === (width < 750);
-      if (active) {
-        assert.deepEqual(before.sizes, [value], id);
-        assert.deepEqual(await measure(page, render({ [id]: null }), selector), before, id + " fallback");
+      for (const width of [390, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        const before = await measure(page, base, selector);
+        const after = await measure(page, render({ [id]: 37 }), selector);
+        const active = id.endsWith("_mobile") === (width < 750);
+        if (active) {
+          assert.deepEqual(before.sizes, [value], id);
+          assert.deepEqual(await measure(page, render({ [id]: null }), selector), before, id + " fallback");
+        }
+        assert.deepEqual(after.sizes, active ? [37] : before.sizes, id);
+        assert.deepEqual(after.unrelated, before.unrelated, id + " leaked");
       }
-      assert.deepEqual(after.sizes, active ? [37] : before.sizes, id);
-      assert.deepEqual(after.unrelated, before.unrelated, id + " leaked");
     }
-  }
-});
+  });
+}
 
 for (const name of [...sections, ...themeBlocks, "buttons"]) {
   const cases = Object.keys(inventory).filter((key) => key.split(".")[0] === name);

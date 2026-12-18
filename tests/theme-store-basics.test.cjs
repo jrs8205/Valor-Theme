@@ -26,7 +26,11 @@ test("the gift card QR code is at least 120 by 120 pixels and square", () => {
 
 for (const file of ["collections.liquid", "collection-list.liquid"]) {
   test(`${file} shows collection.featured_image`, () => {
-    const markup = markupOf(read("sections", file));
+    const section = markupOf(read("sections", file));
+    assert.equal(section.match(/render 'collection-card'/g)?.length, 1);
+    assert.doesNotMatch(section, /collection\.featured_image|placeholder_svg_tag|<img\b/);
+    const card = read("snippets", "collection-card.liquid");
+    const markup = section + card;
     assert.match(markup, /collection\.featured_image/, "reads collection.featured_image");
     // featured_image already falls back to the first product's image, so the
     // section must not carry a second, hand-made fallback.

@@ -92,6 +92,9 @@ function pages() {
   html.collection = markup("collection", { id: "empty", settings: { empty_button_text: "" } }, {
     ...extra, collection: { products: [], filters: [{ active_values: [{ label: "Blue" }] }], url: "/winter" },
   });
+  html.collections = [[], [0, 1, 2]].map((counts) => render("sections/collections.liquid", {
+    section: { settings: {} }, collections: counts.map((all_products_count) => ({ title: sample, url: "/coats", all_products_count })),
+  })).join("");
   html.variant = render("sections/lookbook-variant.liquid", { product_variant: { ...product.variants[0], product } });
   html.search = render("sections/predictive-search.liquid", {
     predictive_search: {
@@ -175,6 +178,8 @@ test("all rendered sections and snippets decode each text and attribute exactly 
     "featured-collection sections.featured_collection.view_all", "featured-collection swatch price",
     "blog blog.read_more", "details product.view_full_details",
     "collection collection.no_products", "collection collection.filters.clear_all",
+    "collections collections.title", "collections collections.empty",
+    "collections collections.product_count_singular", "collections collections.product_count",
     "cart cart.heading", "cart sections.featured_collection.view_all", "item cart.quantity_label",
     "quantity cart.quantity_decrease", "quantity cart.quantity_increase", "quantity cart.quantity_label",
     "country general.search.results_with_count.one", "country general.search.results_with_count.other",

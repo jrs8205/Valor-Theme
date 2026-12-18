@@ -48,6 +48,7 @@ function html(path, content, dir = "ltr", reverse = false) {
   const file = "sections/" + sectionName(path) + ".liquid";
   const assets = [...read(file).matchAll(/'([\w-]+\.css)' \| asset_url \| stylesheet_tag/g)].map(([, name]) => read("assets", name));
   const embedded = [file, "snippets/action-label.liquid", "snippets/pagination.liquid"].map(stylesheetOf);
+  if (path === "collections") embedded.push(stylesheetOf("snippets/collection-card.liquid"), stylesheetOf("snippets/section-prose.liquid"));
   const css = [read("assets/critical.css"), ...(reverse ? embedded.reverse() : embedded), ...assets].join("\n");
   return '<!doctype html><html dir="' + dir + '"><head>' + render("snippets/css-variables.liquid", { settings }) +
     "<style>" + css + "</style></head><body>" + content + "</body></html>";

@@ -1,34 +1,9 @@
-{%- comment -%}
-  List-collections section.
-
-  Renders the /collections page that shows every collection in the
-  shop. Layout matches the homepage Collection list section's
-  visual style (same .valor-collection-card classes), but with
-  pagination so big catalogs stay performant.
-
-  Settings:
-    title              merchant-set heading
-    heading_size       Small / Medium / Large
-    heading_alignment  Left / Center / Right
-    image_ratio        adapt / square / portrait
-    columns_desktop    2..5
-    columns_mobile     1 or 2
-    collections_per_page
-
-  Note on sorting: Liquid's `paginate` tag only works with Shopify's
-  built-in `collections` drop, not with arrays returned by `| sort` or
-  `| reverse`. We therefore use Shopify's default ordering (manual
-  position from the admin) and don't expose a sort-by setting here.
-  Merchants can reorder collections in Shopify admin → Products →
-  Collections → Reorder.
-{%- endcomment -%}
-
-{{ 'page-layout.css' | asset_url | stylesheet_tag }}
-
 {%- liquid
-  assign heading_size = section.settings.heading_size | default: 'large'
   assign heading_align = section.settings.heading_alignment | default: 'left'
-  assign image_ratio = section.settings.image_ratio | default: 'square'
+  assign text_align = section.settings.text_alignment
+  if text_align == 'heading' or text_align == blank
+    assign text_align = heading_align
+  endif
   assign cols_desktop = section.settings.columns_desktop | default: 3
   assign cols_mobile = section.settings.columns_mobile | default: 2
   assign per_page = section.settings.collections_per_page | default: 12
@@ -44,63 +19,40 @@
   style="--valor-section-padding-top: {{ section.settings.padding_top }}px; --valor-section-padding-bottom: {{ section.settings.padding_bottom }}px;"
 >
   <div class="valor-collections-page__inner">
-    <header class="valor-collections-page__header valor-collections-page__header--{{ heading_align }}">
-      <h1 class="valor-collections-page__title valor-heading valor-heading--{{ heading_size }}">{{ list_title }}</h1>
+    <header class="valor-collections-page__header">
+      <h1
+        class="valor-heading valor-page-heading valor-align-{{ heading_align }}"
+        style="{% render 'text-size', name: 'page-heading', desktop: section.settings.heading_px, mobile: section.settings.heading_px_mobile %}"
+      >
+        {{- list_title -}}
+      </h1>
+      {%- if section.settings.text != blank -%}
+        {%- render 'section-prose',
+          copy: section.settings.text,
+          copy_class: 'valor-collections-page__text',
+          alignment: text_align,
+          desktop_size: section.settings.text_px,
+          mobile_size: section.settings.text_px_mobile
+        -%}
+      {%- endif -%}
     </header>
 
     {%- paginate collections by per_page -%}
       {%- if collections.size > 0 -%}
         <ul
-          class="valor-collections-page__grid valor-collections-page__grid--cols-{{ cols_desktop }} valor-collections-page__grid--mobile-{{ cols_mobile }}"
+          class="valor-collection-cards valor-collections-page__grid valor-collection-cards--cols-{{ cols_desktop }} valor-collection-cards--mobile-{{ cols_mobile }}"
+          style="{% render 'text-size', name: 'collection-card-title', desktop: section.settings.card_title_px, mobile: section.settings.card_title_px_mobile %}{% render 'text-size', name: 'collection-card-count', desktop: section.settings.card_count_px, mobile: section.settings.card_count_px_mobile %}"
           role="list"
         >
           {%- for collection in collections -%}
-            {%- assign collection_image_loading = 'lazy' -%}
-            {%- assign collection_image_fetchpriority = 'auto' -%}
-            {%- if section.location == 'template' and section.index == 1 and forloop.first -%}
-              {%- assign collection_image_loading = 'eager' -%}
-              {%- assign collection_image_fetchpriority = 'high' -%}
-            {%- endif -%}
-            <li class="valor-collections-page__item">
-              <a
-                href="{{ collection.url }}"
-                class="valor-collection-card valor-collection-card--ratio-{{ image_ratio }}"
-              >
-                <div class="valor-collection-card__media">
-                  {%- assign card_image = collection.featured_image -%}
-                  {%- if card_image != blank -%}
-                    <img
-                      class="valor-collection-card__image valor-focal"
-                      style="{% render 'focal-point', image: card_image %}"
-                      srcset="{{ card_image | image_url: width: 400 }} 400w, {{ card_image | image_url: width: 600 }} 600w, {{ card_image | image_url: width: 800 }} 800w, {{ card_image | image_url: width: 1100 }} 1100w"
-                      src="{{ card_image | image_url: width: 600 }}"
-                      sizes="(min-width: 990px) 33vw, 50vw"
-                      alt="{{ card_image.alt | escape }}"
-                      width="{{ card_image.width }}"
-                      height="{{ card_image.height }}"
-                      loading="{{ collection_image_loading }}"
-                      fetchpriority="{{ collection_image_fetchpriority }}"
-                    >
-                  {%- else -%}
-                    <div class="valor-collection-card__placeholder">
-                      {{ 'collection-1' | placeholder_svg_tag: 'valor-collection-card__placeholder-svg' }}
-                    </div>
-                  {%- endif -%}
-                </div>
-
-                <div class="valor-collection-card__body">
-                  <h2 class="valor-collection-card__title valor-heading valor-heading--small">
-                    {{ collection.title | escape }}
-                  </h2>
-                  <span class="valor-collection-card__count">
-                    {%- if collection.all_products_count == 1 -%}
-                      {{ 'collections.product_count_singular' | t }}
-                    {%- else -%}
-                      {{ 'collections.product_count' | t: count: collection.all_products_count }}
-                    {%- endif -%}
-                  </span>
-                </div>
-              </a>
+            <li>
+              {%- render 'collection-card',
+                host: section,
+                collection: collection,
+                heading_tag: 'h2',
+                overlay: false,
+                first: forloop.first
+              -%}
             </li>
           {%- endfor -%}
         </ul>
@@ -109,7 +61,12 @@
           {%- render 'pagination', paginate: paginate, options: section.settings -%}
         {%- endif -%}
       {%- else -%}
-        <p class="valor-collections-page__empty">{{ 'collections.empty' | t }}</p>
+        <p
+          class="valor-collections-page__empty valor-align-{{ section.settings.empty_alignment }}"
+          style="{% render 'text-size', name: 'collections-empty', desktop: section.settings.empty_text_px, mobile: section.settings.empty_text_px_mobile %}"
+        >
+          {{- 'collections.empty' | t -}}
+        </p>
       {%- endif -%}
     {%- endpaginate -%}
   </div>
@@ -132,140 +89,44 @@
   }
 
   .valor-collections-page__header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
     margin-bottom: clamp(1.5rem, 4vw, 2.5rem);
   }
-  .valor-collections-page__header--left {
-    text-align: start;
+  .valor-collections-page__text {
+    font-size: var(--valor-copy-text-size-mobile, 1rem);
   }
-  .valor-collections-page__header--center {
-    text-align: center;
+  /* A hanging marker and one wide letter can share the inner gutters on narrow phones. */
+  .valor-collections-page__text.valor-align-left:has(ul, ol) {
+    --prose-width: none;
+    margin-inline: clamp(-1rem, (100% - 2em) / 2, 0px);
   }
-  .valor-collections-page__header--right {
-    text-align: end;
-  }
-
-  .valor-collections-page__title {
-    margin: 0;
-    line-height: 1.15;
-    letter-spacing: 0;
-  }
-
   .valor-collections-page__grid {
+    --list-gap: 1rem;
+    --list-count: var(--valor-collection-card-count-size-mobile, 0.875rem);
+    --list-min: calc(1.1 * max(var(--list-title), var(--list-count)));
     list-style: none;
     margin: 0;
     padding: 0;
-    display: grid;
-    gap: clamp(1.25rem, 2.5vw, 2rem);
   }
-  .valor-collections-page__grid--cols-2 {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .valor-collections-page__grid--cols-3 {
-    grid-template-columns: repeat(3, 1fr);
-  }
-  .valor-collections-page__grid--cols-4 {
-    grid-template-columns: repeat(4, 1fr);
-  }
-  .valor-collections-page__grid--cols-5 {
-    grid-template-columns: repeat(5, 1fr);
-  }
-
-  /* Mobile: 1 or 2 columns chosen by merchant. Override desktop column
-     counts when viewport is narrow so 4-5 col grids don't stay cramped
-     on phones. */
-  @media (max-width: 989px) {
-    .valor-collections-page__grid--cols-4,
-    .valor-collections-page__grid--cols-5 {
-      grid-template-columns: repeat(3, 1fr);
-    }
-  }
-  @media (max-width: 749px) {
-    .valor-collections-page__grid--mobile-1 {
-      grid-template-columns: 1fr;
-    }
-    .valor-collections-page__grid--mobile-2 {
-      grid-template-columns: repeat(2, 1fr);
-    }
-    .valor-collections-page__grid {
-      gap: 1rem;
-    }
-  }
-
-  .valor-collections-page__item {
-    margin: 0;
-  }
-
-  /* Use the same .valor-collection-card classes as the homepage
-     Collection list section. Inline the card styles here so this
-     section is self-contained and the styles travel with it. */
-  .valor-collection-card {
-    display: flex;
-    flex-direction: column;
-    text-decoration: none;
-    color: inherit;
-    overflow: hidden;
-  }
-
-  .valor-collection-card__media {
-    position: relative;
-    overflow: hidden;
-    background-color: color-mix(in srgb, var(--color-foreground) 4%, transparent);
-  }
-  .valor-collection-card--ratio-square .valor-collection-card__media {
-    aspect-ratio: 1 / 1;
-  }
-  .valor-collection-card--ratio-portrait .valor-collection-card__media {
-    aspect-ratio: 3 / 4;
-  }
-  .valor-collection-card--ratio-adapt .valor-collection-card__media {
-    aspect-ratio: auto;
-  }
-
-  .valor-collection-card__image {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    transition: transform 0.4s ease;
-  }
-  .valor-collection-card--ratio-adapt .valor-collection-card__image {
-    height: auto;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .valor-collection-card:hover .valor-collection-card__image {
-      transform: scale(1.04);
-    }
-  }
-
-  .valor-collection-card__placeholder {
-    width: 100%;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: color-mix(in srgb, var(--color-foreground) 30%, transparent);
-  }
-  .valor-collection-card__placeholder-svg {
-    width: 50%;
-    height: 50%;
-  }
-
-  .valor-collection-card__body {
-    padding: 0.875rem 0 0;
-  }
-  .valor-collection-card__title {
-    margin: 0 0 0.25rem;
-    line-height: 1.25;
-  }
-  .valor-collection-card__count {
-    font-size: var(--font-size-body-sm);
-    color: color-mix(in srgb, var(--color-foreground) 80%, transparent);
-  }
-
   .valor-collections-page__empty {
     margin: 2rem 0;
-    text-align: center;
+    font-size: var(--valor-collections-empty-size-mobile, 1rem);
+    overflow-wrap: anywhere;
     color: color-mix(in srgb, var(--color-foreground) 80%, transparent);
+  }
+  @media (min-width: 750px) {
+    .valor-collections-page__text {
+      font-size: var(--valor-copy-text-size, 1rem);
+    }
+    .valor-collections-page__grid {
+      --list-gap: clamp(1.25rem, 2.5vw, 2rem);
+      --list-count: var(--valor-collection-card-count-size, 0.875rem);
+    }
+    .valor-collections-page__empty {
+      font-size: var(--valor-collections-empty-size, 1rem);
+    }
   }
 {% endstylesheet %}
 
@@ -282,32 +143,190 @@
       "default": "scheme-1"
     },
     {
+      "type": "header",
+      "content": "t:general.header"
+    },
+    {
       "type": "inline_richtext",
       "id": "title",
-      "label": "Heading",
+      "label": "t:labels.heading",
       "info": "t:labels.translated_text_info"
     },
     {
-      "type": "select",
-      "id": "heading_size",
-      "label": "Heading size",
-      "options": [
-        { "value": "small", "label": "Small" },
-        { "value": "medium", "label": "Medium" },
-        { "value": "large", "label": "Large" }
-      ],
-      "default": "large"
+      "type": "range",
+      "id": "heading_px",
+      "label": "t:labels.heading_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 44
+    },
+    {
+      "type": "range",
+      "id": "heading_px_mobile",
+      "label": "t:labels.heading_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 33
     },
     {
       "type": "select",
       "id": "heading_alignment",
-      "label": "Heading alignment",
+      "label": "t:labels.heading_alignment",
       "options": [
-        { "value": "left", "label": "Left" },
-        { "value": "center", "label": "Center" },
-        { "value": "right", "label": "Right" }
+        { "value": "left", "label": "t:options.alignment.left" },
+        { "value": "center", "label": "t:options.alignment.center" },
+        { "value": "right", "label": "t:options.alignment.right" }
       ],
       "default": "left"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "t:labels.text"
+    },
+    {
+      "type": "range",
+      "id": "text_px",
+      "label": "t:labels.text_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16,
+      "visible_if": "{{ section.settings.text != blank }}"
+    },
+    {
+      "type": "range",
+      "id": "text_px_mobile",
+      "label": "t:labels.text_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16,
+      "visible_if": "{{ section.settings.text != blank }}"
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "t:labels.text_alignment",
+      "options": [
+        { "value": "heading", "label": "t:labels.same_as_heading" },
+        { "value": "left", "label": "t:options.alignment.left" },
+        { "value": "center", "label": "t:options.alignment.center" },
+        { "value": "right", "label": "t:options.alignment.right" }
+      ],
+      "default": "heading",
+      "visible_if": "{{ section.settings.text != blank }}"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.text_sizes"
+    },
+    {
+      "type": "range",
+      "id": "card_title_px",
+      "label": "t:labels.collection_title_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "card_title_px_mobile",
+      "label": "t:labels.collection_title_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "card_count_px",
+      "label": "t:labels.product_count_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "card_count_px_mobile",
+      "label": "t:labels.product_count_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "header",
+      "content": "t:labels.alignment"
+    },
+    {
+      "type": "select",
+      "id": "card_title_alignment",
+      "label": "t:labels.collection_title_alignment",
+      "options": [
+        { "value": "left", "label": "t:options.alignment.left" },
+        { "value": "center", "label": "t:options.alignment.center" },
+        { "value": "right", "label": "t:options.alignment.right" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "select",
+      "id": "card_text_alignment",
+      "label": "t:labels.product_count_alignment",
+      "options": [
+        { "value": "left", "label": "t:options.alignment.left" },
+        { "value": "center", "label": "t:options.alignment.center" },
+        { "value": "right", "label": "t:options.alignment.right" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "header",
+      "content": "No collections"
+    },
+    {
+      "type": "range",
+      "id": "empty_text_px",
+      "label": "t:labels.text_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "empty_text_px_mobile",
+      "label": "t:labels.text_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "select",
+      "id": "empty_alignment",
+      "label": "t:labels.alignment",
+      "options": [
+        { "value": "left", "label": "t:options.alignment.left" },
+        { "value": "center", "label": "t:options.alignment.center" },
+        { "value": "right", "label": "t:options.alignment.right" }
+      ],
+      "default": "center"
     },
     {
       "type": "header",
