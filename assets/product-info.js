@@ -58,6 +58,10 @@
 (function () {
   if (typeof customElements === "undefined" || customElements.get("product-info")) return;
 
+function inViewport(box) {
+  return box && box.height > 0 && box.top < window.innerHeight && box.bottom > 0;
+}
+
 class ValorProductInfo extends HTMLElement {
   constructor() {
     super();
@@ -167,10 +171,18 @@ class ValorProductInfo extends HTMLElement {
     document.removeEventListener("valor:cart:updated", this._handleCartEvent);
     window.removeEventListener("scroll", this._handleStickyScroll);
     window.removeEventListener("resize", this._handleStickyScroll);
-    if (this._stickyBuyObserver) this._stickyBuyObserver.disconnect();
+    this._stickyObserver?.disconnect();
+    this._stickySizeObserver?.disconnect();
+    this._stickyObservedTarget = null;
+    this._stickyFooter = null;
+    if (this.stickyAtc) {
+      cancelAnimationFrame(this._stickyShowFrame);
+      clearTimeout(this._stickyHideTimer);
+      this.stickyAtc.hidden = true;
+      this.stickyAtc.classList.remove("is-visible");
+    }
     if (this._blockFieldObserver) this._blockFieldObserver.disconnect();
     this.removeEventListener("click", this._adoptBlockFields);
-    if (this._stickyHideTimer) clearTimeout(this._stickyHideTimer);
     this._unbindPopups();
     this._initialized = false;
     // Other listeners are on elements within the custom element itself
@@ -273,10 +285,13 @@ class ValorProductInfo extends HTMLElement {
     window.addEventListener("resize", this._handleStickyScroll);
 
     if (typeof IntersectionObserver !== "undefined") {
-      this._stickyBuyObserver = new IntersectionObserver(() => {
-        this._syncStickyAddToCartVisibility();
-      });
-      this._stickyBuyObserver.observe(this._stickyObservedTarget);
+      // Edge contact and the first positive overlap need separate notifications.
+      this._stickyObserver = new IntersectionObserver(this._handleStickyScroll, { threshold: [0, Number.EPSILON] });
+      this._stickyObserver.observe(this._stickyObservedTarget);
+    }
+    // An empty group can gain height while staying inside the viewport.
+    if (typeof ResizeObserver !== "undefined") {
+      this._stickySizeObserver = new ResizeObserver(this._handleStickyScroll);
     }
 
     this._syncStickyAddToCartVisibility();
@@ -284,33 +299,64 @@ class ValorProductInfo extends HTMLElement {
 
   _syncStickyAddToCartVisibility() {
     if (!this.stickyAtc || !this._stickyObservedTarget) return;
-    const rect = this._stickyObservedTarget.getBoundingClientRect();
-    const shouldShow = rect.bottom <= 0;
-    if (shouldShow) {
+    if (!this._stickyFooter?.isConnected) {
+      if (this._stickyFooter) {
+        this._stickyObserver?.unobserve(this._stickyFooter);
+        this._stickySizeObserver?.disconnect();
+      }
+      this._stickyFooter = document.querySelector("footer.valor-footer-group");
+      if (this._stickyFooter) {
+        this._stickyObserver?.observe(this._stickyFooter);
+        this._stickySizeObserver?.observe(this._stickyFooter);
+      }
+    }
+    const buy = this._stickyObservedTarget.getBoundingClientRect();
+    const footerVisible = inViewport(this._stickyFooter?.getBoundingClientRect()) &&
+      getComputedStyle(this._stickyFooter).visibility === "visible";
+    if (buy.bottom <= 0 && !footerVisible) {
       this._showStickyAddToCart();
     } else {
-      this._hideStickyAddToCart();
+      this._hideStickyAddToCart(buy, footerVisible);
     }
   }
 
-  _showStickyAddToCart() {
-    if (!this.stickyAtc) return;
-    if (this._stickyHideTimer) clearTimeout(this._stickyHideTimer);
-    this.stickyAtc.hidden = false;
-    window.requestAnimationFrame(() => {
-      if (this.stickyAtc) this.stickyAtc.classList.add("is-visible");
-    });
+  _moveStickyFocus(buy, footerVisible) {
+    let target;
+    if (!this.addBtn.matches(":disabled") && inViewport(this.addBtn.getBoundingClientRect())) target = this.addBtn;
+    else if (footerVisible) target = this._stickyFooter;
+    else if (inViewport(buy) && this._stickyObservedTarget !== this.addBtn) target = this._stickyObservedTarget;
+    else target = document.getElementById("MainContent");
+    if (!target) return;
+
+    if (target !== this.addBtn && !target.hasAttribute("tabindex")) {
+      target.tabIndex = -1;
+      target.addEventListener("blur", () => target.removeAttribute("tabindex"), { once: true });
+    }
+    target.focus({ preventScroll: true });
   }
 
-  _hideStickyAddToCart() {
-    if (!this.stickyAtc) return;
-    this.stickyAtc.classList.remove("is-visible");
-    if (this._stickyHideTimer) clearTimeout(this._stickyHideTimer);
-    this._stickyHideTimer = setTimeout(() => {
-      if (this.stickyAtc && !this.stickyAtc.classList.contains("is-visible")) {
-        this.stickyAtc.hidden = true;
-      }
-    }, 260);
+  _showStickyAddToCart() {
+    const bar = this.stickyAtc;
+    if (!bar.hidden && !bar.inert) return;
+    clearTimeout(this._stickyHideTimer);
+    bar.inert = false;
+    bar.hidden = false;
+    this._stickyShowFrame = requestAnimationFrame(() => bar.classList.add("is-visible"));
+  }
+
+  _hideStickyAddToCart(buy, footerVisible) {
+    const bar = this.stickyAtc;
+    if (bar.hidden || bar.inert) return;
+    cancelAnimationFrame(this._stickyShowFrame);
+    if (bar.contains(document.activeElement)) this._moveStickyFocus(buy, footerVisible);
+    bar.inert = true;
+    const wasVisible = bar.classList.contains("is-visible");
+    bar.classList.remove("is-visible");
+    if (!wasVisible || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      bar.hidden = true;
+    } else {
+      this._stickyHideTimer = setTimeout(() => { bar.hidden = true; }, 260);
+    }
   }
 
   /* --- Variant resolution ---

@@ -3,9 +3,9 @@ const assert = require("node:assert/strict");
 const { writeFileSync } = require("node:fs");
 const { tmpdir } = require("node:os");
 const { join } = require("node:path");
-const { read } = require("./footer-fixture.cjs");
-const { sectionPages, render, settings, themeSettings, schemaLabel } = require("./section-render.cjs");
-const { main, section, pageHtml } = require("./product-fixture.cjs");
+const { read, stylesheetOf } = require("./footer-fixture.cjs");
+const { sectionPages, render, markup, model, settings, themeSettings, schemaLabel } = require("./section-render.cjs");
+const { main, sample, section, pageHtml } = require("./product-fixture.cjs");
 
 const open = sectionPages(5000, false);
 const positions = (width) => (width < 750 ? ["left", "center", "right"] : ["left", "right"]);
@@ -200,51 +200,261 @@ test("at 320 px the largest button has room for keyboard focus and scrolls to th
   }
 });
 
-test("the sticky buy bar takes Back to top out of view, hit testing and the tab order until it closes", async (t) => {
-  const product = section(main, { types: ["buy_buttons"], local: { enable_sticky_add_to_cart: true } });
-  const results = [];
-  for (const width of [390, 1280]) {
-    for (const size of [44, 88]) {
-      const page = await open(t, { viewport: { width, height: 700 } });
-      const top = render("snippets/back-to-top.liquid", { settings: {
-        ...settings, back_to_top_position_mobile: "right", back_to_top_position_desktop: "right",
-        back_to_top_button_px: size, back_to_top_button_px_mobile: size,
-      } });
-      await page.setContent(pageHtml(
-        '<main style="padding: 800px 0 2000px">' + product + '</main>' +
-        '<button style="position:fixed;top:0" id="before">Before</button>' + top +
-        '<button style="position:fixed;top:0" id="after">After</button>',
-      ));
-      await page.addStyleTag({ content: read("assets/back-to-top.css") });
-      await page.addScriptTag({ content: read("assets/product-info.js") });
-      await page.addScriptTag({ content: read("assets/back-to-top.js") });
-      await page.evaluate(() => window.scrollTo(0, 500));
-      const button = page.locator(".valor-back-to-top");
-      await page.waitForSelector(".valor-back-to-top.is-visible");
-      const box = await button.boundingBox();
-      assert.equal(box.width, size);
-      const state = async () => {
-        await page.locator("#before").focus();
-        await page.keyboard.press("Tab");
-        return button.evaluate((el, box) => [
-          el.getClientRects().length > 0,
-          el.contains(document.elementFromPoint(box.x + box.width / 2, box.y + 5)),
-          document.activeElement === el,
-        ], box);
+const sticky = "[data-sticky-atc]";
+const topButton = ".valor-back-to-top";
+const edge = 3400 - 700;
+const waitForHiddenBar = (page) => page.waitForSelector(sticky + "[hidden]", { state: "attached" });
+
+function footerSection(name) {
+  const data = model(name);
+  if (name === "footer-bar") data.blocks = data.blocks.filter((b) => b.type === "legal_guarantee");
+  else data.blocks.find((b) => b.type === "text").settings.subtext = "<p>Store information</p>".repeat(32);
+  return markup(name, data, { form: {} }).replace('class="shopify-section ', 'class="shopify-section shopify-section-group-footer-group ');
+}
+
+async function productPage(t, width, { size = 44, group = ["footer-bar", "footer"], motion = "reduce", sold = false, short = false } = {}) {
+  const page = await open(t, { viewport: { width, height: 700 }, reducedMotion: motion });
+  const product = section(main, {
+    types: ["title", "price", "buy_buttons"], local: { enable_sticky_add_to_cart: true }, product: sample(sold ? 2 : 0),
+  });
+  const top = render("snippets/back-to-top.liquid", { settings: {
+    ...settings, back_to_top_position_mobile: "right", back_to_top_position_desktop: "right",
+    back_to_top_button_px: size, back_to_top_button_px_mobile: size,
+  } });
+  const space = short ? "" : "height:3400px;padding-top:800px";
+  await page.setContent(pageHtml(
+    '<main id="MainContent" tabindex="-1" style="' + space + '">' + product + '</main>' +
+    '<footer class="valor-footer-group">' + group.map(footerSection).join("") + '</footer>' +
+    '<button style="position:fixed;top:0" id="before">Before</button>' + top +
+    '<button style="position:fixed;top:0" id="after">After</button>',
+  ));
+  await page.addStyleTag({ content: [
+    stylesheetOf("sections/footer.liquid"), stylesheetOf("snippets/locale-picker.liquid"),
+    read("assets/footer-bar.css"), read("assets/back-to-top.css"),
+  ].join("\n") });
+  await page.addScriptTag({ content: read("assets/product-info.js") });
+  await page.addScriptTag({ content: read("assets/back-to-top.js") });
+  await page.evaluate(() => new Promise(requestAnimationFrame));
+  return page;
+}
+
+async function showBar(page, y = edge) {
+  await page.evaluate((y) => scrollTo(0, y), y);
+  await page.waitForSelector(sticky + ".is-visible");
+  await page.waitForFunction((s) => Math.abs(document.querySelector(s).getBoundingClientRect().bottom - innerHeight) < 0.1, sticky);
+}
+
+async function checkTop(page, box, shown) {
+  await page.locator("#before").focus();
+  await page.keyboard.press("Tab");
+  assert.deepEqual(await page.locator(topButton).evaluate((el, box) => [
+    el.getClientRects().length > 0,
+    el.contains(document.elementFromPoint(box.x + box.width / 2, box.y + 5)),
+    document.activeElement === el,
+  ], box), [shown, shown, shown]);
+}
+
+for (const width of [390, 1280]) {
+  test("Back to top yields to the sticky action only after the buy group passes at " + width, async (t) => {
+    const page = await productPage(t, width);
+    const snapshots = [];
+    const record = () => page.evaluate(() => {
+      const box = (s) => {
+        const el = document.querySelector(s);
+        const { x, y, width, height } = el.getBoundingClientRect();
+        const style = getComputedStyle(el);
+        return [x, y, width, height, style.display, style.fontSize, style.color, style.backgroundColor, el.innerText];
       };
-      const before = await state();
-      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-      await page.waitForSelector("[data-sticky-atc].is-visible");
-      const during = await state();
-      await page.evaluate(() => window.scrollTo(0, 500));
-      await page.waitForSelector("[data-sticky-atc][hidden]", { state: "attached" });
-      results.push({ width, size, before, during, after: await state() });
+      return [scrollY, ...["[data-add-button]", "[data-sticky-atc]", "[data-sticky-add-button]", "[data-sticky-price]",
+        ".valor-back-to-top"].map(box)];
+    });
+    assert.ok((await page.locator("[data-add-button]").boundingBox()).y > 700);
+    assert.equal(await page.locator(sticky).isVisible(), false);
+    snapshots.push(await record());
+    await page.evaluate(() => scrollTo(0, 500));
+    const button = await page.waitForSelector(topButton + ".is-visible");
+    const box = await button.boundingBox();
+    await checkTop(page, box, true);
+    snapshots.push(await record());
+    await showBar(page);
+    assert.equal((await page.locator("footer").boundingBox()).y, 700);
+    await checkTop(page, box, false);
+    snapshots.push(await record());
+    await page.evaluate(() => scrollTo(0, 500));
+    await waitForHiddenBar(page);
+    await checkTop(page, box, true);
+    snapshots.push(await record());
+    if (process.env.VALOR_TOP_SNAPSHOT) {
+      const file = "valor-sticky-" + width + "-" + process.env.VALOR_BROWSER + "-" + process.env.VALOR_TOP_SNAPSHOT + ".json";
+      writeFileSync(join(tmpdir(), file), JSON.stringify(snapshots));
     }
+  });
+
+  test("the first footer pixel releases focus and Back to top immediately with reduced motion at " + width, async (t) => {
+    const page = await productPage(t, width);
+    await showBar(page);
+    await page.locator("[data-sticky-add-button]").focus();
+    assert.deepEqual(await page.locator(sticky).evaluate((bar) => {
+      scrollBy(0, 1);
+      dispatchEvent(new Event("scroll"));
+      const footer = document.querySelector("footer");
+      return [footer.getBoundingClientRect().top, bar.hidden, document.activeElement === footer, scrollY,
+        document.querySelector(".valor-back-to-top").offsetWidth];
+    }), [699, true, true, edge + 1, 44]);
+    await page.keyboard.press("Tab");
+    assert.equal(await page.locator(".valor-footer-bar__legal:focus").count(), 1);
+    assert.equal(await page.locator("footer").getAttribute("tabindex"), null);
+    await showBar(page, edge - 1);
+    assert.equal(await page.locator(".valor-footer-bar__legal:focus").count(), 1);
+  });
+
+  test("focus goes to the returning buy button, the visible group or the main landmark at " + width, async (t) => {
+    const page = await productPage(t, width);
+    await showBar(page);
+    await page.locator("[data-sticky-add-button]").focus();
+    await page.locator("[data-add-button]").evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await waitForHiddenBar(page);
+    assert.equal(await page.locator("[data-add-button]:focus").count(), 1);
+    await showBar(page);
+    await page.locator("[data-sticky-add-button]").focus();
+    await page.locator("[data-add-button]").evaluate((el) => {
+      el.disabled = true;
+      el.scrollIntoView({ block: "center" });
+    });
+    await waitForHiddenBar(page);
+    assert.equal(await page.locator(".valor-mp__buy:focus").count(), 1);
+    await showBar(page);
+    await page.locator("[data-sticky-add-button]").focus();
+    await page.evaluate(() => scrollTo(0, 0));
+    await waitForHiddenBar(page);
+    assert.equal(await page.locator("#MainContent:focus").count(), 1);
+    assert.equal(await page.locator(".valor-mp__buy").getAttribute("tabindex"), null);
+  });
+
+  for (const size of [44, 88]) {
+    test("payment, copyright and Back to top are reachable at the end of a tall footer at " + width + " / " + size, async (t) => {
+      const page = await productPage(t, width, { size });
+      await page.evaluate(() => scrollTo(0, 500));
+      const box = await (await page.waitForSelector(topButton + ".is-visible")).boundingBox();
+      assert.equal(box.width, size);
+      await checkTop(page, box, true);
+      await showBar(page);
+      await checkTop(page, box, false);
+      await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+      await waitForHiddenBar(page);
+      assert.ok((await page.locator("footer").boundingBox()).y < 0);
+      for (const selector of [".valor-footer__payment-item:last-child svg", ".valor-footer__copyright-text"]) {
+        assert.equal(await page.locator(selector).evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          const target = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+          return r.top >= 0 && r.bottom <= innerHeight && r.width > 0 && r.height > 0 && el.contains(target);
+        }), true, selector);
+      }
+      await checkTop(page, box, true);
+      await showBar(page, edge - 1);
+      assert.equal(await page.locator(topButton + ":focus, [data-sticky-add-button]:focus").count(), 0);
+      await checkTop(page, box, false);
+    });
   }
-  for (const result of results) {
-    const where = JSON.stringify(result);
-    assert.deepEqual(result.before, [true, true, true], where);
-    assert.deepEqual(result.during, [false, false, false], where);
-    assert.deepEqual(result.after, [true, true, true], where);
+}
+
+test("returning to the form before the next frame cancels a pending show", async (t) => {
+  const page = await productPage(t, 390, { motion: "no-preference" });
+  assert.equal(await page.locator(sticky).evaluate(async (bar, y) => {
+    scrollTo(0, y);
+    dispatchEvent(new Event("scroll"));
+    scrollTo(0, 500);
+    dispatchEvent(new Event("scroll"));
+    await new Promise(requestAnimationFrame);
+    return bar.classList.contains("is-visible");
+  }, edge - 10), false);
+});
+
+async function pauseTimers(page) {
+  await page.clock.install({ time: new Date("2026-01-01T10:00:00Z") });
+  await page.clock.pauseAt(new Date("2026-01-01T10:01:00Z"));
+}
+
+test("scrolling continuously through the form cannot postpone the end of the slide", async (t) => {
+  const page = await productPage(t, 1280, { motion: "no-preference" });
+  await showBar(page);
+  await pauseTimers(page);
+  for (const y of [500, 510, 520]) {
+    await page.evaluate((y) => {
+      scrollTo(0, y);
+      dispatchEvent(new Event("scroll"));
+    }, y);
+    await page.clock.runFor(80);
   }
+  assert.equal(await page.evaluate(() => document.querySelector("[data-sticky-atc]").hidden), false);
+  await page.clock.runFor(20);
+  assert.equal(await page.evaluate(() => document.querySelector("[data-sticky-atc]").hidden), true);
+});
+
+test("a lone Footer bar starts the slide, blocks focus during exit and lets a reversal win", async (t) => {
+  const page = await productPage(t, 390, { group: ["footer-bar"], motion: "no-preference" });
+  await showBar(page);
+  await page.locator("[data-sticky-add-button]").focus();
+  await pauseTimers(page);
+  assert.deepEqual(await page.locator(sticky).evaluate((bar) => {
+    scrollBy(0, 1);
+    dispatchEvent(new Event("scroll"));
+    bar.querySelector("button").focus({ preventScroll: true });
+    return [bar.classList.contains("is-visible"), bar.hidden, document.activeElement.matches("footer"),
+      document.querySelector(".valor-back-to-top").offsetWidth];
+  }), [false, false, true, 0]);
+  await page.keyboard.press("Tab");
+  assert.equal(await page.locator(".valor-footer-bar__legal:focus").count(), 1);
+  await page.evaluate((y) => {
+    scrollTo(0, y);
+    dispatchEvent(new Event("scroll"));
+  }, edge - 1);
+  await page.clock.runFor(300);
+  assert.equal(await page.locator(sticky + ".is-visible").isVisible(), true);
+  await page.clock.resume();
+  await page.locator("#before").focus();
+  await page.evaluate((y) => scrollTo(0, y), edge + 1);
+  await waitForHiddenBar(page);
+  assert.equal(await page.locator("#before:focus").count(), 1);
+  assert.equal(await page.locator(topButton).isVisible(), true);
+});
+
+test("a resize, an empty or hidden group, section replacement and product reconnect use the current boxes", async (t) => {
+  const page = await productPage(t, 1280, { group: [] });
+  // Keep the scroll offset fixed as sections disappear and return.
+  await page.evaluate(() => { document.body.style.paddingBottom = "800px"; });
+  await showBar(page, edge + 1);
+  const group = page.locator("footer");
+  assert.equal((await group.boundingBox()).height, 0);
+  await group.evaluate((el, html) => { el.innerHTML = html; }, footerSection("footer-bar"));
+  await waitForHiddenBar(page);
+  await group.evaluate((el) => { el.hidden = true; });
+  await showBar(page, edge + 1);
+  await group.evaluate((el) => { el.hidden = false; });
+  await waitForHiddenBar(page);
+  await group.evaluate((el) => { el.style.visibility = "hidden"; });
+  await showBar(page, edge + 2);
+  await group.evaluate((el) => { el.style.visibility = ""; });
+  await page.evaluate(() => scrollBy(0, -1));
+  await waitForHiddenBar(page);
+  await page.setViewportSize({ width: 1280, height: 698 });
+  await page.waitForSelector(sticky + ".is-visible");
+  await page.locator(".valor-mp").evaluate((el) => el.parentNode.append(el));
+  await page.setViewportSize({ width: 1280, height: 700 });
+  await waitForHiddenBar(page);
+  await group.evaluate((el) => el.remove());
+  await page.waitForSelector(sticky + ".is-visible");
+});
+
+test("short pages stay clear and a sold-out action still gives way to the footer", async (t) => {
+  const short = await productPage(t, 1280, { short: true, group: ["footer-bar"] });
+  await short.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+  assert.ok((await short.locator("footer").boundingBox()).y < 700);
+  assert.equal(await short.locator(sticky).isVisible(), false);
+  assert.equal(await short.locator(topButton + ".is-visible").count(), 0);
+  const page = await productPage(t, 390, { sold: true });
+  await showBar(page);
+  assert.equal(await page.locator("[data-sticky-add-button]").isDisabled(), true);
+  await page.evaluate(() => scrollBy(0, 1));
+  await waitForHiddenBar(page);
 });
