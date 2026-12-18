@@ -47,12 +47,7 @@
       this._sectionId = this.getAttribute(SECTION_DATA_ATTR);
       if (!this._sectionId) return;
 
-      // All listeners are delegated on the host element (`this`), so
-      // _fetchAndReplace's innerHTML swap doesn't detach them. The
-      // host itself only ever connects once per page in practice,
-      // but Theme Editor could in theory disconnect/reconnect the
-      // element — guard with _bound so we never double-bind global
-      // events. Same pattern as cart-drawer.js.
+      // Delegated listeners survive result changes. Bind once even if the editor reconnects the host.
       if (this._bound) return;
       this._bound = true;
 
@@ -187,19 +182,7 @@
       });
     }
 
-    /* Sort dropdown change. Delegated on the host element rather than
-       bound directly to the <select>, because _fetchAndReplace replaces
-       this.innerHTML wholesale on every refresh — a direct listener
-       would point at a detached <select> after the first AJAX update
-       and silently stop firing.
-
-       The sort <select> lives outside [data-facets], so the filter
-       change handler above won't see it. The two listeners share the
-       host's change event but operate on disjoint targets.
-
-       Mobile: when the change comes from the drawer copy of the sort
-       select, close the drawer after the fetch resolves — sort is a
-       single decisive choice, not a multi-step interaction. */
+    /* Sort selects inside the facets form have their own handler. */
     _bindSortChange() {
       const self = this;
       this.addEventListener("change", function (e) {
@@ -312,8 +295,9 @@
           return r.text();
         })
         .then(function (html) {
-          const tmp = document.createElement("div");
-          tmp.innerHTML = html;
+          const response = document.createElement("template");
+          response.innerHTML = html;
+          const tmp = response.content;
           const fresh = tmp.querySelector("[" + SECTION_DATA_ATTR + "]");
           if (!fresh) {
             updateEvent.fail(new Error("Section markup missing from response"));
@@ -328,16 +312,7 @@
 
           // Drawer state across the swap.
           //
-          // The host element keeps its attributes through innerHTML
-          // replacement (innerHTML only swaps the children). So if we
-          // want the drawer closed afterwards, we MUST clear the
-          // [data-drawer-open] attribute explicitly — leaving it on
-          // the host means the freshly-rendered drawer markup mounts
-          // in the open state and stays visible.
-          //
-          // We also clear it BEFORE the innerHTML swap so the new DOM
-          // is never visible in the open state for even one frame.
-          //
+          // Close the drawer on the retained host before inserting the new controls.
           // For auto-close (closeDrawerOnSuccess), an extra
           // [data-drawer-skip-transition] attribute is set during the
           // swap. CSS uses it to disable the slide / fade transitions
@@ -365,32 +340,23 @@
             document.body.classList.remove("valor-collection-drawer-open");
           }
 
-          // A banner video keeps playing (or stays paused) through the
-          // refresh: when the fresh banner shows the same media
-          // (data-banner-key), it is swapped for a placeholder in the
-          // detached response before anything enters the page, and the
-          // current banner takes the placeholder's place. So the fresh
-          // banner never connects, starts or loads its video.
-          const oldBanner = self.querySelector("valor-banner-video[data-banner-key]");
-          let keepBanner = false;
-          if (oldBanner) {
-            const freshBanner = fresh.querySelector("valor-banner-video[data-banner-key]");
-            if (
-              freshBanner &&
-              freshBanner.getAttribute("data-banner-key") === oldBanner.getAttribute("data-banner-key")
-            ) {
-              const slot = document.createElement("div");
-              slot.setAttribute("data-valor-banner-slot", "");
-              freshBanner.replaceWith(slot);
-              keepBanner = true;
+          // The banner comes first. Leave it connected and discard its inert copy.
+          const oldBanner = self.querySelector(":scope > [data-banner-key]");
+          const newBanner = fresh.querySelector(":scope > [data-banner-key]");
+          if (oldBanner && newBanner && oldBanner.dataset.bannerKey === newBanner.dataset.bannerKey) {
+            newBanner.remove();
+            while (self.lastChild !== oldBanner) self.lastChild.remove();
+            self.append(...fresh.childNodes);
+          } else {
+            self.replaceChildren(...fresh.childNodes);
+            // A collection that started with a picture can gain its first video on refresh.
+            const player = newBanner && tmp.querySelector("script[data-banner-player][src]");
+            if (player && !customElements.get("valor-banner-video") && !document.querySelector("script[data-banner-player]")) {
+              const script = document.createElement("script");
+              script.dataset.bannerPlayer = "";
+              script.src = player.getAttribute("src");
+              document.head.append(script);
             }
-          }
-
-          self.innerHTML = fresh.innerHTML;
-
-          if (keepBanner) {
-            const slot = self.querySelector("[data-valor-banner-slot]");
-            if (slot) slot.replaceWith(oldBanner);
           }
 
           if (wasDrawerOpen && !shouldClose) {

@@ -28,68 +28,50 @@
 
 /* === Banner ====================================================== */
 .valor-collection__banner {
+  position: relative;
+  aspect-ratio: var(--valor-banner-height);
   margin-bottom: 1.5rem;
   overflow: hidden;
   border-radius: var(--style-border-radius-inputs, 4px);
 }
-.valor-collection__banner-image {
+.valor-collection__banner--height-small {
+  --valor-banner-height: 4 / 1;
+}
+.valor-collection__banner--height-medium {
+  --valor-banner-height: 3 / 1;
+}
+.valor-collection__banner--height-large {
+  --valor-banner-height: 2 / 1;
+}
+.valor-collection__banner-image,
+.valor-collection__banner-video {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: auto;
-  display: block;
+  height: 100%;
   object-fit: cover;
 }
-.valor-collection__banner--height-small .valor-collection__banner-image {
-  aspect-ratio: 4 / 1;
+.valor-collection__banner-video:not([data-frame]) {
+  opacity: 0;
 }
-.valor-collection__banner--height-medium .valor-collection__banner-image {
-  aspect-ratio: 3 / 1;
-}
-.valor-collection__banner--height-large .valor-collection__banner-image {
-  aspect-ratio: 2 / 1;
-}
-
-/* Banner video (and a separate mobile video): each medium sits in its own
-   box; .is-desktop / .is-mobile say on which screen widths it shows.
-   assets/collection-banner-video.js plays only the video that is shown. */
-.valor-collection__banner--video {
-  display: block;
-  position: relative;
-}
-.valor-collection__banner-media {
+.valor-collection__banner-video[hidden] {
   display: none;
 }
-.valor-collection__banner-video {
-  width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: cover;
-}
-.valor-collection__banner--video .valor-collection__banner-media .valor-collection__banner-image {
-  height: 100%;
-  aspect-ratio: auto;
-}
-.valor-collection__banner--height-small .valor-collection__banner-media {
-  aspect-ratio: 4 / 1;
-}
-.valor-collection__banner--height-medium .valor-collection__banner-media {
-  aspect-ratio: 3 / 1;
-}
-.valor-collection__banner--height-large .valor-collection__banner-media {
-  aspect-ratio: 2 / 1;
+@media not all and (min-width: 750px) {
+  .valor-collection__banner {
+    aspect-ratio: var(--valor-banner-ratio, var(--valor-banner-height));
+    --valor-focal-mobile: 50% 50%;
+  }
+  .valor-collection__banner--whole .valor-collection__banner-image {
+    object-fit: contain;
+  }
+  .valor-collection__banner-alt--desktop {
+    display: none;
+  }
 }
 @media (min-width: 750px) {
-  .valor-collection__banner-media.is-desktop {
-    display: block;
-  }
-}
-@media (max-width: 749.98px) {
-  .valor-collection__banner-media.is-mobile {
-    display: block;
-  }
-  /* The mobile video keeps its own shape: a portrait or square cut shows
-     whole instead of being cropped to the wide banner. */
-  .valor-collection__banner .valor-collection__banner-media--own-ratio {
-    aspect-ratio: var(--valor-banner-ratio, 16 / 9);
+  .valor-collection__banner-alt--mobile {
+    display: none;
   }
 }
 

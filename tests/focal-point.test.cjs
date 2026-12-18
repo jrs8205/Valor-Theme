@@ -29,7 +29,7 @@ const HAND_WRITTEN = {
   "sections/promo-grid.liquid": ["image: promo_image"],
   "sections/shop-the-look.liquid": ["image: section_image, mobile_image: section_mobile_image"],
   "sections/collapsible-content.liquid": ["image: img"],
-  "sections/collection.liquid": ["image: collection.image", "image: collection.image"],
+  "sections/collection.liquid": ["image: desktop_still, mobile_image: mobile_still"],
   "sections/collections.liquid": ["image: card_image"],
   "sections/collection-list.liquid": ["image: card_image"],
   "snippets/product-card.liquid": ["image: card_image", "image: hover_image"],

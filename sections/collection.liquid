@@ -1,46 +1,7 @@
 {%- comment -%}
-  Collection page
-
-  Layout:
-    Banner (optional, show_collection_image)
-      → a banner video (banner_video) and an optional mobile video
-        (banner_video_mobile), or else collection.image. A collection's
-        own videos in the metafields custom.banner_video and
-        custom.banner_video_mobile replace the section's videos, which are
-        the default. Hidden cleanly when there is no media; we don't
-        placeholder a missing image.
-    Header
-      → title + optional description.
-    Toolbar
-      → product count, mobile filter button, sort dropdown.
-    Layout
-      → desktop: facets sidebar (240px) + product grid.
-      → mobile:  facets in an off-canvas drawer (slides from the right).
-    Pagination
-      → Valor's BEM-styled pagination snippet (no default_pagination).
-
-  Filters:
-    Uses Shopify's storefront filter API (collection.filters), which
-    is what the Search and Discovery app populates. Tag-based filtering
-    is intentionally not supported because storefront filters are the
-    current Shopify-native path.
-
-  Section rendering:
-    The whole <valor-collection> element is the section's outer DOM.
-    On filter / sort change, JS fetches the current URL with
-    ?section_id=collection appended; Shopify returns just this
-    section's HTML; JS swaps the inner contents in place. No reload.
-
-  Settings (whole section):
-    show_collection_image  bool   default false  (banner toggle)
-    banner_height          enum   default medium (small | medium | large)
-    show_description       bool   default true
-    columns_desktop        int    default 4      (2..5)
-    columns_mobile         int    default 2      (1..2)
-    products_per_page      int    default 24     (8..48)
-    enable_filtering       bool   default true
-    enable_sorting         bool   default true
-    padding_top/bottom     range  controls vertical spacing
+  The optional banner is the first child of the collection host. A matching
+  media key keeps it connected while filters, sort or pagination replace the
+  results. The view event stays outside that refresh.
 {%- endcomment -%}
 
 {{ 'product-card.css' | asset_url | stylesheet_tag }}
@@ -50,7 +11,6 @@
 <script src="{{ 'grid-view.js' | asset_url }}" defer></script>
 
 {%- liquid
-  assign show_image = section.settings.show_collection_image
   assign banner_height = section.settings.banner_height
   assign show_description = section.settings.show_description
   assign heading_size = section.settings.heading_size | default: 'large'
@@ -62,61 +22,61 @@
   assign per_page = section.settings.products_per_page
   assign image_ratio = section.settings.image_ratio
 
-  comment
-    Banner media per screen width. Desktop: the banner video, else the
-    collection image, else the mobile video. Phones: the mobile video, else
-    the banner video, else the collection image.
-  endcomment
-  assign banner_video = section.settings.banner_video
-  assign banner_video_mobile = section.settings.banner_video_mobile
-
-  comment
-    A collection's own videos: the collection metafields
-    custom.banner_video and custom.banner_video_mobile (File, videos), read
-    here without any connection in the editor. Only a video counts. With
-    either one set, the collection's own pair replaces the section's
-    videos, which are the default for collections without their own, so a
-    collection never mixes its own video with the store-wide one.
-  endcomment
-  assign own_video = collection.metafields.custom.banner_video.value
-  assign own_video_mobile = collection.metafields.custom.banner_video_mobile.value
-  assign has_own_video = false
-  if own_video.media_type == 'video' or own_video_mobile.media_type == 'video'
-    assign has_own_video = true
-  endif
-  if has_own_video
-    assign banner_video = null
-    assign banner_video_mobile = null
-    if own_video.media_type == 'video'
-      assign banner_video = own_video
+  if section.settings.show_collection_image
+    # One valid file selects the collection's entire set.
+    assign banner_files = collection.metafields.custom
+    if banner_files.banner_video.type == 'file_reference' and banner_files.banner_video.value.media_type == 'video'
+      assign desktop_video = banner_files.banner_video.value
     endif
-    if own_video_mobile.media_type == 'video'
-      assign banner_video_mobile = own_video_mobile
+    if banner_files.banner_image.type == 'file_reference' and banner_files.banner_image.value.media_type == 'image'
+      assign desktop_image = banner_files.banner_image.value
     endif
-  endif
+    if banner_files.banner_video_mobile.type == 'file_reference' and banner_files.banner_video_mobile.value.media_type == 'video'
+      assign mobile_video = banner_files.banner_video_mobile.value
+    endif
+    if banner_files.banner_image_mobile.type == 'file_reference' and banner_files.banner_image_mobile.value.media_type == 'image'
+      assign mobile_image = banner_files.banner_image_mobile.value
+    endif
 
-  assign desktop_media = ''
-  if banner_video != blank
-    assign desktop_media = 'video'
-  elsif collection.image
-    assign desktop_media = 'image'
-  elsif banner_video_mobile != blank
-    assign desktop_media = 'mobile_video'
-  endif
-  assign mobile_media = ''
-  if banner_video_mobile != blank
-    assign mobile_media = 'mobile_video'
-  elsif banner_video != blank
-    assign mobile_media = 'video'
-  elsif collection.image
-    assign mobile_media = 'image'
-  endif
-  assign has_banner_video = false
-  if show_image
-    if banner_video != blank or banner_video_mobile != blank
+    unless desktop_video or desktop_image or mobile_video or mobile_image
+      assign desktop_video = section.settings.banner_video
+      assign desktop_image = section.settings.banner_image
+      assign mobile_video = section.settings.banner_video_mobile
+      assign mobile_image = section.settings.banner_image_mobile
+    endunless
+
+    # Move the pair together. A lone phone video leaves the ordinary desktop picture in place.
+    if desktop_video == blank and desktop_image == blank
+      if mobile_image != blank or collection.image == blank
+        assign desktop_video = mobile_video
+        assign desktop_image = mobile_image
+      else
+        assign desktop_image = collection.image
+      endif
+    endif
+    if mobile_video == blank and mobile_image == blank
+      assign mobile_video = desktop_video
+      assign mobile_image = desktop_image
+    else
+      assign mobile_ratio = mobile_video.aspect_ratio | default: mobile_image.aspect_ratio | default: 1.7778
+      if mobile_video == blank or mobile_image == blank
+        assign whole_mobile_still = true
+      endif
+    endif
+
+    if desktop_video != blank or mobile_video != blank
       assign has_banner_video = true
     endif
+    assign desktop_still = desktop_image | default: desktop_video.preview_image
+    assign mobile_still = mobile_image | default: mobile_video.preview_image
+    if desktop_image != blank
+      assign desktop_alt = desktop_image.alt | default: collection.title
+    endif
+    if mobile_image != blank
+      assign mobile_alt = mobile_image.alt | default: collection.title
+    endif
   endif
+
   assign show_secondary = section.settings.show_secondary_image
   assign show_vendor = section.settings.show_vendor
   assign enable_filtering = section.settings.enable_filtering
@@ -141,14 +101,9 @@
 -%}
 
 {%- if has_banner_video -%}
-  <script src="{{ 'collection-banner-video.js' | asset_url }}" defer></script>
+  <script src="{{ 'collection-banner-video.js' | asset_url }}" data-banner-player defer></script>
 {%- endif -%}
 
-{%- comment -%}
-  shopify:collection:view (Shopify standard storefront event). Rendered
-  OUTSIDE <valor-collection>, whose children are replaced on every AJAX
-  filter / sort, so the view event fires once per page load only.
-{%- endcomment -%}
 <valor-view-event
   hidden
   view-event-payload="{{ collection | standard_event_data: 'view' | escape }}"
@@ -164,121 +119,164 @@
   data-results-count="{{ collection.products_count }}"
   style="{% render 'product-card-sizes', options: section.settings %}--valor-section-padding-top: {{ section.settings.padding_top }}px; --valor-section-padding-bottom: {{ section.settings.padding_bottom }}px; --valor-filter-bar-border-width: {{ section.settings.filter_bar_border_width }}px;{% if section.settings.filter_bar_border_color != blank %} --valor-filter-bar-border-color: {{ section.settings.filter_bar_border_color }};{% endif %}{% render 'button-colors', background: section.settings.button_background_color, text: section.settings.button_text_color, border: section.settings.button_border_color %}"
 >
-  {%- if has_banner_video -%}
-    {%- comment -%}
-      Video banner. Every medium is in the markup once; CSS shows the one
-      for the screen width and collection-banner-video.js plays only that
-      one (preload="none": the hidden one never loads). data-banner-key
-      lets a filter or sort refresh keep the playing banner (collection.js).
-    {%- endcomment -%}
-    <valor-banner-video
-      class="valor-collection__banner valor-collection__banner--height-{{ banner_height }} valor-collection__banner--video"
-      data-banner-key="{{ banner_video.id }}-{{ banner_video_mobile.id }}-{{ banner_height }}"
+  {%- if has_banner_video or desktop_still != blank or mobile_still != blank -%}
+    {%- liquid
+      assign screens = 'desktop,mobile' | split: ','
+      assign page_width = settings.max_page_width
+      assign margins = settings.min_page_margin | times: 2
+      assign mobile_margins = settings.min_page_margin_mobile | times: 2
+      capture banner_sizes
+        echo '(max-width: 749px) calc(100vw - ' | append: mobile_margins | append: 'px), '
+        unless page_width == '100%'
+          echo '(min-width: ' | append: page_width | append: ') calc(' | append: page_width | append: ' - ' | append: margins | append: 'px), '
+        endunless
+        echo 'calc(100vw - ' | append: margins | append: 'px)'
+      endcapture
+
+      # A video without a preview leaves its side empty, even when the other side has a picture.
+      assign transparent = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
+      for screen in screens
+        assign still = desktop_still
+        if screen == 'mobile'
+          assign still = mobile_still
+        endif
+        capture candidates
+          if still != blank
+            if still.width > 600
+              echo still | image_url: width: 600 | append: ' 600w, '
+            endif
+            if still.width > 1000
+              echo still | image_url: width: 1000 | append: ' 1000w, '
+            endif
+            assign largest = still.width | at_most: 1600
+            echo still | image_url: width: largest | append: ' ' | append: largest | append: 'w'
+          else
+            echo transparent
+          endif
+        endcapture
+        if screen == 'desktop'
+          assign desktop_srcset = candidates
+        else
+          assign mobile_srcset = candidates
+        endif
+      endfor
+
+      assign fallback_src = transparent
+      if mobile_still != blank
+        assign fallback_src = mobile_still | image_url: width: 1600
+      endif
+
+      assign first_banner = false
+      if section.location == 'template' and section.index == 1
+        assign first_banner = true
+      endif
+    -%}
+    {%- capture banner_key -%}
+      {{ banner_height }}|{{ mobile_ratio }}|{{ whole_mobile_still }}|{{ banner_sizes }}|{{ desktop_video.id }}|{{ mobile_video.id }}
+      {{ desktop_srcset }}|{{ desktop_still.width }}x{{ desktop_still.height }}|{{ desktop_still.presentation.focal_point }}|{{ desktop_alt | json }}
+      {{ mobile_srcset }}|{{ mobile_still.width }}x{{ mobile_still.height }}|{{ mobile_still.presentation.focal_point }}|{{ mobile_alt | json }}
+    {%- endcapture -%}
+    <div
+      class="valor-collection__banner valor-collection__banner--height-{{ banner_height }}{% if whole_mobile_still %} valor-collection__banner--whole{% endif %}"
+      data-banner-key="{{ banner_key | md5 }}"
+      {% if mobile_ratio %}style="--valor-banner-ratio: {{ mobile_ratio }};"{% endif %}
     >
-      {%- if desktop_media == 'image' or mobile_media == 'image' -%}
-        <div class="valor-collection__banner-media{% if desktop_media == 'image' %} is-desktop{% endif %}{% if mobile_media == 'image' %} is-mobile{% endif %}">
+      {%- if desktop_still != blank or mobile_still != blank -%}
+        <picture>
+          {%- if desktop_srcset != mobile_srcset -%}
+            <source
+              media="(min-width: 750px)"
+              srcset="{{ desktop_srcset | escape }}"
+              sizes="{{ banner_sizes }}"
+              width="{{ desktop_still.width | default: 1 }}"
+              height="{{ desktop_still.height | default: 1 }}"
+            >
+          {%- endif -%}
           <img
-            src="{{ collection.image | image_url: width: 1600 }}"
-            srcset="
-              {{ collection.image | image_url: width: 600 }} 600w,
-              {{ collection.image | image_url: width: 1000 }} 1000w,
-              {{ collection.image | image_url: width: 1600 }} 1600w
-            "
-            sizes="100vw"
-            alt="{{ collection.image.alt | default: collection.title | escape }}"
             class="valor-collection__banner-image valor-focal"
-            style="{% render 'focal-point', image: collection.image %}"
-            loading="eager"
-            width="{{ collection.image.width }}"
-            height="{{ collection.image.height }}"
+            style="{% render 'focal-point', image: desktop_still, mobile_image: mobile_still %}"
+            src="{{ fallback_src | escape }}"
+            srcset="{{ mobile_srcset | escape }}"
+            sizes="{{ banner_sizes }}"
+            width="{{ mobile_still.width | default: 1 }}"
+            height="{{ mobile_still.height | default: 1 }}"
+            alt="{% if desktop_alt == mobile_alt %}{{ mobile_alt | escape_once }}{% endif %}"
+            loading="{% if first_banner %}eager{% else %}lazy{% endif %}"
+            fetchpriority="{% if first_banner %}high{% else %}auto{% endif %}"
           >
-        </div>
+        </picture>
+        {%- if desktop_alt != mobile_alt -%}
+          {%- if desktop_alt != blank -%}
+            <span class="visually-hidden valor-collection__banner-alt--desktop" role="img" aria-label="{{ desktop_alt | escape_once }}"></span>
+          {%- endif -%}
+          {%- if mobile_alt != blank -%}
+            <span class="visually-hidden valor-collection__banner-alt--mobile" role="img" aria-label="{{ mobile_alt | escape_once }}"></span>
+          {%- endif -%}
+        {%- endif -%}
       {%- endif -%}
-      {%- if banner_video != blank -%}
-        <div
-          class="valor-collection__banner-media{% if desktop_media == 'video' %} is-desktop{% endif %}{% if mobile_media == 'video' %} is-mobile{% endif %}"
-          aria-hidden="true"
-        >
-          {{
-            banner_video
-            | video_tag:
-              class: 'valor-collection__banner-video',
-              autoplay: false,
-              muted: true,
-              loop: true,
-              playsinline: true,
-              controls: false,
-              preload: 'none',
-              image_size: '1600x'
-          }}
-        </div>
+      {%- if has_banner_video -%}
+        <valor-banner-video>
+          {%- for screen in screens -%}
+            {%- liquid
+              assign film = desktop_video
+              if screen == 'mobile'
+                if desktop_video.id == mobile_video.id
+                  continue
+                endif
+                assign film = mobile_video
+              endif
+              if film == blank
+                continue
+              endif
+            -%}
+            <template
+              {% if film.id == desktop_video.id %}data-desktop{% endif %}
+              {% if film.id == mobile_video.id %}data-mobile{% endif %}
+            >
+              {{
+                film
+                | video_tag:
+                  class: 'valor-collection__banner-video',
+                  autoplay: false,
+                  muted: true,
+                  loop: true,
+                  playsinline: true,
+                  controls: false,
+                  preload: 'none',
+                  image_size: '1600x'
+              }}
+            </template>
+          {%- endfor -%}
+          <button
+            type="button"
+            class="valor-collection__banner-toggle"
+            data-banner-video-toggle
+            data-label-play="{{ 'video.play' | t }}"
+            data-label-pause="{{ 'video.pause' | t }}"
+            aria-label="{{ 'video.play' | t }}"
+            hidden
+          >
+            <svg
+              class="valor-collection__banner-toggle-icon--play"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M8 5v14l11-7z"/>
+            </svg>
+            <svg
+              class="valor-collection__banner-toggle-icon--pause"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M6 5h4v14H6zM14 5h4v14h-4z"/>
+            </svg>
+          </button>
+        </valor-banner-video>
       {%- endif -%}
-      {%- if banner_video_mobile != blank -%}
-        <div
-          class="valor-collection__banner-media valor-collection__banner-media--own-ratio{% if desktop_media == 'mobile_video' %} is-desktop{% endif %}{% if mobile_media == 'mobile_video' %} is-mobile{% endif %}"
-          style="--valor-banner-ratio: {{ banner_video_mobile.aspect_ratio | default: 1.7778 }};"
-          aria-hidden="true"
-        >
-          {{
-            banner_video_mobile
-            | video_tag:
-              class: 'valor-collection__banner-video',
-              autoplay: false,
-              muted: true,
-              loop: true,
-              playsinline: true,
-              controls: false,
-              preload: 'none',
-              image_size: '900x'
-          }}
-        </div>
-      {%- endif -%}
-      <button
-        type="button"
-        class="valor-collection__banner-toggle"
-        data-banner-video-toggle
-        data-label-play="{{ 'video.play' | t }}"
-        data-label-pause="{{ 'video.pause' | t }}"
-        aria-label="{{ 'video.play' | t }}"
-        hidden
-      >
-        <svg
-          class="valor-collection__banner-toggle-icon--play"
-          viewBox="0 0 24 24"
-          fill="currentColor"
-          aria-hidden="true"
-          focusable="false"
-        >
-          <path d="M8 5v14l11-7z"/>
-        </svg>
-        <svg
-          class="valor-collection__banner-toggle-icon--pause"
-          viewBox="0 0 24 24"
-          fill="currentColor"
-          aria-hidden="true"
-          focusable="false"
-        >
-          <path d="M6 5h4v14H6zM14 5h4v14h-4z"/>
-        </svg>
-      </button>
-    </valor-banner-video>
-  {%- elsif show_image and collection.image -%}
-    <div class="valor-collection__banner valor-collection__banner--height-{{ banner_height }}">
-      <img
-        src="{{ collection.image | image_url: width: 1600 }}"
-        srcset="
-          {{ collection.image | image_url: width: 600 }} 600w,
-          {{ collection.image | image_url: width: 1000 }} 1000w,
-          {{ collection.image | image_url: width: 1600 }} 1600w
-        "
-        sizes="100vw"
-        alt="{{ collection.image.alt | default: collection.title | escape }}"
-        class="valor-collection__banner-image valor-focal"
-        style="{% render 'focal-point', image: collection.image %}"
-        loading="eager"
-        width="{{ collection.image.width }}"
-        height="{{ collection.image.height }}"
-      >
     </div>
   {%- endif -%}
 
@@ -472,25 +470,38 @@
       "type": "checkbox",
       "id": "show_collection_image",
       "label": "Show collection banner",
-      "info": "Shows the collection's own video, else the banner video below, else the image set on the collection. Hidden if there is none.",
+      "info": "One valid banner file on a collection replaces this whole set of defaults. Define the keys under Settings > Metafields and metaobjects > Collections. Add one file per key on the collection page. No editor connection needed.",
       "default": false
     },
     {
       "type": "video",
       "id": "banner_video",
       "label": "Banner video",
-      "info": "Plays muted on a loop, with a pause button, on every collection without its own video. To give a collection its own: Settings > Metafields and metaobjects > Collections > Add definition, namespace and key custom.banner_video, type File (videos). Then upload the video on the collection's page."
+      "info": "Collection metafield custom.banner_video, File (videos). Computers try banner video, banner image, mobile video, then mobile image. With only a mobile video, computers keep the ordinary collection picture if available."
+    },
+    {
+      "type": "image_picker",
+      "id": "banner_image",
+      "label": "Banner image",
+      "info": "Collection metafield custom.banner_image, File (images). With a banner video this is its still before playback, with reduced motion or if playback fails. Without a paired picture the video uses its preview."
     },
     {
       "type": "video",
       "id": "banner_video_mobile",
       "label": "Mobile video",
-      "info": "Optional. Plays on phones in its own shape, so a portrait or square cut shows whole. A collection's own phone video: the metafield custom.banner_video_mobile, set up the same way."
+      "info": "Collection metafield custom.banner_video_mobile, File (videos). Phones try mobile video, mobile image, banner video, then banner image. Videos loop silently with a pause button."
+    },
+    {
+      "type": "image_picker",
+      "id": "banner_image_mobile",
+      "label": "Mobile image",
+      "info": "Collection metafield custom.banner_image_mobile, File (images). On phones this picture shows whole. With a mobile video it is the still, cropped around its focal point to fill the frame. With no banner files, use the collection picture or hide the banner."
     },
     {
       "type": "select",
       "id": "banner_height",
       "label": "Banner height",
+      "visible_if": "{{ section.settings.show_collection_image }}",
       "options": [
         { "value": "small", "label": "Small" },
         { "value": "medium", "label": "Medium" },
