@@ -1,15 +1,4 @@
-/* ============================================================================
- * Horizontal filter bar (desktop)
- *
- * Renders Shopify's storefront filters as a row of click-down popovers
- * above the product grid. Pairs with snippets/facets-bar.liquid and the
- * popover open/close logic in collection.js. Replaces the older 240px
- * sidebar on collection / search pages.
- *
- * Mobile keeps the existing drawer-style facets.liquid snippet, hidden
- * behind a "Filter and sort" button — so this whole stylesheet is
- * scoped to >=750px.
- * ============================================================================ */
+/* Desktop popovers and the desktop layout of the shared filter controls. */
 
 .valor-facets-bar {
   display: none;
@@ -60,6 +49,7 @@
     display: flex;
     align-items: center;
     gap: 1rem;
+    max-width: 100%;
     margin-inline-start: auto;
   }
 
@@ -69,41 +59,34 @@
     white-space: nowrap;
   }
 
-  .valor-facets-bar__sort-wrap {
+  .valor-facets__sort-wrap {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
+    min-width: 0;
   }
-
-  .valor-facets-bar__sort-label {
+  .valor-facets__sort-label {
     font-size: var(--font-size-body-sm);
-    color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
     white-space: nowrap;
   }
-
-  .valor-facets-bar__sort {
+  .valor-facets__sort {
     font: inherit;
     font-size: var(--font-size-body-sm);
     background: transparent;
     border: 0;
-    color: var(--color-foreground);
+    border-radius: 0;
     padding-block: 0.375rem;
     padding-inline: 0.5rem 1.5rem;
-    cursor: pointer;
-    /* Custom caret: SVG arrow, replaces the default OS dropdown affordance
-       so the bar reads as a single visual unit. */
-    appearance: none;
-    -webkit-appearance: none;
     background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
     background-repeat: no-repeat;
     background-position: right 0.25rem center;
     background-size: 0.75rem;
   }
-  [dir="rtl"] .valor-facets-bar__sort {
+  [dir="rtl"] .valor-facets__sort {
     background-position: left 0.25rem center;
   }
 
-  .valor-facets-bar__sort:focus {
+  .valor-facets__sort:focus {
     outline: 1px solid var(--color-foreground);
     outline-offset: 2px;
     border-radius: 2px;
@@ -114,37 +97,26 @@
   .valor-facets-bar__group {
     position: relative;
   }
-
-  /* Native disclosure marker off — we render our own caret in __summary. */
-  .valor-facets-bar__group > summary::-webkit-details-marker {
-    display: none;
-  }
-  .valor-facets-bar__group > summary {
-    list-style: none;
-  }
-
-  .valor-facets-bar__summary {
+  .valor-facets__group-summary {
     display: inline-flex;
-    align-items: center;
     gap: 0.375rem;
     padding: 0.5rem 0.875rem;
     font-size: var(--font-size-body-sm);
+    font-weight: var(--font-body--weight);
     color: var(--color-foreground);
-    cursor: pointer;
     user-select: none;
     border-radius: var(--style-border-radius-inputs, 4px);
     transition: background-color 0.15s ease;
   }
-
-  .valor-facets-bar__summary:hover {
+  .valor-facets__group-summary:hover {
     background-color: color-mix(in srgb, var(--color-foreground) 5%, transparent);
   }
 
-  .valor-facets-bar__group[open] > .valor-facets-bar__summary {
+  .valor-facets-bar__group[open] > .valor-facets__group-summary {
     background-color: color-mix(in srgb, var(--color-foreground) 6%, transparent);
   }
 
-  .valor-facets-bar__group--active > .valor-facets-bar__summary {
+  .valor-facets-bar__group--active > .valor-facets__group-summary {
     font-weight: 500;
   }
 
@@ -154,12 +126,8 @@
     margin-inline-start: 0.125rem;
   }
 
-  .valor-facets-bar__summary-icon {
+  .valor-facets__group-icon {
     transition: transform 0.15s ease;
-  }
-
-  .valor-facets-bar__group[open] .valor-facets-bar__summary-icon {
-    transform: rotate(180deg);
   }
 
   /* Popover panel — absolutely positioned under its summary. The wide
@@ -167,6 +135,7 @@
      small panels (e.g. just an Availability checkbox). */
   .valor-facets-bar__panel {
     position: absolute;
+    translate: var(--panel-shift, 0) 0;
     top: calc(100% + 0.25rem);
     inset-inline-start: 0;
     z-index: 5;
@@ -182,162 +151,58 @@
     box-shadow: 0 8px 24px color-mix(in srgb, var(--color-foreground) 12%, transparent);
   }
 
-  /* Right-edge filters: open the panel toward the left so it doesn't
-     overflow off-screen. JS adds .valor-facets-bar__group--align-right
-     to any group whose default left position would clip — cleaner
-     than guessing in CSS. */
-  .valor-facets-bar__group--align-right .valor-facets-bar__panel {
-    inset-inline-start: auto;
-    inset-inline-end: 0;
-  }
-
-  /* ----- Inside the panel: same controls as the drawer facets ----- */
-
-  .valor-facets-bar__values {
-    list-style: none;
-    margin: 0;
+  .valor-facets__values {
     padding: 0;
-    display: flex;
-    flex-direction: column;
     gap: 0.375rem;
+    max-height: none;
+    overflow: visible;
   }
-
-  .valor-facets-bar__option {
+  .valor-facets__label {
     display: flex;
-    align-items: center;
     gap: 0.625rem;
-    cursor: pointer;
     font-size: var(--font-size-body-md);
     line-height: 1.3;
   }
-
-  .valor-facets-bar__checkbox {
-    position: absolute;
-    opacity: 0;
-    pointer-events: none;
+  .valor-facets__checkbox {
     width: 0;
     height: 0;
   }
-
-  .valor-facets-bar__check-box {
-    flex-shrink: 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+  .valor-facets__check-box {
     width: 1rem;
     height: 1rem;
     border: 1px solid color-mix(in srgb, var(--color-foreground) 30%, transparent);
     border-radius: 2px;
-    background-color: var(--color-background);
-    color: transparent;
     transition:
       background-color 0.15s ease,
       color 0.15s ease,
       border-color 0.15s ease;
   }
-
-  .valor-facets-bar__checkbox:checked ~ .valor-facets-bar__check-box {
-    background-color: var(--color-foreground);
-    border-color: var(--color-foreground);
-    color: var(--color-background);
-  }
-
-  .valor-facets-bar__checkbox:focus-visible ~ .valor-facets-bar__check-box {
-    outline: 2px solid var(--color-foreground);
-    outline-offset: 2px;
-  }
-
-  .valor-facets-bar__checkbox:disabled ~ .valor-facets-bar__check-box {
-    opacity: 0.4;
-  }
-  .valor-facets-bar__checkbox:disabled ~ .valor-facets-bar__option-label {
+  .valor-facets__checkbox:disabled ~ .valor-facets__value-label {
     opacity: 0.5;
   }
-
-  /* Color swatches on the filter facet (Search & Discovery "Swatch" presentation).
-     The checkbox stays visually hidden for accessibility; the swatch is the visual. */
-  .valor-facets-bar__swatch {
-    flex-shrink: 0;
-    display: inline-block;
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    background-color: var(--valor-facets-bar-swatch-color, transparent);
-    background-image: var(--valor-facets-bar-swatch-image, none);
-    background-size: cover;
-    background-position: center;
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-foreground) 25%, transparent);
-    transition: box-shadow 0.15s ease;
-  }
-  .valor-facets-bar__checkbox:checked ~ .valor-facets-bar__swatch {
-    box-shadow:
-      0 0 0 2px var(--color-background),
-      0 0 0 4px var(--color-foreground);
-  }
-  .valor-facets-bar__checkbox:focus-visible ~ .valor-facets-bar__swatch {
-    outline: 2px solid var(--color-foreground);
-    outline-offset: 2px;
-  }
-  .valor-facets-bar__checkbox:disabled ~ .valor-facets-bar__swatch {
-    opacity: 0.4;
-  }
-
-  .valor-facets-bar__option-label {
+  .valor-facets__value-label {
     flex: 1;
   }
-
-  .valor-facets-bar__option-count {
-    color: color-mix(in srgb, var(--color-foreground) 80%, transparent);
-    font-size: var(--font-size-body-xs);
-  }
-
-  /* Price range panel — narrower max-width than list panels so the
-     two inputs sit comfortably side by side. */
-  .valor-facets-bar__price {
-    display: flex;
+  .valor-facets__price {
+    padding: 0;
     flex-direction: column;
     gap: 0.625rem;
   }
-
-  .valor-facets-bar__price-field {
-    display: flex;
-    flex-direction: column;
+  .valor-facets__price-field {
+    flex: auto;
     gap: 0.25rem;
   }
-
-  .valor-facets-bar__price-label {
-    font-size: var(--font-size-body-2xs);
+  .valor-facets__price-label {
     color: color-mix(in srgb, var(--color-foreground) 80%, transparent);
   }
-
-  .valor-facets-bar__price-input-wrap {
-    display: inline-flex;
-    align-items: center;
-    border: 1px solid var(--valor-border-strong);
-    border-radius: var(--style-border-radius-inputs, 4px);
+  .valor-facets__price-input-wrap {
     padding: 0 0.625rem;
     background-color: var(--color-background);
   }
-
-  .valor-facets-bar__price-input-wrap:focus-within {
-    border-color: var(--color-foreground);
-  }
-
-  .valor-facets-bar__price-currency {
-    color: color-mix(in srgb, var(--color-foreground) 80%, transparent);
-    font-size: var(--font-size-body-sm);
-    margin-inline-end: 0.25rem;
-  }
-
-  .valor-facets-bar__price-input {
-    width: 100%;
-    border: 0;
-    outline: none;
+  .valor-facets__price-input {
+    flex: initial;
     font: inherit;
     font-size: var(--font-size-body-md);
-    color: var(--color-foreground);
-    padding: 0.5rem 0;
-    background: transparent;
   }
 
   /* ----- Active filter pills row ----- */
@@ -351,36 +216,20 @@
     border-top: var(--valor-filter-bar-border-width, 1px) solid
       var(--valor-filter-bar-border-color, var(--valor-border-default));
   }
-
-  .valor-facets-bar__pill {
-    display: inline-flex;
-    align-items: center;
+  .valor-facets__pill {
     gap: 0.375rem;
     padding: 0.375rem 0.75rem;
-    font-size: var(--font-size-body-xs);
-    color: var(--color-foreground);
     background-color: color-mix(in srgb, var(--color-foreground) 6%, transparent);
-    border-radius: 9999px;
-    text-decoration: none;
     transition: background-color 0.15s ease;
   }
-
-  .valor-facets-bar__pill:hover {
+  .valor-facets__pill:hover {
     background-color: color-mix(in srgb, var(--color-foreground) 12%, transparent);
   }
-
-  .valor-facets-bar__clear {
-    font-size: var(--font-size-body-xs);
-    color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
-    text-decoration: underline;
+  .valor-facets__clear {
     margin-inline-start: 0.5rem;
-    background: transparent;
-    border: 0;
-    cursor: pointer;
     padding: 0.375rem 0;
   }
-
-  .valor-facets-bar__clear:hover {
+  .valor-facets__clear:hover {
     color: var(--color-foreground);
   }
 }

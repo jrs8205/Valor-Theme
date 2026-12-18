@@ -1,88 +1,88 @@
-/* Valor Collection — facet filtering, sorting, and mobile drawer.
- *
- * Behaviour summary:
- *   - Filter checkbox change → AJAX-fetch the new URL with the
- *     facet params, then replace the product grid + facets sidebar
- *     in place. No full page reload.
- *   - Sort dropdown change → same path.
- *   - Internal navigation links (active-filter pill removal,
- *     "Clear all", pagination, empty-state "Clear filters") all
- *     have their own click intercept so they take the AJAX path
- *     instead of triggering a full reload.
- *   - Mobile filter button → opens the facets drawer with body scroll
- *     lock. ESC and the close button reverse it.
- *
- * Section-level rendering is used so we get back exactly the markup
- * that would have appeared on a fresh load — no client-side
- * reconstruction of products or filter counts. The only piece of
- * state we manage manually is the URL via history.pushState so back
- * / forward buttons work; popstate calls _fetchAndReplace with
- * updateHistory=false to avoid pushing the popped state back onto
- * the stack.
- *
- * Only one collection wrapper is expected per page; if multiple
- * exist (unlikely) each wrapper handles itself.
- *
- * Shopify standard storefront events (see storefront-events.js):
- *   - collection template: a filter or sort change dispatches
- *     shopify:collection:update from this element, resolved with the
- *     number of matching products once the new markup is in;
- *   - search template: the same change dispatches shopify:search:update,
- *     and a search results page load dispatches it once for the search
- *     the buyer just submitted.
- * Pagination alone (only ?page= changes) is not a filter change and
- * dispatches nothing. The Liquid host carries the identity and counts:
- * data-template, data-collection-id / -handle, data-products-count
- * (unfiltered) and data-results-count (after filters).
- */
-
+/* Collection and Search share one section refresh. Controls are delegated
+   to the retained host. Only its current request can commit a result. */
 (function () {
   if (typeof customElements === "undefined") return;
   if (customElements.get("valor-collection")) return;
 
   const SECTION_DATA_ATTR = "data-collection-section-id";
 
+  const DRAWER = ".valor-collection__sidebar";
+  const OPENER = "[data-facets-open]";
+  const GROUP = "[data-facets-bar-group]";
+  const PANEL = ".valor-facets-bar__panel";
+  const PRICE = "[data-facets-price-min], [data-facets-price-max]";
+  const SORT = "[data-collection-sort]";
+  const PILL = ".valor-facets__pill";
+  const CLEAR = ".valor-facets__clear, .valor-collection__empty a, .valor-search__status--filtered a";
+  const visible = (el) => el && !el.disabled && !el.closest("[inert]") && el.getClientRects().length;
+
   class ValorCollection extends HTMLElement {
     connectedCallback() {
       this._sectionId = this.getAttribute(SECTION_DATA_ATTR);
-      if (!this._sectionId) return;
+      if (!this._sectionId || this._listeners) return;
+      this._listeners = new AbortController();
+      const { signal } = this._listeners;
+      this._desktop = matchMedia("(min-width: 750px)");
+      this._lastFilterKey = this._filterKey(location.search);
+      this.addEventListener("change", (e) => this._change(e.target), { signal });
+      this.addEventListener("input", (e) => {
+        if (e.target.matches(PRICE)) this._editing = e.target;
+      }, { signal });
+      this.addEventListener("focusout", (e) => {
+        if (e.target === this._editing) this._commitPrice(e.target, false);
+      }, { signal });
+      this.addEventListener("keydown", (e) => this._keydown(e), { signal });
+      this.addEventListener("click", (e) => this._click(e), { signal });
+      this.addEventListener("submit", (e) => {
+        if (e.target.matches("[data-facets]")) e.preventDefault();
+      }, { signal });
+      this.addEventListener("toggle", (e) => this._toggle(e.target), { signal, capture: true });
+      document.addEventListener("click", (e) => {
+        const inside = e.target.closest(GROUP);
+        if (!inside?.open || !this.contains(inside)) this._closeGroups();
+      }, { signal });
+      document.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape") return;
+        if (this.hasAttribute("data-drawer-open")) this._closeDrawer();
+        else {
+          this.querySelector(GROUP + "[open] summary")?.focus();
+          this._closeGroups();
+        }
+      }, { signal });
+      this._desktop.addEventListener("change", () => {
+        this._closeGroups();
+        if (this._desktop.matches) this._closeDrawer();
+      }, { signal });
+      window.addEventListener("resize", () => this._positionPanel(), { signal });
+      window.addEventListener("popstate", () => this._fetchAndReplace(location.search, false), { signal });
 
-      // Delegated listeners survive result changes. Bind once even if the editor reconnects the host.
-      if (this._bound) return;
-      this._bound = true;
-
-      this._bindFilterChange();
-      this._bindSortChange();
-      this._bindLinkClicks();
-      this._bindDrawer();
-      this._bindFacetsBar();
-      this._bindPopState();
-
-      // Filter/sort state last rendered, used to tell a real filter or sort
-      // change from pagination when deciding whether to dispatch an event.
-      this._lastFilterKey = this._filterKey(window.location.search);
-
-      // Only after shopify:page:view (storefront-events.js dispatches it on
-      // DOMContentLoaded, once every deferred script has run), so the page
-      // view always comes first and apps have attached their listeners.
-      // Timers and readyState are not used: a slow later deferred script
-      // can hold DOMContentLoaded back well past a setTimeout.
-      const ev = window.ValorEvents;
-      if (ev && typeof ev.afterPageView === "function") {
-        ev.afterPageView(() => this._dispatchInitialSearch());
+      if (!this._initialSearch && window.ValorEvents?.afterPageView) {
+        window.ValorEvents.afterPageView(() => {
+          if (signal.aborted) return;
+          this._initialSearch = true;
+          this._dispatchInitialSearch();
+        });
       }
+    }
+
+    disconnectedCallback() {
+      this._listeners?.abort();
+      this._listeners = null;
+      this._editing = null;
+      this._clearPriceWait();
+      this._cancelRequest();
+      this.classList.remove("valor-collection--loading");
+      this._closeGroups();
+      this._closeDrawer(false);
     }
 
     /* Normalised filter + sort + query state of a query string, ignoring
        the page number and the section_id plumbing. */
     _filterKey(search) {
-      const params = new URLSearchParams(String(search || "").replace(/^\?/, ""));
-      const pairs = [];
-      params.forEach(function (value, key) {
-        if (key === "page" || key === "section_id") return;
-        pairs.push(key + "=" + value);
-      });
-      return pairs.sort().join("&");
+      const params = new URLSearchParams(search);
+      params.delete("page");
+      params.delete("section_id");
+      return JSON.stringify([...params].sort());
     }
 
     /* shopify:search:update for the search the buyer submitted to reach
@@ -100,15 +100,13 @@
        to `search`. Returns an operation with resolve(count) / fail(error);
        inert when nothing about the filters or sort order changes. */
     _startUpdateEvent(search) {
-      const inert = { resolve: function () {}, fail: function () {} };
       const ev = window.ValorEvents;
-      if (!ev) return inert;
+      if (!ev) return null;
       const key = this._filterKey(search);
-      if (key === this._lastFilterKey) return inert;
-      this._lastFilterKey = key;
+      if (key === this._lastFilterKey) return null;
 
       if (this.getAttribute("data-template") === "search") {
-        const params = new URLSearchParams(String(search || "").replace(/^\?/, ""));
+        const params = new URLSearchParams(search);
         return ev.searchUpdate(this, {
           query: params.get("q") || this.getAttribute("data-search-query") || "",
           params: params,
@@ -124,441 +122,338 @@
       });
     }
 
-    /* All <input> changes inside the facets form trigger a refetch.
-       For price inputs we also debounce by 350 ms so a user who tabs
-       quickly from min to max doesn't trigger two back-to-back fetches.
-       Note: text/number inputs only emit `change` on blur or Enter,
-       so this isn't keystroke-live — it's "applies on commit". That's
-       deliberate: it avoids a request for every keystroke.
-
-       Mobile drawer behaviour:
-         - Checkbox / boolean / list filters → close the drawer after
-           the fetch resolves. The customer sees the filtered grid
-           immediately, with confirmation that the click registered.
-         - Price range inputs → keep the drawer open. The customer
-           may want to set both min and max, and a closing drawer
-           between the two would interrupt the flow.
-       Closing happens after the fetch (not on click) so a slow
-       network or a failure doesn't make the drawer disappear before
-       anything actually changed. */
-    _bindFilterChange() {
-      const self = this;
-      let priceTimer = null;
-
-      this.addEventListener("change", function (e) {
-        const facetsForm = e.target.closest("[data-facets]");
-        if (!facetsForm) return;
-
-        // Sort selects can live inside the horizontal facets bar form.
-        // They have their own handler below; don't also submit the
-        // facets form or a sort change would trigger two AJAX requests.
-        if (e.target.closest("[data-collection-sort]")) return;
-
-        if (e.target.matches("[data-facets-price-min], [data-facets-price-max]")) {
-          // Price inputs commit on blur or Enter; small debounce so
-          // tabbing min → max doesn't fire two requests. Don't close
-          // the drawer — user may still be editing the other bound.
-          clearTimeout(priceTimer);
-          priceTimer = setTimeout(function () {
-            self._submitFacets(facetsForm, { closeDrawerOnSuccess: false });
-          }, 350);
-          return;
-        }
-
-        // Checkbox / boolean / list filters: close the drawer after
-        // the fetch resolves so the customer sees the result.
-        self._submitFacets(facetsForm, { closeDrawerOnSuccess: true });
-      });
-
-      // Catch Enter inside price inputs so submit doesn't navigate
-      // away from the page.
-      this.addEventListener("keydown", function (e) {
-        if (e.key !== "Enter") return;
-        if (!e.target.matches("[data-facets-price-min], [data-facets-price-max]")) return;
-        e.preventDefault();
-        clearTimeout(priceTimer);
-        const facetsForm = e.target.closest("[data-facets]");
-        if (facetsForm) self._submitFacets(facetsForm, { closeDrawerOnSuccess: false });
-      });
-    }
-
-    /* Sort selects inside the facets form have their own handler. */
-    _bindSortChange() {
-      const self = this;
-      this.addEventListener("change", function (e) {
-        const sort = e.target.closest("[data-collection-sort]");
-        if (!sort) return;
-
-        const params = new URLSearchParams(window.location.search);
-        params.set("sort_by", sort.value);
-        params.delete("page"); // jump back to page 1 on sort change
-        self._fetchAndReplace("?" + params.toString(), true, { closeDrawerOnSuccess: true });
-      });
-    }
-
-    /* Intercept clicks on internal navigation links so they go
-       through the AJAX path. Three sources:
-         1. Active filter pills    — .valor-facets__pill
-         2. Clear-all link         — .valor-facets__clear / empty-state link
-         3. Pagination links       — .valor-pagination a
-
-       Modifier-key clicks (Cmd/Ctrl/Shift) and middle-clicks fall
-       through to the browser so users can still open in new tab.
-
-       Mobile: every one of these closes the drawer after a successful
-       fetch. The pills and Clear-all live inside the drawer, so the
-       user clearly wants to see the result. Pagination and the empty
-       state link aren't in the drawer, but the close is a no-op when
-       the drawer wasn't open in the first place. */
-    _bindLinkClicks() {
-      const self = this;
-      this.addEventListener("click", function (e) {
-        if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-
-        const link = e.target.closest(
-          ".valor-facets__pill, .valor-facets__clear, " +
-            ".valor-facets-bar__pill, .valor-facets-bar__clear, " +
-            ".valor-pagination a[href], " +
-            ".valor-collection__empty a[href]",
-        );
-        if (!link) return;
-
-        const href = link.getAttribute("href");
-        if (!href) return;
-        // Skip external / cross-origin links
-        let parsed;
-        try {
-          parsed = new URL(href, window.location.origin);
-        } catch (err) {
-          return;
-        }
-        if (parsed.origin !== window.location.origin) return;
-
-        e.preventDefault();
-        self._fetchAndReplace(parsed.search || "?", true, { closeDrawerOnSuccess: true });
-      });
-    }
-
-    /* Build a URL from the facets form's current state and fetch.
-       options is forwarded to _fetchAndReplace (e.g. for the mobile
-       "close drawer after success" behaviour). */
-    _submitFacets(facetsForm, options) {
-      const formData = new FormData(facetsForm);
-      const params = new URLSearchParams(window.location.search);
-
-      // Start from the current URL so search context is preserved
-      // (q, type, options[prefix], sort_by, etc). Then remove only
-      // Shopify filter params and page before adding the currently
-      // checked / filled filter values from the form. This avoids stale
-      // unchecked filters staying in the URL while keeping the search
-      // query intact on the search results page.
-      params.delete("page");
-      Array.from(params.keys()).forEach(function (key) {
-        if (key.indexOf("filter.") === 0) params.delete(key);
-      });
-
-      for (const [key, value] of formData.entries()) {
-        if (value === "" || value == null) continue;
-        params.append(key, value);
+    _change(field) {
+      if (field.matches(SORT) || field.matches('[data-facets] input[type="checkbox"]')) {
+        this._fetchAndReplace(this._formQuery(field));
       }
-      this._fetchAndReplace("?" + params.toString(), true, options);
     }
 
-    /* Section-level fetch: hits the current URL with the new params
-       and ?section_id=... so Shopify renders only the section we
-       need to swap. updateHistory defaults to true; popstate passes
-       false so we don't push the popped state right back onto the
-       stack and break browser back/forward.
-
-       options.closeDrawerOnSuccess: when true, the mobile filter
-       drawer is closed after the new markup is in place. We close
-       AFTER the fetch resolves rather than on click so the user
-       sees confirmation that the filter actually applied (and on a
-       slow network the drawer doesn't disappear before anything
-       updates). Desktop never has an open drawer, so the close is
-       a no-op there. */
-    _fetchAndReplace(search, updateHistory, options) {
-      if (updateHistory == null) updateHistory = true;
-      options = options || {};
-      const self = this;
-      const sectionUrl = window.location.pathname + (search.startsWith("?") ? search : "?" + search);
-      const fetchUrl =
-        window.location.pathname + (search.startsWith("?") ? search + "&" : "?") + "section_id=" + this._sectionId;
-
-      this.classList.add("valor-collection--loading");
-
-      const updateEvent = this._startUpdateEvent(search);
-
-      fetch(fetchUrl)
-        .then(function (r) {
-          if (!r.ok) throw new Error("Section fetch failed");
-          return r.text();
-        })
-        .then(function (html) {
-          const response = document.createElement("template");
-          response.innerHTML = html;
-          const tmp = response.content;
-          const fresh = tmp.querySelector("[" + SECTION_DATA_ATTR + "]");
-          if (!fresh) {
-            updateEvent.fail(new Error("Section markup missing from response"));
-            // Fallback: full reload to the new URL
-            window.location.href = sectionUrl;
-            return;
-          }
-
-          // Counts for the event come from the freshly rendered host.
-          const freshResultsCount = fresh.getAttribute("data-results-count");
-          if (freshResultsCount != null) self.setAttribute("data-results-count", freshResultsCount);
-
-          // Drawer state across the swap.
-          //
-          // Close the drawer on the retained host before inserting the new controls.
-          // For auto-close (closeDrawerOnSuccess), an extra
-          // [data-drawer-skip-transition] attribute is set during the
-          // swap. CSS uses it to disable the slide / fade transitions
-          // and force the closed transform / box-shadow / opacity
-          // values, so the browser can never paint the drawer
-          // mid-animation. We clear that attribute after two animation
-          // frames — one frame for the new DOM to settle in the closed
-          // state, the second to be sure transitions are re-enabled
-          // only after that paint has happened. Manual close (X /
-          // overlay / ESC) skips this and animates normally.
-          //
-          // Two cases when the drawer was open before the fetch:
-          //   1. closeDrawerOnSuccess=false (price-range edits, etc.):
-          //      keep the attribute through the swap so the drawer
-          //      stays visible.
-          //   2. closeDrawerOnSuccess=true (filter/sort/clear/pill):
-          //      strip [data-drawer-open] and the body scroll-lock,
-          //      add [data-drawer-skip-transition] up front.
-          const wasDrawerOpen = self.hasAttribute("data-drawer-open");
-          const shouldClose = options.closeDrawerOnSuccess === true && wasDrawerOpen;
-
-          if (shouldClose) {
-            self.setAttribute("data-drawer-skip-transition", "");
-            self.removeAttribute("data-drawer-open");
-            document.body.classList.remove("valor-collection-drawer-open");
-          }
-
-          // The banner comes first. Leave it connected and discard its inert copy.
-          const oldBanner = self.querySelector(":scope > [data-banner-key]");
-          const newBanner = fresh.querySelector(":scope > [data-banner-key]");
-          if (oldBanner && newBanner && oldBanner.dataset.bannerKey === newBanner.dataset.bannerKey) {
-            newBanner.remove();
-            while (self.lastChild !== oldBanner) self.lastChild.remove();
-            self.append(...fresh.childNodes);
-          } else {
-            self.replaceChildren(...fresh.childNodes);
-            // A collection that started with a picture can gain its first video on refresh.
-            const player = newBanner && tmp.querySelector("script[data-banner-player][src]");
-            if (player && !customElements.get("valor-banner-video") && !document.querySelector("script[data-banner-player]")) {
-              const script = document.createElement("script");
-              script.dataset.bannerPlayer = "";
-              script.src = player.getAttribute("src");
-              document.head.append(script);
-            }
-          }
-
-          if (wasDrawerOpen && !shouldClose) {
-            // The attribute was already on the host, but be explicit
-            // for readability and for the (rare) case where the host
-            // gets normalised somehow.
-            self.setAttribute("data-drawer-open", "");
-          }
-
-          if (shouldClose) {
-            // Wait two animation frames before lifting skip-transition.
-            // Frame 1: browser paints the closed state with no
-            //   transition (the drawer is already off-screen via CSS).
-            // Frame 2: ensures that paint has actually committed before
-            //   transitions are re-enabled — so the next manual open
-            //   animates from the closed position cleanly.
-            requestAnimationFrame(function () {
-              requestAnimationFrame(function () {
-                self.removeAttribute("data-drawer-skip-transition");
-              });
-            });
-          }
-
-          // Push the new URL into history (without ?section_id) — but
-          // skip when called from popstate, otherwise we'd push the
-          // popped state right back onto the stack.
-          if (updateHistory) {
-            window.history.pushState({}, "", sectionUrl);
-          }
-
-          // Update the document title from the fresh response
-          const newTitle = tmp.querySelector("title");
-          if (newTitle) document.title = newTitle.textContent;
-
-          updateEvent.resolve(freshResultsCount);
-
-          // Notify other components (e.g. analytics) that the page
-          // has refreshed in place
-          self.dispatchEvent(
-            new CustomEvent("valor:collection:refreshed", {
-              bubbles: true,
-            }),
-          );
-        })
-        .catch(function (err) {
-          console.error("[Valor collection]", err);
-          updateEvent.fail(err);
-          window.location.href = sectionUrl;
-        })
-        .finally(function () {
-          self.classList.remove("valor-collection--loading");
-        });
+    _formQuery(field) {
+      // A quick sort and a checkbox change can belong to the same pending selection.
+      const params = new URLSearchParams(this._priceWait?.search ?? this._pending?.search ?? location.search);
+      params.delete("page");
+      if (field.matches(SORT)) {
+        params.set("sort_by", field.value);
+        return params.toString();
+      }
+      for (const key of [...params.keys()]) {
+        if (key.startsWith("filter.")) params.delete(key);
+      }
+      for (const [key, value] of new FormData(field.form)) {
+        if (value !== "") params.append(key, value);
+      }
+      return params.toString();
     }
 
-    /* Mobile filter drawer */
-    _bindDrawer() {
-      const self = this;
-      this.addEventListener("click", function (e) {
-        if (e.target.closest("[data-facets-open]")) {
-          self._openDrawer();
-        } else if (e.target.closest("[data-facets-close]") || e.target.matches(".valor-collection__overlay")) {
-          self._closeDrawer();
-        }
-      });
+    _commitPrice(field, immediate) {
+      this._editing = null;
+      if (!immediate && !this._pending && !this._priceWait && field.value === field.defaultValue) return;
+      const search = this._formQuery(field);
+      if (immediate) return this._fetchAndReplace(search, true, true);
 
-      document.addEventListener("keydown", function (e) {
-        if (e.key === "Escape" && self.hasAttribute("data-drawer-open")) {
-          self._closeDrawer();
-        }
-      });
+      this._clearPriceWait();
+      this._cancelRequest();
+      this.classList.remove("valor-collection--loading");
+      const group = field.closest("details");
+      this._priceWait = {
+        search,
+        filter: group.dataset.filter,
+        bounds: [...group.querySelectorAll(PRICE)].map((input) => [input.name, input.value]),
+        timer: setTimeout(() => this._fetchAndReplace(search, true, true), 350),
+      };
+    }
+
+    _clearPriceWait() {
+      if (!this._priceWait) return;
+      clearTimeout(this._priceWait.timer);
+      this._priceWait = null;
+    }
+
+    _keydown(e) {
+      if (e.key === "Enter" && e.target.matches(PRICE)) {
+        e.preventDefault();
+        this._commitPrice(e.target, true);
+      }
+      if (e.key !== "Tab" || !this.hasAttribute("data-drawer-open")) return;
+      const fields = [...this.querySelector(DRAWER).querySelectorAll("button, a[href], summary, input, select")].filter(visible);
+      const first = fields[0];
+      const last = fields[fields.length - 1];
+      if (e.target === (e.shiftKey ? first : last)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+      }
+    }
+
+    _click(e) {
+      if (e.target.closest(OPENER)) return this._openDrawer();
+      if (e.target.closest("[data-facets-close]")) return this._closeDrawer();
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const link = e.target.closest(PILL + ", " + CLEAR + ", .valor-pagination a[href]");
+      if (!link || !link.getAttribute("href") || link.origin !== location.origin) return;
+      e.preventDefault();
+      const waiting = this._priceWait;
+      if (!waiting || link.matches(CLEAR) || link.dataset.filter === waiting.filter) {
+        return this._fetchAndReplace(link.search);
+      }
+
+      // Keep the link's other choices, including repeated values and single removals.
+      const params = new URLSearchParams(link.search);
+      params.delete("page");
+      for (const [name, value] of waiting.bounds) {
+        if (value === "") params.delete(name);
+        else params.set(name, value);
+      }
+      this._fetchAndReplace(params.toString());
     }
 
     _openDrawer() {
-      // A layer that opens over the page says so first: a video or 3D model
-      // playing under it stops (assets/product-media-gallery.js).
-      if (!this.hasAttribute("data-drawer-open")) {
-        document.dispatchEvent(new CustomEvent("valor:overlay:open", { detail: { overlay: "filter-drawer" } }));
-      }
+      if (this._desktop.matches || this.hasAttribute("data-drawer-open")) return;
+      const drawer = this.querySelector(DRAWER);
+      if (!drawer) return;
+      document.dispatchEvent(new CustomEvent("valor:overlay:open", { detail: { overlay: "filter-drawer" } }));
       this.setAttribute("data-drawer-open", "");
       document.body.classList.add("valor-collection-drawer-open");
+      this._isolateDrawer(drawer);
+      drawer.querySelector("button[data-facets-close]").focus({ preventScroll: true });
     }
 
-    /* Animated close used by the X button, overlay click and ESC.
-       Auto-close after a successful filter/sort fetch is handled
-       directly inside _fetchAndReplace by skipping the re-open of
-       [data-drawer-open] — there's no need for an instant variant
-       here. */
-    _closeDrawer() {
+    _isolateDrawer(drawer) {
+      this.querySelector(OPENER).setAttribute("aria-expanded", "true");
+      drawer.inert = false;
+      this._background = [];
+      for (let node = drawer; node !== document.body; node = node.parentElement) {
+        for (const sibling of node.parentElement.children) {
+          if (sibling === node || sibling.inert || sibling.matches(".valor-collection__overlay, script, style, link")) continue;
+          sibling.inert = true;
+          this._background.push(sibling);
+        }
+      }
+    }
+
+    _releaseBackground() {
+      for (const el of this._background) el.inert = false;
+      this._background = null;
+    }
+
+    _closeDrawer(restore = true) {
+      if (!this.hasAttribute("data-drawer-open")) return;
       this.removeAttribute("data-drawer-open");
       document.body.classList.remove("valor-collection-drawer-open");
+      this._releaseBackground();
+      this.querySelector(DRAWER).inert = true;
+      const opener = this.querySelector(OPENER);
+      opener.setAttribute("aria-expanded", "false");
+      if (restore && visible(opener)) opener.focus({ preventScroll: true });
     }
 
-    /* Horizontal filter bar (desktop) — click-down popovers using
-       native <details>. Three behaviours wired up here:
-
-       1. Form submit: the bar is a <form> so that _submitFacets can
-          serialise it via FormData, but a real submit would navigate
-          away from the page. Cancel the submit; filter changes are
-          handled by _bindFilterChange already.
-
-       2. One-at-a-time: opening a filter popover closes any other
-          one that's open. This is what users expect from horizontal
-          filter bars.
-
-       3. Click outside: clicking anywhere outside the open popover
-          closes it. ESC also closes. Both keep keyboard and mouse
-          users in sync.
-
-       4. Edge alignment: a popover that would overflow the viewport
-          on the right gets a class flipping its anchor to the right
-          edge of its summary. Set on toggle so resize / changing
-          which one is open stays correct.
-
-       Mobile keeps the drawer; this method is a no-op there because
-       there is no .valor-facets-bar element rendered.
-    */
-    _bindFacetsBar() {
-      const self = this;
-
-      // Cancel native form submit so a stray Enter on a price input
-      // doesn't navigate. _bindFilterChange already handles Enter
-      // for those fields by calling _submitFacets directly.
-      this.addEventListener("submit", function (e) {
-        if (e.target.closest("[data-facets-bar]")) e.preventDefault();
-      });
-
-      // Toggle handler: when one <details> opens, close the others
-      // and reposition the panel if it'd overflow.
-      this.addEventListener(
-        "toggle",
-        function (e) {
-          const group = e.target;
-          if (!group.matches("[data-facets-bar-group]")) return;
-          if (!group.open) {
-            // Closed — reset alignment for next open
-            group.classList.remove("valor-facets-bar__group--align-right");
-            return;
-          }
-
-          // Close siblings
-          const allGroups = self.querySelectorAll("[data-facets-bar-group][open]");
-          allGroups.forEach(function (g) {
-            if (g !== group) g.removeAttribute("open");
-          });
-
-          // Reposition: measure the panel; if it overflows the viewport
-          // on the right, flip alignment so the panel anchors to the
-          // right edge of its summary instead of the left.
-          const panel = group.querySelector(".valor-facets-bar__panel");
-          if (panel) {
-            const rect = panel.getBoundingClientRect();
-            // The panel opens toward the reading direction's end, so it can
-            // clip on the right in LTR and on the left in RTL.
-            const rtl = getComputedStyle(panel).direction === "rtl";
-            const overflowEnd = rtl ? rect.left < 8 : rect.right > document.documentElement.clientWidth - 8;
-            if (overflowEnd) {
-              group.classList.add("valor-facets-bar__group--align-right");
-            }
-          }
-        },
-        true,
-      );
-
-      // Click outside / ESC to close any open popover
-      this._closeBarPopoversOnOutside = function (e) {
-        if (e.target.closest("[data-facets-bar-group]")) return;
-        const open = self.querySelectorAll("[data-facets-bar-group][open]");
-        open.forEach(function (g) {
-          g.removeAttribute("open");
-        });
-      };
-      document.addEventListener("click", this._closeBarPopoversOnOutside);
-
-      this._closeBarPopoversOnEsc = function (e) {
-        if (e.key !== "Escape") return;
-        const open = self.querySelectorAll("[data-facets-bar-group][open]");
-        open.forEach(function (g) {
-          g.removeAttribute("open");
-        });
-      };
-      document.addEventListener("keydown", this._closeBarPopoversOnEsc);
-    }
-
-    disconnectedCallback() {
-      // Avoid leaving stale document listeners around if the host is
-      // removed (e.g. theme editor section swap).
-      if (this._closeBarPopoversOnOutside) {
-        document.removeEventListener("click", this._closeBarPopoversOnOutside);
+    _closeGroups(except) {
+      for (const group of this.querySelectorAll(GROUP + "[open]")) {
+        if (group !== except) group.open = false;
       }
-      if (this._closeBarPopoversOnEsc) {
-        document.removeEventListener("keydown", this._closeBarPopoversOnEsc);
+      this._observer?.disconnect();
+    }
+
+    _toggle(group) {
+      if (!group.matches(GROUP)) return;
+      if (!group.open) {
+        if (!this.querySelector(GROUP + "[open]")) this._observer?.disconnect();
+        return;
+      }
+      this._closeGroups(group);
+      this._observer ??= new ResizeObserver(() => this._positionPanel());
+      for (const el of group.parentElement.children) this._observer.observe(el);
+      this._observer.observe(group.parentElement);
+      this._observer.observe(group.querySelector(PANEL));
+      this._positionPanel();
+    }
+
+    _positionPanel() {
+      const group = this.querySelector(GROUP + "[open]");
+      if (!group) return;
+      const panel = group.querySelector(PANEL);
+      panel.style.removeProperty("--panel-shift");
+      const { left, right } = panel.getBoundingClientRect();
+      const end = document.documentElement.clientWidth - 8;
+      if (left >= 8 && right <= end) return;
+      const anchor = group.getBoundingClientRect();
+      const flip = left < 8 ? anchor.left - left : anchor.right - right;
+      const shift = Math.max(8 - left, Math.min(flip, end - right));
+      if (shift) panel.style.setProperty("--panel-shift", shift + "px");
+    }
+
+    // Read the live target at swap time. The shopper may already be editing
+    // another bound, using a different control or working outside the host.
+    _rememberFocus() {
+      const field = document.activeElement;
+      if (!this.contains(field)) return null;
+      const section = field.closest("details[data-filter]");
+      const state = { field, group: section?.dataset.filter, name: field.name, value: field.value };
+      if (field.matches("summary")) state.open = section?.open;
+      if (field.matches(PRICE)) {
+        state.selection = [field.selectionStart, field.selectionEnd];
+        state.draft = this._editing === field;
+        state.panelScroll = section?.querySelector(PANEL)?.scrollTop;
+      }
+      if (field.matches(PILL)) {
+        state.index = [...field.closest("form").querySelectorAll(PILL)].indexOf(field);
+        state.group = field.dataset.filter;
+      }
+      return state;
+    }
+
+    _restoreFocus(state, drawerClosed, price) {
+      if (state?.field.isConnected || (!state && !drawerClosed)) return;
+      const field = state?.field;
+      const drawer = this.hasAttribute("data-drawer-open");
+      const scope = this.querySelector(drawer ? DRAWER : "[data-facets-bar]");
+      const find = (selector) => [...this.querySelectorAll(selector)].find(visible);
+      const group = [...(scope?.querySelectorAll("details") || [])].find((g) => g.dataset.filter === state?.group);
+      let target;
+      if (drawerClosed || field.matches(OPENER)) {
+        target = find(OPENER);
+      } else if (field.matches(SORT)) {
+        target = find(SORT);
+      } else if (field.matches(CLEAR)) {
+        target = find(CLEAR);
+      } else if (field.matches(PILL)) {
+        const links = [...(scope?.querySelectorAll(PILL) || [])];
+        target = links.find((a) => a.dataset.filter === state.group && a.dataset.value === field.dataset.value)
+          || links[Math.min(state.index, links.length - 1)];
+      } else if (group) {
+        group.open = state.open ?? true;
+        target = [...group.querySelectorAll("input")].find((input) =>
+          input.name === state.name && input.type === field.type && (state.selection || input.value === state.value));
+        if (price && state.panelScroll) group.querySelector(PANEL)?.scrollTo(0, state.panelScroll);
+        if (target && price && state.draft) {
+          this._editing = target;
+          target.value = state.value;
+          target.setSelectionRange(...state.selection);
+        }
+      } else if (field.closest(".valor-pagination")) {
+        const nav = this.querySelector(".valor-pagination");
+        if (field.matches(".valor-pagination__page")) {
+          target = [...(nav?.querySelectorAll(".valor-pagination__page") || [])].find((el) =>
+            el.textContent.trim() === field.textContent.trim());
+        } else {
+          const direction = field.matches(".valor-pagination__link--prev") ? "prev" : "next";
+          target = nav?.querySelector("a.valor-pagination__link--" + direction);
+        }
+        target ||= nav?.querySelector('[aria-current="page"]');
+      } else if (field.matches("[data-grid-view-toggle]")) {
+        target = find('[data-grid-view-toggle="' + field.dataset.gridViewToggle + '"]');
+      }
+      if (!visible(target)) target = group?.querySelector("summary");
+      if (!visible(target)) target = find(drawer ? "button[data-facets-close]" : OPENER);
+      if (!target) target = find(".valor-facets-bar__count, .valor-collection__count, .valor-search__count") || find("h1");
+      if (!target) return;
+      if (target.tabIndex < 0) target.tabIndex = -1;
+      target.focus({ preventScroll: price || drawerClosed });
+    }
+
+    _replaceResults(fresh, response) {
+      const banner = this.querySelector(":scope > [data-banner-key]");
+      const newBanner = fresh.querySelector(":scope > [data-banner-key]");
+      let keep;
+      if (banner && newBanner && banner.dataset.bannerKey === newBanner.dataset.bannerKey) {
+        keep = banner;
+        newBanner.remove();
+      } else if (this.dataset.template === "search" && this.dataset.searchQuery === fresh.dataset.searchQuery) {
+        const header = this.querySelector(".valor-search__header");
+        const next = fresh.querySelector(".valor-search__header");
+        if (header && next) {
+          keep = header;
+          const status = ".valor-search__status, .valor-search__list-heading";
+          header.querySelectorAll(status).forEach((el) => el.remove());
+          header.append(...next.querySelectorAll(status));
+          next.remove();
+        }
+      }
+      if (keep) {
+        while (this.lastChild !== keep) this.lastChild.remove();
+        this.append(...fresh.childNodes);
+        return;
+      }
+
+      this.replaceChildren(...fresh.childNodes);
+      // A collection that started with a picture can gain its first video on refresh.
+      const player = newBanner && response.querySelector("script[data-banner-player][src]");
+      if (player && !customElements.get("valor-banner-video") && !document.querySelector("script[data-banner-player]")) {
+        const script = document.createElement("script");
+        script.dataset.bannerPlayer = "";
+        script.src = player.getAttribute("src");
+        document.head.append(script);
       }
     }
 
-    /* Back / forward — re-fetch to the new URL state. We pass
-       updateHistory=false so the fetch doesn't push the popped state
-       back onto the stack. */
-    _bindPopState() {
-      const self = this;
-      window.addEventListener("popstate", function () {
-        self._fetchAndReplace(window.location.search, false);
-      });
+    _swap(fresh, response, price) {
+      const focus = this._rememberFocus();
+      this._editing = null;
+      const drawer = this.hasAttribute("data-drawer-open") && this.querySelector(DRAWER);
+      const keepDrawer = drawer && price && fresh.querySelector(DRAWER);
+      const scroll = drawer && drawer.scrollTop;
+      const collapsed = keepDrawer && [...drawer.querySelectorAll("details:not([open])")].map((el) => el.dataset.filter);
+      if (keepDrawer) this._releaseBackground();
+      else if (drawer) this._closeDrawer(false);
+      this._closeGroups();
+      this._replaceResults(fresh, response);
+      if (keepDrawer) {
+        const next = this.querySelector(DRAWER);
+        this._isolateDrawer(next);
+        for (const group of next.querySelectorAll("details")) group.open = !collapsed.includes(group.dataset.filter);
+        next.scrollTop = scroll;
+      }
+      this._restoreFocus(focus, drawer && !keepDrawer, price);
+    }
+
+    _cancelRequest() {
+      const previous = this._pending;
+      if (!previous) return;
+      this._pending = null;
+      previous.controller.abort();
+      previous.operation?.fail(new DOMException("Section refresh cancelled", "AbortError"));
+    }
+
+    async _fetchAndReplace(search, updateHistory = true, price = false) {
+      if (!this.isConnected) return;
+      this._clearPriceWait();
+      this._cancelRequest();
+      const url = new URL(location.pathname, location.origin);
+      url.search = search;
+      if (url.searchParams.has("section_id")) url.searchParams.delete("section_id");
+      const fetchUrl = new URL(url);
+      fetchUrl.search += (url.search ? "&" : "") + "section_id=" + encodeURIComponent(this._sectionId);
+      this.classList.add("valor-collection--loading");
+      const request = { controller: new AbortController(), search: url.search };
+      this._pending = request;
+      request.operation = this._startUpdateEvent(url.search);
+      try {
+        const result = await fetch(fetchUrl.href, { signal: request.controller.signal });
+        if (!result.ok) throw new Error("Section fetch failed");
+        const html = await result.text();
+        if (this._pending !== request) return;
+        const template = document.createElement("template");
+        template.innerHTML = html;
+        const response = template.content;
+        const fresh = response.querySelector("[" + SECTION_DATA_ATTR + "]");
+        if (!fresh || fresh.getAttribute(SECTION_DATA_ATTR) !== this._sectionId) throw new Error("Section markup missing");
+
+        this._swap(fresh, response, price);
+        if (this._pending !== request) return;
+        const count = fresh.getAttribute("data-results-count");
+        if (count != null) this.setAttribute("data-results-count", count);
+        if (updateHistory) history.pushState({}, "", url);
+        this._lastFilterKey = this._filterKey(url.search);
+        this._pending = null;
+        this.classList.remove("valor-collection--loading");
+        request.operation?.resolve(count);
+        this.dispatchEvent(new CustomEvent("valor:collection:refreshed", { bubbles: true }));
+      } catch (error) {
+        if (this._pending !== request) return;
+        this._pending = null;
+        this.classList.remove("valor-collection--loading");
+        request.operation?.fail(error);
+        location.href = url.href;
+      }
     }
   }
 

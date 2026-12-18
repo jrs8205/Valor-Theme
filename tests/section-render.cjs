@@ -143,6 +143,10 @@ function source(s) {
   return (
     s
       .replace(/{%-?\s*doc\s*-?%}[\s\S]*?{%-?\s*enddoc\s*-?%}/g, "")
+      // In the store a whitespace-only token keeps its first character before
+      // a left trim, unless the preceding output or tag trims to the right.
+      .replace(/(?<!-)(}}|%})(\s+)({[{%])-/g, (_, end, space, start) =>
+        end + (space.startsWith("\r\n") ? "\n" : space[0]) + start)
       // LiquidJS treats a backslash in swatch-custom-background as an escape.
       .replaceAll("remove: '\\'", "remove: '\\\\'")
       .replace(/{% schema %}[\s\S]*?{% endschema %}/g, "")
@@ -216,7 +220,13 @@ liquid.registerFilter("link_to", (x) => '<a href="#">' + x + "</a>");
 liquid.registerFilter("payment_type_svg_tag", () => '<svg width="38" height="24" aria-hidden="true"></svg>');
 liquid.registerFilter("item_count_for_variant", (cart, id) =>
   cart.items.reduce((total, item) => total + (item.variant_id === id ? item.quantity : 0), 0));
-liquid.registerFilter("money", (price) => "EUR " + price / 100);
+const amount = (price) => (price / 100).toFixed(2);
+liquid.registerFilter("money_without_currency", amount);
+liquid.registerFilter("money", function (price) {
+  const format = this.context.get(["shop", "money_format"]);
+  if (format) return format.replace("{{amount}}", amount(price));
+  return this.context.get(["cart", "currency", "symbol"]) === "$" ? "$" + amount(price) : "EUR " + price / 100;
+});
 liquid.registerFilter("payment_terms", () => "<span>Four payments</span>");
 liquid.registerFilter("payment_button", () => '<div class="shopify-payment-button"><button type="button" class="shopify-payment-button__button">Buy now</button></div>');
 liquid.registerFilter("url_for_vendor", (vendor) => "/vendors?q=" + encodeURIComponent(vendor));
@@ -236,6 +246,9 @@ liquid.registerFilter("video_tag", (video, ...args) => {
 });
 liquid.registerFilter("placeholder_svg_tag", (_, cls) => '<svg class="' + cls + '" aria-hidden="true"></svg>');
 registerStorefrontFilters(liquid);
+function renderString(text, ctx = {}) {
+  return liquid.parseAndRenderSync(source(text), { ...globals, ...ctx });
+}
 const templates = new Map();
 function render(file, ctx = {}) {
   if (!templates.has(file)) templates.set(file, liquid.parse(source(read(file))));
@@ -558,5 +571,6 @@ module.exports = {
   products,
   defaults,
   pagination,
+  renderString,
   render,
 };

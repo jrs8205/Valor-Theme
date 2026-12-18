@@ -1,0 +1,13 @@
+{%- liquid
+  assign count = 0
+  for filter in filters
+    if filter.type == 'price_range'
+      if filter.min_value.value != nil or filter.max_value.value != nil
+        assign count = count | plus: 1
+      endif
+    else
+      assign count = count | plus: filter.active_values.size
+    endif
+  endfor
+  echo count
+-%}

@@ -1,36 +1,3 @@
-{%- comment -%}
-  Search results page section.
-
-  Reuses the existing collection page primitives
-  (facets snippet, product-card snippet, pagination snippet).
-
-  Layout:
-    Header
-      → H1 ("Search" or "Search results"), search input form,
-        result count or no-results message.
-    Toolbar (only if a search was performed AND there are results)
-      → result count, mobile "Filter and sort" button, desktop sort.
-    Layout (only if search was performed)
-      → Optional facets sidebar (uses Shopify Search and Discovery filters).
-      → Results grid using product-card / article / page renderers.
-    Pagination
-      → Valor's BEM-styled pagination snippet.
-
-  Result kinds:
-    Shopify search returns mixed object types — products, articles,
-    and pages — rendered here with separate card components
-    in the same grid: products use product-card so
-    they look identical to the collection grid; articles and pages
-    use lightweight inline cards so a search hit on a Page/Blog post
-    is still clickable and visually distinct from a product image.
-
-  Filters:
-    Uses Shopify's storefront filter API (search.filters), populated
-    by the Search and Discovery app. Only meaningful if the merchant
-    has filters enabled for the search context. We let the same
-    facets snippet handle UI just like the collection page does.
-{%- endcomment -%}
-
 {{ 'product-card.css' | asset_url | stylesheet_tag }}
 {{ 'collection.css' | asset_url | stylesheet_tag }}
 {{ 'facets-bar.css' | asset_url | stylesheet_tag }}
@@ -49,48 +16,27 @@
   assign image_ratio = section.settings.image_ratio | default: 'square'
   assign show_secondary = section.settings.show_secondary_image
   assign show_vendor = section.settings.show_vendor
-  assign enable_filtering = section.settings.enable_filtering
-  assign enable_sorting = section.settings.enable_sorting
   assign heading_size = section.settings.heading_size | default: 'large'
   assign heading_align = section.settings.heading_alignment | default: 'center'
-  assign sort_by = search.sort_by | default: search.default_sort_by
   assign terms = search.terms | escape
   assign terms_url = search.terms | url_encode
   assign search_clear_url = routes.search_url
   if terms_url != blank
     assign search_clear_url = search_clear_url | append: '?q=' | append: terms_url | append: '&options%5Bprefix%5D=last'
+    if search.types != blank
+      assign types = search.types | join: ',' | url_encode
+      assign search_clear_url = search_clear_url | append: '&type=' | append: types
+    endif
   endif
 
-  assign active_filter_count = 0
-  if search.performed and search.filters != empty
-    for filter in search.filters
-      assign active_filter_count = active_filter_count | plus: filter.active_values.size
-      if filter.type == 'price_range'
-        if filter.min_value.value != null or filter.max_value.value != null
-          assign active_filter_count = active_filter_count | plus: 1
-        endif
-      endif
-    endfor
-  endif
+  capture active_filter_count
+    render 'active-filter-count', filters: search.filters
+  endcapture
+  assign active_filter_count = active_filter_count | plus: 0
 
   assign has_results = false
   if search.performed and search.results_count > 0
     assign has_results = true
-  endif
-
-  assign has_filters = false
-  if search.performed and enable_filtering and search.filters != empty
-    assign has_filters = true
-  endif
-
-  assign has_sorting = false
-  if search.performed and enable_sorting and search.sort_options.size > 1
-    assign has_sorting = true
-  endif
-
-  assign has_drawer_controls = false
-  if has_filters or has_sorting
-    assign has_drawer_controls = true
   endif
 
   assign empty_collection = section.settings.empty_state_collection | default: collections.all
@@ -290,107 +236,19 @@
     {%- endif -%}
   </header>
 
-  {%- comment -%}
-    Three rendering branches based on visitor state:
-
-    A) Searched with results — full search experience with sidebar
-       filters, sort, toolbar and paginated results.
-    B) Searched, zero hits — a passive "you may also like" grid
-       drawn from empty_state_collection, capped at per_page items
-       (no pagination, no filters). Skipped entirely when active
-       filters are what zeroed the result set; in that case the
-       header's "clear filters" status message handles the UX.
-    C) Pre-search (/search with no query) — a paginated showcase
-       of empty_state_collection so the visitor can browse a full
-       set of products, not just the first per_page items.
-
-    Each branch owns its own paginate where applicable so the URL
-    `?page=N` parameter applies to the right product source.
-  {%- endcomment -%}
   {%- if show_search_experience -%}
     {%- paginate search.results by per_page -%}
-      <div class="valor-search__toolbar valor-collection__toolbar--mobile">
-        <span class="valor-search__count" role="status">
-          {%- if search.results_count == 1 -%}
-            {{ 'general.search.results_with_count.one' | t: count: search.results_count }}
-          {%- else -%}
-            {{ 'general.search.results_with_count.other' | t: count: search.results_count }}
-          {%- endif -%}
-        </span>
+      {%- render 'facets-bar',
+        results: search,
+        options: section.settings,
+        section_id: section.id,
+        results_count: search.results_count,
+        active_count: active_filter_count,
+        clear_url: search_clear_url,
+        is_search: true
+      -%}
 
-        {%- if has_drawer_controls -%}
-          <button
-            type="button"
-            class="valor-collection__filter-btn"
-            data-facets-open
-            aria-label="{{ 'collection.filters.filter_and_sort' | t }}"
-          >
-            <svg
-              aria-hidden="true"
-              focusable="false"
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line>
-            </svg>
-            <span>{{ 'collection.filters.filter_and_sort' | t }}</span>
-            {%- if active_filter_count > 0 -%}
-              <span class="valor-collection__filter-count">{{ active_filter_count }}</span>
-            {%- endif -%}
-          </button>
-        {%- endif -%}
-
-        {%- render 'grid-view-toggle', viewport: 'mobile' -%}
-      </div>
-
-      {%- if has_filters or has_sorting -%}
-        {%- render 'facets-bar',
-          results: search,
-          paginate: paginate,
-          enable_filtering: enable_filtering,
-          show_sort: true,
-          has_sorting: has_sorting,
-          results_count: search.results_count
-        -%}
-      {%- endif -%}
-
-      <div class="valor-collection__layout{% unless has_filters %} valor-collection__layout--no-sidebar{% endunless %}">
-        <div class="valor-collection__overlay" data-facets-close aria-hidden="true"></div>
-
-        <aside class="valor-collection__sidebar">
-          {%- if has_sorting -%}
-            <div class="valor-collection__sort-wrap valor-collection__sort-wrap--mobile">
-              <label class="valor-collection__sort-label">{{ 'collection.sort_by' | t }}</label>
-              <select
-                class="valor-collection__sort"
-                data-collection-sort
-                aria-label="{{ 'collection.sort_by' | t }}"
-              >
-                {%- for option in search.sort_options -%}
-                  <option
-                    value="{{ option.value }}"
-                    {% if option.value == sort_by %}
-                      selected
-                    {% endif %}
-                  >
-                    {{ option.name }}
-                  </option>
-                {%- endfor -%}
-              </select>
-            </div>
-          {%- endif -%}
-
-          {%- if has_filters -%}
-            {%- render 'facets', results: search, paginate: paginate -%}
-          {%- endif -%}
-        </aside>
-
+      <div class="valor-collection__layout">
         <div class="valor-collection__main">
           {%- if search.results_count > 0 -%}
           <ul
@@ -461,7 +319,8 @@
           {%- render 'pagination', paginate: paginate, options: section.settings, small: true -%}
           {%- else -%}
           <p class="valor-search__status valor-search__status--filtered" role="status">
-            {{ 'templates.search.no_results_filtered_html' | t: link: search_clear_url }}
+            {%- assign clear_link = search_clear_url | escape -%}
+            {{ 'templates.search.no_results_filtered_html' | t: link: clear_link }}
           </p>
           {%- endif -%}
         </div>

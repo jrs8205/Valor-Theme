@@ -138,6 +138,7 @@
     "filters": {
       "title": "Filter",
       "filter_and_sort": "Filter and sort",
+      "remove": "Remove {{ filter }}",
       "clear_all": "Clear all",
       "from": "From",
       "to": "To",

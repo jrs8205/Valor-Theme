@@ -1,322 +1,112 @@
 {%- comment -%}
-  Horizontal filter bar — desktop-only.
-
-  Renders the same Shopify storefront filters (collection.filters /
-  search.filters) as facets.liquid, but as a row of dropdowns that
-  open downward on click rather than a vertical sidebar. Used on the
-  collection and search pages on screens >=750px. Mobile keeps the
-  drawer-style facets.liquid for thumb-friendly full-width controls.
-
-  Layout:
-    [ Availability ▾ ]  [ Price ▾ ]  [ Color ▾ ]   [count]   [Sort ▾]
-
-  Each filter is a native <details> + <summary>. The panel opens as
-  an absolutely-positioned popover under its summary. JS in
-  collection.js wires "click outside to close" and "open one at a
-  time" — the markup itself works without JS, just less polished.
-
-  Sort dropdown lives inside this same bar (right-aligned), so the
-  toolbar above no longer needs a duplicate sort select. This is
-  why callers should NOT render the desktop sort separately when
-  this snippet is in use.
-
-  Accepts:
-    results          {Object}    required — collection / search drop
-    paginate         {Paginate}  optional — total_items count
-    show_sort        {Boolean}   optional — render sort select inline
-    has_sorting      {Boolean}   optional — only meaningful with show_sort
-    enable_filtering {Boolean}   optional — render filter dropdowns
-    results_count    {Integer}   optional — count to display in bar
+  Results controls for Collection and Search. Each layout owns a form.
+  The page supplies the active count and its unfiltered destination.
 {%- endcomment -%}
-
 {%- liquid
-  assign filters = results.filters
+  assign has_filters = false
+  if options.enable_filtering and results.filters.size > 0
+    assign has_filters = true
+  endif
+  assign has_sorting = false
+  if options.enable_sorting and results.sort_options.size > 1
+    assign has_sorting = true
+  endif
   assign sort_by = results.sort_by | default: results.default_sort_by
-
-  assign active_count = 0
-  for filter in filters
-    assign active_count = active_count | plus: filter.active_values.size
-    if filter.type == 'price_range'
-      if filter.min_value.value or filter.max_value.value
-        assign active_count = active_count | plus: 1
-      endif
+  assign count_key = 'collection.product_count.other'
+  if results_count == 1
+    assign count_key = 'collection.product_count.one'
+  endif
+  assign product_count = count_key | t: count: results_count
+  assign mobile_count = product_count
+  if is_search
+    if results_count == 1
+      assign mobile_count = 'general.search.results_with_count.one' | t: count: results_count
+    else
+      assign mobile_count = 'general.search.results_with_count.other' | t: count: results_count
     endif
-  endfor
-
-  assign facet_clear_url = results.url
-  if facet_clear_url == blank and results.terms
-    assign clear_terms = results.terms | url_encode
-    assign facet_clear_url = routes.search_url | append: '?q=' | append: clear_terms | append: '&options%5Bprefix%5D=last'
   endif
 -%}
+<div class="{% if is_search %}valor-search__toolbar{% else %}valor-collection__toolbar{% endif %} valor-collection__toolbar--mobile">
+  <span class="{% if is_search %}valor-search__count{% else %}valor-collection__count{% endif %}"{% if is_search %} role="status"{% endif %}>
+    {{- mobile_count -}}
+  </span>
+  {%- if has_filters or has_sorting -%}
+    <button
+      type="button"
+      class="valor-collection__filter-btn"
+      data-facets-open
+      aria-expanded="false"
+      aria-controls="FilterDrawer-{{ section_id }}"
+      aria-haspopup="dialog"
+      aria-label="{{ 'collection.filters.filter_and_sort' | t }}"
+    >
+      <svg
+        aria-hidden="true"
+        focusable="false"
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line>
+      </svg>
+      <span>{{ 'collection.filters.filter_and_sort' | t }}</span>
+      {%- if active_count > 0 -%}
+        <span class="valor-collection__filter-count">{{ active_count }}</span>
+      {%- endif -%}
+    </button>
+  {%- endif -%}
+  {%- render 'grid-view-toggle', viewport: 'mobile' -%}
+</div>
 
-<form class="valor-facets-bar" data-facets data-facets-bar>
-  <div class="valor-facets-bar__inner">
-    {%- if enable_filtering and filters != empty -%}
-      <div class="valor-facets-bar__filters" role="group" aria-label="{{ 'collection.filters.title' | t }}">
-        <span class="valor-facets-bar__label">{{ 'collection.filters.filter_by' | t }}</span>
-
-        {%- for filter in filters -%}
-          {%- liquid
-            assign filter_active = false
-            if filter.active_values.size > 0
-              assign filter_active = true
+{%- if has_filters or has_sorting -%}
+  {%- if active_count > 0 -%}
+    {%- capture clear -%}
+      <a class="valor-facets__clear" href="{{ clear_url | escape }}">{{ 'collection.filters.clear_all' | t }}</a>
+    {%- endcapture -%}
+    {%- capture pills -%}
+      {%- for filter in results.filters -%}
+        {%- liquid
+          assign pill_count = filter.active_values.size | default: 0
+          if filter.type == 'price_range'
+            if filter.min_value.value != nil or filter.max_value.value != nil
+              assign pill_count = 1
             endif
+          endif
+        -%}
+        {%- for index in (1..pill_count) -%}
+          {%- liquid
             if filter.type == 'price_range'
-              if filter.min_value.value or filter.max_value.value
-                assign filter_active = true
-              endif
+              assign remove_url = filter.url_to_remove
+              assign low = filter.min_value.value | default: 0 | money
+              assign high = filter.max_value.value | default: filter.range_max | money
+              assign amounts = ':' | append: low | append: ' –' | append: high
+              assign description = filter.label | escape_once | append: amounts
+              assign plain_amounts = amounts | strip_html
+              assign spoken = filter.label | append: plain_amounts
+              assign identity = ''
+            else
+              assign position = index | minus: 1
+              assign value = filter.active_values[position]
+              assign remove_url = value.url_to_remove
+              assign spoken = filter.label | append: ': ' | append: value.label
+              assign description = spoken | escape_once
+              assign identity = value.value
             endif
           -%}
-          <details
-            class="valor-facets-bar__group{% if filter_active %} valor-facets-bar__group--active{% endif %}"
-            data-facets-bar-group
-          >
-            <summary class="valor-facets-bar__summary">
-              <span class="valor-facets-bar__summary-label">
-                {{ filter.label }}
-                {%- if filter.active_values.size > 0 -%}
-                  <span class="valor-facets-bar__summary-count">({{ filter.active_values.size }})</span>
-                {%- endif -%}
-              </span>
-              <svg
-                class="valor-facets-bar__summary-icon"
-                aria-hidden="true"
-                focusable="false"
-                width="12"
-                height="12"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <polyline points="6 9 12 15 18 9"></polyline>
-              </svg>
-            </summary>
-
-            <div class="valor-facets-bar__panel" role="group" aria-label="{{ filter.label | escape }}">
-              {%- case filter.type -%}
-                {%- when 'list' -%}
-                  <ul class="valor-facets-bar__values" role="list">
-                    {%- for value in filter.values -%}
-                      {%- liquid
-                        assign facet_swatch_color = null
-                        assign facet_swatch_image = null
-                        assign facet_swatch_gradient = null
-                        if filter.presentation == 'swatch'
-                          capture facet_custom_swatch
-                            render 'swatch-custom-background', value: value.label
-                          endcapture
-                          if facet_custom_swatch contains 'gradient'
-                            assign facet_swatch_gradient = facet_custom_swatch
-                          elsif facet_custom_swatch != blank
-                            assign facet_swatch_color = facet_custom_swatch
-                          elsif value.swatch.color
-                            assign facet_swatch_color = 'rgb(' | append: value.swatch.color.rgb | append: ')'
-                          elsif value.swatch.image
-                            assign facet_swatch_image = value.swatch.image | image_url: width: 100
-                          endif
-                        endif
-                      -%}
-                      <li class="valor-facets-bar__value">
-                        <label class="valor-facets-bar__option{% if facet_swatch_color or facet_swatch_gradient or facet_swatch_image %} valor-facets-bar__option--swatch{% endif %}">
-                          <input
-                            type="checkbox"
-                            name="{{ value.param_name }}"
-                            value="{{ value.value }}"
-                            class="valor-facets-bar__checkbox"
-                            {% if value.active %}
-                              checked
-                            {% endif %}
-                            {% if value.count == 0 and value.active == false %}
-                              disabled
-                            {% endif %}
-                          >
-                          {%- if facet_swatch_color or facet_swatch_gradient or facet_swatch_image -%}
-                            <span
-                              class="valor-facets-bar__swatch"
-                              aria-hidden="true"
-                              style="{% if facet_swatch_color %}--valor-facets-bar-swatch-color: {{ facet_swatch_color }};{% elsif facet_swatch_gradient %}--valor-facets-bar-swatch-image: {{ facet_swatch_gradient }};{% else %}--valor-facets-bar-swatch-image: url('{{ facet_swatch_image }}');{% endif %}"
-                            ></span>
-                          {%- else -%}
-                            <span class="valor-facets-bar__check-box" aria-hidden="true">
-                              <svg
-                                width="10"
-                                height="10"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="3"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                              >
-                                <polyline points="20 6 9 17 4 12"></polyline>
-                              </svg>
-                            </span>
-                          {%- endif -%}
-                          <span class="valor-facets-bar__option-label">{{ value.label }}</span>
-                          {%- if value.count > 0 and value.active == false -%}
-                            <span class="valor-facets-bar__option-count">({{ value.count }})</span>
-                          {%- endif -%}
-                        </label>
-                      </li>
-                    {%- endfor -%}
-                  </ul>
-
-                {%- when 'boolean' -%}
-                  <ul class="valor-facets-bar__values" role="list">
-                    {%- for value in filter.values -%}
-                      <li class="valor-facets-bar__value">
-                        <label class="valor-facets-bar__option">
-                          <input
-                            type="checkbox"
-                            name="{{ value.param_name }}"
-                            value="{{ value.value }}"
-                            class="valor-facets-bar__checkbox"
-                            {% if value.active %}
-                              checked
-                            {% endif %}
-                          >
-                          <span class="valor-facets-bar__check-box" aria-hidden="true">
-                            <svg
-                              width="10"
-                              height="10"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              stroke-width="3"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                            >
-                              <polyline points="20 6 9 17 4 12"></polyline>
-                            </svg>
-                          </span>
-                          <span class="valor-facets-bar__option-label">{{ value.label }}</span>
-                        </label>
-                      </li>
-                    {%- endfor -%}
-                  </ul>
-
-                {%- when 'price_range' -%}
-                  <div class="valor-facets-bar__price">
-                    <label class="valor-facets-bar__price-field">
-                      <span class="valor-facets-bar__price-label">{{ 'collection.filters.from' | t }}</span>
-                      <span class="valor-facets-bar__price-input-wrap">
-                        <span class="valor-facets-bar__price-currency">{{ cart.currency.symbol }}</span>
-                        <input
-                          type="text"
-                          inputmode="decimal"
-                          name="{{ filter.min_value.param_name }}"
-                          value="{% if filter.min_value.value %}{{ filter.min_value.value | money_without_currency }}{% endif %}"
-                          placeholder="0"
-                          data-max="{{ filter.range_max | money_without_currency }}"
-                          class="valor-facets-bar__price-input"
-                          data-facets-price-min
-                        >
-                      </span>
-                    </label>
-                    <label class="valor-facets-bar__price-field">
-                      <span class="valor-facets-bar__price-label">{{ 'collection.filters.to' | t }}</span>
-                      <span class="valor-facets-bar__price-input-wrap">
-                        <span class="valor-facets-bar__price-currency">{{ cart.currency.symbol }}</span>
-                        <input
-                          type="text"
-                          inputmode="decimal"
-                          name="{{ filter.max_value.param_name }}"
-                          value="{% if filter.max_value.value %}{{ filter.max_value.value | money_without_currency }}{% endif %}"
-                          placeholder="{{ filter.range_max | money_without_currency }}"
-                          data-max="{{ filter.range_max | money_without_currency }}"
-                          class="valor-facets-bar__price-input"
-                          data-facets-price-max
-                        >
-                      </span>
-                    </label>
-                  </div>
-              {%- endcase -%}
-            </div>
-          </details>
-        {%- endfor -%}
-      </div>
-    {%- endif -%}
-
-    <div class="valor-facets-bar__end">
-      {%- if results_count != blank -%}
-        <span class="valor-facets-bar__count">
-          {%- if results_count == 1 -%}
-            {{ 'collection.product_count.one' | t: count: results_count }}
-          {%- else -%}
-            {{ 'collection.product_count.other' | t: count: results_count }}
-          {%- endif -%}
-        </span>
-      {%- endif -%}
-
-      {%- render 'grid-view-toggle', viewport: 'desktop' -%}
-
-      {%- if show_sort and has_sorting -%}
-        <span class="valor-facets-bar__sort-wrap">
-          <label class="valor-facets-bar__sort-label">{{ 'collection.sort_by' | t }}</label>
-          <select
-            class="valor-facets-bar__sort"
-            data-collection-sort
-            aria-label="{{ 'collection.sort_by' | t }}"
-          >
-            {%- for option in results.sort_options -%}
-              <option
-                value="{{ option.value }}"
-                {% if option.value == sort_by %}
-                  selected
-                {% endif %}
-              >
-                {{ option.name }}
-              </option>
-            {%- endfor -%}
-          </select>
-        </span>
-      {%- endif -%}
-    </div>
-  </div>
-
-  {%- if active_count > 0 -%}
-    <div class="valor-facets-bar__active" role="list">
-      {%- for filter in filters -%}
-        {%- for value in filter.active_values -%}
-          <a class="valor-facets-bar__pill" href="{{ value.url_to_remove }}" role="listitem">
-            <span>{{ filter.label }}: {{ value.label }}</span>
-            <svg
-              aria-hidden="true"
-              focusable="false"
-              width="12"
-              height="12"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
+          <div role="listitem">
+            <a
+              class="valor-facets__pill"
+              href="{{ remove_url | escape }}"
+              data-filter="{{ filter.param_name | escape }}"
+              data-value="{{ identity | escape }}"
+              aria-label="{{ 'collection.filters.remove' | t: filter: spoken }}"
             >
-              <line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line>
-            </svg>
-          </a>
-        {%- endfor -%}
-        {%- if filter.type == 'price_range' -%}
-          {%- if filter.min_value.value or filter.max_value.value -%}
-            <a class="valor-facets-bar__pill" href="{{ filter.url_to_remove }}" role="listitem">
-              <span>
-                {{ filter.label }}:
-                {%- if filter.min_value.value -%}
-                  {{ filter.min_value.value | money }}
-                {%- else -%}
-                  {{ 0 | money }}
-                {%- endif -%}
-                –
-                {%- if filter.max_value.value -%}
-                  {{ filter.max_value.value | money }}
-                {%- else -%}
-                  {{ filter.range_max | money }}
-                {%- endif -%}
-              </span>
+              <span>{{ description }}</span>
               <svg
                 aria-hidden="true"
                 focusable="false"
@@ -332,13 +122,95 @@
                 <line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line>
               </svg>
             </a>
-          {%- endif -%}
-        {%- endif -%}
+          </div>
+        {%- endfor -%}
       {%- endfor -%}
-
-      <a class="valor-facets-bar__clear" href="{{ facet_clear_url }}">
-        {{ 'collection.filters.clear_all' | t }}
-      </a>
-    </div>
+    {%- endcapture -%}
   {%- endif -%}
-</form>
+
+  {%- if has_sorting -%}
+    {%- capture sort_control -%}
+      <label class="valor-facets__sort-wrap">
+        <span class="valor-facets__sort-label">{{ 'collection.sort_by' | t }}</span>
+        <select class="valor-facets__sort" data-collection-sort>
+          {%- for option in results.sort_options -%}
+            <option value="{{ option.value | escape }}"{% if option.value == sort_by %} selected{% endif %}>
+              {{ option.name | escape_once }}
+            </option>
+          {%- endfor -%}
+        </select>
+      </label>
+    {%- endcapture -%}
+  {%- endif -%}
+
+  <form class="valor-facets-bar" data-facets data-facets-bar>
+    <div class="valor-facets-bar__inner">
+      {%- if has_filters -%}
+        <div class="valor-facets-bar__filters" role="group" aria-label="{{ 'collection.filters.title' | t }}">
+          <span class="valor-facets-bar__label">{{ 'collection.filters.filter_by' | t }}</span>
+          {%- render 'facets', filters: results.filters, desktop: true -%}
+        </div>
+      {%- endif -%}
+      <div class="valor-facets-bar__end">
+        <span class="valor-facets-bar__count">{{ product_count }}</span>
+        {%- render 'grid-view-toggle', viewport: 'desktop' -%}
+        {{- sort_control -}}
+      </div>
+    </div>
+    {%- if active_count > 0 -%}
+      <div class="valor-facets-bar__active" role="list">
+        {{- pills -}}
+        <div role="listitem">{{ clear }}</div>
+      </div>
+    {%- endif -%}
+  </form>
+
+  <div class="valor-collection__overlay" data-facets-close aria-hidden="true"></div>
+  <div
+    id="FilterDrawer-{{ section_id }}"
+    class="valor-collection__sidebar"
+    role="dialog"
+    aria-modal="true"
+    aria-label="{{ 'collection.filters.filter_and_sort' | t }}"
+    inert
+  >
+    <form class="valor-facets" data-facets>
+      {{- sort_control -}}
+      <div class="valor-facets__header">
+        {%- if has_filters -%}
+          <h2 class="valor-facets__heading">{{ 'collection.filters.title' | t }}</h2>
+          {{ clear }}
+        {%- endif -%}
+        <button
+          type="button"
+          class="valor-facets__close"
+          data-facets-close
+          aria-label="{{ 'accessibility.close' | t }}"
+        >
+          <svg
+            aria-hidden="true"
+            focusable="false"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      {%- if has_filters -%}
+        {%- if active_count > 0 -%}
+          <div class="valor-facets__active" role="list">{{ pills }}</div>
+        {%- endif -%}
+        <div class="valor-facets__groups">
+          {%- render 'facets', filters: results.filters, desktop: false -%}
+        </div>
+      {%- endif -%}
+    </form>
+  </div>
+{%- endif -%}

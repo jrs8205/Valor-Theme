@@ -156,19 +156,30 @@
   font-size: var(--font-size-body-2xs);
   line-height: 1;
 }
-.valor-collection__sort-wrap {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-size: var(--font-size-body-sm);
+
+/* Sort labels wrap the native control in both layouts. */
+@media (max-width: 749.98px) {
+  .valor-facets__sort-wrap {
+    display: block;
+    padding-bottom: 0.875rem;
+    margin-bottom: 0.875rem;
+    border-bottom: 1px solid var(--valor-border-default);
+  }
+  .valor-facets__sort-label {
+    display: block;
+    margin-bottom: 0.35rem;
+  }
+  .valor-facets__sort {
+    width: 100%;
+  }
 }
-.valor-collection__sort-label {
+.valor-facets__sort-label {
   font-size: var(--font-size-body-xs);
   color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
-  margin-bottom: 0.35rem;
-  display: block;
 }
-.valor-collection__sort {
+.valor-facets__sort {
+  min-width: 0;
+  text-overflow: ellipsis;
   padding-block: 0.5rem;
   padding-inline: 0.75rem 1.75rem;
   background: var(--color-background)
@@ -182,15 +193,10 @@
   appearance: none;
   cursor: pointer;
 }
-[dir="rtl"] .valor-collection__sort {
+[dir="rtl"] .valor-facets__sort {
   background-position: left 0.5rem center;
 }
 
-/* Mobile toolbar layout:
-   - Product count centered on its own row
-   - Single "Filter and sort" button below it, full width, centered
-   - Desktop sort wrapper hidden — sort moves into the drawer
-   - Filter button hidden on desktop (sidebar is always visible) */
 @media (max-width: 749.98px) {
   .valor-collection__toolbar {
     flex-direction: column;
@@ -213,31 +219,12 @@
   .valor-collection__count {
     margin-inline-end: auto;
   }
-  .valor-collection__filter-btn,
-  .valor-collection__sort-wrap--mobile {
+  .valor-collection__filter-btn {
     display: none;
   }
 }
 
-/* Mobile-only sort wrap inside the drawer: stack label above select,
-   takes full drawer width, separator below before the filter list.
-   Scoped to the mobile media query so the desktop rule above (which
-   sets display:none) takes precedence — without this scope, the
-   default-state .valor-collection__sort-wrap--mobile { display: block }
-   would override the desktop hide because of source order. */
-@media (max-width: 749.98px) {
-  .valor-collection__sort-wrap--mobile {
-    display: block;
-    padding-bottom: 0.875rem;
-    margin-bottom: 0.875rem;
-    border-bottom: 1px solid var(--valor-border-default);
-  }
-  .valor-collection__sort-wrap--mobile .valor-collection__sort {
-    width: 100%;
-  }
-}
-
-/* === Layout (sidebar + grid) ===================================== */
+/* Results and filter drawer */
 .valor-collection__layout {
   display: flex;
   flex-direction: column;
@@ -294,20 +281,6 @@
     opacity: 1;
     pointer-events: auto;
   }
-  /* Skip-transition state: applied during AJAX-triggered auto-close
-     so the user sees the new product grid immediately with no slide-
-     out, no fade-out overlay, and no flash of the just-rendered
-     drawer. JS sets this before innerHTML swap, then removes it after
-     two animation frames so the browser has applied the closed state
-     before transitions are re-enabled. */
-  valor-collection[data-drawer-skip-transition] .valor-collection__sidebar,
-  valor-collection[data-drawer-skip-transition] .valor-collection__overlay {
-    transition: none !important;
-  }
-  valor-collection[data-drawer-skip-transition] .valor-collection__sidebar {
-    transform: translateX(calc(100% + 24px)) !important;
-    box-shadow: none !important;
-  }
   /* Right-to-left: the drawer sits on the left edge and slides in from there. */
   [dir="rtl"] .valor-collection__sidebar {
     transform: translateX(calc(-100% - 24px));
@@ -315,13 +288,6 @@
   [dir="rtl"] valor-collection[data-drawer-open] .valor-collection__sidebar {
     transform: translateX(0);
     box-shadow: 4px 0 16px color-mix(in srgb, #000 10%, transparent);
-  }
-  [dir="rtl"] valor-collection[data-drawer-skip-transition] .valor-collection__sidebar {
-    transform: translateX(calc(-100% - 24px)) !important;
-  }
-  valor-collection[data-drawer-skip-transition] .valor-collection__overlay {
-    opacity: 0 !important;
-    pointer-events: none !important;
   }
 }
 @media (min-width: 750px) {
@@ -451,10 +417,12 @@
 }
 
 /* === Loading state =============================================== */
+.valor-collection--loading .valor-collection__main {
+  pointer-events: none;
+}
 .valor-collection--loading .valor-collection__main,
 .valor-collection--loading .valor-collection__sidebar {
   opacity: 0.5;
-  pointer-events: none;
   transition: opacity 0.15s ease;
 }
 
@@ -481,18 +449,19 @@
   color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
   text-decoration: underline;
 }
+.valor-facets__header:has(> button:only-child) {
+  justify-content: flex-end;
+  padding: 0;
+  border: 0;
+  margin: 0;
+}
 .valor-facets__close {
   background: none;
   border: 0;
   padding: 0.25rem;
   cursor: pointer;
   color: var(--color-foreground);
-  display: none;
-}
-@media (max-width: 749.98px) {
-  .valor-facets__close {
-    display: inline-flex;
-  }
+  display: inline-flex;
 }
 
 /* Active filter pills */
@@ -501,6 +470,10 @@
   flex-wrap: wrap;
   gap: 0.4rem;
   margin-bottom: 1rem;
+}
+.valor-facets__active > [role="listitem"],
+.valor-facets-bar__active > [role="listitem"] {
+  display: flex;
 }
 .valor-facets__pill {
   display: inline-flex;
@@ -546,7 +519,7 @@
 .valor-facets__group-icon {
   transition: transform 0.2s ease;
 }
-.valor-facets__group[open] .valor-facets__group-icon {
+details[open] > summary .valor-facets__group-icon {
   transform: rotate(180deg);
 }
 
@@ -590,11 +563,11 @@
   background: var(--color-foreground);
   border-color: var(--color-foreground);
 }
-.valor-facets__checkbox:focus-visible + .valor-facets__check-box {
+.valor-facets__checkbox:focus-visible + :is(.valor-facets__check-box, .valor-facets__swatch) {
   outline: 2px solid var(--color-foreground);
   outline-offset: 2px;
 }
-.valor-facets__checkbox:disabled + .valor-facets__check-box {
+.valor-facets__checkbox:disabled + :is(.valor-facets__check-box, .valor-facets__swatch) {
   opacity: 0.4;
 }
 .valor-facets__checkbox:disabled ~ .valor-facets__value-label {
@@ -629,13 +602,6 @@
     0 0 0 2px var(--color-background),
     0 0 0 4px var(--color-foreground);
 }
-.valor-facets__checkbox:focus-visible + .valor-facets__swatch {
-  outline: 2px solid var(--color-foreground);
-  outline-offset: 2px;
-}
-.valor-facets__checkbox:disabled + .valor-facets__swatch {
-  opacity: 0.4;
-}
 .valor-facets__value-count {
   margin-inline-start: auto;
   color: color-mix(in srgb, var(--color-foreground) 80%, transparent);
@@ -645,8 +611,6 @@
 /* Price range */
 .valor-facets__price {
   padding: 0.5rem 0 0.875rem;
-}
-.valor-facets__price-row {
   display: flex;
   gap: 0.6rem;
 }

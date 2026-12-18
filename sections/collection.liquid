@@ -77,25 +77,11 @@
 
   assign show_secondary = section.settings.show_secondary_image
   assign show_vendor = section.settings.show_vendor
-  assign enable_filtering = section.settings.enable_filtering
-  assign enable_sorting = section.settings.enable_sorting
-
-  assign sort_by = collection.sort_by | default: collection.default_sort_by
-
-  assign has_filters = false
-  if enable_filtering and collection.filters != empty
-    assign has_filters = true
-  endif
-
-  assign has_sorting = false
-  if enable_sorting and collection.sort_options.size > 1
-    assign has_sorting = true
-  endif
-
-  assign has_drawer_controls = false
-  if has_filters or has_sorting
-    assign has_drawer_controls = true
-  endif
+  assign clear_url = collection.url
+  capture active_filter_count
+    render 'active-filter-count', filters: collection.filters
+  endcapture
+  assign active_filter_count = active_filter_count | plus: 0
 -%}
 
 {%- if has_banner_video -%}
@@ -297,100 +283,16 @@
   </header>
 
   {%- paginate collection.products by per_page -%}
-    {%- liquid
-      assign active_filter_count = 0
-      for filter in collection.filters
-        assign active_filter_count = active_filter_count | plus: filter.active_values.size
-        if filter.type == 'price_range'
-          if filter.min_value.value or filter.max_value.value
-            assign active_filter_count = active_filter_count | plus: 1
-          endif
-        endif
-      endfor
+    {%- render 'facets-bar',
+      results: collection,
+      options: section.settings,
+      section_id: section.id,
+      results_count: collection.products_count,
+      active_count: active_filter_count,
+      clear_url: clear_url
     -%}
 
-    <div class="valor-collection__toolbar valor-collection__toolbar--mobile">
-      <span class="valor-collection__count">
-        {%- if collection.products_count == 1 -%}
-          {{ 'collection.product_count.one' | t: count: collection.products_count }}
-        {%- else -%}
-          {{ 'collection.product_count.other' | t: count: collection.products_count }}
-        {%- endif -%}
-      </span>
-
-      {%- if has_drawer_controls -%}
-        <button
-          type="button"
-          class="valor-collection__filter-btn"
-          data-facets-open
-          aria-label="{{ 'collection.filters.filter_and_sort' | t }}"
-        >
-          <svg
-            aria-hidden="true"
-            focusable="false"
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line>
-          </svg>
-          <span>{{ 'collection.filters.filter_and_sort' | t }}</span>
-          {%- if active_filter_count > 0 -%}
-            <span class="valor-collection__filter-count">{{ active_filter_count }}</span>
-          {%- endif -%}
-        </button>
-      {%- endif -%}
-
-      {%- render 'grid-view-toggle', viewport: 'mobile' -%}
-    </div>
-
-    {%- if has_filters or has_sorting -%}
-      {%- render 'facets-bar',
-        results: collection,
-        paginate: paginate,
-        enable_filtering: enable_filtering,
-        show_sort: true,
-        has_sorting: has_sorting,
-        results_count: collection.products_count
-      -%}
-    {%- endif -%}
-
     <div class="valor-collection__layout">
-      <div class="valor-collection__overlay" data-facets-close aria-hidden="true"></div>
-
-      <aside class="valor-collection__sidebar">
-        {%- if has_sorting -%}
-          <div class="valor-collection__sort-wrap valor-collection__sort-wrap--mobile">
-            <label class="valor-collection__sort-label">{{ 'collection.sort_by' | t }}</label>
-            <select
-              class="valor-collection__sort"
-              data-collection-sort
-              aria-label="{{ 'collection.sort_by' | t }}"
-            >
-              {%- for option in collection.sort_options -%}
-                <option
-                  value="{{ option.value }}"
-                  {% if option.value == sort_by %}
-                    selected
-                  {% endif %}
-                >
-                  {{ option.name }}
-                </option>
-              {%- endfor -%}
-            </select>
-          </div>
-        {%- endif -%}
-
-        {%- if has_filters -%}
-          {%- render 'facets', results: collection, paginate: paginate -%}
-        {%- endif -%}
-      </aside>
-
       <div class="valor-collection__main">
         {%- if collection.products.size > 0 -%}
           <div class="valor-collection__grid valor-collection__grid--cols-{{ cols_desktop }} valor-collection__grid--mobile-{{ cols_mobile }}">
@@ -423,7 +325,7 @@
                 endif
               -%}
               <a
-                href="{{ collection.url }}"
+                href="{{ clear_url | escape }}"
                 class="valor-button valor-button--secondary valor-collection__empty-button"
                 style="{% render 'text-size', name: 'collection-empty-button', desktop: section.settings.empty_button_px, mobile: section.settings.empty_button_px_mobile %}"
               >
