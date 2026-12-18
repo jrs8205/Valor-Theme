@@ -196,6 +196,7 @@ const { section, queries, active, documentHtml } = require("./filter-fixture.cjs
 for (const name of ["collection", "search"]) {
   test(name + " opener, dialog and both clear links use one translation or merchant value, even after turning features off and on", async (t) => {
     const p = await open(t);
+    await p.setViewportSize({ width: 390, height: 800 });
     const translations = { "collection.filters.filter_and_sort": "L'été & tri", "collection.filters.clear_all": "L'été & tout" };
     for (const text of [undefined, "", "   ", "Tom & Jo's <more>"]) {
       const local = text === undefined ? {} : { filter_button_text: text, filter_clear_text: text };
@@ -209,7 +210,7 @@ for (const name of ["collection", "search"]) {
         assert.equal(await button.count(), +on);
         if (!on) continue;
         assert.equal(await button.locator("span").first().textContent(), label);
-        assert.equal(await button.getAttribute("aria-label"), label);
+        assert.equal(await p.getByRole("button", { name: label + " 2", exact: true }).count(), 1);
         assert.equal(await p.locator("[role=dialog]").getAttribute("aria-label"), label);
         assert.deepEqual(await p.locator(".valor-facets__clear").allTextContents(), Array(2).fill(expected || "L'été & tout"));
       }

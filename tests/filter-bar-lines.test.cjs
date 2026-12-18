@@ -226,3 +226,29 @@ for (const name of ["collection", "search"]) {
     }
   });
 }
+
+for (const name of ["collection", "search"]) {
+  test(name + " opener names include the visible tally only while a filter is active", async (t) => {
+    const p = await open(t, { viewport: { width: 390, height: 800 } });
+    for (const title of ["", "Pick & sort's"]) {
+      for (const query of ["", active]) {
+        await p.setContent(documentHtml(controls(name, { filter_button_text: title }, query)));
+        const expected = (title || "Filter and sort") + (query ? " 2" : "");
+        assert.equal(await p.getByRole("button", { name: expected, exact: true }).count(), 1, expected);
+      }
+    }
+  });
+}
+
+test("Search uses result words for the visible count and the heading without controls", async (t) => {
+  const p = await open(t);
+  for (const count of [1, 14, 0]) {
+    const expected = count === 1 ? "1 result available" : count + " results available";
+    for (const enabled of [false, true]) {
+      const local = { enable_filtering: enabled, enable_sorting: enabled };
+      await p.setContent(documentHtml(controls("search", local, active, { count })));
+      assert.equal(await p.locator(".valor-search__count").textContent(), expected);
+      assert.equal(await p.locator(enabled ? ".valor-facets-bar__count" : ".valor-facets-bar__heading").textContent(), expected);
+    }
+  }
+});

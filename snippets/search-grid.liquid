@@ -1,0 +1,75 @@
+{%- comment -%}A page of search hits or a collection of recommended products.{%- endcomment -%}
+{%- liquid
+  assign cols_desktop = options.columns_desktop | default: 4
+  assign cols_mobile = options.columns_mobile | default: 2
+  assign image_ratio = options.image_ratio | default: 'square'
+  if view_context == 'search'
+    assign heading_tag = 'h2'
+  endif
+  assign title_align = options.resource_title_alignment | default: 'left'
+  assign text_align = options.resource_text_alignment | default: 'left'
+-%}
+<ul
+  class="valor-collection__grid valor-collection__grid--cols-{{ cols_desktop }} valor-collection__grid--mobile-{{ cols_mobile }} valor-search__grid"
+  role="list"
+>
+  {%- for item in items limit: per_page -%}
+    <li class="valor-search__grid-item">
+      {%- if view_context == 'recommendation' or item.object_type == 'product' -%}
+        {%- render 'product-card',
+          product: item,
+          heading_tag: heading_tag,
+          view_context: view_context,
+          image_ratio: image_ratio,
+          show_secondary_image: options.show_secondary_image,
+          show_vendor: options.show_vendor,
+          show_price: true
+        -%}
+      {%- elsif item.object_type == 'article' or item.object_type == 'page' -%}
+        {%- liquid
+          if item.object_type == 'article'
+            assign badge = 'blog.article' | t
+            assign content = item.excerpt_or_content
+            assign words = 20
+          else
+            assign badge = 'templates.search.page' | t
+            assign content = item.content
+            assign words = 24
+          endif
+          assign excerpt = content | strip_html | truncatewords: words
+        -%}
+        <a
+          href="{{ item.url | escape }}"
+          class="valor-search__resource{% if item.object_type == 'page' %} valor-search__resource--text{% endif %}"
+        >
+          {%- if item.object_type == 'article' and item.image -%}
+            <div class="valor-search__resource-media">
+              <img
+                src="{{ item.image | image_url: width: 600 }}"
+                srcset="
+                  {{ item.image | image_url: width: 300 }} 300w,
+                  {{ item.image | image_url: width: 600 }} 600w,
+                  {{ item.image | image_url: width: 900 }} 900w
+                "
+                sizes="(min-width: 990px) 25vw, (min-width: 750px) 33vw, 50vw"
+                alt="{{ item.image.alt | default: item.title | escape_once }}"
+                loading="lazy"
+                width="{{ item.image.width }}"
+                height="{{ item.image.height }}"
+              >
+            </div>
+          {%- endif -%}
+          <div class="valor-search__resource-body">
+            <span class="valor-search__resource-badge valor-self-{{ text_align }}">{{ badge }}</span>
+            <h2 class="valor-search__resource-title valor-align-{{ title_align }}"><span>{{ item.title | escape_once }}</span></h2>
+            {%- if excerpt != blank -%}
+              <p class="valor-search__resource-excerpt valor-align-{{ text_align }}">
+                <span>{{ excerpt | escape_once }}</span>
+              </p>
+            {%- endif -%}
+          </div>
+        </a>
+      {%- endif -%}
+    </li>
+  {%- endfor -%}
+</ul>

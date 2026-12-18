@@ -6,7 +6,7 @@ const os = require("node:os");
 const { Liquid } = require("liquidjs");
 const { registerStorefrontFilters } = require("./storefront-filters.cjs");
 const { read, engine, schemaOf } = require("./footer-fixture.cjs");
-const { defaults, settings, pagination, render } = require("./section-render.cjs");
+const { defaults, settings, pagination, PaginateTag, render } = require("./section-render.cjs");
 
 const file = "sections/collection.liquid";
 const schema = schemaOf(file);
@@ -68,6 +68,7 @@ const liquid = new Liquid({
   },
 });
 registerStorefrontFilters(liquid);
+liquid.registerTag("paginate", PaginateTag);
 liquid.registerFilter("md5", (text) => require("node:crypto").createHash("md5").update(text).digest("hex"));
 liquid.registerFilter("stylesheet_tag", () => "");
 liquid.registerFilter("asset_url", (name) => "/assets/" + name);
@@ -85,7 +86,7 @@ liquid.registerFilter("video_tag", (value, ...args) => {
 });
 function themeFiles(load) {
   return {
-    template: liquid.parse(load(file).split("{% schema %}")[0].replace(/{%-? (?:end)?paginate\b.*?%}/g, "")),
+    template: liquid.parse(load(file).split("{% schema %}")[0]),
     css: ["critical", "collection", "facets-bar"].map((name) => load("assets/" + name + ".css")).join("\n"),
     scripts: Object.fromEntries(["collection", "grid-view", "collection-banner-video"].map((name) =>
       ["/assets/" + name + ".js", load("assets/" + name + ".js")])),

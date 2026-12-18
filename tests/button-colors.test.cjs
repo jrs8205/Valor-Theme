@@ -244,7 +244,7 @@ const CLEAR = "rgba(0, 0, 0, 0)";
 test("every section that can draw a button has the settings, or is named as taking them from elsewhere", () => {
   const known = new Set([...SECTIONS, ...Object.keys(BLOCKS), ...ELSEWHERE]);
   const draws =
-    /valor-button|--color-button-|render 'product-card'|render 'product-buy-buttons'|render 'lookbook-card'/;
+    /valor-button|--color-button-|render 'product-card'|render 'search-grid'|render 'product-buy-buttons'|render 'lookbook-card'/;
   for (const file of fs.readdirSync(path.join(root, "sections"))) {
     if (!file.endsWith(".liquid")) continue;
     const name = file.replace(/\.liquid$/, "");

@@ -249,6 +249,16 @@ for (const name of ["collection", "collections", "search"]) {
   inventory[name] = { pagination: [name === "collections" ? 16 : 14, ".valor-pagination"] };
 }
 for (const name of ["collection", "search"]) Object.assign(inventory[name], filterRoles);
+Object.assign(inventory.search, {
+  heading: [44, ".valor-search__title", 33],
+  search_field: [16, "#SearchInput"],
+  status: [15, ".valor-search__status"],
+  empty_link: [15, ".valor-search__status--filtered a"],
+  list_heading: [32, ".valor-search__list-heading", 25],
+  resource_badge: [11, ".valor-search__resource-badge"],
+  resource_title: [15, ".valor-search__resource-title"],
+  resource_excerpt: [13, ".valor-search__resource-excerpt"],
+});
 Object.assign(inventory.collection, {
   heading: [44, ".valor-collection__header > h1", 33],
   text: [15, ".valor-collection__description"],
@@ -341,7 +351,7 @@ test("each finished owner has precisely the sized roles and partners, including 
     }
   }
   for (const owner of Object.keys(inventory)) assert.ok(all[owner], owner);
-  assert.equal(total, 654);
+  assert.equal(total, 670);
 });
 
 test("no old scales, checkbox or size reads and release metadata moves together", () => {
@@ -358,7 +368,7 @@ test("no old scales, checkbox or size reads and release metadata moves together"
     }
   }
   const retired = /\b(?:heading_size|body_size|text_size|font_size)\b/;
-  const finished = [...sections, "collection", "collections"];
+  const finished = [...sections, "collection", "collections", "search"];
   for (const file of [...finished.map((name) => "sections/" + name), ...themeBlocks, ...productSections.map((name) => "sections/" + name), "snippets/product-block", "snippets/lookbook-card"]) {
     assert.doesNotMatch(read(file + ".liquid"), retired, file);
   }
@@ -405,6 +415,7 @@ test("every font-size in finished components is bound or explicitly accounted fo
     "assets/featured-collection.css",
     "assets/collection.css",
     "assets/facets-bar.css",
+    "assets/search.css",
     "assets/critical.css",
     "assets/lookbook.css",
     "snippets/lookbook-card.liquid",

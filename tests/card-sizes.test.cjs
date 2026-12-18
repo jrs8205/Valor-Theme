@@ -16,7 +16,12 @@ test("the theme and exactly the six standard card hosts share one size contract"
   const sources = fs.readdirSync(path.join(__dirname, "../sections")).filter((f) => f.endsWith(".liquid"));
   const names = (predicate) => sources.filter(predicate).map((f) => f.replace(".liquid", "")).sort();
   const expected = [...hosts].sort();
-  assert.deepEqual(names((f) => /render\s+'product-card'/.test(read("sections", f))), expected);
+  const card = /render\s+'product-card'/;
+  const grid = read("snippets/search-grid.liquid");
+  assert.deepEqual(names((f) => {
+    const source = read("sections", f);
+    return card.test(source) || (/render\s+'search-grid'/.test(source) && card.test(grid));
+  }), expected);
   assert.deepEqual(names((f) => schemaOf("sections/" + f).settings?.some((s) => schemaLabel(s.content) === note)), expected);
   const title = themeFields.findIndex((s) => schemaLabel(s.content) === "Product cards");
   assert.match(schemaLabel(themeFields[title + 1].content), /throughout the store.*section can use its own text sizes/);

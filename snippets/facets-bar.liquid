@@ -23,18 +23,16 @@
   endif
   assign clear_text = clear_text | escape_once
   assign sort_by = results.sort_by | default: results.default_sort_by
-  assign count_key = 'collection.product_count.other'
-  if results_count == 1
-    assign count_key = 'collection.product_count.one'
-  endif
-  assign product_count = count_key | t: count: results_count
-  assign mobile_count = product_count
   if is_search
     if results_count == 1
-      assign mobile_count = 'general.search.results_with_count.one' | t: count: results_count
+      assign count_text = 'general.search.results_with_count.one' | t: count: results_count
     else
-      assign mobile_count = 'general.search.results_with_count.other' | t: count: results_count
+      assign count_text = 'general.search.results_with_count.other' | t: count: results_count
     endif
+  elsif results_count == 1
+    assign count_text = 'collection.product_count.one' | t: count: results_count
+  else
+    assign count_text = 'collection.product_count.other' | t: count: results_count
   endif
 -%}
 {%- capture bar_line -%}
@@ -42,7 +40,7 @@
 {%- endcapture -%}
 {%- capture mobile_row -%}
   <span class="{% if is_search %}valor-search__count{% else %}valor-collection__count{% endif %}"{% if is_search %} role="status"{% endif %}>
-    {{- mobile_count -}}
+    {{- count_text -}}
   </span>
   {%- if has_filters or has_sorting -%}
     <button
@@ -52,7 +50,6 @@
       aria-expanded="false"
       aria-controls="FilterDrawer-{{ section_id }}"
       aria-haspopup="dialog"
-      aria-label="{{ button_text }}"
     >
       <svg
         aria-hidden="true"
@@ -176,7 +173,7 @@
         </div>
       {%- endif -%}
       <div class="valor-facets-bar__end">
-        <span class="valor-facets-bar__count">{{ product_count }}</span>
+        <span class="valor-facets-bar__count">{{ count_text }}</span>
         {%- render 'grid-view-toggle', viewport: 'desktop' -%}
         {{- sort_control -}}
       </div>
@@ -240,5 +237,5 @@
     </form>
   </div>
 {%- else -%}
-  <h2 class="visually-hidden valor-facets-bar__heading">{{ product_count }}</h2>
+  <h2 class="visually-hidden valor-facets-bar__heading">{{ count_text }}</h2>
 {%- endif -%}

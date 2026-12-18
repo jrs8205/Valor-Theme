@@ -23,10 +23,10 @@ const check = 'input[value="1"]';
 // Resolve body reads out of order even if the request was cancelled in the meantime.
 async function start(t, name = "collection", width = 1280, query = "", options = {}) {
   const page = await open(t, { viewport: { width, height: 850 } });
-  const initial = queries(name, query);
+  const initial = options.browse ? query : queries(name, query);
   const source = documentHtml(section(name, initial, options));
   await page.route("**/*", (route) => route.fulfill({ contentType: "text/html; charset=utf-8", body: source }));
-  await page.goto("https://valor.test" + paths[name] + "?" + initial);
+  await page.goto("https://valor.test" + (options.market || "") + paths[name] + (initial ? "?" + initial : ""));
   await page.evaluate(() => {
     window.calls = [];
     window.log = [];
@@ -910,14 +910,100 @@ for (const name of Object.keys(paths)) {
   });
 }
 
-test("Search browse pages land at their results heading with the grid switch in view", async (t) => {
-  const p = await start(t, "search", 390, "", { browse: true, pageLinks: true });
-  await longPage(p);
-  await p.locator("a.valor-pagination__link--next").click();
-  await p.send();
-  await focusIs(p, ".valor-search__list-heading");
-  const box = await p.locator(".valor-search__list-heading").boundingBox();
-  assert.ok(Math.abs(box.y - 72) < 1, "heading at " + box.y);
-  await p.keyboard.press("Tab");
-  await focusIs(p, ".valor-search__empty-toolbar button");
-});
+for (const market of ["", "/en-fi"]) {
+  for (const chosen of [false, true]) {
+    const path = market + "/search";
+    test(path + " pages through " + (chosen ? "a chosen collection" : "all products") + " and focuses the list heading", async (t) => {
+      const products = Array.from({ length: 12 }, (_, i) => ({ id: i + 1, title: "Coat " + i, url: "/products/" + i, price: 2000 }));
+      const local = { products_per_page: 8 };
+      if (chosen) local.empty_state_collection = { title: "Coats", products };
+      const p = await start(t, "search", market ? 1280 : 390, "", { browse: true, market, local, fallback: chosen ? [] : products });
+      await longPage(p);
+      const verify = async (n) => {
+        assert.doesNotMatch(await p.locator("body").innerText(), /Liquid error|not paginateable/);
+        assert.equal(await p.locator('[aria-current="page"]').textContent(), String(n));
+        assert.equal(await p.locator(".valor-search__list-heading").textContent(), chosen ? "Coats" : "Browse our products");
+        const cards = p.locator(".valor-card");
+        assert.equal(await cards.count(), n === 1 ? 8 : 4);
+        assert.match(await cards.first().innerText(), n === 1 ? /Coat 0/ : /Coat 8/);
+        const destination = path + "?page=" + (3 - n);
+        assert.equal(await p.locator("a.valor-pagination__page").getAttribute("href"), destination);
+        assert.equal(await p.locator("a.valor-pagination__link").getAttribute("href"), destination);
+      };
+      await verify(1);
+      await p.locator("a.valor-pagination__link--next").click();
+      assert.equal((await p.params()).get("page"), "2");
+      await p.send();
+      await p.waitForURL("https://valor.test" + path + "?page=2");
+      await verify(2);
+      await focusIs(p, ".valor-search__list-heading");
+      const box = await p.locator(".valor-search__list-heading").boundingBox();
+      assert.ok(Math.abs(box.y - 72) < 1, "heading at " + box.y);
+      await p.keyboard.press("Tab");
+      await focusIs(p, ".valor-search__empty-toolbar button");
+    });
+  }
+}
+
+for (const width of [390, 1280]) {
+  test("Search " + width + " keeps the query node, custom recovery and text settings across results and history", async (t) => {
+    const phone = width < 750;
+    const local = {
+      search_field_px: 25, search_field_px_mobile: 19, heading_px: 50, heading_px_mobile: 41,
+      resource_title_px: 35, resource_title_px_mobile: 23, resource_title_alignment: "right",
+      status_px: 27, status_px_mobile: 20, empty_alignment: "center",
+      empty_link_px: 29, empty_link_px_mobile: 18, empty_link_text: "Clear & Jo's <all>",
+    };
+    const hits = [{ object_type: "page", title: "Contact", url: "/pages/contact" }];
+    const p = await start(t, "search", width, active, { local, count: 0, pageLinks: true });
+    const recovery = p.locator(".valor-search__status--filtered a");
+    const scope = p.locator(phone ? drawer : bar);
+    await p.evaluate(() => window.original = document.querySelector("#SearchInput"));
+    const verify = async (zero) => {
+      assert.ok(await p.evaluate(() => original.isConnected && original === document.querySelector("#SearchInput")));
+      const type = (selector) => p.locator(selector).evaluate((el) => getComputedStyle(el).fontSize);
+      assert.equal(await type("#SearchInput"), phone ? "19px" : "25px");
+      assert.equal(await type("h1"), phone ? "41px" : "50px");
+      if (zero) {
+        assert.equal(await recovery.textContent(), local.empty_link_text);
+        assert.equal(await type(".valor-search__status"), phone ? "20px" : "27px");
+        assert.deepEqual(await recovery.evaluate((el) => [getComputedStyle(el).fontSize, getComputedStyle(el).textAlign]),
+          [phone ? "18px" : "29px", "center"]);
+      } else {
+        const title = p.locator(".valor-search__resource-title");
+        assert.deepEqual(await title.evaluate((el) => [getComputedStyle(el).fontSize, getComputedStyle(el).textAlign]),
+          [phone ? "23px" : "35px", "end"]);
+      }
+    };
+    await verify(true);
+    let i = 0;
+    for (const action of ["recover", "value", "sort", "price", "remove", "page", "Back", "Forward"]) {
+      if (action === "recover") await enter(recovery);
+      if (action === "Back") await p.goBack();
+      if (action === "Forward") await p.goForward();
+      if (action === "page") await p.click("a.valor-pagination__link--next");
+      if (["value", "sort", "price", "remove"].includes(action)) {
+        if (phone && !await p.locator("[data-drawer-open]").count()) await p.click(opener);
+        if (!phone && ["value", "price"].includes(action)) await show(p, action === "value" ? "Availability" : "Price");
+        if (action === "value") await scope.locator(check).press("Space");
+        if (action === "sort") await scope.locator(sort).selectOption("price-ascending");
+        if (action === "price") {
+          await scope.locator(minimum).fill("30");
+          await scope.locator(minimum).press("Enter");
+        }
+        if (action === "remove") await enter(scope.locator(pills).last());
+      }
+      const params = await p.params(i);
+      if (action === "recover") {
+        assert.equal(params.get("type"), "article,page,product");
+        assert.equal(params.get("options[prefix]"), "last");
+        assert.equal(params.get("q"), "valor");
+        assert.ok(!params.has(stock));
+      }
+      const zero = action === "price";
+      await p.send(i++, zero ? {} : { hits, count: 1 });
+      await verify(zero);
+    }
+    assert.equal(await countCalls(p), i);
+  });
+}

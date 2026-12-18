@@ -12,16 +12,19 @@ const queries = (name, query) => [name === "search" && context, query].filter(Bo
 const theme = { enable_predictive_search: true };
 
 // Model the two measured filters, with synthetic options only for the unmeasured presentations.
-function section(name, query, { local, translations = {}, count, reverse, extra, formatted, many, browse, suggestions, noFilters, pageLinks, id = "results" } = {}) {
+function section(name, query, {
+  local, translations = {}, hits, count, reverse, extra, formatted, many, browse, market = "", suggestions, fallback, noFilters, pageLinks, id = "results",
+} = {}) {
+  const path = market + paths[name];
   const params = new URLSearchParams(query);
   params.delete("section_id");
   const url = (fn) => {
     const next = new URLSearchParams(params);
     fn(next);
     next.sort();
-    return paths[name] + (next.size ? "?" + next : "");
+    return path + (next.size ? "?" + next : "");
   };
-  const total = count ?? (params.has(stock) ? 9 : 12);
+  const total = browse ? 0 : count ?? hits?.length ?? (params.has(stock) ? 9 : 12);
   function list(key, label, entries, type = "list", presentation = "text") {
     const values = entries.map(([value, title, n, swatch = null]) => ({
       param_name: key, value, label: title, count: total ? n : 0, active: params.getAll(key).includes(value), swatch,
@@ -50,22 +53,24 @@ function section(name, query, { local, translations = {}, count, reverse, extra,
   for (let i = 0; i < (many || 0); i++) filters.push(list("filter.v." + i, "Winter accessories " + i, [["y", "Yes", 2]]));
   if (reverse) filters.reverse();
   const search = name === "search";
-  const items = total ? goods(1, false) : [];
+  const items = hits ?? (total ? goods(1, false) : []);
   const first = search ? "relevance" : "title-ascending";
   const drop = {
-    filters: noFilters ? [] : filters, sort_by: params.get("sort_by") || (search ? first : ""), default_sort_by: first,
+    filters: browse || noFilters ? [] : filters, sort_by: params.get("sort_by") || (search ? first : ""), default_sort_by: first,
     sort_options: [{ value: first, name: search ? "Relevance" : "Alphabetically, A-Z" },
       { value: "price-ascending", name: "Price, low to high" }, { value: "price-descending", name: "Price, high to low" }],
   };
   const current = Number(params.get("page") || 1);
   const paginate = pageLinks ? pagination(current, [1, 2, 3], { pages: 3, url: (n) => url((p) => p.set("page", n)) }) : null;
   const data = search ?
-    { ...drop, terms: params.get("q"), url: null, types: ["article", "page", "product"], performed: !browse, results: items, results_count: total } :
+    { ...drop, terms: browse ? null : params.get("q"), url: null, types: browse ? ["product"] : ["article", "page", "product"],
+      performed: !browse, results: items, results_count: total } :
     { ...drop, title: "Winter", handle: "all", id: 1, url: paths.collection, products: items, products_count: total, all_products_count: 12 };
   return host(name, { id, local, items, theme: extra ? { ...theme, swatch_custom_colors: "Red: #fa0000\nSplit: black, white" } : theme,
-    extra: { translations, [name]: data, paginate, ...((suggestions || browse) && { collections: { all: { products: goods(1) } } }),
+    extra: { translations, [name]: data, paginate, current_page: current, request: { path, page_type: name },
+      collections: { all: { products: fallback ?? (suggestions || browse ? goods(1) : []) } },
       shop: { money_format: formatted ? '<span class="money">${{amount}}</span>' : "${{amount}}" },
-      routes: { search_url: paths.search }, cart: { currency: { symbol: "$" } } } });
+      routes: { search_url: market + paths.search }, cart: { currency: { symbol: "$" } } } });
 }
 
 function documentHtml(content) {

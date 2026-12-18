@@ -312,31 +312,33 @@ valor-collection {
 /* === Product grid ================================================ */
 .valor-collection__grid {
   display: grid;
-  gap: 1rem;
+  --grid-gap: 1rem;
+  gap: var(--grid-gap);
+  grid-template-columns: repeat(var(--grid-columns), 1fr);
 }
 @media (min-width: 750px) {
   .valor-collection__grid {
-    gap: 1.5rem;
+    --grid-gap: 1.5rem;
   }
 }
 .valor-collection__grid--mobile-1 {
-  grid-template-columns: 1fr;
+  --grid-columns: 1;
 }
 .valor-collection__grid--mobile-2 {
-  grid-template-columns: repeat(2, 1fr);
+  --grid-columns: 2;
 }
 @media (min-width: 750px) {
   .valor-collection__grid--cols-2 {
-    grid-template-columns: repeat(2, 1fr);
+    --grid-columns: 2;
   }
   .valor-collection__grid--cols-3 {
-    grid-template-columns: repeat(3, 1fr);
+    --grid-columns: 3;
   }
   .valor-collection__grid--cols-4 {
-    grid-template-columns: repeat(4, 1fr);
+    --grid-columns: 4;
   }
   .valor-collection__grid--cols-5 {
-    grid-template-columns: repeat(5, 1fr);
+    --grid-columns: 5;
   }
 }
 
@@ -347,7 +349,7 @@ valor-collection {
    to the section's cols_desktop / cols_mobile setting. */
 @media (min-width: 750px) {
   .valor-collection__grid[data-grid-view-desktop="compact"] {
-    grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(7.5rem, var(--grid-min, 0px))), 1fr));
     gap: 1rem;
   }
 }

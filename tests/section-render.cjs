@@ -4,7 +4,7 @@ const { before, after } = require("node:test");
 const assert = require("node:assert/strict");
 const path = require("node:path");
 const fs = require("node:fs");
-const { Liquid } = require("liquidjs");
+const { Liquid, Drop, Tag, evalToken } = require("liquidjs");
 const { registerStorefrontFilters, escapeOnce } = require("./storefront-filters.cjs");
 const { engine, read, stylesheetOf, schemaOf } = require("./footer-fixture.cjs");
 
@@ -139,6 +139,74 @@ function pagination(current_page, titles, { pages = 12, items = pages, page_para
   };
 }
 
+// The section loop sees a page immediately. The first property read of the
+// pagination drop looks up the written list again, in the reader's scope.
+class PaginateTag extends Tag {
+  constructor(token, tokens, liquid, parser) {
+    super(token, tokens, liquid);
+    this.list = this.tokenizer.readValue();
+    assert.equal(this.tokenizer.readIdentifier().content, "by");
+    this.size = this.tokenizer.readValue();
+    this.body = [];
+    const stream = parser.parseStream(tokens)
+      .on("template", (template) => this.body.push(template))
+      .on("tag:endpaginate", () => stream.stop())
+      .on("end", () => { throw new Error("Unclosed paginate tag"); });
+    stream.start();
+  }
+
+  *render(ctx, emitter) {
+    const keys = [];
+    for (const part of this.list.props) keys.push(yield evalToken(part, ctx));
+    const [root] = keys;
+    const source = this.list.getText();
+    const list = ctx.getSync(keys) ?? [];
+    const size = Number(yield evalToken(this.size, ctx));
+    const fixture = ctx.getSync(["paginate"]);
+    const current = fixture?.current_page ?? ctx.getSync(["current_page"]) ?? 1;
+    const path = ctx.getSync(["request", "path"]) || "/";
+    const offset = (current - 1) * size;
+    // Explicit navigation fixtures already supply the current slice.
+    const slice = fixture ? list : list.slice(offset, offset + size);
+    let branch = slice;
+    for (let i = keys.length - 1; i > 0; i--) {
+      branch = { ...ctx.getSync(keys.slice(0, i)), [keys[i]]: branch };
+    }
+    const page = new Drop();
+    let navigation;
+    page.liquidMethodMissing = (key, reader) => {
+      if (!navigation) {
+        if (reader.getSync([root]) == null) throw new Error("Array '" + source + "' is not paginateable.");
+        const visible = this.liquid.evalValueSync(source, reader);
+        if (!visible) {
+          // A local handle missing from collections[handle] resolves to no links.
+          navigation = pagination(1, [], { pages: 1, items: 0 });
+        } else if (fixture) {
+          navigation = fixture;
+        } else {
+          const items = visible === slice ? list.length : visible.length;
+          const pages = Math.max(1, Math.ceil(items / size));
+          navigation = pagination(current, Array.from({ length: pages }, (_, i) => i + 1), {
+            pages, items, url: (n) => path + "?page=" + n,
+          });
+        }
+      }
+      return navigation[key];
+    };
+    const globals = ctx.globals;
+    if (["collection", "collections", "blog", "article", "search", "section"].includes(root)) {
+      ctx.globals = { ...globals, [root]: branch };
+    }
+    ctx.push({ [root]: branch, paginate: page });
+    try {
+      yield this.liquid.renderer.renderTemplates(this.body, ctx, emitter);
+    } finally {
+      ctx.pop();
+      ctx.globals = globals;
+    }
+  }
+}
+
 function source(s) {
   return (
     s
@@ -152,7 +220,6 @@ function source(s) {
       .replace(/{% schema %}[\s\S]*?{% endschema %}/g, "")
       // Only strip a stylesheet tag on its own line. Comments can quote it.
       .replace(/^[ \t]*{% stylesheet %}[\s\S]*?{% endstylesheet %}/gm, "")
-      .replace(/{%-?\s*paginate [\w.]+ by (?:per_page|\d+)\s*-?%}([\s\S]*?){%-?\s*endpaginate\s*-?%}/g, "$1")
       .replace(/{%-?\s*form 'product'[^%]+%}/g, (tag) =>
         "{% assign form = product_form %}" +
         '<form action="/cart/add" method="post" id="{{ ' + tag.match(/id: (\w+)/)[1] +
@@ -214,6 +281,7 @@ const liquid = new Liquid({
     sep: path.sep,
   },
 });
+liquid.registerTag("paginate", PaginateTag);
 for (const name of ["stylesheet_tag", "font_face", "font_modify"]) liquid.registerFilter(name, () => "");
 liquid.registerFilter("inline_asset_content", (name) => read("assets", name));
 liquid.registerFilter("link_to", (x) => '<a href="#">' + x + "</a>");
@@ -227,6 +295,8 @@ liquid.registerFilter("money", function (price) {
   if (format) return format.replace("{{amount}}", amount(price));
   return this.context.get(["cart", "currency", "symbol"]) === "$" ? "$" + amount(price) : "EUR " + price / 100;
 });
+// Expose the context passed by the card, without modelling the platform event payload.
+liquid.registerFilter("standard_event_data", (_, action, ...args) => JSON.stringify({ action, ...Object.fromEntries(args) }));
 liquid.registerFilter("payment_terms", () => "<span>Four payments</span>");
 liquid.registerFilter("payment_button", () => '<div class="shopify-payment-button"><button type="button" class="shopify-payment-button__button">Buy now</button></div>');
 liquid.registerFilter("url_for_vendor", (vendor) => "/vendors?q=" + encodeURIComponent(vendor));
@@ -448,6 +518,7 @@ function markup(name, section = model(name), extra = {}) {
       translations: {},
       customer: null,
       paginate: null,
+      current_page: 1,
       collections,
       form: { "posted_successfully?": true },
     },
@@ -571,6 +642,7 @@ module.exports = {
   products,
   defaults,
   pagination,
+  PaginateTag,
   renderString,
   render,
 };

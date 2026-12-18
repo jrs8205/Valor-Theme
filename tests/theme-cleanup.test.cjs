@@ -39,6 +39,8 @@ const scoped = [
   "snippets/facets.liquid",
   "snippets/filter-styles.liquid",
   "assets/facets-bar.css",
+  "assets/search.css",
+  "snippets/search-grid.liquid",
   "sections/collections.liquid",
   "snippets/collection-card.liquid",
   "assets/collection.css",
@@ -62,6 +64,15 @@ test("the two collection grids use one card with a single image, placeholder, li
   for (const pattern of [/<img\b/g, /<a\b/g, /placeholder_svg_tag/g, /render 'focal-point'/g])
     assert.equal(template(card).match(pattern)?.length, 1, String(pattern));
   assert.equal(styles[card].match(/scale\(1\.04\)/g)?.length, 1);
+});
+
+test("search shares its resource body and fallback list without a sidebar layout", () => {
+  const page = template("sections/search.liquid");
+  const source = page + (sources["snippets/search-grid.liquid"] || "");
+  assert.doesNotMatch(page, /valor-collection__layout--no-sidebar/);
+  for (const role of ["resource-body", "resource-title", "resource-badge", "resource-excerpt", "empty-toolbar", "grid-item"])
+    assert.equal(source.split("valor-search__" + role).length, 2, role);
+  assert.equal(source.match(/render 'product-card'/g)?.length, 1);
 });
 
 test("the six pagination calls share one stylesheet and one set of controls", () => {

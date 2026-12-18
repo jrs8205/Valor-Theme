@@ -4,7 +4,7 @@ const { writeFileSync } = require("node:fs");
 const { tmpdir } = require("node:os");
 const { join } = require("node:path");
 const { read, schemaOf, stylesheetOf } = require("./footer-fixture.cjs");
-const { sectionPages, schemaLabel, settings, defaults, render, markup, pagination } = require("./section-render.cjs");
+const { sectionPages, schemaLabel, settings, defaults, render, renderString, markup, pagination } = require("./section-render.cjs");
 const { host, goods } = require("./card-fixture.cjs");
 
 const open = sectionPages(5000, false);
@@ -53,6 +53,33 @@ function html(path, content, dir = "ltr", reverse = false) {
   return '<!doctype html><html dir="' + dir + '"><head>' + render("snippets/css-variables.liquid", { settings }) +
     "<style>" + css + "</style></head><body>" + content + "</body></html>";
 }
+
+test("pagination resolves the written list in the scope of its first read", () => {
+  const all = { products: Array.from({ length: 12 }, (_, i) => i + 1) };
+  const pick = { products: [1, 2, 3, 4] };
+  const assign = "{% assign k = section.settings.pick | default: collections.all %}";
+  const choose = "{% if section.settings.pick != blank %}{% assign k = section.settings.pick %}" +
+    "{% else %}{% assign k = collections.all %}{% endif %}";
+  const links = "{% render 'pagination', paginate: paginate %}";
+  const counts = "{{ paginate.pages }}/{{ paginate.items }}/{{ paginate.current_page }}";
+  const probe = (list, body, selected = null, before = assign, current_page = 2) => renderString(
+    before + "{% paginate " + list + " by " + (selected ? 3 : 5) + " %}" + body + "{% endpaginate %}",
+    { section: { settings: { pick: selected } }, collections: { all }, request: { path: "/search" }, current_page, paginate: null });
+  assert.throws(() => probe("k.products", links), /Array 'k\.products' is not paginateable\./);
+  assert.equal(probe("k.products", "{{ k.products | join: ',' }}"), "6,7,8,9,10");
+  assert.equal(probe("k.products", counts, null, choose), "3/12/2");
+  assert.equal(probe("k.products", counts, pick, choose), "2/4/2");
+  const first = probe("k.products", "{{ paginate.next.url }}", null, assign, 1);
+  assert.equal(first, "/search?page=2");
+  const second = probe("k.products", counts + links);
+  assert.match(second, /^3\/12\/2/);
+  assert.match(second, /href="\/search\?page=3"/);
+  const navigation = probe("collections.all.products", links);
+  assert.equal(second, "3/12/2" + navigation);
+  assert.equal(probe("k.products", "{% render 'pagination', paginate: paginate, k: k %}"), navigation);
+  assert.match(probe("section.settings.pick.products", links, pick), /href="\/search\?page=1"/);
+  assert.equal(probe("collections[handle].products", links, null, "{% assign handle = 'all' %}").trim(), "");
+});
 
 test("the renderer keeps numeric titles, entity gaps and absent links distinct", () => {
   const [start, fifth] = states;

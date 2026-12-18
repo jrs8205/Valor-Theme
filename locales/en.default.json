@@ -448,6 +448,7 @@
       "title": "Search results",
       "page": "Page",
       "no_results_filtered_html": "No results found with the selected filters. <a href=\"{{ link }}\">Clear all filters</a>",
+      "filtered_message_html": "No results found with the selected filters. {{ link }}",
       "empty_state_heading": "Browse our products",
       "suggestions_heading": "You may also like"
     }
