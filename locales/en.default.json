@@ -270,6 +270,7 @@
     "enter": "Enter",
     "opening_soon": "Opening soon",
     "enter_password": "Enter store using password:",
+    "owner_link_html": "Are you the store owner? {{ link }}",
     "admin_link_html": "Are you the store owner? <a href=\"/admin\">Log in here</a>"
   },
   "product": {

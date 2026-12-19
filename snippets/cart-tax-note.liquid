@@ -40,7 +40,7 @@
     {{- lead_key | t }}
   {% endif -%}
   {%- if shop.shipping_policy.body != blank -%}
-    {%- render 'cart-linked-sentence', key: tail_key, url: shop.shipping_policy.url, text: shipping_link_text -%}
+    {%- render 'linked-sentence', key: tail_key, url: shop.shipping_policy.url, text: shipping_link_text -%}
   {%- else -%}
     {{- tail_key | t -}}
   {%- endif -%}

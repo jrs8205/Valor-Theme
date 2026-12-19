@@ -5,7 +5,10 @@
     assign sentence = key | append: '_html'
     echo sentence | t: link: href
   else
-    assign sentence = key | append: '_link_html'
+    assign sentence = link_key
+    if sentence == blank
+      assign sentence = key | append: '_link_html'
+    endif
     capture link
       echo '<a href="' | append: href | append: '">'
       echo label | escape_once

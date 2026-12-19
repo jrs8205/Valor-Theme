@@ -1,52 +1,37 @@
-{%- comment -%}
-  Contact form section.
-
-  Renders Shopify's built-in {%- form 'contact' -%} so that submissions
-  flow into the merchant's email and Shopify Admin → Settings →
-  Notifications. There is no JavaScript: form posts traditionally,
-  Shopify processes it server-side, and on success the page reloads
-  with form.posted_successfully? = true so we can show the success
-  banner.
-
-  Layout: name + email on
-  one row (tablet+), then phone, then comment (textarea), then submit.
-  All field labels use templates.contact.form.* locale keys so they
-  translate into every storefront language automatically.
-
-  Used by templates/page.contact.json, but the section is also
-  configurable in the theme editor — merchants can drop it onto any
-  page (e.g. an "About us" page that needs an inline contact form).
-{%- endcomment -%}
-
 {{ 'contact-form.css' | asset_url | stylesheet_tag }}
 
 {%- liquid
   assign heading_alignment = section.settings.heading_alignment | default: 'center'
-  assign heading_size = section.settings.heading_size | default: 'medium'
+  assign form_alignment = section.settings.form_alignment | default: 'left'
+  assign send_label = 'templates.contact.form.send' | t
+  assign send_label = section.settings.send_text | strip | default: send_label
 -%}
 
 <div
   class="color-{{ section.settings.color_scheme }} valor-contact-form"
   style="--valor-section-padding-top: {{ section.settings.padding_top }}px; --valor-section-padding-bottom: {{ section.settings.padding_bottom }}px;{% render 'button-colors', background: section.settings.button_background_color, text: section.settings.button_text_color, border: section.settings.button_border_color %}"
 >
-  <div class="valor-contact-form__inner">
+  <div
+    class="valor-contact-form__inner valor-align-{{ form_alignment }}"
+    style="{% render 'text-size', name: 'form-field', desktop: section.settings.field_px, mobile: section.settings.field_px_mobile %}{% render 'text-size', name: 'form-button', desktop: section.settings.button_px, mobile: section.settings.button_px_mobile %}"
+  >
     {%- if section.settings.heading != blank -%}
-      <h2 class="valor-contact-form__heading valor-contact-form__heading--align-{{ heading_alignment }} valor-heading valor-heading--{{ heading_size }}">
-        {{ section.settings.heading }}
-      </h2>
+      {%- render 'section-copy',
+        role: 'heading',
+        options: section.settings,
+        size_name: 'page-heading',
+        field_class: 'valor-page-heading valor-contact-form__heading',
+        heading_alignment: heading_alignment
+      -%}
     {%- else -%}
       <h2 class="visually-hidden">{{ 'templates.contact.form.title' | t }}</h2>
     {%- endif -%}
 
-    {%- comment -%}
-      Every id starts with the form's id, which carries the section's id: the
-      section can be on a page more than once.
-    {%- endcomment -%}
     {%- assign form_id = 'ContactForm-' | append: section.id -%}
     {%- form 'contact', id: form_id, class: 'valor-contact-form__form' -%}
       {%- if form.posted_successfully? -%}
         <div
-          class="valor-contact-form__message valor-contact-form__message--success"
+          class="valor-form__message valor-form__message--success"
           role="status"
           tabindex="-1"
           autofocus
@@ -56,7 +41,7 @@
         </div>
       {%- elsif form.errors -%}
         <div
-          class="valor-contact-form__message valor-contact-form__message--error"
+          class="valor-form__message valor-form__message--error"
           role="alert"
           tabindex="-1"
           autofocus
@@ -67,10 +52,12 @@
             <ul class="valor-contact-form__error-list">
               {%- for field in form.errors -%}
                 <li>
-                  <a href="#{{ form_id }}-{{ field }}">
-                    {{ form.errors.translated_fields[field] | capitalize }}
-                    {{ form.errors.messages[field] }}
-                  </a>
+                  {%- case field -%}
+                    {%- when 'name', 'email', 'phone', 'body' -%}
+                      <a href="#{{ form_id }}-{{ field }}">{% render 'form-error', errors: form.errors, field: field %}</a>
+                    {%- else -%}
+                      {%- render 'form-error', errors: form.errors, field: field -%}
+                  {%- endcase -%}
                 </li>
               {%- endfor -%}
             </ul>
@@ -132,6 +119,7 @@
         form_id: form_id,
         field: 'body',
         type: 'textarea',
+        rows: 8,
         label: comment_label,
         name: comment_field,
         value: form.body
@@ -139,12 +127,13 @@
 
       <div class="valor-contact-form__submit-wrap">
         <button type="submit" class="valor-button valor-button--primary">
-          {{ 'templates.contact.form.send' | t }}
+          {%- render 'action-label', text: send_label, arrow: section.settings.show_arrow -%}
         </button>
       </div>
     {%- endform -%}
   </div>
 </div>
+
 
 {% schema %}
 {
@@ -152,7 +141,10 @@
   "tag": "section",
   "class": "valor-section-contact-form",
   "disabled_on": {
-    "groups": ["header", "footer"]
+    "groups": [
+      "header",
+      "footer"
+    ]
   },
   "settings": [
     {
@@ -185,26 +177,109 @@
       "default": "Contact us"
     },
     {
-      "type": "select",
-      "id": "heading_size",
-      "label": "Heading size",
-      "options": [
-        { "value": "small", "label": "Small" },
-        { "value": "medium", "label": "Medium" },
-        { "value": "large", "label": "Large" }
-      ],
-      "default": "large"
+      "type": "range",
+      "id": "heading_px",
+      "label": "t:labels.heading_px",
+      "visible_if": "{{ section.settings.heading != blank }}",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 44
+    },
+    {
+      "type": "range",
+      "id": "heading_px_mobile",
+      "label": "t:labels.heading_px_mobile",
+      "visible_if": "{{ section.settings.heading != blank }}",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 33
     },
     {
       "type": "select",
       "id": "heading_alignment",
-      "label": "Heading alignment",
+      "label": "t:labels.heading_alignment",
+      "visible_if": "{{ section.settings.heading != blank }}",
       "options": [
-        { "value": "left", "label": "Left" },
-        { "value": "center", "label": "Center" },
-        { "value": "right", "label": "Right" }
+        { "value": "left", "label": "t:options.alignment.left" },
+        { "value": "center", "label": "t:options.alignment.center" },
+        { "value": "right", "label": "t:options.alignment.right" }
       ],
       "default": "center"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.form"
+    },
+    {
+      "type": "range",
+      "id": "field_px",
+      "label": "t:labels.field_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "field_px_mobile",
+      "label": "t:labels.field_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "select",
+      "id": "form_alignment",
+      "label": "t:labels.form_alignment",
+      "options": [
+        { "value": "left", "label": "t:options.alignment.left" },
+        { "value": "center", "label": "t:options.alignment.center" },
+        { "value": "right", "label": "t:options.alignment.right" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.button"
+    },
+    {
+      "type": "text",
+      "id": "send_text",
+      "label": "t:labels.send_text",
+      "info": "t:labels.translated_text_info"
+    },
+    {
+      "type": "range",
+      "id": "button_px",
+      "label": "t:labels.button_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "button_px_mobile",
+      "label": "t:labels.button_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrow",
+      "label": "t:labels.show_arrow",
+      "default": false
     },
     {
       "type": "header",

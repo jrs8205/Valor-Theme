@@ -14,6 +14,9 @@
 {%- endcomment -%}
 
 {{ 'page-layout.css' | asset_url | stylesheet_tag }}
+{%- if blog.comments_enabled? -%}
+  {{ 'contact-form.css' | asset_url | stylesheet_tag }}
+{%- endif -%}
 
 <article
   class="color-{{ section.settings.color_scheme }} valor-article"
@@ -164,13 +167,13 @@
           {%- endpaginate -%}
         {%- endif -%}
 
-        {%- form 'new_comment', article -%}
+        {%- form 'new_comment', article, class: 'valor-form' -%}
           <h3 class="valor-article__comment-form-title valor-heading valor-heading--small">
             {{ 'blog.comment_form_title' | t }}
           </h3>
 
           {%- if form.posted_successfully? -%}
-            <p class="valor-article__comment-success" role="status">
+            <p class="valor-form__message valor-form__message--success" role="status">
               {%- if blog.moderated? -%}
                 {{ 'blog.comment_pending' | t }}
               {%- else -%}
@@ -180,48 +183,50 @@
           {%- endif -%}
 
           {%- if form.errors -%}
-            <p class="valor-article__comment-error" role="alert">
+            <div class="valor-form__message valor-form__message--error" id="CommentErrors" role="alert">
               {{ form.errors | default_errors }}
-            </p>
+            </div>
           {%- endif -%}
 
           <div class="valor-article__comment-fields">
-            <label for="CommentAuthor" class="valor-article__comment-label">
-              {{ 'blog.comment_name' | t }}
-            </label>
-            <input
-              type="text"
-              name="comment[author]"
-              id="CommentAuthor"
-              class="valor-article__comment-input"
-              autocomplete="name"
-              value="{{ form.author }}"
-              required
-            >
-
-            <label for="CommentEmail" class="valor-article__comment-label">
-              {{ 'blog.comment_email' | t }}
-            </label>
-            <input
-              type="email"
-              name="comment[email]"
-              id="CommentEmail"
-              class="valor-article__comment-input"
-              autocomplete="email"
-              value="{{ form.email }}"
-              required
-            >
-
-            <label for="CommentBody" class="valor-article__comment-label">
-              {{ 'blog.comment_body' | t }}
-            </label>
-            <textarea
-              name="comment[body]"
-              id="CommentBody"
-              class="valor-article__comment-textarea"
-              rows="5"
-              required
-            >{{ form.body }}</textarea>
+            {%- assign label = 'blog.comment_name' | t -%}
+            {%- render 'contact-field',
+              form: form,
+              control_id: 'CommentAuthor',
+              error_summary: 'CommentErrors',
+              field: 'author',
+              label: label,
+              name: 'comment[author]',
+              value: form.author,
+              autocomplete: 'name',
+              required: true
+            -%}
+            {%- assign label = 'blog.comment_email' | t -%}
+            {%- render 'contact-field',
+              form: form,
+              control_id: 'CommentEmail',
+              error_summary: 'CommentErrors',
+              field: 'email',
+              label: label,
+              name: 'comment[email]',
+              value: form.email,
+              type: 'email',
+              autocomplete: 'email',
+              required: true
+            -%}
+            {%- assign label = 'blog.comment_body' | t -%}
+            {%- render 'contact-field',
+              form: form,
+              control_id: 'CommentBody',
+              error_summary: 'CommentErrors',
+              field: 'body',
+              label: label,
+              name: 'comment[body]',
+              value: form.body,
+              type: 'textarea',
+              rows: 5,
+              required: true
+            -%}
           </div>
 
           {%- if blog.moderated? -%}
@@ -377,55 +382,6 @@
     flex-direction: column;
     gap: 1rem;
     margin-bottom: 1.25rem;
-  }
-  .valor-article__comment-label {
-    font-size: var(--font-size-body-sm);
-    color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
-    margin-bottom: -0.625rem;
-  }
-  .valor-article__comment-input,
-  .valor-article__comment-textarea {
-    width: 100%;
-    padding: 0.75rem 1rem;
-    border: 1px solid var(--valor-border-strong);
-    border-radius: var(--style-border-radius-inputs, 4px);
-    background-color: var(--color-background);
-    color: var(--color-foreground);
-    font-family: var(--font-body--family);
-    font-size: var(--font-size-body-base);
-    line-height: 1.4;
-    box-sizing: border-box;
-  }
-  .valor-article__comment-textarea {
-    resize: vertical;
-    min-height: 8rem;
-  }
-  .valor-article__comment-input:focus,
-  .valor-article__comment-textarea:focus {
-    outline: 2px solid var(--color-foreground);
-    outline-offset: 2px;
-  }
-
-  .valor-article__comment-success {
-    margin: 0 0 1.25rem;
-    padding: 0.875rem 1rem;
-    border-inline-start: 3px solid var(--valor-color-success);
-    background-color: color-mix(in srgb, var(--valor-color-success) 8%, transparent);
-    color: var(--valor-color-success);
-    font-size: var(--font-size-body-sm);
-  }
-  .valor-article__comment-error {
-    margin: 0 0 1.25rem;
-    padding: 0.875rem 1rem;
-    border-inline-start: 3px solid var(--valor-color-error);
-    background-color: color-mix(in srgb, var(--valor-color-error) 8%, transparent);
-    color: var(--valor-color-error);
-    font-size: var(--font-size-body-sm);
-  }
-  .valor-article__comment-moderation {
-    margin: 0 0 1.25rem;
-    font-size: var(--font-size-body-sm);
-    color: color-mix(in srgb, var(--color-foreground) 80%, transparent);
   }
 {% endstylesheet %}
 

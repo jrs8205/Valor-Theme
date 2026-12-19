@@ -1,6 +1,6 @@
 {%- if options.show_login != false and shop.customer_accounts_enabled and customer == null -%}
   {%- capture invitation -%}
-    {%- render 'cart-linked-sentence', key: 'cart.login_text', url: routes.account_login_url, text: options.login_link_text -%}
+    {%- render 'linked-sentence', key: 'cart.login_text', url: routes.account_login_url, text: options.login_link_text -%}
   {%- endcapture -%}
   {%- if footer -%}
     <p class="valor-cart-drawer__login-inline valor-align-{{ options.footer_login_alignment | default: 'center' }}">

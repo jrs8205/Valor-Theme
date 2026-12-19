@@ -319,7 +319,8 @@ p:empty {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0.875rem 1.75rem;
+  padding: 0.875rem max(0.25rem, var(--button-inset, 1.75rem));
+  margin-inline: var(--button-gutter, 0);
   /* A <button> has a font of its own in every browser: without this a
      shared button that is not a link ignores the theme's font setting. */
   font-family: inherit;
@@ -336,6 +337,13 @@ p:empty {
     color 0.15s ease,
     border-color 0.15s ease;
   line-height: 1.2;
+}
+/* Keep the last letter and arrow together. Use the inner gutter when
+   even the minimum padding would put the arrow outside the button. */
+.valor-button:has(> .valor-action-label.valor-action-label--arrow) {
+  --button-inset: clamp(max(-2rem, 50% - 50vw), 50% - 1.25em, 1.75rem);
+  --button-gutter: min(0px, var(--button-inset));
+  max-width: calc(100% - 2 * var(--button-gutter));
 }
 /* Buttons inside .rte content (Page, Policy, Article body) need to
    override two global .rte a rules:
@@ -557,16 +565,17 @@ a:hover .valor-action-label--hover .valor-action-label__text {
 
 /* Keep room for a glyph even in nested lists at the largest text size. */
 .valor-page__content,
+.valor-password__message,
 .shopify-policy__body .rte {
   --list-indent-min: 0px;
 }
-.valor-page__content:is(.valor-align-center, .valor-align-right) {
+:is(.valor-page__content, .valor-password__message, .valor-password__header):is(.valor-align-center, .valor-align-right) {
   --copy-image-start: auto;
 }
-.valor-page__content.valor-align-right {
+:is(.valor-page__content, .valor-password__message).valor-align-right {
   --copy-cell-alignment: end;
 }
-.valor-page__content.valor-align-center {
+:is(.valor-page__content, .valor-password__message, .valor-password__header).valor-align-center {
   --copy-image-end: auto;
   --copy-cell-alignment: center;
 }
@@ -590,37 +599,37 @@ a:hover .valor-action-label--hover .valor-action-label__text {
 .rte ul,
 .rte ol {
   margin: 0 0 1em;
-  padding-inline-start: 1.5em;
 }
 .rte ul {
-  list-style: disc;
+  list-style-type: disc;
 }
 .rte ol {
-  list-style: decimal;
+  list-style-type: decimal;
 }
-/* Only centered or end-aligned copy brings the marker into the line.
-   Keep room for one wide glyph beside a hanging marker at maximum size. */
-.valor-prose:not(.valor-sized-copy) :is(ul, ol),
-.shopify-policy__body .rte :is(ul, ol) {
-  padding-inline-start: var(--copy-indent, clamp(var(--list-indent-min, 1em), 100% - 1em, 1.5em));
-  list-style-position: var(--copy-marker, outside);
+/* Hanging markers leave room for a glyph. Centered and end-aligned lists
+   bring the marker into the line, including in platform policy copy. */
+.valor-prose:not(.valor-sized-copy),
+.shopify-policy__body .rte {
+  --list-indent: clamp(var(--list-indent-min, 1em), 100% - 1em, 1.5em);
 }
-:is(.valor-list, .valor-prose):is(.valor-align-center, .valor-align-right) :is(ul, ol):where(:not([role="list"])) {
-  padding-inline-start: 0;
-  list-style-position: inside;
+:is(.valor-list, .valor-prose):is(.valor-align-center, .valor-align-right) {
+  --copy-indent: 0;
+  --copy-marker: inside;
 }
 @media not all and (min-width: 750px) {
-  .valor-prose.valor-align-mobile-left :is(ul, ol) {
-    padding-inline-start: clamp(1em, 100% - 1em, 1.5em);
-    list-style-position: outside;
+  .valor-prose.valor-align-mobile-left {
+    --copy-indent: initial;
+    --copy-marker: initial;
   }
-  .valor-sized-copy.valor-align-mobile-left :is(ul, ol) {
-    padding-inline-start: 1.5em;
+  .valor-prose:is(.valor-align-mobile-center, .valor-align-mobile-right) {
+    --copy-indent: 0;
+    --copy-marker: inside;
   }
-  .valor-prose:is(.valor-align-mobile-center, .valor-align-mobile-right) :is(ul, ol) {
-    padding-inline-start: 0;
-    list-style-position: inside;
-  }
+}
+.rte :is(ul, ol),
+.valor-list:where(.valor-align-center, .valor-align-right) :is(ul, ol):where(:not([role="list"])) {
+  padding-inline-start: var(--copy-indent, var(--list-indent, 1.5em));
+  list-style-position: var(--copy-marker, outside);
 }
 .rte li {
   margin: 0.25em 0;
@@ -674,7 +683,7 @@ a:hover .valor-action-label--hover .valor-action-label__text {
 }
 
 /* Keep the table's native layout and let its containing column scroll. */
-:is(.valor-page__content, .shopify-policy__body .rte):has(table) {
+:is(.valor-page__content, .valor-password__message, .shopify-policy__body .rte):has(table) {
   overflow-x: auto;
 }
 .rte table {

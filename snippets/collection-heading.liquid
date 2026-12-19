@@ -83,11 +83,6 @@
     font-size: var(--valor-collection-view-all-size-mobile, 0.9375rem);
   }
 
-  /* At the narrowest widths allow a wide letter, arrow and button padding to use the outer
-     gutters. Keep the chosen alignment. */
-  .valor-collection-heading__action:not(.valor-button--link):has(.valor-icon-flip-rtl) {
-    padding-inline: clamp(0.25rem, 50% - 1.15em, 1.75rem);
-  }
   .valor-collection-heading .valor-button--link {
     text-decoration: none;
   }
@@ -114,11 +109,6 @@
   }
 
   @media not all and (min-width: 750px) {
-    .valor-collection-heading .valor-collection-heading__action:has(.valor-icon-flip-rtl) {
-      --extra: clamp(0px, 1.2em - 50%, min(2rem, max(0px, 50vw - 50%)));
-      max-width: calc(100% + 2 * var(--extra));
-      margin-inline: calc(-1 * var(--extra));
-    }
     .valor-collection-heading--action-only,
     .valor-collection-heading:not(.valor-collection-heading--mobile) .valor-collection-heading__action {
       display: none;

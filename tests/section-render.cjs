@@ -226,6 +226,11 @@ function source(s) {
         ' }}" class="' + tag.match(/class: '([^']+)'/)[1] + '">')
       .replace(/{%-?\s*form [^%]+%}/g, (tag) => {
         if (tag.includes("localization")) return '<form id="{{ form_id }}" class="valor-localization__form">';
+        if (tag.includes("'contact'") && tag.includes("id: form_id"))
+          return '<form method="post" id="{{ form_id }}" action="{{ routes.root_url }}/contact#{{ form_id }}" class="' +
+            tag.match(/class: '([^']+)'/)[1] + '"><input type="hidden" name="form_type" value="contact"><input type="hidden" name="utf8" value="✓">';
+        if (tag.includes("'storefront_password'"))
+          return '<form method="post" id="login_form" action="{{ routes.root_url }}/password">';
         const cls = tag.match(/class: '([^']+)'/)?.[1];
         return cls ? '<form class="' + cls + '">' : "<form>";
       })
@@ -306,9 +311,11 @@ liquid.registerFilter(
 );
 liquid.registerFilter("image_url", (image) => image?.src ?? image);
 liquid.registerFilter("image_tag", (src, ...args) => {
-  const { class: cls, alt } = Object.fromEntries(args);
-  return `<img class="${cls}" src="${src}" alt="${escapeOnce(alt)}">`;
+  const { class: cls, alt, style } = Object.fromEntries(args);
+  return `<img class="${cls}" src="${src}" alt="${escapeOnce(alt)}"${style ? ' style="' + style + '"' : ""}>`;
 });
+liquid.registerFilter("default_errors", (errors) =>
+  '<div class="errors"><ul>' + errors.map((key) => "<li>" + escapeOnce(errors.messages[key]) + "</li>").join("") + "</ul></div>");
 liquid.registerFilter("video_tag", (video, ...args) => {
   const options = Object.fromEntries(args);
   const flags = ["muted", "autoplay", "controls", "playsinline", "loop"].filter((key) => options[key]);

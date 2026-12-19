@@ -1,0 +1,4 @@
+{%- if field != 'form' and errors.translated_fields[field] != blank -%}
+  {{- errors.translated_fields[field] | capitalize | escape_once }}{{ ' ' }}
+{%- endif -%}
+{{- errors.messages[field] | escape_once -}}

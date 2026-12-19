@@ -43,6 +43,10 @@ const scoped = [
   "snippets/quantity-input.liquid",
   "sections/page.liquid",
   "sections/404.liquid",
+  "sections/contact-form.liquid",
+  "sections/password.liquid",
+  "snippets/contact-field.liquid",
+  "assets/contact-form.css",
   "snippets/page-content.liquid",
   "assets/page-layout.css",
   "assets/critical.css",
@@ -305,7 +309,8 @@ test("settings are read by their section or one of its snippets", () => {
         unused.push("theme." + id);
     }
   const pages = { search: schemaOf("sections/search.liquid"), collection: schemaOf("sections/collection.liquid"), collections: schemaOf("sections/collections.liquid") };
-  for (const name of ["main-cart", "cart-drawer", "page", "404"]) pages[name] = schemaOf("sections/" + name + ".liquid");
+  for (const name of ["main-cart", "cart-drawer", "page", "404", "contact-form", "password"])
+    pages[name] = schemaOf("sections/" + name + ".liquid");
   for (const [name, schema] of Object.entries({ ...schemas, ...pages })) {
     const liquid = withSnippets((name.startsWith("blocks/") ? "" : "sections/") + name + ".liquid");
     const prefixed = new Set();

@@ -26,13 +26,6 @@
     max-width: 100%;
     font-size: var(--valor-404-button-size-mobile, 0.9375rem);
   }
-  /* Fit the last letter and arrow together, using the inner gutter if needed. */
-  .valor-404__cta-wrap .valor-button:has(.valor-action-label--arrow) {
-    --button-inset: clamp(-1rem, 50% - 1.25em, 1.75rem);
-    padding-inline: max(0.25rem, var(--button-inset));
-    margin-inline: min(0px, var(--button-inset));
-    max-width: calc(100% - 2 * min(0px, var(--button-inset)));
-  }
   @media (min-width: 750px) {
     .valor-404__cta-wrap .valor-button {
       font-size: var(--valor-404-button-size, 0.9375rem);

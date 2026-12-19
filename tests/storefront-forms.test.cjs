@@ -40,19 +40,16 @@ test("contact form: name, email, phone and message, each through the field snipp
   assert.match(calls[3], /value: form\.body/);
 });
 
-test("contact form field: the label names its control, and an error is tied to the control", () => {
-  assert.match(field, /<label class="valor-contact-form__label" for="{{ control_id }}">/);
-  assert.equal((field.match(/id="{{ control_id }}"/g) || []).length, 2, "the input and the textarea");
-  assert.match(field, /if form\.errors contains field\s+assign has_error = true/);
-  assert.equal(
-    (field.match(/aria-invalid="true" aria-describedby="{{ error_id }}"/g) || []).length,
-    2,
-    "both controls point at the error",
-  );
-  assert.match(field, /<small class="valor-contact-form__field-error" id="{{ error_id }}">/);
-  assert.match(field, /form\.errors\.translated_fields\[field\] \| capitalize }}\s+{{ form\.errors\.messages\[field\]/);
-  assert.match(field, /value="{{ value \| escape }}"/, "what the shopper typed is escaped");
-  assert.match(field, />{{ value \| escape }}<\/textarea>/);
+test("shared field ties labels and errors to each control and escapes restored values", () => {
+  assert.match(field, /<label class="valor-form__label" for="{{ control_id }}">/);
+  assert.match(field, /if form\.errors contains field/);
+  assert.match(field, /id="{{ control_id }}" class="valor-form__control"/);
+  assert.match(field, /aria-invalid="true" aria-describedby="{{ error_id }}"/);
+  assert.equal((field.match(/{{ attributes }}/g) || []).length, 2);
+  assert.match(field, /<small class="valor-form__field-error" id="{{ error_id }}">/);
+  for (const source of [field, contact]) assert.match(source, /render 'form-error', errors: form\.errors, field: field/);
+  assert.match(field, /value="{{ value \| escape }}"/);
+  assert.match(field, />\r?\n{{ value \| escape }}<\/textarea>/);
 });
 
 test("contact form: a sent form and a failed one each say so to assistive technology", () => {

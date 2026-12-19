@@ -244,6 +244,15 @@ inventory["main-product"] = {
   sticky_button: [15, "[data-sticky-add-button]"],
 };
 const owners = { buttons: themeSettings };
+for (const name of ["contact-form", "password"]) {
+  owners[name] = schemaOf("sections/" + name + ".liquid").settings;
+  inventory[name] = { heading: [44, ".valor-page-heading", 33], field: [16, ".valor-form__control"], button: [15, ".valor-button"] };
+}
+Object.assign(inventory.password, {
+  shop_name: [32, ".valor-password__shop-name", 25],
+  text: [16, ".valor-password__message"],
+  footer: [14, ".valor-password__admin-link"],
+});
 for (const name of ["page", "404"]) {
   owners[name] = schemaOf("sections/" + name + ".liquid").settings;
   inventory[name] = { heading: [44, "h1", 33], text: [16, ".valor-page__content"] };
@@ -380,7 +389,7 @@ test("each finished owner has precisely the sized roles and partners, including 
     }
   }
   for (const owner of Object.keys(inventory)) assert.ok(all[owner], owner);
-  assert.equal(total, 820);
+  assert.equal(total, 838);
 });
 
 test("no old scales, checkbox or size reads and release metadata moves together", () => {
@@ -397,7 +406,7 @@ test("no old scales, checkbox or size reads and release metadata moves together"
     }
   }
   const retired = /\b(?:heading_size|body_size|text_size|font_size)\b/;
-  const finished = [...sections, "collection", "collections", "search", "page", "404"];
+  const finished = [...sections, "collection", "collections", "search", "page", "404", "contact-form", "password"];
   for (const file of [...finished.map((name) => "sections/" + name), ...themeBlocks, ...productSections.map((name) => "sections/" + name), "snippets/product-block", "snippets/lookbook-card"]) {
     assert.doesNotMatch(read(file + ".liquid"), retired, file);
   }
@@ -452,6 +461,9 @@ test("every font-size in finished components is bound or explicitly accounted fo
     "sections/page.liquid",
     "sections/404.liquid",
     "snippets/page-content.liquid",
+    "assets/contact-form.css",
+    "sections/contact-form.liquid",
+    "sections/password.liquid",
   ];
   const exceptions = [];
   for (const file of files) {
@@ -467,6 +479,11 @@ test("every font-size in finished components is bound or explicitly accounted fo
   assert.deepEqual(
     exceptions.sort(),
     [
+      ["assets/contact-form.css", ".valor-form__label,\n.valor-password__form-label", "0.875em"],
+      ["assets/contact-form.css", ".valor-form__field-error", "0.8125em"],
+      ["assets/contact-form.css", ".valor-form__message", "var(--message-size, 0.875em)"],
+      ["assets/contact-form.css", ".valor-password__error", "0.875em"],
+      ["assets/contact-form.css", ".valor-article__comment-moderation", "0.875em"],
       ["assets/collection.css", ".valor-collection__filter-count", "max(0.5rem, calc(12em / 14))"],
       ["assets/collection.css", ".valor-facets__price-label", "max(0.5rem, calc(12em / 14))"],
       ["assets/collection.css", ".valor-facets__price-input", "inherit"],

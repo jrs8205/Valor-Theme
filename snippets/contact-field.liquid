@@ -1,82 +1,48 @@
 {%- comment -%}
-  One field of the contact form: its label, its control and, when Shopify
-  reports an error for it, the error under the control (announced through
-  aria-describedby).
-
-  Accepts:
-    form          {Form}     required — the contact form
-    form_id       {String}   required — the form's id; the control's id is "<form_id>-<field>"
-    field         {String}   required — 'name' | 'email' | 'phone' | 'body'; also the key of the field's errors
-    label         {String}   required
-    name          {String}   required — the control's name, e.g. 'contact[email]'
-    value         {String}   optional — what the shopper already entered
-    type          {String}   optional — input type (default 'text'); 'textarea' renders a textarea
-    autocomplete  {String}   optional
-    pattern       {String}   optional
-    required      {Boolean}  optional
+  Contact fields use a section-scoped form_id and an inline error.
+  Article comments supply the field's control_id and the shared alert id.
 {%- endcomment -%}
-
 {%- liquid
-  assign control_id = form_id | append: '-' | append: field
-  assign error_id = control_id | append: '-error'
-  assign has_error = false
+  unless control_id
+    assign control_id = form_id | append: '-' | append: field
+  endunless
   if form.errors contains field
-    assign has_error = true
+    assign error_id = error_summary
+    unless error_id
+      assign error_id = control_id | append: '-error'
+    endunless
   endif
 -%}
-
-<div class="valor-contact-form__field{% if has_error %} valor-contact-form__field--error{% endif %}">
-  <label class="valor-contact-form__label" for="{{ control_id }}">
+{%- capture attributes -%}
+  id="{{ control_id }}" class="valor-form__control" name="{{ name }}"
+  {% if required %}required aria-required="true"{% endif %}
+  {% if error_id %}aria-invalid="true" aria-describedby="{{ error_id }}"{% endif %}
+{%- endcapture -%}
+<div class="valor-form__field">
+  <label class="valor-form__label" for="{{ control_id }}">
     {{- label -}}
-    {%- if required %}
+    {%- if required and form_id %}
       <span aria-hidden="true">*</span>
     {%- endif -%}
   </label>
   {%- if type == 'textarea' -%}
-    <textarea
-      rows="8"
-      id="{{ control_id }}"
-      class="valor-contact-form__textarea"
-      name="{{ name }}"
-      {%- if required %}
-        required aria-required="true"
-      {% endif -%}
-      {%- if has_error %}
-        aria-invalid="true" aria-describedby="{{ error_id }}"
-      {% endif -%}
-    >{{ value | escape }}</textarea>
+    <textarea rows="{{ rows }}" {{ attributes }}>
+{{ value | escape }}</textarea>
   {%- else -%}
     <input
       type="{{ type | default: 'text' }}"
-      id="{{ control_id }}"
-      class="valor-contact-form__input"
-      name="{{ name }}"
+      {{ attributes }}
       value="{{ value | escape }}"
-      {%- if autocomplete != blank %}
-        autocomplete="{{ autocomplete }}"
-      {% endif -%}
-      {%- if pattern != blank %}
-        pattern="{{ pattern }}"
-      {% endif -%}
-      {%- if type == 'email' %}
-        spellcheck="false" autocapitalize="off"
-      {% endif -%}
-      {%- if required %}
-        required aria-required="true"
-      {% endif -%}
-      {%- if has_error %}
-        aria-invalid="true" aria-describedby="{{ error_id }}"
-      {% endif -%}
+      autocomplete="{{ autocomplete }}"
+      {% if pattern != blank %}pattern="{{ pattern }}"{% endif %}
+      {% if type == 'email' %}spellcheck="false" autocapitalize="off"{% endif %}
     >
   {%- endif -%}
-  {%- if has_error -%}
-    <small class="valor-contact-form__field-error" id="{{ error_id }}">
+  {%- if error_id and error_summary == blank -%}
+    <small class="valor-form__field-error" id="{{ error_id }}">
       {%- render 'contact-form-icon', icon: 'error' -%}
       <span class="visually-hidden">{{ 'accessibility.error' | t }}</span>
-      <span>
-        {{- form.errors.translated_fields[field] | capitalize }}
-        {{ form.errors.messages[field] -}}
-      </span>
+      <span>{% render 'form-error', errors: form.errors, field: field %}</span>
     </small>
   {%- endif -%}
 </div>

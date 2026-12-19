@@ -113,12 +113,13 @@
 >
 
 <title>
-  {{ page_title }}
+  {%- assign title = page_title | strip | default: shop.name -%}
+  {{ title | escape_once }}
   {%- if current_tags -%}
     {%- assign meta_tags = current_tags | join: ', ' %} &ndash; {{ 'general.meta.tagged' | t: tags: meta_tags -}}
   {%- endif -%}
-  {%- if current_page != 1 %} &ndash; {{ 'general.meta.page' | t: page: current_page }}{% endif -%}
-  {%- unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
+  {%- if current_page > 1 %} &ndash; {{ 'general.meta.page' | t: page: current_page }}{% endif -%}
+  {%- unless title contains shop.name %} &ndash; {{ shop.name | escape }}{% endunless -%}
 </title>
 
 <link

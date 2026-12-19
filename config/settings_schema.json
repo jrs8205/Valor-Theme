@@ -231,6 +231,10 @@
     "name": "t:general.policy",
     "settings": [
       {
+        "type": "paragraph",
+        "content": "t:labels.policy_info"
+      },
+      {
         "type": "header",
         "content": "t:labels.text_sizes"
       },
