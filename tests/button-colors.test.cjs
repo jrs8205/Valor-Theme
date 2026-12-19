@@ -740,11 +740,11 @@ const OTHER = {
   },
   drawerApply: {
     solid: false,
-    markup: '<button type="submit" class="valor-cart-drawer__discount-apply" data-o="drawerApply">Apply</button>',
+    markup: '<button type="submit" class="valor-cart-discount__apply" data-o="drawerApply">Apply</button>',
   },
   cartApply: {
     solid: false,
-    markup: '<button type="submit" class="valor-cart__discount-apply" data-o="cartApply">Apply</button>',
+    markup: '<button type="submit" class="valor-cart-discount__apply" data-o="cartApply">Apply</button>',
   },
   buyNow: {
     solid: true,
@@ -760,7 +760,8 @@ function otherPage({ theme = {}, colors = {} } = {}) {
     :root { ${rootBlock(theme)} ${schemeBlock(theme, LIGHT)} }
     .color-scheme-x { ${schemeBlock(theme, LIGHT)} }
     ${criticalCss}${read("assets", "lookbook.css")}${read("assets", "cart-page.css")}${read("assets", "product-info.css")}
-    ${stylesheetOf("newsletter")}${stylesheetOf("cart-drawer")} body { margin: 0; }
+    ${stylesheetOf("newsletter")}${stylesheetOf("cart-drawer")}
+    ${require("./footer-fixture.cjs").stylesheetOf("snippets/cart-discount.liquid")} body { margin: 0; }
   </style></head><body>
     <section id="own" class="color-scheme-x" style="padding: 20px;${own}">
       ${Object.values(OTHER)

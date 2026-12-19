@@ -248,6 +248,14 @@ for (const name of ["main-cart", "cart-drawer"]) {
   owners[name] = schemaOf("sections/" + name + ".liquid").settings;
   inventory[name] = require("./cart-rows.cjs").rowRoles(name);
 }
+const cartFields = { discount_field: [14], apply: [14], active_code: [14] };
+for (const block of schemaOf("sections/main-cart.liquid").blocks) {
+  if (!["discount_code", "cart_note"].includes(block.type)) continue;
+  const owner = "main-cart." + block.type;
+  owners[owner] = block.settings;
+  inventory[owner] = block.type === "discount_code" ? cartFields : { note: [14] };
+}
+Object.assign(inventory["cart-drawer"], cartFields, { discount_field: [15], note: [15] });
 for (const name of ["collection", "collections", "search"]) {
   owners[name] = schemaOf("sections/" + name + ".liquid").settings;
   inventory[name] = { pagination: [name === "collections" ? 16 : 14, ".valor-pagination"] };
@@ -358,7 +366,7 @@ test("each finished owner has precisely the sized roles and partners, including 
     }
   }
   for (const owner of Object.keys(inventory)) assert.ok(all[owner], owner);
-  assert.equal(total, 734);
+  assert.equal(total, 750);
 });
 
 test("no old scales, checkbox or size reads and release metadata moves together", () => {

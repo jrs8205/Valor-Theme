@@ -1,0 +1,149 @@
+{%- liquid
+  assign note_default = 'cart.note' | t
+  assign label = options.note_text | strip | default: note_default | escape_once
+  assign label_align = options.note_label_alignment | default: 'text'
+  if label_align == 'text'
+    assign label_align = summary_align | default: 'left'
+  endif
+
+  assign tag = 'div'
+  if drawer
+    assign tag = 'details'
+    assign summary = label
+    assign form_id = 'ValorCartDrawerForm'
+  else
+    assign form_id = 'cart'
+    if options.collapsed_by_default and cart.note == blank
+      assign tag = 'details'
+      assign add_default = 'cart.note_add' | t
+      assign summary = options.note_add_text | strip | default: add_default | escape_once
+    endif
+  endif
+-%}
+<{{ tag }}
+  class="valor-cart-note {% if drawer %}valor-cart-note--drawer{% else %}valor-cart-note--page{% endif %} valor-align-{{ label_align }}"
+  style="{% render 'text-size', name: 'cart-note', desktop: options.note_px, mobile: options.note_px_mobile %}{% if drawer %}{% render 'divider-line', name: 'cart-note', width: options.note_line_width, color: options.note_line_color %}{% endif %}"
+  {{ block.shopify_attributes }}
+>
+  {%- if tag == 'details' -%}
+    <summary class="valor-cart-note__summary">
+      <span>{{ summary }}</span>
+      <span class="valor-cart-note__chevron" aria-hidden="true">
+        {{ 'icon-chevron-down.svg' | inline_asset_content }}
+      </span>
+    </summary>
+  {%- endif -%}
+  <label for="ValorCartNote-{{ section_id }}" class="valor-cart-note__label{% if tag == 'details' %} visually-hidden{% endif %}">
+    {{- label -}}
+  </label>
+  <textarea
+    id="ValorCartNote-{{ section_id }}"
+    class="valor-cart-note__input valor-align-{{ options.note_field_alignment | default: 'left' }}"
+    name="note"
+    form="{{ form_id }}"
+    placeholder="{{ 'cart.note_placeholder' | t }}"
+    data-cart-note
+  >
+{{ cart.note | escape }}</textarea>
+</{{ tag }}>
+
+{% stylesheet %}
+  .valor-cart-note {
+    contain: inline-size;
+    --note-size: var(--valor-cart-note-size-mobile, var(--note-default));
+    overflow-wrap: anywhere;
+    margin: 0;
+  }
+  .valor-cart-note--page {
+    --note-default: 0.875rem;
+    --note-icon: calc(12em / 14);
+  }
+  .valor-cart-note--drawer {
+    --note-default: 0.9375rem;
+    --note-icon: calc(16em / 15);
+    border: 1px solid var(--valor-border-strong);
+    border-radius: var(--style-border-radius-inputs, 4px);
+  }
+  @media screen and (min-width: 750px) {
+    .valor-cart-note {
+      --note-size: var(--valor-cart-note-size, var(--note-default));
+    }
+  }
+  .valor-cart-note__summary {
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0;
+    font-size: var(--note-size);
+    list-style: none;
+  }
+  .valor-cart-note--page .valor-cart-note__summary {
+    color: var(--color-foreground);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .valor-cart-note--drawer .valor-cart-note__summary {
+    padding: 0.75rem 0.875rem;
+  }
+  .valor-cart-note.valor-align-center .valor-cart-note__summary {
+    justify-content: center;
+  }
+  .valor-cart-note.valor-align-right .valor-cart-note__summary {
+    justify-content: end;
+  }
+  .valor-cart-note__summary::-webkit-details-marker {
+    display: none;
+  }
+  .valor-cart-note__chevron {
+    display: inline-flex;
+    flex: none;
+    width: min(var(--note-icon), 2rem);
+    height: min(var(--note-icon), 2rem);
+    transition: transform 0.2s ease;
+  }
+  .valor-cart-note--page.valor-align-center .valor-cart-note__chevron {
+    margin-inline-start: 0.5rem;
+  }
+  .valor-cart-note__chevron svg {
+    width: 100%;
+    height: 100%;
+  }
+  .valor-cart-note[open] .valor-cart-note__chevron {
+    transform: rotate(180deg);
+  }
+  .valor-cart-note__label {
+    display: block;
+    font-size: var(--note-size);
+    color: var(--color-foreground);
+  }
+  .valor-cart-note__input {
+    width: 100%;
+    min-height: 4rem;
+    font: inherit;
+    font-size: var(--note-size);
+    background: transparent;
+    color: var(--color-foreground);
+    resize: vertical;
+  }
+  .valor-cart-note--page .valor-cart-note__input {
+    display: block;
+    margin-top: 0.5rem;
+    border: 1px solid var(--valor-border-strong);
+    border-radius: var(--style-border-radius-inputs, 4px);
+    padding: 0.5rem 0.75rem;
+  }
+  .valor-cart-note--drawer .valor-cart-note__input {
+    padding: 0.75rem 0.875rem;
+    border: 0;
+    border-top: var(--valor-cart-note-width, 1px) solid var(--valor-cart-note-color, var(--valor-border-strong));
+    border-radius: 0;
+  }
+  .valor-cart-note__input:focus {
+    outline: none;
+  }
+  .valor-cart-note--page .valor-cart-note__input:focus {
+    border-color: var(--color-foreground);
+  }
+{% endstylesheet %}

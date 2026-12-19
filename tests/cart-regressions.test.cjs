@@ -178,6 +178,7 @@ async function fixture(t, options = {}) {
           });</script>
         ${process.env.VALOR_STANDARD_EVENTS ? '<script type="module">import * as SE from "/standard-events.js"; window.StandardEvents=SE;</script>' : ""}
         <script src="/assets/storefront-events.js" defer></script>
+        <script src="/assets/cart-discounts.js" defer></script>
         ${options.drawerScript === false ? "" : '<script src="/assets/cart-drawer.js" defer></script>'}
         <script src="/assets/cart-page.js" defer></script>
       </body></html>`,
@@ -294,7 +295,7 @@ test(
       const first = drawer.removeDiscount("SAVE10");
       window.operations = Promise.all([
         first,
-        page.applyDiscount("SAVE30", page.querySelector("[data-discount-form]")),
+        page.applyDiscount("SAVE30"),
       ]);
     });
     held.release();

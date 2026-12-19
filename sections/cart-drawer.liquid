@@ -1,34 +1,6 @@
 {%- liquid
   assign show_discount = settings.enable_discount_input
   assign show_cart_note = settings.enable_cart_note
-
-  # An accepted code absent from both sets of allocations can apply to shipping at checkout.
-  assign visible_code_titles = cart.cart_level_discount_applications | where: 'type', 'discount_code' | map: 'title'
-  assign line_code_titles_str = ''
-  for cart_item in cart.items
-    for allocation in cart_item.line_level_discount_allocations
-      if allocation.discount_application.type == 'discount_code'
-        assign line_code_titles_str = line_code_titles_str | append: allocation.discount_application.title | append: '~|~'
-      endif
-    endfor
-  endfor
-  assign line_code_titles = line_code_titles_str | split: '~|~'
-  assign visible_code_titles = visible_code_titles | concat: line_code_titles
-  assign visible_code_titles = visible_code_titles | uniq
-
-  # A code the cart rejected stays in cart.discount_codes with
-  # applicable: false; only accepted codes are shown as applied.
-  assign all_applicable_codes = cart.discount_codes | where: 'applicable' | map: 'code'
-
-  assign code_discount_titles = visible_code_titles | concat: all_applicable_codes | uniq
-
-  assign has_shipping_discount = false
-  for code in all_applicable_codes
-    unless visible_code_titles contains code
-      assign has_shipping_discount = true
-      break
-    endunless
-  endfor
 -%}
 
 <valor-cart-drawer
@@ -44,10 +16,6 @@
   aria-modal="true"
   aria-labelledby="ValorCartDrawerTitle"
   data-cart-item-count="{{ cart.item_count }}"
-  data-strings-discount-applied="{{ 'cart.discount_applied' | t }}"
-  data-strings-discount-invalid="{{ 'cart.discount_invalid' | t }}"
-  data-strings-shipping-notice="{{ 'cart.shipping_discount_notice' | t }}"
-  data-strings-remove-discount="{{ 'cart.remove_discount' | t }}"
   data-strings-cart-error="{{ 'cart.error_generic' | t }}"
   hidden
 >
@@ -111,87 +79,11 @@
     {%- if cart != empty -%}
       <footer class="valor-cart-drawer__footer">
         {%- if show_cart_note -%}
-          <details class="valor-cart-drawer__note">
-            <summary class="valor-cart-drawer__note-summary">
-              <span>{{ 'cart.note' | t }}</span>
-              <span class="valor-cart-drawer__note-chevron" aria-hidden="true">
-                {{ 'icon-chevron-down.svg' | inline_asset_content }}
-              </span>
-            </summary>
-            <textarea
-              class="valor-cart-drawer__note-input"
-              name="note"
-              form="ValorCartDrawerForm"
-              data-cart-note
-              placeholder="{{ 'cart.note_placeholder' | t }}"
-            >{{ cart.note }}</textarea>
-          </details>
+          {% render 'cart-note', options: section.settings, section_id: section.id, drawer: true %}
         {%- endif -%}
 
         {%- if show_discount -%}
-          <div class="valor-cart-drawer__discount">
-            <label for="ValorCartDiscountInput" class="visually-hidden">{{ 'cart.discount_label' | t }}</label>
-            <div class="valor-cart-drawer__discount-row">
-              <input
-                id="ValorCartDiscountInput"
-                type="text"
-                class="valor-cart-drawer__discount-input"
-                placeholder="{{ 'cart.discount_placeholder' | t }}"
-                autocomplete="off"
-                autocorrect="off"
-                autocapitalize="characters"
-                spellcheck="false"
-              >
-              <button type="button" class="valor-cart-drawer__discount-apply" data-discount-apply>
-                {{ 'cart.discount_apply' | t }}
-              </button>
-            </div>
-            <p class="valor-cart-drawer__discount-message" data-discount-message aria-live="polite"></p>
-
-            {%- comment -%}
-              Active customer-applied discount codes, listed with
-              remove buttons. The titles are collected at the top of
-              this section from cart.cart_level_discount_applications
-              and cart.items[].line_level_discount_allocations
-              filtered by type == 'discount_code'.
-
-              The same logic is mirrored in cart-drawer.js
-              getApplicableDiscountCodes() so AJAX cart responses
-              re-render this list identically.
-            {%- endcomment -%}
-            <ul
-              class="valor-cart-drawer__active-discounts"
-              aria-label="{{ 'cart.active_discounts' | t }}"
-              data-active-discounts
-              data-remove-label="{{ 'cart.remove_discount' | t }}"
-              {% if code_discount_titles.size == 0 %}
-                hidden
-              {% endif %}
-            >
-              {%- for code in code_discount_titles -%}
-                <li class="valor-cart-drawer__active-discount" data-discount-code="{{ code | escape }}">
-                  <span class="valor-cart-drawer__discount-label">
-                    <span class="valor-cart-drawer__discount-icon" aria-hidden="true">−</span>
-                    <span class="valor-cart-drawer__discount-title">{{ code | escape }}</span>
-                  </span>
-                  <button
-                    type="button"
-                    class="valor-cart-drawer__discount-remove"
-                    aria-label="{{ 'cart.remove_discount' | t }}: {{ code | escape }}"
-                    data-discount-remove
-                    data-discount-code="{{ code | escape }}"
-                  >
-                    <span aria-hidden="true">×</span>
-                  </button>
-                </li>
-              {%- endfor -%}
-            </ul>
-            {%- if has_shipping_discount -%}
-              <p class="valor-cart-drawer__shipping-discount-notice" data-shipping-discount-notice>
-                {{ 'cart.shipping_discount_notice' | t }}
-              </p>
-            {%- endif -%}
-          </div>
+          {% render 'cart-discount', options: section.settings, drawer: true %}
         {%- endif -%}
 
         <div class="valor-cart-drawer__totals">
@@ -371,232 +263,6 @@
     display: flex;
     flex-direction: column;
     gap: 0.875rem;
-  }
-
-  /* Cart note */
-  .valor-cart-drawer__note {
-    border: 1px solid var(--valor-border-strong);
-    border-radius: var(--style-border-radius-inputs, 4px);
-  }
-  .valor-cart-drawer__note-summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0.75rem 0.875rem;
-    cursor: pointer;
-    font-size: 0.9375rem;
-    list-style: none;
-  }
-  .valor-cart-drawer__note-summary::-webkit-details-marker {
-    display: none;
-  }
-  .valor-cart-drawer__note-chevron {
-    display: flex;
-    align-items: center;
-    transition: transform 0.2s ease;
-  }
-  .valor-cart-drawer__note-chevron svg {
-    width: 1rem;
-    height: 1rem;
-  }
-  .valor-cart-drawer__note[open] .valor-cart-drawer__note-chevron {
-    transform: rotate(180deg);
-  }
-  .valor-cart-drawer__note-input {
-    width: 100%;
-    border: 0;
-    border-top: 1px solid var(--valor-border-strong);
-    padding: 0.75rem 0.875rem;
-    font: inherit;
-    font-size: 0.9375rem;
-    background: transparent;
-    color: var(--color-foreground);
-    resize: vertical;
-    min-height: 4rem;
-    border-radius: 0;
-  }
-  .valor-cart-drawer__note-input:focus {
-    outline: none;
-  }
-
-  /* Discount */
-  .valor-cart-drawer__discount-row {
-    display: flex;
-    gap: 0.5rem;
-  }
-  .valor-cart-drawer__discount-input {
-    flex: 1 1 auto;
-    padding: 0.625rem 0.75rem;
-    border: 1px solid var(--valor-border-strong);
-    border-radius: var(--style-border-radius-inputs, 4px);
-    background: transparent;
-    color: var(--color-foreground);
-    font: inherit;
-    font-size: 0.9375rem;
-    text-transform: uppercase;
-  }
-  .valor-cart-drawer__discount-input:focus {
-    outline: none;
-    border-color: var(--color-foreground);
-  }
-  .valor-cart-drawer__discount-apply {
-    flex: 0 0 auto;
-    padding: 0 1rem;
-    background: transparent;
-    border: var(--style-button-border-width, 1.5px) solid var(--color-button-outline-border, var(--color-foreground));
-    border-radius: var(--style-border-radius-buttons, var(--style-border-radius-inputs, 4px));
-    color: var(--color-button-outline-text, var(--color-foreground));
-    font: inherit;
-    font-size: 0.875rem;
-    font-weight: var(--font-body--weight-bold);
-    cursor: pointer;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-    transition:
-      background-color 0.15s ease,
-      color 0.15s ease,
-      border-color 0.15s ease;
-  }
-  .valor-cart-drawer__discount-apply:hover {
-    opacity: var(--button-hover-opacity, 0.85);
-    background: var(--color-button-outline-hover-bg, var(--color-foreground));
-    color: var(--color-button-outline-hover-text, var(--color-background));
-    border-color: var(
-      --color-button-outline-hover-border,
-      var(--color-button-outline-hover-bg, var(--color-foreground))
-    );
-  }
-  .valor-cart-drawer__discount-message {
-    margin: 0.375rem 0 0;
-    font-size: 0.8125rem;
-    color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
-    min-height: 1.125rem;
-  }
-  .valor-cart-drawer__discount-message[data-state='success'] {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.375rem;
-    padding: 0.375rem 0.625rem;
-    border-radius: 0.25rem;
-    background: rgba(22, 163, 74, 0.1);
-    color: var(--valor-color-success);
-    font-weight: 500;
-  }
-  .valor-cart-drawer__discount-message[data-state='success']::before {
-    content: '';
-    width: 1rem;
-    height: 1rem;
-    flex: 0 0 auto;
-    background-color: currentColor;
-    -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M13.78 4.22a.75.75 0 010 1.06l-7.25 7.25a.75.75 0 01-1.06 0L2.22 9.28a.75.75 0 011.06-1.06L6 10.94l6.72-6.72a.75.75 0 011.06 0z'/></svg>")
-      no-repeat center / contain;
-    mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M13.78 4.22a.75.75 0 010 1.06l-7.25 7.25a.75.75 0 01-1.06 0L2.22 9.28a.75.75 0 011.06-1.06L6 10.94l6.72-6.72a.75.75 0 011.06 0z'/></svg>")
-      no-repeat center / contain;
-  }
-  .valor-cart-drawer__discount-message[data-state='error'] {
-    color: var(--valor-color-error);
-  }
-  .valor-cart-drawer__active-discounts {
-    list-style: none;
-    margin: 0.5rem 0 0;
-    padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-  .valor-cart-drawer__active-discount {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding-block: 0.375rem;
-    padding-inline: 0.75rem 0.5rem;
-    border-radius: 9999px;
-    background: rgba(21, 128, 61, 0.08);
-    color: var(--valor-color-success);
-    font-size: 0.875rem;
-    font-weight: 500;
-  }
-  .valor-cart-drawer__shipping-discount-notice {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.375rem;
-    margin: 0.5rem 0 0;
-    padding: 0.5rem 0.75rem;
-    border-inline-start: 3px solid var(--valor-color-success);
-    background: rgba(21, 128, 61, 0.06);
-    font-size: 0.8125rem;
-    line-height: 1.4;
-    color: var(--color-foreground);
-  }
-  .valor-cart-drawer__shipping-discount-notice::before {
-    content: '';
-    width: 1rem;
-    height: 1rem;
-    margin-top: 0.125rem;
-    flex: 0 0 auto;
-    background-color: var(--valor-color-success);
-    -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M13.78 4.22a.75.75 0 010 1.06l-7.25 7.25a.75.75 0 01-1.06 0L2.22 9.28a.75.75 0 011.06-1.06L6 10.94l6.72-6.72a.75.75 0 011.06 0z'/></svg>")
-      no-repeat center / contain;
-    mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M13.78 4.22a.75.75 0 010 1.06l-7.25 7.25a.75.75 0 01-1.06 0L2.22 9.28a.75.75 0 011.06-1.06L6 10.94l6.72-6.72a.75.75 0 011.06 0z'/></svg>")
-      no-repeat center / contain;
-  }
-  .valor-cart-drawer__discount-label {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-width: 0;
-  }
-  .valor-cart-drawer__discount-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 1rem;
-    height: 1rem;
-    border-radius: 50%;
-    background: var(--valor-color-success);
-    color: var(--color-background);
-    font-size: 0.75rem;
-    font-weight: var(--font-body--weight-bold);
-    line-height: 1;
-    flex: 0 0 auto;
-  }
-  .valor-cart-drawer__discount-title {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .valor-cart-drawer__discount-amount {
-    font-weight: var(--font-body--weight-bold);
-    white-space: nowrap;
-  }
-
-  .valor-cart-drawer__discount-remove {
-    background: transparent;
-    border: 1px solid var(--valor-border-strong);
-    color: var(--color-foreground);
-    width: 1.25rem;
-    height: 1.25rem;
-    border-radius: 50%;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    font-size: 1rem;
-    line-height: 1;
-    padding: 0;
-    margin-inline-start: 0.25rem;
-    flex: 0 0 auto;
-    transition:
-      background-color 0.15s ease,
-      color 0.15s ease;
-  }
-  .valor-cart-drawer__discount-remove:hover {
-    background: var(--color-foreground);
-    color: var(--color-background);
-  }
-  .valor-cart-drawer__discount-remove:focus-visible {
-    outline: 2px solid var(--color-foreground);
-    outline-offset: 2px;
   }
 
   /* Totals */
@@ -1033,6 +699,238 @@
       "label": "t:labels.color",
       "info": "t:labels.line_color_info",
       "visible_if": "{{ section.settings.item_line_width > 0 }}"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.cart_discount",
+      "visible_if": "{{ settings.enable_discount_input }}"
+    },
+    {
+      "type": "select",
+      "id": "discount_text_alignment",
+      "label": "t:labels.cart_discount_alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        },
+        {
+          "value": "right",
+          "label": "t:options.alignment.right"
+        }
+      ],
+      "default": "left",
+      "visible_if": "{{ settings.enable_discount_input }}"
+    },
+    {
+      "type": "select",
+      "id": "discount_field_alignment",
+      "label": "t:labels.cart_field_alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        },
+        {
+          "value": "right",
+          "label": "t:options.alignment.right"
+        }
+      ],
+      "default": "left",
+      "visible_if": "{{ settings.enable_discount_input }}"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.text_sizes",
+      "visible_if": "{{ settings.enable_discount_input }}"
+    },
+    {
+      "type": "range",
+      "id": "discount_field_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 15,
+      "label": "t:labels.cart_discount_field_px",
+      "visible_if": "{{ settings.enable_discount_input }}"
+    },
+    {
+      "type": "range",
+      "id": "discount_field_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 15,
+      "label": "t:labels.cart_discount_field_px_mobile",
+      "visible_if": "{{ settings.enable_discount_input }}"
+    },
+    {
+      "type": "text",
+      "id": "apply_text",
+      "label": "t:labels.cart_apply_text",
+      "info": "t:labels.translated_text_info",
+      "visible_if": "{{ settings.enable_discount_input }}"
+    },
+    {
+      "type": "range",
+      "id": "apply_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 14,
+      "label": "t:labels.cart_apply_px",
+      "visible_if": "{{ settings.enable_discount_input }}"
+    },
+    {
+      "type": "range",
+      "id": "apply_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 14,
+      "label": "t:labels.cart_apply_px_mobile",
+      "visible_if": "{{ settings.enable_discount_input }}"
+    },
+    {
+      "type": "range",
+      "id": "active_code_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 14,
+      "label": "t:labels.cart_active_code_px",
+      "visible_if": "{{ settings.enable_discount_input }}"
+    },
+    {
+      "type": "range",
+      "id": "active_code_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 14,
+      "label": "t:labels.cart_active_code_px_mobile",
+      "visible_if": "{{ settings.enable_discount_input }}"
+    },
+    {
+      "type": "text",
+      "id": "remove_discount_text",
+      "label": "t:labels.cart_remove_discount_text",
+      "info": "t:labels.translated_text_info",
+      "visible_if": "{{ settings.enable_discount_input }}"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.cart_note",
+      "visible_if": "{{ settings.enable_cart_note }}"
+    },
+    {
+      "type": "select",
+      "id": "note_label_alignment",
+      "label": "t:labels.cart_note_alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        },
+        {
+          "value": "right",
+          "label": "t:options.alignment.right"
+        }
+      ],
+      "default": "left",
+      "visible_if": "{{ settings.enable_cart_note }}"
+    },
+    {
+      "type": "select",
+      "id": "note_field_alignment",
+      "label": "t:labels.cart_field_alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        },
+        {
+          "value": "right",
+          "label": "t:options.alignment.right"
+        }
+      ],
+      "default": "left",
+      "visible_if": "{{ settings.enable_cart_note }}"
+    },
+    {
+      "type": "text",
+      "id": "note_text",
+      "label": "t:labels.cart_note_text",
+      "info": "t:labels.translated_text_info",
+      "visible_if": "{{ settings.enable_cart_note }}"
+    },
+    {
+      "type": "range",
+      "id": "note_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 15,
+      "label": "t:labels.cart_note_px",
+      "visible_if": "{{ settings.enable_cart_note }}"
+    },
+    {
+      "type": "range",
+      "id": "note_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 15,
+      "label": "t:labels.cart_note_px_mobile",
+      "visible_if": "{{ settings.enable_cart_note }}"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.cart_note_line",
+      "visible_if": "{{ settings.enable_cart_note }}"
+    },
+    {
+      "type": "range",
+      "id": "note_line_width",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "default": 1,
+      "label": "t:labels.line_width",
+      "info": "t:labels.line_width_info",
+      "visible_if": "{{ settings.enable_cart_note }}"
+    },
+    {
+      "type": "color",
+      "id": "note_line_color",
+      "label": "t:labels.color",
+      "info": "t:labels.line_color_info",
+      "visible_if": "{{ settings.enable_cart_note and section.settings.note_line_width > 0 }}"
     }
   ],
   "enabled_on": {

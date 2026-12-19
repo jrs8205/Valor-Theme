@@ -21,29 +21,10 @@
  * query string. Shopify's discount parameter replaces the full code
  * list every time, so apply sends existing codes plus the new one,
  * and remove sends all remaining codes except the one being removed.
- * The comma-separated list is built in handleDiscountSubmit() and
- * handleDiscountRemove() further down in this file.
  *
  * Cart note updates fire on the textarea's change event, which
  * triggers on blur after a value change. No debounce: the user has
  * already moved focus away, and one POST per actual edit is fine.
- *
- * Active discount codes are rendered exclusively by Liquid in
- * main-cart.liquid, both on initial page load and on AJAX-driven
- * bundled section renders. The Liquid loop unions three sources:
- * cart.cart_level_discount_applications, cart.items[].line_level_
- * discount_allocations (both filtered to type == 'discount_code'),
- * and cart.discount_codes (which catches free-shipping codes that
- * don't show up in either of the first two). When a shipping code
- * is present, an "applied at checkout" notice renders below the
- * list, since shipping codes don't affect the cart subtotal —
- * their effect is computed at checkout once an address is known.
- * getApplicableDiscountCodes() in this file mirrors the same union
- * for AJAX cart objects (used by _cartHasCode() to detect invalid
- * codes after apply). Apply and remove operations send the full
- * comma-separated list of codes (existing ± the change) to
- * cart/update.js, because Shopify's discount parameter replaces
- * the entire set every time.
  *
  * All cart endpoints are constructed with Shopify.routes.root via
  * cartUrl() so the theme works correctly across multilingual /
@@ -122,40 +103,22 @@
     return response.body;
   }
 
-  // Match the drawer's pending intent handling when its script is unavailable.
-  var pendingDiscountChanges = 0;
-  var intendedDiscountCodes = [];
-  function beginDiscountChange(existing, code, remove) {
-    var api = sharedCartApi();
-    if (api && typeof api.beginDiscountChange === "function") return api.beginDiscountChange(existing, code, remove);
-    if (!pendingDiscountChanges) intendedDiscountCodes = existing.slice();
-    var needle = String(code).toLowerCase();
-    var seen = Object.create(null);
-    intendedDiscountCodes = intendedDiscountCodes.filter(function (value) {
-      var key = String(value).toLowerCase();
-      if (key === needle || seen[key]) return false;
-      seen[key] = true;
-      return true;
-    });
-    if (!remove) intendedDiscountCodes.push(code);
-    pendingDiscountChanges += 1;
-    var finished = false;
-    return {
-      codes: intendedDiscountCodes.slice(),
-      finish: function () {
-        if (finished) return;
-        finished = true;
-        pendingDiscountChanges -= 1;
-        if (!pendingDiscountChanges) intendedDiscountCodes = [];
-      },
-    };
-  }
+  var discounts = window.ValorCartDiscounts && window.ValorCartDiscounts(cartRequest, cartUrl, settleCartResponse);
 
   /* JSON cart request through the shared serial queue; resolves with
      { ok, status, body, generation } (see cart-drawer.js cartRequest). */
+  var fallbackTail = Promise.resolve();
   function cartRequest(url, init, options) {
     var api = sharedCartApi();
     if (api && typeof api.cartRequest === "function") return api.cartRequest(url, init, options);
+    // Deferred code sets still need the preceding response without the shared queue.
+    if (typeof init === "function") {
+      var send = function () {
+        return cartRequest(url, init(), options);
+      };
+      fallbackTail = fallbackTail.then(send, send);
+      return fallbackTail;
+    }
     var mutation = !!(options && options.mutation);
     var startGeneration = cartGeneration();
     return fetch(url, init).then(function (r) {
@@ -163,7 +126,9 @@
         var ev = events();
         var declined = ev && ev.isDeclineStatus ? ev.isDeclineStatus(r.status) : false;
         var changed = mutation && (r.ok || declined);
-        return { ok: r.ok, status: r.status, body: body, generation: changed ? cartMutated() : startGeneration };
+        var result = { ok: r.ok, status: r.status, body: body, generation: changed ? cartMutated() : startGeneration };
+        if (options && options.onResponse) options.onResponse(result);
+        return result;
       });
     });
   }
@@ -270,219 +235,6 @@
     var event = new CustomEvent("valor:cart:updated", { detail: cart });
     if (source) event.valorSource = source;
     document.dispatchEvent(event);
-  }
-
-  /* Collect customer-applied discount code titles for the active-codes
-     list. Three sources mirror the Liquid logic at the top of
-     main-cart.liquid (and cart-drawer.liquid):
-
-       1. cart.cart_level_discount_applications  (subtotal codes)
-       2. cart.items[].line_level_discount_allocations  (per-product codes)
-       3. cart.discount_codes  (shipping codes that don't change subtotal)
-
-     1+2 catch codes whose effect is visible immediately as money in the
-     totals; 3 catches shipping-only codes whose effect is deferred to
-     checkout. Adding all three (de-duped) means _cartHasCode() recognises
-     a freshly-applied code regardless of which type it is, and the
-     active-codes list always stays consistent with what Liquid renders.
-
-     Automatic discounts and product compare-at sale prices are excluded
-     — they don't have type 'discount_code' / aren't in cart.discount_codes. */
-  function getApplicableDiscountCodes(cart) {
-    if (!cart) return [];
-    var seen = Object.create(null);
-    var codes = [];
-
-    function add(title) {
-      if (!title) return;
-      var t = String(title).trim();
-      if (!t) return;
-      var key = t.toLowerCase();
-      if (seen[key]) return;
-      seen[key] = true;
-      codes.push(t);
-    }
-
-    if (Array.isArray(cart.cart_level_discount_applications)) {
-      cart.cart_level_discount_applications.forEach(function (app) {
-        if (app && app.type === "discount_code") add(app.title);
-      });
-    }
-
-    if (Array.isArray(cart.items)) {
-      cart.items.forEach(function (item) {
-        if (!item || !Array.isArray(item.line_level_discount_allocations)) return;
-        item.line_level_discount_allocations.forEach(function (alloc) {
-          if (alloc && alloc.discount_application && alloc.discount_application.type === "discount_code") {
-            add(alloc.discount_application.title);
-          }
-        });
-      });
-    }
-
-    // Shopify keeps a code the cart rejected in cart.discount_codes with
-    // applicable: false. Only accepted codes count as applied.
-    if (Array.isArray(cart.discount_codes)) {
-      cart.discount_codes.forEach(function (entry) {
-        if (entry && entry.code && entry.applicable !== false) add(entry.code);
-      });
-    }
-
-    return codes;
-  }
-
-  /* Codes that exist in cart.discount_codes but NOT in either
-     cart_level_discount_applications or line_level_discount_allocations.
-     These are typically shipping discounts whose effect is deferred
-     to checkout (they don't change subtotal, so Shopify doesn't
-     attach them to a cart-level or line-level application until an
-     address is provided). They are real, applied codes — we just
-     can't render them via Liquid because cart.discount_codes is not
-     reliably populated server-side for manual codes. We render their
-     pills with JS instead, both on page load (via GET /cart.js) and
-     after each AJAX cart mutation. */
-  function getShippingDiscountCodes(cart) {
-    if (!cart || !Array.isArray(cart.discount_codes)) return [];
-
-    var visibleSet = Object.create(null);
-    if (Array.isArray(cart.cart_level_discount_applications)) {
-      cart.cart_level_discount_applications.forEach(function (app) {
-        if (app && app.type === "discount_code" && app.title) {
-          visibleSet[String(app.title).toLowerCase()] = true;
-        }
-      });
-    }
-    if (Array.isArray(cart.items)) {
-      cart.items.forEach(function (item) {
-        if (!item || !Array.isArray(item.line_level_discount_allocations)) return;
-        item.line_level_discount_allocations.forEach(function (alloc) {
-          if (alloc && alloc.discount_application && alloc.discount_application.type === "discount_code") {
-            visibleSet[String(alloc.discount_application.title).toLowerCase()] = true;
-          }
-        });
-      });
-    }
-
-    var shippingCodes = [];
-    var seen = Object.create(null);
-    cart.discount_codes.forEach(function (entry) {
-      // Rejected codes (applicable: false) are not shipping discounts.
-      if (!entry || !entry.code || entry.applicable === false) return;
-      var code = String(entry.code).trim();
-      if (!code) return;
-      var key = code.toLowerCase();
-      if (visibleSet[key] || seen[key]) return;
-      seen[key] = true;
-      shippingCodes.push(code);
-    });
-    return shippingCodes;
-  }
-
-  /* Insert / update / remove shipping discount pills (and the
-     companion notice) so the rendered DOM matches the cart object.
-     Pills are JS-only because Liquid can't render them — see
-     getShippingDiscountCodes() comment for why. Click handlers are
-     attached directly to each injected button (not delegated)
-     because the cart drawer also uses direct binding for its other
-     controls; using a host-level delegate only on cart page would
-     create surface-specific behaviour we'd have to remember. */
-  function syncShippingPills(host, cart) {
-    if (!host || !cart) return;
-    var list = host.querySelector("[data-active-discounts]");
-    if (!list) return;
-
-    var isDrawer = host.tagName.toLowerCase() === "valor-cart-drawer";
-    var base = isDrawer ? "valor-cart-drawer" : "valor-cart";
-    var shippingCodes = getShippingDiscountCodes(cart);
-    var shippingSet = Object.create(null);
-    shippingCodes.forEach(function (c) {
-      shippingSet[c.toLowerCase()] = c;
-    });
-
-    // Drop any JS-injected shipping pills that no longer match the cart
-    list.querySelectorAll("[data-shipping-pill]").forEach(function (pill) {
-      var code = pill.getAttribute("data-discount-code") || "";
-      if (!shippingSet[code.toLowerCase()]) pill.parentNode && pill.parentNode.removeChild(pill);
-    });
-
-    // Inject any missing shipping pills
-    shippingCodes.forEach(function (code) {
-      var existing = list.querySelector('[data-discount-code="' + cssEscape(code) + '"]');
-      if (existing) return;
-      list.appendChild(buildShippingPill(host, list, code, base));
-    });
-
-    // Visibility: hide list if empty, show if any pills present
-    if (list.querySelector("[data-discount-code]")) {
-      list.removeAttribute("hidden");
-    } else {
-      list.setAttribute("hidden", "");
-    }
-
-    // Notice: present iff at least one shipping pill is present
-    var notice = list.parentNode ? list.parentNode.querySelector("[data-shipping-discount-notice]") : null;
-    if (shippingCodes.length > 0) {
-      if (!notice) {
-        notice = document.createElement("p");
-        notice.className = base + "__shipping-discount-notice";
-        notice.setAttribute("data-shipping-discount-notice", "");
-        notice.textContent = host.dataset.stringsShippingNotice || "Shipping discount will be applied at checkout.";
-        if (list.nextSibling) {
-          list.parentNode.insertBefore(notice, list.nextSibling);
-        } else {
-          list.parentNode.appendChild(notice);
-        }
-      }
-    } else if (notice) {
-      notice.parentNode.removeChild(notice);
-    }
-  }
-
-  function buildShippingPill(host, list, code, base) {
-    var li = document.createElement("li");
-    li.className = base + "__active-discount";
-    li.setAttribute("data-discount-code", code);
-    li.setAttribute("data-shipping-pill", "");
-
-    var label = document.createElement("span");
-    label.className = base + "__discount-label";
-
-    var icon = document.createElement("span");
-    icon.className = base + "__discount-icon";
-    icon.setAttribute("aria-hidden", "true");
-    icon.textContent = "\u2212";
-
-    var title = document.createElement("span");
-    title.className = base + "__discount-title";
-    title.textContent = code;
-
-    var btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = base + "__discount-remove";
-    btn.setAttribute("data-discount-remove", "");
-    btn.setAttribute("data-discount-code", code);
-    var removeLabel = host.dataset.stringsRemoveDiscount || list.dataset.removeLabel || "Remove discount";
-    btn.setAttribute("aria-label", removeLabel + ": " + code);
-    btn.innerHTML = '<span aria-hidden="true">\u00d7</span>';
-    btn.addEventListener("click", function (e) {
-      e.preventDefault();
-      if (typeof host.removeDiscount === "function") host.removeDiscount(code);
-    });
-
-    label.appendChild(icon);
-    label.appendChild(title);
-    li.appendChild(label);
-    li.appendChild(btn);
-    return li;
-  }
-
-  /* Minimal CSS.escape polyfill for attribute selectors. Discount codes
-     can contain unusual characters (rare but allowed). */
-  function cssEscape(value) {
-    if (window.CSS && typeof window.CSS.escape === "function") return window.CSS.escape(value);
-    return String(value).replace(/[^a-zA-Z0-9_-]/g, function (c) {
-      return "\\" + c.charCodeAt(0).toString(16) + " ";
-    });
   }
 
   /* Shows message in an error element (its <small> holds the text), or
@@ -745,7 +497,7 @@
             // after (and undo) a newer cart render.
             cartRequest(cartUrl("cart.js"), { credentials: "same-origin" })
               .then(function (res) {
-                if (res.ok) syncShippingPills(self, res.body);
+                if (res.ok && discounts) discounts.sync(self, res.body, res.generation);
               })
               .catch(function () {});
           }
@@ -785,7 +537,11 @@
            the same generation and never applies older markup. */
         _onExternalCartUpdate(event) {
           if (event && event.valorSource === this) return;
-          this.refreshSection();
+          var gen = cartGeneration();
+          var self = this;
+          this.refreshSection().then(function () {
+            if (discounts && event) discounts.sync(self, event.detail, gen);
+          });
         }
 
         _bindDelegatedEvents() {
@@ -963,180 +719,15 @@
           var input = form.querySelector("[data-discount-input]");
           var code = input ? input.value.trim() : "";
           if (!code) return;
-          this.applyDiscount(code, form);
+          this.applyDiscount(code);
         }
 
-        /* Read currently-applied discount code titles from the rendered
-           DOM. Each active-discount <li> carries the title in its
-           data-discount-code attribute; this lets us send the canonical
-           comma-separated list to cart/update.js without depending on
-           cart.discount_codes (which is unreliable for line-level codes). */
-        getExistingDiscountsFromDom() {
-          var nodes = this.querySelectorAll("[data-active-discounts] [data-discount-code]");
-          var codes = [];
-          for (var i = 0; i < nodes.length; i++) {
-            var c = nodes[i].getAttribute("data-discount-code");
-            if (c) codes.push(c);
-          }
-          return codes;
+        applyDiscount(code) {
+          if (this.sectionId && discounts) return discounts.change(this, code, false, this.getSectionsToRender());
         }
 
-        /* Apply a discount code via cart/update.js with bundled section
-           render. Shopify's discount parameter takes a comma-separated
-           list of codes; sending one code by itself would silently
-           remove any others, so we always include the existing codes
-           plus the new one. If the new code is invalid, Shopify
-           accepts the request but the code does not appear among the
-           applicable discounts in the response — we detect that via
-           _cartHasCode() and show an inline error. */
-        applyDiscount(code, form) {
-          var self = this;
-          if (!this.sectionId) return;
-
-          var messageEl = form ? form.querySelector("[data-discount-message]") : null;
-          var applyBtn = form ? form.querySelector("[data-discount-apply]") : null;
-          this.setDiscountMessage(messageEl, "", null);
-          if (applyBtn) applyBtn.disabled = true;
-          this.setBusy(true);
-
-          this.clearChangeErrors();
-          var intent = beginDiscountChange(this.getExistingDiscountsFromDom(), code, false);
-          var combined = intent.codes;
-
-          var ev = events();
-          var discountOp = ev ? ev.cartDiscountUpdate(this, { codes: combined }) : null;
-          var gen = cartGeneration();
-
-          return cartRequest(
-            cartUrl("cart/update.js"),
-            {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                Accept: "application/json",
-              },
-              body: JSON.stringify({
-                discount: combined.join(","),
-                sections: this.getSectionsToRender(),
-                sections_url: window.location.pathname,
-              }),
-            },
-            { mutation: true },
-          )
-            .then(function (res) {
-              gen = res.generation;
-              return settleCartResponse(discountOp, res);
-            })
-            .then(function (cart) {
-              var applied = self._cartHasCode(cart, code) && !self._cartRejectedCode(cart, code);
-
-              if (applied) {
-                // applyCartResponse() replaces the section's innerHTML
-                // via bundled section render, so the messageEl from
-                // before the fetch is now detached. Re-query AFTER the
-                // render to write the success message into the fresh
-                // DOM. announce() also fires for screen readers.
-                var rendered = self.applyCartResponse(cart, gen);
-                if (!rendered) self.refreshSection();
-
-                // For shipping codes the pill + the "Shipping discount
-                // will be applied at checkout" notice already make the
-                // status clear and stay visible across reloads, so we
-                // skip the JS-only success message to avoid three
-                // near-identical confirmations in a row. Visible codes
-                // (cart-level / line-level) don't get a notice, so they
-                // still need the inline success message.
-                var shippingCodes = getShippingDiscountCodes(cart);
-                var lcCode = String(code).toLowerCase();
-                var isShippingCode = shippingCodes.some(function (c) {
-                  return String(c).toLowerCase() === lcCode;
-                });
-
-                if (!isShippingCode) {
-                  var freshMsg = self.querySelector("[data-discount-message]");
-                  if (freshMsg) {
-                    var tpl = self._getString("discount_applied") || "{{ code }} applied";
-                    freshMsg.textContent = tpl.replace("{{ code }}", code);
-                    freshMsg.setAttribute("data-state", "success");
-                  }
-                }
-
-                self.announce(self._getString("discount_added"));
-              } else {
-                // Code didn't take. Cart hasn't actually changed in a way
-                // we need to render, but we still need to clear our busy
-                // state and show the inline error.
-                var invalidMsg =
-                  self._getString("discount_invalid") || "This discount code can’t be applied to your cart.";
-                self.setDiscountMessage(messageEl, invalidMsg, "error");
-                self.announce(invalidMsg);
-                self.setBusy(false);
-                if (applyBtn) applyBtn.disabled = false;
-              }
-            })
-            .catch(function (err) {
-              console.error("[Valor cart] discount apply failed:", err);
-              if (discountOp && !err.cartResponseHandled) discountOp.fail(err);
-              var errMsg = self._getString("error_generic") || "Something went wrong. Please try again.";
-              self.setDiscountMessage(messageEl, errMsg, "error");
-              self.setBusy(false);
-              if (applyBtn) applyBtn.disabled = false;
-            })
-            .then(intent.finish, intent.finish);
-        }
-
-        /* Remove a single applied discount code. Shopify's discount
-           parameter replaces all codes with the supplied list, so to
-           remove one specific code we send all the OTHERS, comma-
-           separated. (Sending an empty string would remove every
-           code, which is wrong when the cart has multiple applied.) */
-        removeDiscount(codeToRemove) {
-          var self = this;
-          if (!this.sectionId || !codeToRemove) return;
-
-          this.clearChangeErrors();
-          var intent = beginDiscountChange(this.getExistingDiscountsFromDom(), codeToRemove, true);
-          var remaining = intent.codes;
-
-          this.setBusy(true);
-
-          var ev = events();
-          var discountOp = ev ? ev.cartDiscountUpdate(this, { codes: remaining }) : null;
-          var gen = cartGeneration();
-
-          return cartRequest(
-            cartUrl("cart/update.js"),
-            {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                Accept: "application/json",
-              },
-              body: JSON.stringify({
-                discount: remaining.join(","),
-                sections: this.getSectionsToRender(),
-                sections_url: window.location.pathname,
-              }),
-            },
-            { mutation: true },
-          )
-            .then(function (res) {
-              gen = res.generation;
-              return settleCartResponse(discountOp, res);
-            })
-            .then(function (cart) {
-              if (self.applyCartResponse(cart, gen)) {
-                self.announce(self._getString("discount_removed"));
-              } else {
-                return self.refreshSection();
-              }
-            })
-            .catch(function (err) {
-              console.error("[Valor cart] discount remove failed:", err);
-              if (discountOp && !err.cartResponseHandled) discountOp.fail(err);
-              return self.refreshSection();
-            })
-            .then(intent.finish, intent.finish);
+        removeDiscount(code) {
+          if (this.sectionId && discounts) return discounts.change(this, code, true, this.getSectionsToRender());
         }
 
         /* Update the cart note. Triggered on textarea change (which fires
@@ -1193,11 +784,12 @@
           return sections;
         }
 
-        renderExternalSections(sections, generation) {
+        renderExternalSections(cart, generation) {
+          var sections = cart.sections;
           if (!sections || !sections[CART_DRAWER_SECTION_ID]) return;
           var drawer = document.getElementById("ValorCartDrawer");
           if (drawer && typeof drawer.renderFromSections === "function") {
-            drawer.renderFromSections(sections, generation);
+            if (drawer.renderFromSections(sections, generation) && discounts) discounts.sync(drawer, cart, generation);
           }
         }
 
@@ -1209,7 +801,7 @@
         applyCartResponse(cart, generation) {
           if (!cart) return false;
           var gen = typeof generation === "number" ? generation : cartGeneration();
-          this.renderExternalSections(cart.sections, gen);
+          this.renderExternalSections(cart, gen);
           var newSectionHtml = cart.sections && cart.sections[this.sectionId];
           if (!newSectionHtml) {
             updateCartIconBubble(cart, gen);
@@ -1219,8 +811,7 @@
 
           this.renderSection(newSectionHtml, { generation: gen });
           updateCartIconBubble(cart, gen);
-          // Re-inject any shipping pills the new Liquid render didn't include
-          syncShippingPills(this, cart);
+          if (discounts) discounts.sync(this, cart, gen);
           broadcastCartState(cart, gen, this);
           this.setBusy(false);
           return true;
@@ -1535,16 +1126,6 @@
           setErrorMessage(this.querySelector("[data-cart-notice]"), notice.join(" "));
         }
 
-        setDiscountMessage(messageEl, text, state) {
-          if (!messageEl) return;
-          messageEl.textContent = text || "";
-          if (state) {
-            messageEl.setAttribute("data-state", state);
-          } else {
-            messageEl.removeAttribute("data-state");
-          }
-        }
-
         /* ----- Live region ----- */
 
         announce(message) {
@@ -1582,34 +1163,6 @@
           var amount = (cents / 100).toFixed(2);
           var currency = (window.Shopify && window.Shopify.currency && window.Shopify.currency.active) || "";
           return currency ? currency + " " + amount : amount;
-        }
-
-        /* Check whether a cart object's discount_codes array contains the
-           given code (case-insensitive, applicable === true). Used to
-           detect whether an apply attempt actually took. */
-        /* Check if the cart contains the given code as an applicable
-           customer-applied discount. Mirrors getApplicableDiscountCodes()
-           — both cart-level and line-level sources count, so codes
-           that target specific products are recognized. */
-        /* True when the cart kept the code but reports it as not
-           applicable (unknown, expired, or its conditions aren't met). */
-        _cartRejectedCode(cart, code) {
-          if (!cart || !code || !Array.isArray(cart.discount_codes)) return false;
-          var needle = String(code).trim().toLowerCase();
-          return cart.discount_codes.some(function (entry) {
-            return entry && entry.applicable === false && String(entry.code).trim().toLowerCase() === needle;
-          });
-        }
-
-        _cartHasCode(cart, code) {
-          if (!cart || !code) return false;
-          var needle = String(code).trim().toLowerCase();
-          if (!needle) return false;
-          var titles = getApplicableDiscountCodes(cart);
-          for (var i = 0; i < titles.length; i++) {
-            if (String(titles[i]).toLowerCase() === needle) return true;
-          }
-          return false;
         }
       },
     );

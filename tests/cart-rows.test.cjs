@@ -172,7 +172,7 @@ test("the quantity input declares only the arguments supplied by the cart row", 
 });
 
 test("both cart sections share row controls and translated field hints", () => {
-  const local = (i) => fields[i].filter((f) => f.id && /^(item_|remove_|disclosure_|line_|selling_plan_|compare_price_|unit_price_|quantity_)/.test(f.id));
+  const local = (i) => fields[i].filter((f) => f.id && /^(item_|remove_(?:text|px)|disclosure_|line_|selling_plan_|compare_price_|unit_price_|quantity_)/.test(f.id));
   assert.equal(local(0).length, 31);
   assert.deepEqual(local(0).map((f) => f.id), local(1).map((f) => f.id));
   for (const i of [0, 1]) {

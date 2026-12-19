@@ -34,6 +34,8 @@ const styles = Object.fromEntries(
 
 const scoped = [
   "snippets/cart-items.liquid",
+  "snippets/cart-discount.liquid",
+  "snippets/cart-note.liquid",
   "snippets/cart-line-item.liquid",
   "snippets/quantity-input.liquid",
   "assets/critical.css",

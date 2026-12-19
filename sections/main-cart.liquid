@@ -46,52 +46,7 @@
     assign continue_url = routes.all_products_collection_url
   endif
 
-  comment
-    Collect customer-applied discount code titles for the active-codes
-    list. Three sources, in priority order:
-
-      1. cart.cart_level_discount_applications  (shows as money in totals)
-      2. cart.items[].line_level_discount_allocations  (per-product money)
-      3. cart.discount_codes  (catches shipping-only codes that don't
-         affect subtotal — they appear here but not in 1/2)
-
-    Sources 1+2 form `visible_code_titles` — codes whose effect the
-    customer can see immediately as a money amount. Source 3 adds the
-    shipping codes on top; we set `has_shipping_discount` so the UI
-    can show a "applied at checkout" notice.
-
-    Automatic discounts (type 'automatic') and product compare-at sale
-    prices are excluded — those are not customer-removable.
-
-    The same logic is mirrored in cart-page.js getApplicableDiscountCodes()
-    so AJAX cart responses re-render the list identically.
-  endcomment
-  assign visible_code_titles = cart.cart_level_discount_applications | where: 'type', 'discount_code' | map: 'title'
-  assign line_code_titles_str = ''
-  for cart_item in cart.items
-    for allocation in cart_item.line_level_discount_allocations
-      if allocation.discount_application.type == 'discount_code'
-        assign line_code_titles_str = line_code_titles_str | append: allocation.discount_application.title | append: '~|~'
-      endif
-    endfor
-  endfor
-  assign line_code_titles = line_code_titles_str | split: '~|~'
-  assign visible_code_titles = visible_code_titles | concat: line_code_titles
-  assign visible_code_titles = visible_code_titles | uniq
-
-  # A code the cart rejected stays in cart.discount_codes with
-  # applicable: false; only accepted codes are shown as applied.
-  assign all_applicable_codes = cart.discount_codes | where: 'applicable' | map: 'code'
-
-  assign code_discount_titles = visible_code_titles | concat: all_applicable_codes | uniq
-
-  assign has_shipping_discount = false
-  for code in all_applicable_codes
-    unless visible_code_titles contains code
-      assign has_shipping_discount = true
-      break
-    endunless
-  endfor
+  assign summary_align = section.settings.summary_text_alignment | default: 'center'
 -%}
 
 {%- comment -%}
@@ -105,7 +60,7 @@
 ></valor-view-event>
 
 <valor-cart-page
-  class="color-{{ section.settings.color_scheme }} valor-cart valor-section valor-cart--heading-align-{{ section.settings.heading_alignment }} valor-cart--summary-align-{{ section.settings.summary_text_alignment }}{% if cart_is_empty %} valor-cart--empty{% endif %}"
+  class="color-{{ section.settings.color_scheme }} valor-cart valor-section valor-cart--heading-align-{{ section.settings.heading_alignment }} valor-cart--summary-align-{{ summary_align }}{% if cart_is_empty %} valor-cart--empty{% endif %}"
   style="--valor-section-padding-top: {{ section.settings.padding_top }}px; --valor-section-padding-bottom: {{ section.settings.padding_bottom }}px;{% render 'button-colors', background: section.settings.button_background_color, text: section.settings.button_text_color, border: section.settings.button_border_color %}"
   data-section-id="{{ section.id }}"
   data-section-type="main-cart"
@@ -114,11 +69,7 @@
   data-strings-error-generic="{{ 'cart.error_generic' | t }}"
   data-strings-line-changed="{{ 'cart.line_changed' | t }}"
   data-strings-discount-added="{{ 'cart.discount_added' | t }}"
-  data-strings-discount-applied="{{ 'cart.discount_applied' | t }}"
   data-strings-discount-removed="{{ 'cart.discount_removed' | t }}"
-  data-strings-discount-invalid="{{ 'cart.discount_invalid' | t }}"
-  data-strings-shipping-notice="{{ 'cart.shipping_discount_notice' | t }}"
-  data-strings-remove-discount="{{ 'cart.remove_discount' | t }}"
   data-strings-note-updated="{{ 'cart.note_updated' | t }}"
 >
   <div
@@ -265,12 +216,8 @@
 
                 <ul class="valor-cart__discounts-list" aria-label="{{ 'cart.discounts' | t }}">
                   {%- for discount in cart.cart_level_discount_applications -%}
-                    {%- assign is_code = false -%}
-                    {%- if code_discount_titles contains discount.title -%}
-                      {%- assign is_code = true -%}
-                    {%- endif -%}
                     <li
-                      class="valor-cart__discount-row{% if is_code %} valor-cart__discount-row--code{% endif %}"
+                      class="valor-cart__discount-row{% if discount.type == 'discount_code' %} valor-cart__discount-row--code{% endif %}"
                       data-discount-title="{{ discount.title | escape }}"
                     >
                       <span class="valor-cart__discount-label">
@@ -319,91 +266,7 @@
                       </div>
 
                     {%- when 'discount_code' -%}
-                      <div class="valor-cart__block valor-cart__block--discount" {{ block.shopify_attributes }}>
-                        <div class="valor-cart__discount-form" data-discount-form>
-                          <label
-                            for="ValorCartDiscount-{{ section.id }}"
-                            class="visually-hidden"
-                          >
-                            {{ 'cart.discount_label' | t }}
-                          </label>
-                          <div class="valor-cart__discount-form-row">
-                            <input
-                              id="ValorCartDiscount-{{ section.id }}"
-                              type="text"
-                              class="valor-cart__discount-input"
-                              placeholder="{{ 'cart.discount_placeholder' | t }}"
-                              autocomplete="off"
-                              autocorrect="off"
-                              autocapitalize="characters"
-                              spellcheck="false"
-                              data-discount-input
-                            >
-                            <button
-                              type="button"
-                              class="valor-cart__discount-apply"
-                              data-discount-apply
-                            >
-                              {{ 'cart.discount_apply' | t }}
-                            </button>
-                          </div>
-                          <p
-                            class="valor-cart__discount-message"
-                            data-discount-message
-                            aria-live="polite"
-                          ></p>
-
-                          {%- comment -%}
-                            Active customer-applied discount codes,
-                            listed with remove buttons. The titles
-                            are collected at the top of this section
-                            from cart.cart_level_discount_applications
-                            and cart.items[].line_level_discount_allocations
-                            filtered by type == 'discount_code', so
-                            both order-subtotal codes and codes that
-                            target specific products appear here.
-
-                            The same logic is mirrored in cart-page.js
-                            getApplicableDiscountCodes() so AJAX cart
-                            responses re-render this list identically.
-                            Automatic discounts and product compare-at
-                            sale prices are excluded — those are not
-                            customer-removable.
-                          {%- endcomment -%}
-                          <ul
-                            class="valor-cart__active-discounts"
-                            aria-label="{{ 'cart.active_discounts' | t }}"
-                            data-active-discounts
-                            data-remove-label="{{ 'cart.remove_discount' | t }}"
-                            {% if code_discount_titles.size == 0 %}
-                              hidden
-                            {% endif %}
-                          >
-                            {%- for code in code_discount_titles -%}
-                              <li class="valor-cart__active-discount" data-discount-code="{{ code | escape }}">
-                                <span class="valor-cart__discount-label">
-                                  <span class="valor-cart__discount-icon" aria-hidden="true">−</span>
-                                  <span class="valor-cart__discount-title">{{ code | escape }}</span>
-                                </span>
-                                <button
-                                  type="button"
-                                  class="valor-cart__discount-remove"
-                                  aria-label="{{ 'cart.remove_discount' | t }}: {{ code | escape }}"
-                                  data-discount-remove
-                                  data-discount-code="{{ code | escape }}"
-                                >
-                                  <span aria-hidden="true">×</span>
-                                </button>
-                              </li>
-                            {%- endfor -%}
-                          </ul>
-                          {%- if has_shipping_discount -%}
-                            <p class="valor-cart__shipping-discount-notice" data-shipping-discount-notice>
-                              {{ 'cart.shipping_discount_notice' | t }}
-                            </p>
-                          {%- endif -%}
-                        </div>
-                      </div>
+                      {% render 'cart-discount', options: block.settings, block: block, section_id: section.id, summary_align: summary_align %}
 
                     {%- when 'shipping_note' -%}
                       {%- if block.settings.note != blank -%}
@@ -421,54 +284,7 @@
                       {%- endif -%}
 
                     {%- when 'cart_note' -%}
-                      {%- assign note_collapsed = block.settings.collapsed_by_default -%}
-                      {%- if note_collapsed and cart.note == blank -%}
-                        <details
-                          class="valor-cart__block valor-cart__block--note valor-cart__note"
-                          {{ block.shopify_attributes }}
-                        >
-                          <summary class="valor-cart__note-summary">
-                            <span class="valor-cart__note-summary-text">{{ 'cart.note_add' | t }}</span>
-                            <span class="valor-cart__note-chevron" aria-hidden="true">
-                              {{ 'icon-chevron-down.svg' | inline_asset_content }}
-                            </span>
-                          </summary>
-                          <label
-                            for="ValorCartNote-{{ section.id }}"
-                            class="visually-hidden"
-                          >
-                            {{ 'cart.note' | t }}
-                          </label>
-                          <textarea
-                            id="ValorCartNote-{{ section.id }}"
-                            class="valor-cart__note-input"
-                            name="note"
-                            form="cart"
-                            placeholder="{{ 'cart.note_placeholder' | t }}"
-                            data-cart-note
-                          >{{ cart.note }}</textarea>
-                        </details>
-                      {%- else -%}
-                        <div
-                          class="valor-cart__block valor-cart__block--note valor-cart__note valor-cart__note--expanded"
-                          {{ block.shopify_attributes }}
-                        >
-                          <label
-                            for="ValorCartNote-{{ section.id }}"
-                            class="valor-cart__note-label"
-                          >
-                            {{ 'cart.note' | t }}
-                          </label>
-                          <textarea
-                            id="ValorCartNote-{{ section.id }}"
-                            class="valor-cart__note-input"
-                            name="note"
-                            form="cart"
-                            placeholder="{{ 'cart.note_placeholder' | t }}"
-                            data-cart-note
-                          >{{ cart.note }}</textarea>
-                        </div>
-                      {%- endif -%}
+                      {% render 'cart-note', options: block.settings, block: block, section_id: section.id, summary_align: summary_align %}
 
                     {%- when 'trust_badges' -%}
                       <div class="valor-cart__block valor-cart__block--trust-badges" {{ block.shopify_attributes }}>
@@ -731,6 +547,14 @@
       "default": "medium"
     },
     {
+      "type": "header",
+      "content": "t:labels.text"
+    },
+    {
+      "type": "paragraph",
+      "content": "t:labels.block_text_sizes_info"
+    },
+    {
       "type": "select",
       "id": "heading_alignment",
       "label": "Heading alignment",
@@ -753,15 +577,19 @@
     {
       "type": "select",
       "id": "summary_text_alignment",
-      "label": "Summary block text alignment",
+      "label": "t:labels.cart_summary_alignment",
       "options": [
         {
           "value": "left",
-          "label": "Left"
+          "label": "t:options.alignment.left"
         },
         {
           "value": "center",
-          "label": "Center"
+          "label": "t:options.alignment.center"
+        },
+        {
+          "value": "right",
+          "label": "t:options.alignment.right"
         }
       ],
       "default": "center"
@@ -1574,12 +1402,132 @@
     },
     {
       "type": "discount_code",
-      "name": "Discount code",
+      "name": "t:labels.cart_discount",
       "limit": 1,
       "settings": [
         {
           "type": "paragraph",
           "content": "Show a discount code field in the order summary."
+        },
+        {
+          "type": "select",
+          "id": "discount_text_alignment",
+          "label": "t:labels.cart_discount_alignment",
+          "options": [
+            {
+              "value": "text",
+              "label": "t:labels.same_as_text"
+            },
+            {
+              "value": "left",
+              "label": "t:options.alignment.left"
+            },
+            {
+              "value": "center",
+              "label": "t:options.alignment.center"
+            },
+            {
+              "value": "right",
+              "label": "t:options.alignment.right"
+            }
+          ],
+          "default": "text"
+        },
+        {
+          "type": "select",
+          "id": "discount_field_alignment",
+          "label": "t:labels.cart_field_alignment",
+          "options": [
+            {
+              "value": "left",
+              "label": "t:options.alignment.left"
+            },
+            {
+              "value": "center",
+              "label": "t:options.alignment.center"
+            },
+            {
+              "value": "right",
+              "label": "t:options.alignment.right"
+            }
+          ],
+          "default": "left"
+        },
+        {
+          "type": "header",
+          "content": "t:labels.text_sizes"
+        },
+        {
+          "type": "range",
+          "id": "discount_field_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14,
+          "label": "t:labels.cart_discount_field_px"
+        },
+        {
+          "type": "range",
+          "id": "discount_field_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14,
+          "label": "t:labels.cart_discount_field_px_mobile"
+        },
+        {
+          "type": "text",
+          "id": "apply_text",
+          "label": "t:labels.cart_apply_text",
+          "info": "t:labels.translated_text_info"
+        },
+        {
+          "type": "range",
+          "id": "apply_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14,
+          "label": "t:labels.cart_apply_px"
+        },
+        {
+          "type": "range",
+          "id": "apply_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14,
+          "label": "t:labels.cart_apply_px_mobile"
+        },
+        {
+          "type": "range",
+          "id": "active_code_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14,
+          "label": "t:labels.cart_active_code_px"
+        },
+        {
+          "type": "range",
+          "id": "active_code_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14,
+          "label": "t:labels.cart_active_code_px_mobile"
+        },
+        {
+          "type": "text",
+          "id": "remove_discount_text",
+          "label": "t:labels.cart_remove_discount_text",
+          "info": "t:labels.translated_text_info"
         }
       ]
     },
@@ -1598,7 +1546,7 @@
     },
     {
       "type": "cart_note",
-      "name": "Order note",
+      "name": "t:labels.cart_note",
       "limit": 1,
       "settings": [
         {
@@ -1606,6 +1554,83 @@
           "id": "collapsed_by_default",
           "label": "Collapsed by default",
           "default": true
+        },
+        {
+          "type": "select",
+          "id": "note_label_alignment",
+          "label": "t:labels.cart_note_alignment",
+          "options": [
+            {
+              "value": "text",
+              "label": "t:labels.same_as_text"
+            },
+            {
+              "value": "left",
+              "label": "t:options.alignment.left"
+            },
+            {
+              "value": "center",
+              "label": "t:options.alignment.center"
+            },
+            {
+              "value": "right",
+              "label": "t:options.alignment.right"
+            }
+          ],
+          "default": "text"
+        },
+        {
+          "type": "select",
+          "id": "note_field_alignment",
+          "label": "t:labels.cart_field_alignment",
+          "options": [
+            {
+              "value": "left",
+              "label": "t:options.alignment.left"
+            },
+            {
+              "value": "center",
+              "label": "t:options.alignment.center"
+            },
+            {
+              "value": "right",
+              "label": "t:options.alignment.right"
+            }
+          ],
+          "default": "left"
+        },
+        {
+          "type": "text",
+          "id": "note_add_text",
+          "label": "t:labels.cart_note_add_text",
+          "info": "t:labels.translated_text_info",
+          "visible_if": "{{ block.settings.collapsed_by_default }}"
+        },
+        {
+          "type": "text",
+          "id": "note_text",
+          "label": "t:labels.cart_note_text",
+          "info": "t:labels.translated_text_info"
+        },
+        {
+          "type": "range",
+          "id": "note_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14,
+          "label": "t:labels.cart_note_px"
+        },
+        {
+          "type": "range",
+          "id": "note_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14,
+          "label": "t:labels.cart_note_px_mobile"
         }
       ]
     },

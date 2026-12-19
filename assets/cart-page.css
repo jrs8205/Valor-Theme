@@ -119,24 +119,16 @@
   gap: 1rem;
 }
 
-.valor-cart--summary-align-center .valor-cart__block,
-.valor-cart--summary-align-center .valor-cart__discount-message,
-.valor-cart--summary-align-center .valor-cart__note-label {
+.valor-cart--summary-align-center .valor-cart__block {
   text-align: center;
 }
 
-.valor-cart--summary-align-left .valor-cart__block,
-.valor-cart--summary-align-left .valor-cart__discount-message,
-.valor-cart--summary-align-left .valor-cart__note-label {
+.valor-cart--summary-align-left .valor-cart__block {
   text-align: start;
 }
 
-.valor-cart--summary-align-center .valor-cart__note-summary {
-  justify-content: center;
-}
-
-.valor-cart--summary-align-center .valor-cart__note-chevron {
-  margin-inline-start: 0.5rem;
+.valor-cart--summary-align-right .valor-cart__block {
+  text-align: end;
 }
 
 .valor-cart-item__error,
@@ -264,37 +256,6 @@
   white-space: nowrap;
 }
 
-.valor-cart__discount-remove {
-  background: transparent;
-  border: 1px solid var(--valor-border-strong);
-  color: var(--color-foreground);
-  width: 1.25rem;
-  height: 1.25rem;
-  border-radius: 50%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  font-size: 1rem;
-  line-height: 1;
-  padding: 0;
-  margin-inline-start: 0.25rem;
-  flex: 0 0 auto;
-  transition:
-    background-color 0.15s ease,
-    color 0.15s ease;
-}
-
-.valor-cart__discount-remove:hover {
-  background: var(--color-foreground);
-  color: var(--color-background);
-}
-
-.valor-cart__discount-remove:focus-visible {
-  outline: 2px solid var(--color-foreground);
-  outline-offset: 2px;
-}
-
 /* ----------------------------------------------------------------------------
  * Summary blocks (merchant-configurable)
  * ------------------------------------------------------------------------- */
@@ -309,156 +270,6 @@
   margin: 0;
 }
 
-/* Discount code block */
-
-.valor-cart__discount-form {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.valor-cart__discount-form-row {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.valor-cart__discount-input {
-  flex: 1 1 auto;
-  min-width: 0;
-  height: 2.5rem;
-  padding: 0 0.75rem;
-  font: inherit;
-  font-size: 0.875rem;
-  background: transparent;
-  color: var(--color-foreground);
-  border: 1px solid var(--valor-border-strong);
-  border-radius: var(--style-border-radius-inputs, 4px);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.valor-cart__discount-input:focus {
-  outline: none;
-  border-color: var(--color-foreground);
-}
-
-.valor-cart__discount-input::placeholder {
-  color: color-mix(in srgb, var(--color-foreground) 75%, transparent);
-  text-transform: none;
-  letter-spacing: normal;
-}
-
-.valor-cart__discount-apply {
-  flex: 0 0 auto;
-  height: 2.5rem;
-  padding: 0 1rem;
-  font: inherit;
-  font-size: 0.875rem;
-  font-weight: var(--font-body--weight-bold);
-  background: transparent;
-  color: var(--color-button-outline-text, var(--color-foreground));
-  border: var(--style-button-border-width, 1.5px) solid var(--color-button-outline-border, var(--color-foreground));
-  border-radius: var(--style-border-radius-buttons, var(--style-border-radius-inputs, 4px));
-  cursor: pointer;
-  transition:
-    background-color 0.15s ease,
-    color 0.15s ease,
-    border-color 0.15s ease;
-}
-
-.valor-cart__discount-apply:hover:not(:disabled) {
-  opacity: var(--button-hover-opacity, 0.85);
-  background: var(--color-button-outline-hover-bg, var(--color-foreground));
-  color: var(--color-button-outline-hover-text, var(--color-background));
-  border-color: var(--color-button-outline-hover-border, var(--color-button-outline-hover-bg, var(--color-foreground)));
-}
-
-.valor-cart__discount-apply:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.valor-cart__discount-message {
-  margin: 0;
-  font-size: 0.8125rem;
-  min-height: 1em;
-}
-
-.valor-cart__discount-message[data-state="success"] {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  padding: 0.375rem 0.625rem;
-  border-radius: 0.25rem;
-  background: rgba(21, 128, 61, 0.1);
-  color: var(--valor-color-success);
-  font-weight: 500;
-}
-
-.valor-cart__discount-message[data-state="success"]::before {
-  content: "";
-  width: 1rem;
-  height: 1rem;
-  flex: 0 0 auto;
-  background-color: currentColor;
-  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M13.78 4.22a.75.75 0 010 1.06l-7.25 7.25a.75.75 0 01-1.06 0L2.22 9.28a.75.75 0 011.06-1.06L6 10.94l6.72-6.72a.75.75 0 011.06 0z'/></svg>")
-    no-repeat center / contain;
-  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M13.78 4.22a.75.75 0 010 1.06l-7.25 7.25a.75.75 0 01-1.06 0L2.22 9.28a.75.75 0 011.06-1.06L6 10.94l6.72-6.72a.75.75 0 011.06 0z'/></svg>")
-    no-repeat center / contain;
-}
-
-.valor-cart__discount-message[data-state="error"] {
-  color: var(--valor-color-error);
-}
-
-.valor-cart__active-discounts {
-  list-style: none;
-  margin: 0.625rem 0 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.valor-cart__active-discount {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding-block: 0.375rem;
-  padding-inline: 0.75rem 0.5rem;
-  border-radius: 9999px;
-  background: rgba(21, 128, 61, 0.08);
-  color: var(--valor-color-success);
-  font-size: 0.875rem;
-  font-weight: 500;
-}
-
-.valor-cart__shipping-discount-notice {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.375rem;
-  margin: 0.625rem 0 0;
-  padding: 0.5rem 0.75rem;
-  border-inline-start: 3px solid var(--valor-color-success);
-  background: rgba(21, 128, 61, 0.06);
-  font-size: 0.8125rem;
-  line-height: 1.4;
-  color: var(--color-foreground);
-}
-
-.valor-cart__shipping-discount-notice::before {
-  content: "";
-  width: 1rem;
-  height: 1rem;
-  margin-top: 0.125rem;
-  flex: 0 0 auto;
-  background-color: var(--valor-color-success);
-  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M13.78 4.22a.75.75 0 010 1.06l-7.25 7.25a.75.75 0 01-1.06 0L2.22 9.28a.75.75 0 011.06-1.06L6 10.94l6.72-6.72a.75.75 0 011.06 0z'/></svg>")
-    no-repeat center / contain;
-  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M13.78 4.22a.75.75 0 010 1.06l-7.25 7.25a.75.75 0 01-1.06 0L2.22 9.28a.75.75 0 011.06-1.06L6 10.94l6.72-6.72a.75.75 0 011.06 0z'/></svg>")
-    no-repeat center / contain;
-}
-
 /* Shipping note block */
 
 .valor-cart__block--shipping-note {
@@ -468,77 +279,6 @@
 
 .valor-cart__block--shipping-note p {
   margin: 0;
-}
-
-/* Cart note block */
-
-.valor-cart__note {
-  margin: 0;
-}
-
-.valor-cart__note-summary {
-  cursor: pointer;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 0;
-  font-size: 0.875rem;
-  color: var(--color-foreground);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  list-style: none;
-}
-
-.valor-cart__note-summary::-webkit-details-marker {
-  display: none;
-}
-
-.valor-cart__note-chevron {
-  display: inline-flex;
-  width: 0.75rem;
-  height: 0.75rem;
-  transition: transform 0.2s ease;
-}
-
-.valor-cart__note-chevron svg {
-  width: 100%;
-  height: 100%;
-}
-
-.valor-cart__note[open] .valor-cart__note-chevron {
-  transform: rotate(180deg);
-}
-
-.valor-cart__note-label {
-  display: block;
-  font-size: 0.875rem;
-  margin-bottom: 0.5rem;
-  color: var(--color-foreground);
-}
-
-.valor-cart__note-input {
-  width: 100%;
-  min-height: 4rem;
-  padding: 0.5rem 0.75rem;
-  font: inherit;
-  font-size: 0.875rem;
-  background: transparent;
-  color: var(--color-foreground);
-  border: 1px solid var(--valor-border-strong);
-  border-radius: var(--style-border-radius-inputs, 4px);
-  resize: vertical;
-  margin-top: 0.5rem;
-  display: block;
-}
-
-.valor-cart__note--expanded .valor-cart__note-input {
-  margin-top: 0;
-}
-
-.valor-cart__note-input:focus {
-  outline: none;
-  border-color: var(--color-foreground);
 }
 
 /* Trust badges block */

@@ -141,11 +141,10 @@ test("with no form in a block the cart form wraps the lines and the summary; wit
   const inSummary = markup.slice(summary, summaryEnd);
   assert.match(inSummary, /when 'custom_liquid'/, "the blocks are in the summary");
   assert.match(inSummary, /name="checkout"[\s\S]{0,160}?form="cart"/, "Check out names the form, wherever the form ends");
-  assert.equal(
-    (inSummary.match(/name="note"[\s\S]{0,40}?form="cart"/g) || []).length,
-    2,
-    "and so does the note, both ways it is rendered",
-  );
+  assert.match(inSummary, /when 'cart_note'[\s\S]{0,80}?render 'cart-note'/);
+  const note = read("snippets", "cart-note.liquid");
+  assert.match(note, /assign form_id = 'cart'/);
+  assert.equal((note.match(/name="note"\s+form="{{ form_id }}"/g) || []).length, 1, "one textarea for both note states");
 });
 
 test("the cart's app block carries its id: it stays in place through a cart update", () => {

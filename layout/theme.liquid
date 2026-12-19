@@ -96,6 +96,10 @@
       {% render 'video-copy-script' %}
     {%- endif -%}
 
+    {%- if request.page_type == 'cart' or settings.enable_cart_drawer and settings.enable_discount_input -%}
+      <script src="{{ 'cart-discounts.js' | asset_url }}" defer></script>
+    {%- endif -%}
+
     <main id="MainContent" role="main" tabindex="-1" data-template="{{ template.name }}">
       {{ content_for_layout }}
     </main>

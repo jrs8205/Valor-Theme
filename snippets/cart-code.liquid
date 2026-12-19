@@ -1,0 +1,18 @@
+{%- assign title = code | escape -%}
+<li
+  class="valor-cart-discount__code"
+  data-discount-code="{{ title }}"
+  {% if shipping %}data-shipping-pill{% endif %}
+>
+  <span class="valor-cart-discount__icon" aria-hidden="true">−</span>
+  <span data-code-title>{{ title }}</span>
+  <button
+    type="button"
+    class="valor-cart-discount__remove"
+    aria-label="{{ remove_label }}: {{ title }}"
+    data-discount-remove
+    data-discount-code="{{ title }}"
+  >
+    <span aria-hidden="true">×</span>
+  </button>
+</li>
