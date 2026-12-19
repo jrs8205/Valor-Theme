@@ -54,7 +54,7 @@ test("the shipped store saves every text default except the three translated car
 test("empty fields that use a translation tell the merchant so and have no schema text", () => {
   const featured = schemaOf("sections/featured-product.liquid");
   for (const f of [
-    ...["legal_guarantee_label", "sale_badge_text", "soldout_badge_text"].map((id) => field(themeSettings, id)),
+    ...["legal_guarantee_label", "sale_badge_text", "soldout_badge_text", "suggestion_action_text"].map((id) => field(themeSettings, id)),
     field(cartSchema.settings, "heading"), field(list.settings, "title"),
     ...["collection", "search"].flatMap((name) => {
       const { settings } = schemaOf("sections/" + name + ".liquid");

@@ -231,6 +231,25 @@ p:empty {
   transform: translateY(0);
 }
 
+.valor-clamp {
+  --lines: 2;
+  display: -webkit-box;
+  -webkit-line-clamp: var(--lines);
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* The inline float reserves one em only on the last line. Its margin
+   clears earlier lines without narrowing them. */
+.valor-clamp:is(.valor-align-center, .valor-align-right) > span::before {
+  content: "";
+  float: inline-end;
+  width: 1em;
+  height: 1px;
+  margin-block-start: calc((var(--lines) - 1) * 1lh);
+  shape-outside: content-box;
+}
+
 /* Text, a vertical stack, or one item in a stack. Use logical edges in RTL. */
 .valor-align-text {
   text-align: inherit;

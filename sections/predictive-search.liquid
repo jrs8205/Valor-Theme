@@ -1,4 +1,3 @@
-{% comment %}theme-check-disable ImgLazyLoading{% endcomment %}
 {%- comment -%}
   What the header's and the search page's search forms show under the input
   while the shopper types. assets/predictive-search.js requests this section
@@ -15,185 +14,157 @@
 {%- if predictive_search.performed -%}
   {%- liquid
     assign products = predictive_search.resources.products
-    assign collections = predictive_search.resources.collections
+    assign matched_collections = predictive_search.resources.collections
     assign queries = predictive_search.resources.queries
     assign pages = predictive_search.resources.pages
     assign articles = predictive_search.resources.articles
-    assign total_results = products.size | plus: collections.size | plus: queries.size | plus: pages.size | plus: articles.size
+    assign total_results = products.size | plus: matched_collections.size | plus: queries.size | plus: pages.size | plus: articles.size
+    assign result_alignment = settings.suggestion_text_alignment | default: 'left'
+    assign safe_term = predictive_search.terms | escape
+    if total_results == 0
+      assign summary = 'general.search.no_results_html' | t: terms: safe_term
+    else
+      assign summary = 'general.search.results_with_count' | t: count: total_results
+    endif
   -%}
 
-  <div
-    class="valor-psearch__results"
-    role="listbox"
-    data-suggestion-count="{{ total_results }}"
-  >
+  <div class="valor-psearch__results" role="listbox" data-suggestion-count="{{ total_results }}">
     {%- if total_results == 0 -%}
-      <p class="valor-psearch__empty">
-        {{ 'general.search.no_results_html' | t: terms: predictive_search.terms }}
-      </p>
+      <p class="valor-psearch__empty valor-align-{{ settings.suggestion_empty_alignment | default: 'center' }}">{{ summary }}</p>
     {%- else -%}
-      {%- if queries.size > 0 -%}
+      {%- assign groups = 'query,product,collection,resource' | split: ',' -%}
+      {%- for kind in groups -%}
+        {%- liquid
+          case kind
+            when 'query'
+              assign entries = queries
+              assign heading = 'general.search.suggestions' | t
+            when 'product'
+              assign entries = products
+              assign heading = 'general.search.products' | t
+            when 'collection'
+              assign entries = matched_collections
+              assign heading = 'general.search.collections' | t
+            when 'resource'
+              if articles.size > 0
+                assign entries = pages | concat: articles
+              else
+                assign entries = pages
+              endif
+              assign heading = 'general.search.pages_and_articles' | t
+          endcase
+          if entries == blank
+            continue
+          endif
+        -%}
         <div class="valor-psearch__group">
-          <h3 class="valor-psearch__heading">{{ 'general.search.suggestions' | t }}</h3>
-          <ul class="valor-psearch__list" role="group" aria-label="{{ 'general.search.suggestions' | t }}">
-            {%- for query in queries -%}
+          <h3 class="valor-psearch__heading valor-align-{{ settings.suggestion_heading_alignment | default: 'left' }}">{{ heading }}</h3>
+          <ul
+            class="valor-psearch__list valor-align-{{ result_alignment }}"
+            role="group"
+            aria-label="{{ heading }}"
+          >
+            {%- for item in entries -%}
               <li
-                id="ValorSuggestion-query-{{ forloop.index }}"
+                id="ValorSuggestion-{{ kind }}-{{ forloop.index }}"
                 class="valor-psearch__item-wrap"
                 role="option"
                 aria-selected="false"
+                {% if kind == 'query' %}aria-label="{{ item.text | escape }}"{% endif %}
               >
-                <a href="{{ query.url }}" class="valor-psearch__item valor-psearch__item--text" tabindex="-1">
-                  <span class="valor-psearch__query" aria-label="{{ query.text }}">{{ query.styled_text }}</span>
-                </a>
-              </li>
-            {%- endfor -%}
-          </ul>
-        </div>
-      {%- endif -%}
-
-      {%- if products.size > 0 -%}
-        <div class="valor-psearch__group">
-          <h3 class="valor-psearch__heading">{{ 'general.search.products' | t }}</h3>
-          <ul class="valor-psearch__list" role="group" aria-label="{{ 'general.search.products' | t }}">
-            {%- for product in products -%}
-              <li
-                id="ValorSuggestion-product-{{ forloop.index }}"
-                class="valor-psearch__item-wrap"
-                role="option"
-                aria-selected="false"
-              >
-                {%- comment -%} shopify:product:view (context "search") when the suggestion renders {%- endcomment -%}
-                <valor-view-event
-                  hidden
-                  view-event-payload="{{ product | standard_event_data: 'view', context: 'search' | escape }}"
-                ></valor-view-event>
-                <a href="{{ product.url }}" class="valor-psearch__item valor-psearch__item--product" tabindex="-1">
-                  {%- if product.featured_media != blank -%}
-                    <img
-                      class="valor-psearch__image"
-                      src="{{ product.featured_media | image_url: width: 120 }}"
-                      alt="{{ product.featured_media.alt | escape }}"
-                      width="60"
-                      height="60"
-                    >
-                  {%- else -%}
-                    <span class="valor-psearch__image valor-psearch__image--placeholder" aria-hidden="true"></span>
-                  {%- endif -%}
-                  <span class="valor-psearch__product-info">
-                    <span class="valor-psearch__product-title">{{ product.title | escape }}</span>
-                    <span class="valor-psearch__product-price">
-                      {%- if product.price_varies -%}
-                        {%- assign from_price = product.price_min | money -%}
-                        {{ 'general.search.from_price_html' | t: price: from_price }}
-                      {%- elsif product.compare_at_price > product.price -%}
-                        <span class="valor-psearch__price-current"
-                          ><span class="visually-hidden">{{ 'product.sale_price' | t }}</span>
-                          {{- product.price | money -}}
-                        </span>
-                        {%- render 'price-compare-label', visually_hidden: true -%}
-                        <s class="valor-psearch__price-compare">{{ product.compare_at_price | money }}</s>
-                      {%- else -%}
-                        {{ product.price | money }}
-                      {%- endif -%}
+                {%- if kind == 'product' -%}
+                  {%- comment -%} shopify:product:view (context "search") when the suggestion renders {%- endcomment -%}
+                  <valor-view-event
+                    hidden
+                    view-event-payload="{{ item | standard_event_data: 'view', context: 'search' | escape }}"
+                  ></valor-view-event>
+                  <a href="{{ item.url | escape }}" class="valor-psearch__item valor-psearch__item--product" tabindex="-1">
+                    {%- if item.featured_media != blank -%}
+                      <img
+                        class="valor-psearch__image"
+                        src="{{ item.featured_media | image_url: width: 120 }}"
+                        alt="{{ item.featured_media.alt | escape }}"
+                        width="60"
+                        height="60"
+                        loading="eager"
+                      >
+                    {%- else -%}
+                      <span class="valor-psearch__image" aria-hidden="true"></span>
+                    {%- endif -%}
+                    <span class="valor-psearch__product-info">
+                      <span class="valor-psearch__product-title valor-clamp valor-align-{{ result_alignment }}"><span>{{ item.title | escape }}</span></span>
+                      <span class="valor-psearch__product-price">
+                        {%- if item.price_varies -%}
+                          {%- assign from_price = item.price_min | money -%}
+                          {{ 'general.search.from_price_html' | t: price: from_price }}
+                        {%- elsif item.compare_at_price > item.price -%}
+                          <span class="valor-psearch__price-current"
+                            ><span class="visually-hidden">{{ 'product.sale_price' | t }}</span>
+                            {{- item.price | money -}}
+                          </span>
+                          {%- render 'price-compare-label', visually_hidden: true -%}
+                          <s class="valor-psearch__price-compare">{{ item.compare_at_price | money }}</s>
+                        {%- else -%}
+                          {{ item.price | money }}
+                        {%- endif -%}
+                      </span>
                     </span>
-                  </span>
-                </a>
+                  </a>
+                {%- else -%}
+                  <a href="{{ item.url | escape }}" class="valor-psearch__item valor-psearch__item--text" tabindex="-1">
+                    {%- if kind == 'query' -%}
+                      <span class="valor-psearch__query">
+                        {{- item.styled_text
+                          | escape
+                          | replace: '&lt;mark&gt;', '<mark>'
+                          | replace: '&lt;/mark&gt;', '</mark>'
+                          | replace: '&lt;span&gt;', '<span>'
+                          | replace: '&lt;/span&gt;', '</span>'
+                        -}}
+                      </span>
+                    {%- else -%}
+                      <span>{{ item.title | escape }}</span>
+                    {%- endif -%}
+                  </a>
+                {%- endif -%}
               </li>
             {%- endfor -%}
           </ul>
         </div>
-      {%- endif -%}
-
-      {%- if collections.size > 0 -%}
-        <div class="valor-psearch__group">
-          <h3 class="valor-psearch__heading">{{ 'general.search.collections' | t }}</h3>
-          <ul class="valor-psearch__list" role="group" aria-label="{{ 'general.search.collections' | t }}">
-            {%- for collection in collections -%}
-              <li
-                id="ValorSuggestion-collection-{{ forloop.index }}"
-                class="valor-psearch__item-wrap"
-                role="option"
-                aria-selected="false"
-              >
-                <a href="{{ collection.url }}" class="valor-psearch__item valor-psearch__item--text" tabindex="-1">
-                  <span>{{ collection.title | escape }}</span>
-                </a>
-              </li>
-            {%- endfor -%}
-          </ul>
-        </div>
-      {%- endif -%}
-
-      {%- if pages.size > 0 or articles.size > 0 -%}
-        <div class="valor-psearch__group">
-          <h3 class="valor-psearch__heading">{{ 'general.search.pages_and_articles' | t }}</h3>
-          <ul class="valor-psearch__list" role="group" aria-label="{{ 'general.search.pages_and_articles' | t }}">
-            {%- for page in pages -%}
-              <li
-                id="ValorSuggestion-page-{{ forloop.index }}"
-                class="valor-psearch__item-wrap"
-                role="option"
-                aria-selected="false"
-              >
-                <a href="{{ page.url }}" class="valor-psearch__item valor-psearch__item--text" tabindex="-1">
-                  <span>{{ page.title | escape }}</span>
-                </a>
-              </li>
-            {%- endfor -%}
-            {%- for article in articles -%}
-              <li
-                id="ValorSuggestion-article-{{ forloop.index }}"
-                class="valor-psearch__item-wrap"
-                role="option"
-                aria-selected="false"
-              >
-                <a href="{{ article.url }}" class="valor-psearch__item valor-psearch__item--text" tabindex="-1">
-                  <span>{{ article.title | escape }}</span>
-                </a>
-              </li>
-            {%- endfor -%}
-          </ul>
-        </div>
-      {%- endif -%}
+      {%- endfor -%}
     {%- endif -%}
 
-    <div class="valor-psearch__view-all-wrap">
-      <button
-        type="submit"
-        id="ValorSuggestion-all"
-        class="valor-psearch__view-all"
-        tabindex="-1"
-        role="option"
-        aria-selected="false"
-      >
-        {%- comment -%}
-          The term has an element of its own inside the translated sentence,
-          whatever the translation says around it. While a newer answer is
-          on its way these results stay on screen, and this button submits
-          the form with what the field holds by then: the script writes that
-          term here, so the button names what it sends.
-        {%- endcomment -%}
-        {%- capture searched_term -%}
-          <span data-suggestion-term>{{ predictive_search.terms | escape }}</span>
-        {%- endcapture -%}
-        <span>
-          {{- 'general.search.view_all_for_html' | t: terms: '[[terms]]' | replace: '[[terms]]', searched_term -}}
-        </span>
-        <span class="valor-psearch__view-all-arrow">{% render 'action-arrow' %}</span>
-      </button>
-    </div>
+    {%- if settings.show_suggestion_action != false -%}
+      <div class="valor-psearch__view-all-wrap valor-align-{{ settings.suggestion_action_alignment | default: 'left' }}">
+        <button
+          type="submit"
+          id="ValorSuggestion-all"
+          class="valor-psearch__view-all"
+          tabindex="-1"
+          role="option"
+          aria-selected="false"
+        >
+          {%- comment -%}The form can submit a newer term while these results are still on screen.{%- endcomment -%}
+          {%- capture searched_term -%}
+            <span data-suggestion-term>{{ safe_term }}</span>
+          {%- endcapture -%}
+          {%- assign action_text = settings.suggestion_action_text | strip -%}
+          <span>
+            {%- if action_text == blank -%}
+              {{- 'general.search.view_all_for_html' | t: terms: '[[terms]]' | replace: '[[terms]]', searched_term -}}
+            {%- else -%}
+              {{- action_text | escape_once | replace: '[terms]', searched_term -}}
+            {%- endif -%}
+          </span>
+          {%- if settings.show_suggestion_arrow -%}
+            <span class="valor-psearch__view-all-arrow">{% render 'action-arrow' %}</span>
+          {%- endif -%}
+        </button>
+      </div>
+    {%- endif -%}
   </div>
 
-  <span class="visually-hidden" data-suggestion-summary>
-    {%- liquid
-      if total_results == 0
-        echo 'general.search.no_results_html' | t: terms: predictive_search.terms
-      else
-        echo 'general.search.results_with_count' | t: count: total_results
-      endif
-    -%}
-  </span>
+  <span class="visually-hidden" data-suggestion-summary>{{ summary }}</span>
 {%- endif -%}
 
 {% schema %}

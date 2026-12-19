@@ -141,3 +141,14 @@ test("filter labels keep their store language keys and each action resolves its 
     assert.equal(sources.split("'" + id + "' | t").length, 2, id);
   }
 });
+
+test("suggestions use the store's group, status, action and spoken price keys", () => {
+  const section = fs.readFileSync(path.join(root, "sections", "predictive-search.liquid"), "utf8");
+  for (const key of ["suggestions", "products", "collections", "pages_and_articles", "no_results_html",
+    "results_with_count", "from_price_html", "view_all_for_html"]) {
+    assert.ok(lookup("general.search." + key), key);
+    assert.equal(section.split("'general.search." + key + "' | t").length, 2, key);
+  }
+  assert.ok(section.includes("'product.sale_price' | t"));
+  assert.ok(section.includes("render 'price-compare-label', visually_hidden: true"));
+});

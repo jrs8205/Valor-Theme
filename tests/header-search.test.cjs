@@ -41,6 +41,7 @@ const PIXEL = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAI
 
 function results(titles) {
   const search = render("sections/predictive-search.liquid", {
+    settings: { show_suggestion_arrow: true },
     predictive_search: {
       performed: true,
       resources: { products: [], collections: [], queries: [], pages: [], articles: [] },
@@ -57,7 +58,7 @@ function results(titles) {
         <a href="#" class="valor-psearch__item valor-psearch__item--product" tabindex="-1">
           <img class="valor-psearch__image" src="${PIXEL}" alt="" width="60" height="60">
           <span class="valor-psearch__product-info">
-            <span class="valor-psearch__product-title">${title}</span>
+            <span class="valor-psearch__product-title valor-clamp valor-align-left"><span>${title}</span></span>
             <span class="valor-psearch__product-price">$20.00</span>
           </span>
         </a>
@@ -109,7 +110,7 @@ function markup({ predictive = true, open = true, titles = TITLES, dir = "ltr", 
       <header class="color-scheme-1 valor-header valor-header--logo-center">
         <div class="valor-header__title"><a href="#" class="valor-header__title-link"><span class="valor-header__logo-text">Valor Demo Store</span></a></div>
         <div class="valor-header__icons">
-          <button type="button" class="valor-header__icon valor-header__search-toggle" data-search-modal-open>${ICON}</button>
+          <button type="button" class="valor-header__search-toggle" data-search-modal-open>${ICON}</button>
           <dialog id="ValorSearchModal" class="valor-search-modal" aria-label="Search">
             <div class="valor-search-modal__inner">
               ${form}
@@ -199,7 +200,7 @@ const SIZES = [
 ];
 
 test("the fixture's class names are the ones the Liquid prints", () => {
-  const snippet = read("snippets", "header-search.liquid");
+  const snippet = read("snippets", "header-search.liquid") + read("snippets", "suggestion-panel.liquid");
   const section = read("sections", "predictive-search.liquid");
   for (const name of [
     "valor-search-modal__inner",
@@ -225,7 +226,7 @@ test("the fixture's class names are the ones the Liquid prints", () => {
     "valor-psearch__view-all",
     "valor-psearch__view-all-arrow",
   ]) {
-    assert.ok(section.includes(`class="${name}"`), `sections/predictive-search.liquid prints ${name}`);
+    assert.ok(new RegExp('class="' + name + '[ "]').test(section), `sections/predictive-search.liquid prints ${name}`);
   }
   assert.ok(section.includes('class="valor-psearch__item valor-psearch__item--product"'));
   assert.ok(section.includes('class="valor-psearch__item valor-psearch__item--text"'));

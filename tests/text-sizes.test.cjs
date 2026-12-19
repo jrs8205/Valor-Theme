@@ -335,6 +335,9 @@ test("each finished owner has precisely the sized roles and partners, including 
     const expected = ranges(owner);
     if (settings === themeSettings || cardHosts.includes(owner)) expected.push(...cards);
     if (settings === themeSettings) {
+      const suggestions = { heading: 11, text: 15, product: 15, price: 14, compare: 13, empty: 15, action: 15 };
+      for (const [role, value] of Object.entries(suggestions))
+        for (const suffix of ["_px", "_px_mobile"]) expected.push({ id: "suggestion_" + role + suffix, value });
       expected.push({ id: "lightbox_counter_px", value: 13 }, { id: "lightbox_counter_px_mobile", value: 13 });
     }
     total += expected.length;
@@ -351,7 +354,7 @@ test("each finished owner has precisely the sized roles and partners, including 
     }
   }
   for (const owner of Object.keys(inventory)) assert.ok(all[owner], owner);
-  assert.equal(total, 670);
+  assert.equal(total, 684);
 });
 
 test("no old scales, checkbox or size reads and release metadata moves together", () => {
@@ -391,8 +394,7 @@ test("no old scales, checkbox or size reads and release metadata moves together"
 // Fixed exceptions: count bubble (part of cart icon), skip link (focus
 // utility, inherits body), platform controls, notice artwork, visually
 // hidden names. Shared critical.css is still in use by unfinished rounds.
-// Search panel belongs to round 4. Currency and signup status scale with
-// their form.
+// Currency and signup status scale with their form.
 test("every font-size in finished components is bound or explicitly accounted for", () => {
   const files = [
     ...sections.map((n) => "sections/" + n + ".liquid"),
@@ -416,6 +418,7 @@ test("every font-size in finished components is bound or explicitly accounted fo
     "assets/collection.css",
     "assets/facets-bar.css",
     "assets/search.css",
+    "assets/component-predictive-search.css",
     "assets/critical.css",
     "assets/lookbook.css",
     "snippets/lookbook-card.liquid",

@@ -40,6 +40,10 @@ const scoped = [
   "snippets/filter-styles.liquid",
   "assets/facets-bar.css",
   "assets/search.css",
+  "assets/component-predictive-search.css",
+  "sections/predictive-search.liquid",
+  "snippets/header-search.liquid",
+  "snippets/suggestion-panel.liquid",
   "snippets/search-grid.liquid",
   "sections/collections.liquid",
   "snippets/collection-card.liquid",
@@ -54,6 +58,22 @@ const scoped = [
     ),
   ),
 ];
+
+test("both search forms share the panel, live status and styles", () => {
+  for (const file of ["snippets/header-search.liquid", "sections/search.liquid"]) {
+    assert.equal(template(file).match(/render 'suggestion-panel'/g)?.length, 1, file);
+    assert.equal(template(file).match(/<form\b/g)?.length, 1, file);
+  }
+  for (const attr of ["panel", "results", "status"]) assert.equal(templates.split("data-suggestion-" + attr).length, 2);
+  assert.deepEqual(Object.keys(styles).filter((file) => /\.valor-psearch__/.test(styles[file])), ["assets/component-predictive-search.css"]);
+  const vars = template("snippets/css-variables.liquid");
+  const section = template("sections/predictive-search.liquid");
+  const group = JSON.parse(sources["config/settings_schema.json"]).find((g) => g.name === "Search");
+  for (const { id } of group.settings.slice(1)) {
+    if (id) assert.ok((vars + section).includes("settings." + id), id);
+  }
+  assert.equal(section.match(/render 'action-arrow'/g)?.length, 1);
+});
 
 test("the two collection grids use one card with a single image, placeholder, link and zoom", () => {
   const card = "snippets/collection-card.liquid";
@@ -302,7 +322,7 @@ test("section classes connect markup and styles or scripts", () => {
     for (const [, name] of styles[file].matchAll(/\.([a-zA-Z_][\w-]*)/g)) {
       if (
         file === "assets/critical.css" &&
-        !/^valor-(page-heading|align-|stack-|self-|list$|scaled-link|media-(heading|subheading))/.test(name)
+        !/^valor-(clamp|page-heading|align-|stack-|self-|list$|scaled-link|media-(heading|subheading))/.test(name)
       )
         continue;
       if (!declared.has(name) && !dynamic.some((prefix) => name.startsWith(prefix)) && !scripts.includes(name))

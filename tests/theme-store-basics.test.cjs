@@ -171,9 +171,10 @@ test("the cart's Custom Liquid block carries its id and a fingerprint of its out
 
 test("the search-for option marks the searched term, inside whatever the translation says around it", () => {
   const source = fs.readFileSync(path.join(root, "sections", "predictive-search.liquid"), "utf8");
+  assert.match(source, /assign safe_term = predictive_search\.terms \| escape/);
   assert.match(
     source,
-    /<span data-suggestion-term>{{ predictive_search\.terms \| escape }}<\/span>/,
+    /<span data-suggestion-term>{{ safe_term }}<\/span>/,
     "the term has an element of its own, escaped",
   );
   assert.match(

@@ -89,7 +89,7 @@
 
     {%- if predictive_enabled -%}
       <valor-predictive-search
-        class="valor-psearch valor-search__predictive"
+        class="valor-search__predictive"
         data-suggest-url="{{ routes.predictive_search_url }}"
         data-section-id="predictive-search"
         data-loading-text="{{ 'accessibility.loading' | t }}"
@@ -172,19 +172,7 @@
       </div>
 
       {%- if predictive_enabled -%}
-        {%- comment -%}
-          Suggestions panel. The <valor-predictive-search> element
-          requests the predictive-search section for the typed term and
-          renders it into the results element; the status element
-          announces the result count to screen readers.
-        {%- endcomment -%}
-        <div class="valor-psearch__panel" data-suggestion-panel>
-          <div class="valor-psearch__loading" aria-hidden="true">
-            <span class="valor-psearch__spinner"></span>
-          </div>
-          <div data-suggestion-results></div>
-        </div>
-        <span class="visually-hidden" data-suggestion-status role="status" aria-live="polite"></span>
+        {%- render 'suggestion-panel' -%}
       {%- endif -%}
     </form>
 
@@ -346,6 +334,10 @@
       "step": 1,
       "unit": "px",
       "default": 16
+    },
+    {
+      "type": "paragraph",
+      "content": "t:labels.suggestions_info"
     },
     {
       "type": "header",

@@ -12,7 +12,7 @@
 
 <button
   type="button"
-  class="valor-header__icon valor-header__search-toggle"
+  class="valor-header__search-toggle"
   aria-label="{{ 'general.search.search' | t }}"
   aria-haspopup="dialog"
   aria-controls="ValorSearchModal"
@@ -30,89 +30,54 @@
   <div class="valor-search-modal__inner">
     {%- if predictive_enabled -%}
       <valor-predictive-search
-        class="valor-psearch"
         data-suggest-url="{{ routes.predictive_search_url }}"
         data-section-id="predictive-search"
         data-loading-text="{{ 'accessibility.loading' | t }}"
       >
-        <form action="{{ routes.search_url }}" method="get" role="search" class="valor-search-modal__form">
-          <div class="valor-search-modal__field">
-            <label for="{{ input_id }}" class="visually-hidden">{{ 'general.search.search' | t }}</label>
-            <span class="valor-search-modal__search-icon" aria-hidden="true">
-              {{- 'icon-search.svg' | inline_asset_content -}}
-            </span>
-            <input
-              class="valor-search-modal__input"
-              id="{{ input_id }}"
-              type="search"
-              name="q"
-              value="{{ search.terms | escape }}"
-              placeholder="{{ 'general.search.placeholder' | t }}"
-              role="combobox"
-              aria-expanded="false"
-              aria-controls="{{ input_id }}-suggestions"
-              aria-haspopup="listbox"
-              aria-autocomplete="list"
-              autocomplete="off"
-              autocorrect="off"
-              autocapitalize="off"
-              spellcheck="false"
-            >
-            <input type="hidden" name="options[prefix]" value="last">
-            <button
-              type="reset"
-              class="valor-search-modal__reset"
-              aria-label="{{ 'general.search.reset' | t }}"
-              hidden
-            >
-              {{- 'icon-close.svg' | inline_asset_content -}}
-            </button>
-          </div>
+    {%- endif -%}
 
-          {%- comment -%}
-            The suggestions panel sits inside the form, so its "search for"
-            option is the form's own submit button. predictive-search.js
-            renders the predictive-search section into the results element
-            and announces it through the status element.
-          {%- endcomment -%}
-          <div class="valor-psearch__panel" data-suggestion-panel>
-            <div class="valor-psearch__loading" aria-hidden="true">
-              <span class="valor-psearch__spinner"></span>
-            </div>
-            <div data-suggestion-results></div>
-          </div>
-          <span class="visually-hidden" data-suggestion-status role="status" aria-live="polite"></span>
-        </form>
+    <form action="{{ routes.search_url | escape }}" method="get" role="search" class="valor-search-modal__form">
+      <div class="valor-search-modal__field">
+        <label for="{{ input_id }}" class="visually-hidden">{{ 'general.search.search' | t }}</label>
+        <span class="valor-search-modal__search-icon" aria-hidden="true">
+          {{- 'icon-search.svg' | inline_asset_content -}}
+        </span>
+        <input
+          class="valor-search-modal__input"
+          id="{{ input_id }}"
+          type="search"
+          name="q"
+          value="{{ search.terms | escape }}"
+          placeholder="{{ 'general.search.placeholder' | t }}"
+          {% if predictive_enabled %}
+            role="combobox"
+            aria-expanded="false"
+            aria-controls="{{ input_id }}-suggestions"
+            aria-haspopup="listbox"
+            aria-autocomplete="list"
+          {% endif %}
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+        >
+        <input type="hidden" name="options[prefix]" value="last">
+        <button
+          type="reset"
+          class="valor-search-modal__reset"
+          aria-label="{{ 'general.search.reset' | t }}"
+          {% if predictive_enabled %}hidden{% endif %}
+        >
+          {{- 'icon-close.svg' | inline_asset_content -}}
+        </button>
+      </div>
+      {%- if predictive_enabled -%}
+        {%- render 'suggestion-panel' -%}
+      {%- endif -%}
+    </form>
+
+    {%- if predictive_enabled -%}
       </valor-predictive-search>
-    {%- else -%}
-      <form action="{{ routes.search_url }}" method="get" role="search" class="valor-search-modal__form">
-        <div class="valor-search-modal__field">
-          <label for="{{ input_id }}" class="visually-hidden">{{ 'general.search.search' | t }}</label>
-          <span class="valor-search-modal__search-icon" aria-hidden="true">
-            {{- 'icon-search.svg' | inline_asset_content -}}
-          </span>
-          <input
-            class="valor-search-modal__input"
-            id="{{ input_id }}"
-            type="search"
-            name="q"
-            value="{{ search.terms | escape }}"
-            placeholder="{{ 'general.search.placeholder' | t }}"
-            autocomplete="off"
-            autocorrect="off"
-            autocapitalize="off"
-            spellcheck="false"
-          >
-          <input type="hidden" name="options[prefix]" value="last">
-          <button
-            type="reset"
-            class="valor-search-modal__reset"
-            aria-label="{{ 'general.search.reset' | t }}"
-          >
-            {{- 'icon-close.svg' | inline_asset_content -}}
-          </button>
-        </div>
-      </form>
     {%- endif -%}
 
     <button

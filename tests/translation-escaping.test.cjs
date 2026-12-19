@@ -217,3 +217,32 @@ for (const name of ["collection", "search"]) {
     }
   });
 }
+
+test("suggestion text is literal in the empty line, summary, query name and action", async (t) => {
+  const p = await open(t);
+  const term = sample + " &amp;";
+  const link = "/en-fi/search?q=tee&type=page&x=\"quoted\"";
+  for (const value of [undefined, "", "   ", sample, sample + " [terms]"]) {
+    const html = (queries) => markup("predictive-search", { id: "predictive-search" }, {
+      settings: { ...settings, suggestion_action_text: value },
+      translations: { "general.search.view_all_for_html": "Voir {{ terms }} &amp; l'été", "general.search.suggestions": sample },
+      predictive_search: { performed: true, terms: term, resources: { products: [], collections: [], queries, pages: [], articles: [] } },
+    });
+    await p.setContent(html([]));
+    const message = 'No results found for "' + term + '".';
+    for (const selector of [".valor-psearch__empty", "[data-suggestion-summary]"])
+      assert.equal((await p.locator(selector).textContent()).trim(), message);
+    const expected = value?.trim() ? value.replace("[terms]", term) : "Voir " + term + " & l'été";
+    assert.equal(await p.getByRole("option", { name: expected, exact: true }).count(), 1);
+    assert.equal(await p.locator("small").count(), 0);
+    await p.setContent(html([{ text: term, styled_text: "<mark>Tops</mark><span>" + term.slice(4) + "</span>", url: link }]));
+    const query = p.locator(".valor-psearch__query");
+    assert.equal(await query.textContent(), term);
+    assert.equal(await p.getByRole("option", { name: term, exact: true }).count(), 1);
+    assert.equal(await query.locator("mark").textContent(), "Tops");
+    assert.equal(await query.locator("span").count(), 1);
+    assert.equal(await p.locator("small").count(), 0);
+    assert.equal(await p.locator("a").getAttribute("href"), link);
+    assert.equal(await p.getByRole("group", { name: sample, exact: true }).count(), 1);
+  }
+});

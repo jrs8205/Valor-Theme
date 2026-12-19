@@ -61,9 +61,9 @@
           {%- endif -%}
           <div class="valor-search__resource-body">
             <span class="valor-search__resource-badge valor-self-{{ text_align }}">{{ badge }}</span>
-            <h2 class="valor-search__resource-title valor-align-{{ title_align }}"><span>{{ item.title | escape_once }}</span></h2>
+            <h2 class="valor-search__resource-title valor-clamp valor-align-{{ title_align }}"><span>{{ item.title | escape_once }}</span></h2>
             {%- if excerpt != blank -%}
-              <p class="valor-search__resource-excerpt valor-align-{{ text_align }}">
+              <p class="valor-search__resource-excerpt valor-clamp valor-align-{{ text_align }}">
                 <span>{{ excerpt | escape_once }}</span>
               </p>
             {%- endif -%}

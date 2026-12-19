@@ -286,4 +286,19 @@
       --page-margin: {{ settings.min_page_margin_mobile | default: 16 }}px;
     }
   }
+
+  {% if settings.enable_predictive_search %}
+    valor-predictive-search {
+      {% render 'text-size', name: 'suggestion-heading', desktop: settings.suggestion_heading_px, mobile: settings.suggestion_heading_px_mobile %}
+      {% render 'text-size', name: 'suggestion-text', desktop: settings.suggestion_text_px, mobile: settings.suggestion_text_px_mobile %}
+      {% render 'text-size', name: 'suggestion-product', desktop: settings.suggestion_product_px, mobile: settings.suggestion_product_px_mobile %}
+      {% render 'text-size', name: 'suggestion-price', desktop: settings.suggestion_price_px, mobile: settings.suggestion_price_px_mobile %}
+      {% render 'text-size', name: 'suggestion-compare', desktop: settings.suggestion_compare_px, mobile: settings.suggestion_compare_px_mobile %}
+      {% render 'text-size', name: 'suggestion-empty', desktop: settings.suggestion_empty_px, mobile: settings.suggestion_empty_px_mobile %}
+      {% render 'text-size', name: 'suggestion-action', desktop: settings.suggestion_action_px, mobile: settings.suggestion_action_px_mobile %}
+      {% render 'divider-line', name: 'suggestions-top-line', width: settings.suggestions_top_line_width, color: settings.suggestions_top_line_color %}
+      {% render 'divider-line', name: 'suggestions-group-line', width: settings.suggestions_group_line_width, color: settings.suggestions_group_line_color %}
+      {% render 'divider-line', name: 'suggestions-action-line', width: settings.suggestions_action_line_width, color: settings.suggestions_action_line_color %}
+    }
+  {% endif %}
 {% endstyle %}

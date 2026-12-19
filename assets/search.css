@@ -15,6 +15,7 @@
   margin: 0 0 1.5rem;
 }
 
+.valor-search__predictive,
 .valor-search__form {
   max-width: 36rem;
   margin: 0 auto;
@@ -104,18 +105,6 @@
 .valor-search__reset:hover {
   color: var(--color-foreground);
   background-color: color-mix(in srgb, var(--color-foreground) 6%, transparent);
-}
-
-/* Keep the suggestion panel aligned with the field. */
-.valor-search__predictive {
-  display: block;
-  position: relative;
-  max-width: 36rem;
-  margin: 0 auto;
-}
-
-.valor-search__predictive .valor-search__form {
-  max-width: none;
 }
 
 .valor-search__status {
@@ -247,25 +236,9 @@
 .valor-search__resource-title,
 .valor-search__resource-excerpt {
   margin: 0;
-  display: -webkit-box;
-  -webkit-line-clamp: var(--lines);
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-/* The inline float reserves one em only on the last line. Its margin
-   clears earlier lines without narrowing them. */
-.valor-search__resource-body :is(.valor-align-center, .valor-align-right) > span::before {
-  content: "";
-  float: inline-end;
-  width: 1em;
-  height: 1px;
-  margin-block-start: calc((var(--lines) - 1) * 1lh);
-  shape-outside: content-box;
 }
 
 .valor-search__resource-title {
-  --lines: 2;
   font-size: var(--valor-resource-title-size-mobile, 0.9375rem);
   font-weight: 500;
   line-height: 1.4;

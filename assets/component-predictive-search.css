@@ -1,11 +1,4 @@
-/* Search suggestions
- *
- * The panel lives inside the search form, under the input. What shows is
- * decided by the data-state attribute that predictive-search.js keeps on
- * <valor-predictive-search>: idle | loading | results | empty.
- */
-
-/* Custom element behaves transparently in layout */
+/* Each form holds its own panel. Its host supplies the state. */
 valor-predictive-search {
   display: block;
   position: relative;
@@ -16,12 +9,14 @@ valor-predictive-search {
 .valor-psearch__panel {
   display: none;
   position: relative;
-  width: 100%;
   max-height: calc(100vh - 8rem);
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  margin-top: 0.75rem;
-  border-top: 1px solid var(--valor-border-strong);
+  margin-top: var(--valor-suggestions-gap, 0.75rem);
+  margin-inline: calc(-1 * var(--valor-search-bleed, 0px));
+  padding-inline: var(--valor-search-bleed, 0px);
+  overflow-wrap: anywhere;
+  border-top: var(--valor-suggestions-top-line-width, 1px) solid var(--valor-suggestions-top-line-color, var(--valor-border-strong));
 }
 
 valor-predictive-search[data-state="loading"] .valor-psearch__panel,
@@ -70,9 +65,8 @@ valor-predictive-search[data-state="loading"] .valor-psearch__results {
 .valor-psearch__empty {
   padding: 2rem 1.25rem;
   margin: 0;
-  text-align: center;
   color: color-mix(in srgb, var(--color-foreground, currentColor) 70%, transparent);
-  font-size: 0.9375rem;
+  font-size: var(--valor-suggestion-empty-size-mobile, 0.9375rem);
 }
 
 /* Groups */
@@ -80,12 +74,12 @@ valor-predictive-search[data-state="loading"] .valor-psearch__results {
   padding: 0.75rem 0;
 }
 .valor-psearch__group + .valor-psearch__group {
-  border-top: 1px solid var(--valor-border-strong);
+  border-top: var(--valor-suggestions-group-line-width, 1px) solid var(--valor-suggestions-group-line-color, var(--valor-border-strong));
 }
 .valor-psearch__heading {
   margin: 0;
-  padding: 0.5rem 1.25rem 0.625rem;
-  font-size: 0.6875rem;
+  padding: 0.5rem var(--valor-suggestions-inset, 1.25rem) 0.625rem;
+  font-size: var(--valor-suggestion-heading-size-mobile, 0.6875rem);
   font-weight: var(--font-body--weight-bold);
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -97,26 +91,41 @@ valor-predictive-search[data-state="loading"] .valor-psearch__results {
   padding: 0;
 }
 .valor-psearch__item-wrap {
-  margin: 0;
+  margin-block: 0;
   list-style: none;
+  transition: background-color 0.12s ease;
+}
+.valor-psearch__list.valor-align-center {
+  --result-position: center;
+}
+.valor-psearch__list.valor-align-right {
+  --result-position: end;
 }
 
 /* Items */
-.valor-psearch__item {
+.valor-psearch__item-wrap,
+.valor-psearch__view-all {
+  margin-inline: calc(-1 * var(--valor-search-bleed, 0px));
+}
+.valor-psearch__item,
+.valor-psearch__view-all {
   display: flex;
+  padding-inline: var(--valor-search-bleed, 1.25rem);
+  color: var(--color-foreground, currentColor);
+}
+.valor-psearch__item {
+  justify-content: var(--result-position, start);
   align-items: center;
   gap: 0.875rem;
-  padding: 0.625rem 1.25rem;
-  color: var(--color-foreground, currentColor);
+  padding-block: 0.625rem;
   text-decoration: none;
-  transition: background-color 0.12s ease;
 }
-.valor-psearch__item:hover,
-.valor-psearch__item-wrap[aria-selected="true"] .valor-psearch__item {
+.valor-psearch__item-wrap:is(:hover, [aria-selected="true"]),
+.valor-psearch__view-all:is(:hover, [aria-selected="true"]) {
   background-color: color-mix(in srgb, var(--color-foreground, currentColor) 6%, transparent);
 }
 .valor-psearch__item--text {
-  font-size: 0.9375rem;
+  font-size: var(--valor-suggestion-text-size-mobile, 0.9375rem);
 }
 
 /* Query suggestion (with <mark> highlight from Shopify) */
@@ -131,7 +140,8 @@ valor-predictive-search[data-state="loading"] .valor-psearch__results {
 
 /* Product item */
 .valor-psearch__item--product {
-  align-items: flex-start;
+  align-items: var(--valor-suggestions-product-align, flex-start);
+  flex-wrap: wrap;
 }
 .valor-psearch__image {
   flex: 0 0 auto;
@@ -141,27 +151,25 @@ valor-predictive-search[data-state="loading"] .valor-psearch__results {
   background-color: color-mix(in srgb, var(--color-foreground, currentColor) 5%, transparent);
   display: block;
 }
-.valor-psearch__image--placeholder {
-  display: block;
-}
 .valor-psearch__product-info {
   display: flex;
   flex-direction: column;
   gap: 0.125rem;
-  min-width: 0;
+  /* Keep the image beside long names until too few characters fit.
+     With larger type, give the whole column to the text on its own row. */
+  --largest: max(var(--valor-result-title-size, 0px), var(--valor-result-price-size, 0px), var(--valor-result-compare-size, 0px));
+  max-width: clamp(100% - 4.375rem, 3 * var(--largest), 100%);
+  --valor-result-title-size: var(--valor-suggestion-product-size-mobile);
+  --valor-result-price-size: var(--valor-suggestion-price-size-mobile);
+  --valor-result-compare-size: var(--valor-suggestion-compare-size-mobile);
 }
 .valor-psearch__product-title {
-  font-size: 0.9375rem;
+  font-size: var(--valor-result-title-size, 0.9375rem);
   font-weight: 500;
   line-height: 1.3;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
 }
 .valor-psearch__product-price {
-  font-size: 0.875rem;
+  font-size: var(--valor-result-price-size, 0.875rem);
   color: color-mix(in srgb, var(--color-foreground, currentColor) 75%, transparent);
 }
 .valor-psearch__price-current {
@@ -171,35 +179,29 @@ valor-predictive-search[data-state="loading"] .valor-psearch__results {
 }
 .valor-psearch__price-compare {
   color: color-mix(in srgb, var(--color-foreground, currentColor) 50%, transparent);
-  font-size: 0.8125rem;
+  font-size: var(--valor-result-compare-size, 0.8125rem);
 }
 
 /* View all results */
 .valor-psearch__view-all-wrap {
-  border-top: 1px solid var(--valor-border-strong);
+  border-top: var(--valor-suggestions-action-line-width, 1px) solid var(--valor-suggestions-action-line-color, var(--valor-border-strong));
   margin-top: 0.5rem;
-  list-style: none;
 }
 .valor-psearch__view-all {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  width: calc(100% + 2 * var(--valor-search-bleed, 0px));
   gap: 1rem;
-  padding: 0.875rem 1.25rem;
+  padding-block: 0.875rem;
   background: transparent;
   border: 0;
-  color: var(--color-foreground, currentColor);
   font: inherit;
-  font-size: 0.9375rem;
+  font-size: var(--valor-suggestion-action-size-mobile, 0.9375rem);
   font-weight: var(--font-body--weight-bold);
   cursor: pointer;
-  text-align: start;
-  overflow-wrap: anywhere;
+  text-align: inherit;
 }
-.valor-psearch__view-all:hover,
-.valor-psearch__view-all-wrap[aria-selected="true"] .valor-psearch__view-all {
-  background-color: color-mix(in srgb, var(--color-foreground, currentColor) 6%, transparent);
+.valor-psearch__view-all > :first-child {
+  flex: 1;
+  min-width: 0;
 }
 .valor-psearch__view-all-arrow {
   flex: 0 0 auto;
@@ -207,7 +209,11 @@ valor-predictive-search[data-state="loading"] .valor-psearch__results {
   display: flex;
   align-items: center;
   height: 1lh;
+  max-width: 25%;
   transition: transform 0.15s ease;
+}
+.valor-psearch__view-all-arrow svg {
+  max-width: 100%;
 }
 .valor-psearch__view-all:hover .valor-psearch__view-all-arrow {
   transform: translateX(var(--arrow-shift, 3px));
@@ -216,7 +222,22 @@ valor-predictive-search[data-state="loading"] .valor-psearch__results {
   --arrow-shift: -3px;
 }
 
-/* Reset button visibility */
-.valor-search-modal__reset[hidden] {
-  display: none;
+@media (min-width: 750px) {
+  .valor-psearch__product-info {
+    --valor-result-title-size: var(--valor-suggestion-product-size);
+    --valor-result-price-size: var(--valor-suggestion-price-size);
+    --valor-result-compare-size: var(--valor-suggestion-compare-size);
+  }
+  .valor-psearch__heading {
+    font-size: var(--valor-suggestion-heading-size, 0.6875rem);
+  }
+  .valor-psearch__item--text {
+    font-size: var(--valor-suggestion-text-size, 0.9375rem);
+  }
+  .valor-psearch__empty {
+    font-size: var(--valor-suggestion-empty-size, 0.9375rem);
+  }
+  .valor-psearch__view-all {
+    font-size: var(--valor-suggestion-action-size, 0.9375rem);
+  }
 }

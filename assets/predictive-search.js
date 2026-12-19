@@ -1,6 +1,6 @@
 /* Search suggestions — <valor-predictive-search>
  *
- * Wraps the header's search form (snippets/header-search.liquid). While the
+ * Wraps each search form in the header and on the search page. While the
  * shopper types, it asks Shopify's Predictive Search API for the
  * `predictive-search` section rendered for the typed term and shows it in the
  * panel under the input.
@@ -63,7 +63,7 @@
     let ticket = 0;
 
     return {
-      // Resolves with { ticket, markup }. Asking again cancels the request
+      // Returns a ticket with either markup or an error. Asking again cancels the request
       // before it; isLatest(ticket) tells whether an answer is still wanted.
       ask(term) {
         const params = new URLSearchParams(Object.assign({ q: term, section_id: sectionId }, RESOURCES));
@@ -86,8 +86,11 @@
           .then(function (text) {
             const markup = sectionMarkup(text, sectionId);
             if (markup === null) throw new Error("Search suggestions came back without the section");
-            remember(address, markup);
+            if (mine === ticket) remember(address, markup);
             return { ticket: mine, markup: markup };
+          })
+          .catch(function (error) {
+            return { ticket: mine, error: error };
           })
           .finally(function () {
             if (inFlight === request) inFlight = null;
@@ -177,12 +180,7 @@
     }
 
     disconnectedCallback() {
-      window.clearTimeout(this.typingTimer);
-      if (this.source) this.source.forget();
-      // The request above is dropped without a word, so the event it would
-      // have settled is settled here: removing a focused element sends it no
-      // focus event that would have closed the panel first.
-      if (this.searchEvent) this.settleEvent("fail", new DOMException("The search form was removed", "AbortError"));
+      if (this.source) this.close();
       if (this.listeners) this.listeners.abort();
     }
 
@@ -240,6 +238,9 @@
         this.close();
         return;
       }
+      this.source.forget();
+      this.settleEvent("fail", new DOMException("A newer search replaced this one", "AbortError"));
+      this.cursor.clear();
       this.nameTerm();
       this.typingTimer = window.setTimeout(this.search.bind(this), TYPING_PAUSE_MS);
     }
@@ -248,8 +249,7 @@
       if (!this.term || this.state !== "idle") return;
       // The results for this very term are still in the panel: show them.
       if (this.term === this.shownTerm && this.results.childElementCount > 0) {
-        this.nameTerm();
-        this.enter(this.resultCount() > 0 ? "results" : "empty");
+        this.presentResults();
       } else {
         this.search();
       }
@@ -302,7 +302,8 @@
     close(options) {
       window.clearTimeout(this.typingTimer);
       this.source.forget();
-      this.settleEvent("fail", new DOMException("Search suggestions closed", "AbortError"));
+      const error = options && options.error;
+      this.settleEvent("fail", error || new DOMException("Search suggestions closed", "AbortError"));
       if (!(options && options.keepResults)) {
         this.results.replaceChildren();
         this.shownTerm = "";
@@ -317,7 +318,6 @@
         this.close();
         return;
       }
-      this.settleEvent("fail", new DOMException("A newer search replaced this one", "AbortError"));
       // The results of the term before stay on screen until the answer
       // comes; their "search for" option names this term from here on.
       this.nameTerm();
@@ -329,16 +329,12 @@
       source.ask(term).then(
         function (answer) {
           if (!source.isLatest(answer.ticket)) return;
+          if (answer.error) {
+            console.error("[Valor search suggestions]", answer.error);
+            this.close({ error: answer.error });
+            return;
+          }
           this.show(term, answer.markup);
-        }.bind(this),
-        function (error) {
-          if (error && error.name === "AbortError") return; // a newer question took its place
-          console.error("[Valor search suggestions]", error);
-          this.settleEvent("fail", error);
-          this.results.replaceChildren();
-          this.shownTerm = "";
-          this.announce("");
-          this.enter("idle");
         }.bind(this),
       );
     }
@@ -348,13 +344,18 @@
       this.cursor.clear();
       this.results.innerHTML = markup;
       this.claimIds();
-      this.nameTerm();
       this.shownTerm = term;
+      const count = this.presentResults();
+      this.settleEvent("resolve", count);
+    }
+
+    presentResults() {
+      this.nameTerm();
       const count = this.resultCount();
       const summary = this.results.querySelector("[data-suggestion-summary]");
       this.announce(summary ? summary.textContent.trim() : "");
       this.enter(count > 0 ? "results" : "empty");
-      this.settleEvent("resolve", count);
+      return count;
     }
 
     // A page can hold several search forms (the header's and the search

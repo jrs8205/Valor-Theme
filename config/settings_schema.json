@@ -236,6 +236,316 @@
         "label": "Enable predictive search",
         "info": "Live search suggestions (products, collections, pages, articles) appear as the customer types.",
         "default": true
+      },
+      {
+        "type": "header",
+        "content": "t:labels.suggestions",
+        "visible_if": "{{ settings.enable_predictive_search }}"
+      },
+      {
+        "type": "range",
+        "id": "suggestion_heading_px",
+        "label": "t:labels.heading_px",
+        "min": 8,
+        "max": 108,
+        "step": 1,
+        "unit": "px",
+        "default": 11,
+        "visible_if": "{{ settings.enable_predictive_search }}"
+      },
+      {
+        "type": "range",
+        "id": "suggestion_heading_px_mobile",
+        "label": "t:labels.heading_px_mobile",
+        "min": 8,
+        "max": 108,
+        "step": 1,
+        "unit": "px",
+        "default": 11,
+        "visible_if": "{{ settings.enable_predictive_search }}"
+      },
+      {
+        "type": "select",
+        "id": "suggestion_heading_alignment",
+        "label": "t:labels.heading_alignment",
+        "options": [
+          { "value": "left", "label": "t:options.alignment.left" },
+          { "value": "center", "label": "t:options.alignment.center" },
+          { "value": "right", "label": "t:options.alignment.right" }
+        ],
+        "default": "left",
+        "visible_if": "{{ settings.enable_predictive_search }}"
+      },
+      {
+        "type": "range",
+        "id": "suggestion_text_px",
+        "label": "t:labels.suggestion_text_px",
+        "min": 8,
+        "max": 108,
+        "step": 1,
+        "unit": "px",
+        "default": 15,
+        "visible_if": "{{ settings.enable_predictive_search }}"
+      },
+      {
+        "type": "range",
+        "id": "suggestion_text_px_mobile",
+        "label": "t:labels.suggestion_text_px_mobile",
+        "min": 8,
+        "max": 108,
+        "step": 1,
+        "unit": "px",
+        "default": 15,
+        "visible_if": "{{ settings.enable_predictive_search }}"
+      },
+      {
+        "type": "select",
+        "id": "suggestion_text_alignment",
+        "label": "t:labels.suggestion_text_alignment",
+        "options": [
+          { "value": "left", "label": "t:options.alignment.left" },
+          { "value": "center", "label": "t:options.alignment.center" },
+          { "value": "right", "label": "t:options.alignment.right" }
+        ],
+        "default": "left",
+        "visible_if": "{{ settings.enable_predictive_search }}"
+      },
+      {
+        "type": "range",
+        "id": "suggestion_product_px",
+        "label": "t:labels.product_title_px",
+        "min": 8,
+        "max": 108,
+        "step": 1,
+        "unit": "px",
+        "default": 15,
+        "visible_if": "{{ settings.enable_predictive_search }}"
+      },
+      {
+        "type": "range",
+        "id": "suggestion_product_px_mobile",
+        "label": "t:labels.product_title_px_mobile",
+        "min": 8,
+        "max": 108,
+        "step": 1,
+        "unit": "px",
+        "default": 15,
+        "visible_if": "{{ settings.enable_predictive_search }}"
+      },
+      {
+        "type": "range",
+        "id": "suggestion_price_px",
+        "label": "t:labels.product_price_px",
+        "min": 8,
+        "max": 108,
+        "step": 1,
+        "unit": "px",
+        "default": 14,
+        "visible_if": "{{ settings.enable_predictive_search }}"
+      },
+      {
+        "type": "range",
+        "id": "suggestion_price_px_mobile",
+        "label": "t:labels.product_price_px_mobile",
+        "min": 8,
+        "max": 108,
+        "step": 1,
+        "unit": "px",
+        "default": 14,
+        "visible_if": "{{ settings.enable_predictive_search }}"
+      },
+      {
+        "type": "range",
+        "id": "suggestion_compare_px",
+        "label": "t:labels.compare_price_px",
+        "min": 8,
+        "max": 108,
+        "step": 1,
+        "unit": "px",
+        "default": 13,
+        "visible_if": "{{ settings.enable_predictive_search }}"
+      },
+      {
+        "type": "range",
+        "id": "suggestion_compare_px_mobile",
+        "label": "t:labels.compare_price_px_mobile",
+        "min": 8,
+        "max": 108,
+        "step": 1,
+        "unit": "px",
+        "default": 13,
+        "visible_if": "{{ settings.enable_predictive_search }}"
+      },
+      {
+        "type": "range",
+        "id": "suggestion_empty_px",
+        "label": "t:labels.suggestion_empty_px",
+        "min": 8,
+        "max": 108,
+        "step": 1,
+        "unit": "px",
+        "default": 15,
+        "visible_if": "{{ settings.enable_predictive_search }}"
+      },
+      {
+        "type": "range",
+        "id": "suggestion_empty_px_mobile",
+        "label": "t:labels.suggestion_empty_px_mobile",
+        "min": 8,
+        "max": 108,
+        "step": 1,
+        "unit": "px",
+        "default": 15,
+        "visible_if": "{{ settings.enable_predictive_search }}"
+      },
+      {
+        "type": "select",
+        "id": "suggestion_empty_alignment",
+        "label": "t:labels.suggestion_empty_alignment",
+        "options": [
+          { "value": "left", "label": "t:options.alignment.left" },
+          { "value": "center", "label": "t:options.alignment.center" },
+          { "value": "right", "label": "t:options.alignment.right" }
+        ],
+        "default": "center",
+        "visible_if": "{{ settings.enable_predictive_search }}"
+      },
+      {
+        "type": "header",
+        "content": "t:labels.suggestion_action",
+        "visible_if": "{{ settings.enable_predictive_search }}"
+      },
+      {
+        "type": "checkbox",
+        "id": "show_suggestion_action",
+        "label": "t:labels.show_suggestion_action",
+        "default": true,
+        "visible_if": "{{ settings.enable_predictive_search }}"
+      },
+      {
+        "type": "text",
+        "id": "suggestion_action_text",
+        "label": "t:labels.suggestion_action_text",
+        "info": "t:labels.translated_text_info",
+        "visible_if": "{{ settings.enable_predictive_search and settings.show_suggestion_action }}"
+      },
+      {
+        "type": "paragraph",
+        "content": "t:labels.suggestion_terms_info",
+        "visible_if": "{{ settings.enable_predictive_search and settings.show_suggestion_action }}"
+      },
+      {
+        "type": "checkbox",
+        "id": "show_suggestion_arrow",
+        "label": "t:labels.show_arrow",
+        "default": false,
+        "visible_if": "{{ settings.enable_predictive_search and settings.show_suggestion_action }}"
+      },
+      {
+        "type": "range",
+        "id": "suggestion_action_px",
+        "label": "t:labels.view_all_px",
+        "min": 8,
+        "max": 108,
+        "step": 1,
+        "unit": "px",
+        "default": 15,
+        "visible_if": "{{ settings.enable_predictive_search and settings.show_suggestion_action }}"
+      },
+      {
+        "type": "range",
+        "id": "suggestion_action_px_mobile",
+        "label": "t:labels.view_all_px_mobile",
+        "min": 8,
+        "max": 108,
+        "step": 1,
+        "unit": "px",
+        "default": 15,
+        "visible_if": "{{ settings.enable_predictive_search and settings.show_suggestion_action }}"
+      },
+      {
+        "type": "select",
+        "id": "suggestion_action_alignment",
+        "label": "t:labels.view_all_alignment",
+        "options": [
+          { "value": "left", "label": "t:options.alignment.left" },
+          { "value": "center", "label": "t:options.alignment.center" },
+          { "value": "right", "label": "t:options.alignment.right" }
+        ],
+        "default": "left",
+        "visible_if": "{{ settings.enable_predictive_search and settings.show_suggestion_action }}"
+      },
+      {
+        "type": "header",
+        "content": "t:labels.suggestions_top_line",
+        "visible_if": "{{ settings.enable_predictive_search }}"
+      },
+      {
+        "type": "range",
+        "id": "suggestions_top_line_width",
+        "label": "t:labels.line_width",
+        "info": "t:labels.line_width_info",
+        "min": 0,
+        "max": 10,
+        "step": 1,
+        "unit": "px",
+        "default": 1,
+        "visible_if": "{{ settings.enable_predictive_search }}"
+      },
+      {
+        "type": "color",
+        "id": "suggestions_top_line_color",
+        "label": "t:labels.color",
+        "info": "t:labels.line_color_info",
+        "visible_if": "{{ settings.enable_predictive_search and settings.suggestions_top_line_width > 0 }}"
+      },
+      {
+        "type": "header",
+        "content": "t:labels.suggestions_group_line",
+        "visible_if": "{{ settings.enable_predictive_search }}"
+      },
+      {
+        "type": "range",
+        "id": "suggestions_group_line_width",
+        "label": "t:labels.line_width",
+        "info": "t:labels.line_width_info",
+        "min": 0,
+        "max": 10,
+        "step": 1,
+        "unit": "px",
+        "default": 1,
+        "visible_if": "{{ settings.enable_predictive_search }}"
+      },
+      {
+        "type": "color",
+        "id": "suggestions_group_line_color",
+        "label": "t:labels.color",
+        "info": "t:labels.line_color_info",
+        "visible_if": "{{ settings.enable_predictive_search and settings.suggestions_group_line_width > 0 }}"
+      },
+      {
+        "type": "header",
+        "content": "t:labels.suggestions_action_line",
+        "visible_if": "{{ settings.enable_predictive_search and settings.show_suggestion_action }}"
+      },
+      {
+        "type": "range",
+        "id": "suggestions_action_line_width",
+        "label": "t:labels.line_width",
+        "info": "t:labels.line_width_info",
+        "min": 0,
+        "max": 10,
+        "step": 1,
+        "unit": "px",
+        "default": 1,
+        "visible_if": "{{ settings.enable_predictive_search and settings.show_suggestion_action }}"
+      },
+      {
+        "type": "color",
+        "id": "suggestions_action_line_color",
+        "label": "t:labels.color",
+        "info": "t:labels.line_color_info",
+        "visible_if": "{{ settings.enable_predictive_search and settings.show_suggestion_action and settings.suggestions_action_line_width > 0 }}"
       }
     ]
   },

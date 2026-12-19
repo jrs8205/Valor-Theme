@@ -1340,6 +1340,9 @@
     --valor-search-row: 3.5rem;
     --valor-search-close: 2.75rem;
     --valor-search-bleed: 0.75rem;
+    --valor-suggestions-inset: 0px;
+    --valor-suggestions-gap: 0px;
+    --valor-suggestions-product-align: center;
     --valor-search-inset: clamp(1rem, 4vw, 3rem);
     position: relative;
     background-color: var(--color-background);
@@ -1348,6 +1351,7 @@
     border-bottom: 1px solid var(--valor-border-default);
   }
   .valor-search-modal__form {
+    --valor-suggestions-top-line-width: 0px;
     position: relative;
     display: block;
     width: 100%;
@@ -1451,33 +1455,8 @@
     height: 1.5rem;
   }
 
-  /* The results in the panel (assets/component-predictive-search.css draws them, here and on
-     the search page). In the panel one line stands between the field and the results, the
-     field's own; every result starts on the field's left edge, and a row's highlight reaches
-     a little past the text into the room the list's side padding gives it, so the list never
-     scrolls sideways. */
-  .valor-search-modal .valor-psearch__panel {
-    width: auto;
-    margin-block-start: 0;
-    margin-inline: calc(-1 * var(--valor-search-bleed));
-    padding-inline: var(--valor-search-bleed);
-    border-top: 0;
-  }
-  .valor-search-modal .valor-psearch__heading {
-    padding-inline: 0;
-  }
-  .valor-search-modal .valor-psearch__item,
-  .valor-search-modal .valor-psearch__view-all {
-    margin-inline: calc(-1 * var(--valor-search-bleed));
-    padding-inline: var(--valor-search-bleed);
-  }
-  .valor-search-modal .valor-psearch__view-all {
-    width: calc(100% + 2 * var(--valor-search-bleed));
-  }
-
-  /* Center the product name and price beside the image, even on a single line. */
-  .valor-search-modal .valor-psearch__item--product {
-    align-items: center;
+  .valor-search-modal__reset[hidden] {
+    display: none;
   }
 
   /* ===== Sticky header ===== Sticky class is applied to Shopify's section-wrapper
@@ -2955,6 +2934,10 @@
       "id": "enable_search",
       "label": "t:labels.enable_search",
       "default": true
+    },
+    {
+      "type": "paragraph",
+      "content": "t:labels.suggestions_info"
     },
     {
       "type": "header",
