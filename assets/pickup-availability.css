@@ -135,6 +135,7 @@
   color: var(--color-foreground);
   box-shadow: -4px 0 24px color-mix(in srgb, #000 18%, transparent);
   overflow-y: auto;
+  overflow-wrap: anywhere;
 }
 [dir="rtl"] .valor-pickup-drawer {
   box-shadow: 4px 0 24px color-mix(in srgb, #000 18%, transparent);
@@ -149,15 +150,20 @@
   display: flex;
   flex-direction: column;
   min-height: 100%;
+  text-align: var(--sheet-text-align, start);
 }
 
 .valor-pickup-drawer__header {
   display: flex;
   align-items: flex-start;
-  justify-content: space-between;
   gap: 1rem;
   padding: 1.25rem;
-  border-bottom: 1px solid var(--valor-border-default);
+  border-bottom: var(--valor-sheet-header-width, 1px) solid var(--valor-sheet-header-color, var(--valor-border-default));
+}
+
+.valor-pickup-drawer__header > div {
+  flex: 1;
+  min-width: 0;
 }
 
 .valor-pickup-drawer__title {
@@ -165,13 +171,14 @@
   font-family: var(--font-heading--family);
   font-style: var(--font-heading--style);
   font-weight: var(--font-heading--weight);
-  font-size: 1.125rem;
+  font-size: var(--valor-sheet-heading-size, 1.125rem);
   line-height: 1.25;
+  text-align: var(--sheet-heading-align, start);
 }
 
 .valor-pickup-drawer__variant {
   margin: 0.25rem 0 0;
-  font-size: 0.875rem;
+  font-size: var(--valor-sheet-variant-size, 0.875rem);
   color: color-mix(in srgb, var(--color-foreground) 75%, transparent);
 }
 
@@ -179,6 +186,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   width: 2.5rem;
   height: 2.5rem;
   border: 0;
@@ -205,26 +213,50 @@
 
 .valor-pickup-drawer__item {
   padding: 1.25rem;
-  border-bottom: 1px solid var(--valor-border-default);
+  border-bottom: var(--valor-sheet-location-width, 1px) solid var(--valor-sheet-location-color, var(--valor-border-default));
 }
 
 .valor-pickup-drawer__location {
   margin: 0 0 0.5rem;
-  font-size: 1rem;
+  font-size: var(--valor-sheet-location-size, 1rem);
   font-weight: var(--font-body--weight-bold);
+  text-align: var(--sheet-location-align, start);
 }
 
 .valor-pickup-drawer__stock {
   display: flex;
+  justify-content: var(--sheet-text-align, start);
   align-items: center;
   gap: 0.5rem;
   margin: 0 0 0.75rem;
-  font-size: 0.875rem;
+  font-size: var(--valor-sheet-stock-size, 0.875rem);
+}
+
+.valor-pickup-drawer__stock > span:last-child {
+  min-width: 0;
 }
 
 .valor-pickup-drawer__address {
   font-style: normal;
-  font-size: 0.875rem;
+  font-size: var(--valor-sheet-address-size, 0.875rem);
   line-height: 1.5;
   color: color-mix(in srgb, var(--color-foreground) 82%, transparent);
+}
+
+@media not all and (min-width: 750px) {
+  .valor-pickup-drawer__title {
+    font-size: var(--valor-sheet-heading-size-mobile, 1.125rem);
+  }
+  .valor-pickup-drawer__variant {
+    font-size: var(--valor-sheet-variant-size-mobile, 0.875rem);
+  }
+  .valor-pickup-drawer__location {
+    font-size: var(--valor-sheet-location-size-mobile, 1rem);
+  }
+  .valor-pickup-drawer__stock {
+    font-size: var(--valor-sheet-stock-size-mobile, 0.875rem);
+  }
+  .valor-pickup-drawer__address {
+    font-size: var(--valor-sheet-address-size-mobile, 0.875rem);
+  }
 }

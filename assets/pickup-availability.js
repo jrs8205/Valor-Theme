@@ -3,8 +3,9 @@
  * The host element (snippets/product-pickup-availability.liquid) asks Shopify
  * for the pickup-availability section rendered for one variant and shows its
  * two parts inside itself: the short preview and a <dialog> with every
- * location. A native modal dialog brings the backdrop, the focus trap, Escape
- * and the return of focus, so this script only opens and closes it.
+ * location. The native dialog handles the backdrop, focus trap, Escape
+ * and focus return. When a response replaces the focused control or an
+ * open dialog, the script moves focus to the new opener or retry button.
  *
  * product-info.js calls update(variant) when the shopper picks a variant.
  *
@@ -33,7 +34,14 @@
     }
 
     disconnectedCallback() {
+      this.cancelRequest();
+      this.closeDialog();
+    }
+
+    cancelRequest() {
+      this.ticket += 1;
       if (this.request) this.request.abort();
+      this.removeAttribute("aria-busy");
     }
 
     get dialog() {
@@ -58,7 +66,7 @@
       if (!target || !target.closest) return;
       const dialog = this.dialog;
       if (target.closest("[data-pickup-open]")) {
-        if (dialog && !dialog.open) {
+        if (dialog && !dialog.open && typeof dialog.showModal === "function") {
           // A layer that opens over the page says so first: a video or 3D
           // model playing under it stops (assets/product-media-gallery.js).
           document.dispatchEvent(new CustomEvent("valor:overlay:open", { detail: { overlay: "pickup-availability" } }));
@@ -134,23 +142,30 @@
         title.id = (this.id || "ValorPickup") + "-title";
         dialog.setAttribute("aria-labelledby", title.id);
       }
-      this.closeDialog();
-      this.replaceChildren(preview, dialog);
+      this.replaceView(preview, dialog);
     }
 
     showFailure() {
-      this.closeDialog();
       if (!this.failureView) {
         this.clear();
         return;
       }
-      this.replaceChildren(this.failureView.cloneNode(true));
+      this.replaceView(this.failureView.cloneNode(true));
+    }
+
+    replaceView(...parts) {
+      const dialog = this.dialog;
+      const restore = this.contains(document.activeElement) || (dialog && dialog.open);
+      this.closeDialog();
+      this.replaceChildren(...parts);
+      if (restore) {
+        const button = this.querySelector("[data-pickup-open], [data-pickup-refresh]");
+        if (button) button.focus();
+      }
     }
 
     clear() {
-      this.ticket += 1;
-      if (this.request) this.request.abort();
-      this.removeAttribute("aria-busy");
+      this.cancelRequest();
       this.closeDialog();
       this.replaceChildren();
       this.removeAttribute("available");

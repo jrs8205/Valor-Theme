@@ -55,6 +55,7 @@ test("empty fields that use a translation tell the merchant so and have no schem
   const featured = schemaOf("sections/featured-product.liquid");
   for (const f of [
     ...["legal_guarantee_label", "sale_badge_text", "soldout_badge_text", "suggestion_action_text"].map((id) => field(themeSettings, id)),
+    ...["copy", "shop_link", "print"].map((key) => field(themeSettings, "gift_card_" + key + "_text")),
     field(cartSchema.settings, "heading"), field(list.settings, "title"),
     ...["collection", "search"].flatMap((name) => {
       const { settings } = schemaOf("sections/" + name + ".liquid");

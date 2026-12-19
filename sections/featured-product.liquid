@@ -1305,6 +1305,187 @@
           "unit": "px",
           "default": 13,
           "label": "t:labels.button_px_mobile"
+        },
+        {
+          "type": "header",
+          "content": "t:labels.pickup_sheet"
+        },
+        {
+          "type": "range",
+          "id": "sheet_heading_px",
+          "label": "t:labels.sheet_heading_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 18
+        },
+        {
+          "type": "range",
+          "id": "sheet_heading_px_mobile",
+          "label": "t:labels.sheet_heading_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 18
+        },
+        {
+          "type": "select",
+          "id": "sheet_heading_alignment",
+          "label": "t:labels.sheet_heading_alignment",
+          "options": [
+            { "value": "left", "label": "t:options.alignment.left" },
+            { "value": "center", "label": "t:options.alignment.center" },
+            { "value": "right", "label": "t:options.alignment.right" }
+          ],
+          "default": "left"
+        },
+        {
+          "type": "range",
+          "id": "sheet_variant_px",
+          "label": "t:labels.sheet_variant_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14
+        },
+        {
+          "type": "range",
+          "id": "sheet_variant_px_mobile",
+          "label": "t:labels.sheet_variant_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14
+        },
+        {
+          "type": "range",
+          "id": "sheet_location_px",
+          "label": "t:labels.sheet_location_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 16
+        },
+        {
+          "type": "range",
+          "id": "sheet_location_px_mobile",
+          "label": "t:labels.sheet_location_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 16
+        },
+        {
+          "type": "select",
+          "id": "sheet_location_alignment",
+          "label": "t:labels.sheet_location_alignment",
+          "options": [
+            { "value": "left", "label": "t:options.alignment.left" },
+            { "value": "center", "label": "t:options.alignment.center" },
+            { "value": "right", "label": "t:options.alignment.right" }
+          ],
+          "default": "left"
+        },
+        {
+          "type": "range",
+          "id": "sheet_stock_px",
+          "label": "t:labels.sheet_stock_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14
+        },
+        {
+          "type": "range",
+          "id": "sheet_stock_px_mobile",
+          "label": "t:labels.sheet_stock_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14
+        },
+        {
+          "type": "range",
+          "id": "sheet_address_px",
+          "label": "t:labels.sheet_address_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14
+        },
+        {
+          "type": "range",
+          "id": "sheet_address_px_mobile",
+          "label": "t:labels.sheet_address_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14
+        },
+        {
+          "type": "select",
+          "id": "sheet_text_alignment",
+          "label": "t:labels.sheet_text_alignment",
+          "options": [
+            { "value": "left", "label": "t:options.alignment.left" },
+            { "value": "center", "label": "t:options.alignment.center" },
+            { "value": "right", "label": "t:options.alignment.right" }
+          ],
+          "default": "left"
+        },
+        {
+          "type": "header",
+          "content": "t:labels.sheet_header_line"
+        },
+        {
+          "type": "range",
+          "id": "sheet_header_line_width",
+          "label": "t:labels.line_width",
+          "info": "t:labels.line_width_info",
+          "min": 0,
+          "max": 10,
+          "step": 1,
+          "unit": "px",
+          "default": 1
+        },
+        {
+          "type": "color",
+          "id": "sheet_header_line_color",
+          "label": "t:labels.color",
+          "info": "t:labels.line_color_info",
+          "visible_if": "{{ block.settings.sheet_header_line_width > 0 }}"
+        },
+        {
+          "type": "header",
+          "content": "t:labels.sheet_location_line"
+        },
+        {
+          "type": "range",
+          "id": "sheet_location_line_width",
+          "label": "t:labels.line_width",
+          "info": "t:labels.line_width_info",
+          "min": 0,
+          "max": 10,
+          "step": 1,
+          "unit": "px",
+          "default": 1
+        },
+        {
+          "type": "color",
+          "id": "sheet_location_line_color",
+          "label": "t:labels.color",
+          "info": "t:labels.line_color_info",
+          "visible_if": "{{ block.settings.sheet_location_line_width > 0 }}"
         }
       ]
     },

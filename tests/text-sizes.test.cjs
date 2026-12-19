@@ -352,6 +352,11 @@ for (const name of productSections) {
     pickup_heading: [15, ".valor-pickup__preview-title"],
     pickup_text: [13, ".valor-pickup__preview-time"],
     pickup_button: [13, "[data-pickup-open]"],
+    sheet_heading: [18, "[data-pickup-title]"],
+    sheet_variant: [14, ".valor-pickup-drawer__variant"],
+    sheet_location: [16, ".valor-pickup-drawer__location"],
+    sheet_stock: [14, ".valor-pickup-drawer__stock"],
+    sheet_address: [14, ".valor-pickup-drawer__address"],
   };
   inventory[name + ".buy_buttons"] = {
     add_to_cart: [15, "[data-add-button]"],
@@ -397,6 +402,12 @@ test("each finished owner has precisely the sized roles and partners, including 
     if (settings === themeSettings) {
       for (const suffix of ["_px", "_px_mobile"])
         expected.push({ id: "policy_heading" + suffix, value: 32 }, { id: "policy_text" + suffix, value: 16 });
+      const gift = { shop_name: 14, balance: 44, status: 13, expires: 14, instructions: 14, code: 20,
+        copy: 14, shop_link: 14, print: 14 };
+      for (const [role, value] of Object.entries(gift)) {
+        const id = "gift_card_" + role + "_px";
+        expected.push({ id, value }, { id: id + "_mobile", value: ({ balance: 33, code: 16 })[role] ?? value });
+      }
       const suggestions = { heading: 11, text: 15, product: 15, price: 14, compare: 13, empty: 15, action: 15 };
       for (const [role, value] of Object.entries(suggestions))
         for (const suffix of ["_px", "_px_mobile"]) expected.push({ id: "suggestion_" + role + suffix, value });
@@ -416,7 +427,7 @@ test("each finished owner has precisely the sized roles and partners, including 
     }
   }
   for (const owner of Object.keys(inventory)) assert.ok(all[owner], owner);
-  assert.equal(total, 876);
+  assert.equal(total, 914);
 });
 
 test("no old scales, checkbox or size reads and release metadata moves together", () => {
@@ -560,7 +571,7 @@ test("product typography has only the documented ratios, editor hints and platfo
   const files = {
     disclosures: critical.slice(critical.indexOf(".valor-disclosures {"), critical.indexOf(".valor-disclosures--cart {")),
     compare: critical.match(/\.valor-price-compare-label\s*\{[^}]*}/)[0],
-    pickup: read("assets/pickup-availability.css").split(".valor-pickup-drawer {")[0],
+    pickup: read("assets/pickup-availability.css"),
     ...Object.fromEntries(["product-info", "product-card", "product-media-gallery", "lightbox", "recipient-form"]
       .map((name) => [name, read("assets/" + name + ".css")])),
     ...Object.fromEntries([...productSections, "related-products", "recently-viewed-products"]

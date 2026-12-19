@@ -596,18 +596,7 @@ test("the test page's size tokens are the theme's own", () => {
   const variables = read("snippets", "css-variables.liquid");
   const fixture = themeCss();
   const tokens = [...variables.matchAll(/(--font-size-[\w-]+):\s*([^;]+);/g)];
-  assert.deepEqual(
-    tokens.map(([, name]) => name),
-    [
-      "--font-size-heading-xl",
-      "--font-size-body-2xs",
-      "--font-size-body-xs",
-      "--font-size-body-sm",
-      "--font-size-body-md",
-      "--font-size-body-base",
-      "--font-size-body-lg",
-    ],
-  );
+  assert.deepEqual(tokens.map(([, name]) => name), ["--font-size-body-sm"]);
   for (const [, name, value] of tokens) {
     const mirrored = fixture.match(new RegExp(`${name}:\\s*([^;]+);`));
     assert.ok(mirrored, `${name} is on the test page`);

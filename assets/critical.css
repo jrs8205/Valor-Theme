@@ -316,10 +316,11 @@ p:empty {
 
 /* Reusable button styles — used by every .valor-button in the theme. */
 .valor-button {
+  --button-inset: 1.75rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0.875rem max(0.25rem, var(--button-inset, 1.75rem));
+  padding: 0.875rem max(0.25rem, var(--button-arrow-inset, var(--button-inset)));
   margin-inline: var(--button-gutter, 0);
   /* A <button> has a font of its own in every browser: without this a
      shared button that is not a link ignores the theme's font setting. */
@@ -341,8 +342,8 @@ p:empty {
 /* Keep the last letter and arrow together. Use the inner gutter when
    even the minimum padding would put the arrow outside the button. */
 .valor-button:has(> .valor-action-label.valor-action-label--arrow) {
-  --button-inset: clamp(max(-2rem, 50% - 50vw), 50% - 1.25em, 1.75rem);
-  --button-gutter: min(0px, var(--button-inset));
+  --button-arrow-inset: clamp(max(-2rem, 50% - 50vw), 50% - 1.25em, var(--button-inset));
+  --button-gutter: min(0px, var(--button-arrow-inset));
   max-width: calc(100% - 2 * var(--button-gutter));
 }
 /* Buttons inside .rte content (Page, Policy, Article body) need to

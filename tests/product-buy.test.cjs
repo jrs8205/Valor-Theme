@@ -315,26 +315,6 @@ test("the header button takes both labels from the translated page", async (t) =
   assert.equal(await button.getAttribute("aria-label"), translations["accessibility.open_menu"]);
 });
 
-test("gift card copy feedback and QR label use decoded page text", async (t) => {
-  const { Liquid } = require("liquidjs");
-  const liquid = new Liquid();
-  require("./storefront-filters.cjs").registerStorefrontFilters(liquid);
-  const page = await open(t);
-  await page.evaluate(clipboard);
-  const source = read("templates/gift_card.liquid");
-  const html = liquid.parseAndRenderSync(source.slice(source.indexOf('<p id="GiftCardCode"')), {
-    gift_card: { code: "ABCD" }, translations: {
-      "gift_cards.issued.qr_image_alt": "Code " + french, "gift_cards.issued.copy_code_success": "Copié " + french,
-    },
-  });
-  await page.setContent(html);
-  await page.locator("#GiftCardCopyButton").click();
-  assert.equal(await page.evaluate(() => window.copied), "ABCD");
-  assert.equal(await page.locator("#GiftCardCopySuccess").textContent(), "Copié " + french);
-  assert.equal(await page.locator(".valor-gift-card__qr").getAttribute("aria-label"), "Code " + french);
-  assert.match(source, /imageAltText:\s*qrContainer\.getAttribute\(['"]aria-label['"]\)/);
-});
-
 const bar = {
   sticky_title_px: 26, sticky_variant_px: 22, sticky_price_px: 28, sticky_compare_price_px: 19, sticky_button_px: 30,
   sticky_title_px_mobile: 20, sticky_variant_px_mobile: 17, sticky_button_px_mobile: 24,

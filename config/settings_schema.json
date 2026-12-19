@@ -303,6 +303,273 @@
     ]
   },
   {
+    "name": "t:general.gift_card",
+    "settings": [
+      {
+        "type": "header",
+        "content": "t:labels.text_sizes"
+      },
+      {
+        "type": "range",
+        "id": "gift_card_shop_name_px",
+        "label": "t:labels.shop_name_px",
+        "min": 8,
+        "max": 108,
+        "step": 1,
+        "unit": "px",
+        "default": 14
+      },
+      {
+        "type": "range",
+        "id": "gift_card_shop_name_px_mobile",
+        "label": "t:labels.shop_name_px_mobile",
+        "min": 8,
+        "max": 108,
+        "step": 1,
+        "unit": "px",
+        "default": 14
+      },
+      {
+        "type": "range",
+        "id": "gift_card_balance_px",
+        "label": "t:labels.gift_card_balance_px",
+        "min": 8,
+        "max": 108,
+        "step": 1,
+        "unit": "px",
+        "default": 44
+      },
+      {
+        "type": "range",
+        "id": "gift_card_balance_px_mobile",
+        "label": "t:labels.gift_card_balance_px_mobile",
+        "min": 8,
+        "max": 108,
+        "step": 1,
+        "unit": "px",
+        "default": 33
+      },
+      {
+        "type": "select",
+        "id": "gift_card_heading_alignment",
+        "label": "t:labels.heading_alignment",
+        "options": [
+          { "value": "left", "label": "t:options.alignment.left" },
+          { "value": "center", "label": "t:options.alignment.center" },
+          { "value": "right", "label": "t:options.alignment.right" }
+        ],
+        "default": "center"
+      },
+      {
+        "type": "range",
+        "id": "gift_card_status_px",
+        "label": "t:labels.gift_card_status_px",
+        "min": 8,
+        "max": 108,
+        "step": 1,
+        "unit": "px",
+        "default": 13
+      },
+      {
+        "type": "range",
+        "id": "gift_card_status_px_mobile",
+        "label": "t:labels.gift_card_status_px_mobile",
+        "min": 8,
+        "max": 108,
+        "step": 1,
+        "unit": "px",
+        "default": 13
+      },
+      {
+        "type": "range",
+        "id": "gift_card_expires_px",
+        "label": "t:labels.gift_card_expires_px",
+        "min": 8,
+        "max": 108,
+        "step": 1,
+        "unit": "px",
+        "default": 14
+      },
+      {
+        "type": "range",
+        "id": "gift_card_expires_px_mobile",
+        "label": "t:labels.gift_card_expires_px_mobile",
+        "min": 8,
+        "max": 108,
+        "step": 1,
+        "unit": "px",
+        "default": 14
+      },
+      {
+        "type": "range",
+        "id": "gift_card_instructions_px",
+        "label": "t:labels.gift_card_instructions_px",
+        "min": 8,
+        "max": 108,
+        "step": 1,
+        "unit": "px",
+        "default": 14
+      },
+      {
+        "type": "range",
+        "id": "gift_card_instructions_px_mobile",
+        "label": "t:labels.gift_card_instructions_px_mobile",
+        "min": 8,
+        "max": 108,
+        "step": 1,
+        "unit": "px",
+        "default": 14
+      },
+      {
+        "type": "range",
+        "id": "gift_card_code_px",
+        "label": "t:labels.gift_card_code_px",
+        "min": 8,
+        "max": 108,
+        "step": 1,
+        "unit": "px",
+        "default": 20
+      },
+      {
+        "type": "range",
+        "id": "gift_card_code_px_mobile",
+        "label": "t:labels.gift_card_code_px_mobile",
+        "min": 8,
+        "max": 108,
+        "step": 1,
+        "unit": "px",
+        "default": 16
+      },
+      {
+        "type": "select",
+        "id": "gift_card_text_alignment",
+        "label": "t:labels.text_alignment",
+        "options": [
+          { "value": "left", "label": "t:options.alignment.left" },
+          { "value": "center", "label": "t:options.alignment.center" },
+          { "value": "right", "label": "t:options.alignment.right" }
+        ],
+        "default": "center"
+      },
+      {
+        "type": "header",
+        "content": "t:labels.buttons_and_links"
+      },
+      {
+        "type": "checkbox",
+        "id": "gift_card_show_copy",
+        "label": "t:labels.gift_card_show_copy",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "gift_card_copy_text",
+        "label": "t:labels.gift_card_copy_text",
+        "info": "t:labels.translated_text_info",
+        "visible_if": "{{ settings.gift_card_show_copy }}"
+      },
+      {
+        "type": "range",
+        "id": "gift_card_copy_px",
+        "label": "t:labels.gift_card_copy_px",
+        "min": 8,
+        "max": 108,
+        "step": 1,
+        "unit": "px",
+        "default": 14,
+        "visible_if": "{{ settings.gift_card_show_copy }}"
+      },
+      {
+        "type": "range",
+        "id": "gift_card_copy_px_mobile",
+        "label": "t:labels.gift_card_copy_px_mobile",
+        "min": 8,
+        "max": 108,
+        "step": 1,
+        "unit": "px",
+        "default": 14,
+        "visible_if": "{{ settings.gift_card_show_copy }}"
+      },
+      {
+        "type": "checkbox",
+        "id": "gift_card_show_shop_link",
+        "label": "t:labels.gift_card_show_shop_link",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "gift_card_shop_link_text",
+        "label": "t:labels.gift_card_shop_link_text",
+        "info": "t:labels.translated_text_info",
+        "visible_if": "{{ settings.gift_card_show_shop_link }}"
+      },
+      {
+        "type": "range",
+        "id": "gift_card_shop_link_px",
+        "label": "t:labels.gift_card_shop_link_px",
+        "min": 8,
+        "max": 108,
+        "step": 1,
+        "unit": "px",
+        "default": 14,
+        "visible_if": "{{ settings.gift_card_show_shop_link }}"
+      },
+      {
+        "type": "range",
+        "id": "gift_card_shop_link_px_mobile",
+        "label": "t:labels.gift_card_shop_link_px_mobile",
+        "min": 8,
+        "max": 108,
+        "step": 1,
+        "unit": "px",
+        "default": 14,
+        "visible_if": "{{ settings.gift_card_show_shop_link }}"
+      },
+      {
+        "type": "checkbox",
+        "id": "gift_card_show_shop_link_arrow",
+        "label": "t:labels.show_arrow",
+        "default": false,
+        "visible_if": "{{ settings.gift_card_show_shop_link }}"
+      },
+      {
+        "type": "checkbox",
+        "id": "gift_card_show_print",
+        "label": "t:labels.gift_card_show_print",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "gift_card_print_text",
+        "label": "t:labels.gift_card_print_text",
+        "info": "t:labels.translated_text_info",
+        "visible_if": "{{ settings.gift_card_show_print }}"
+      },
+      {
+        "type": "range",
+        "id": "gift_card_print_px",
+        "label": "t:labels.gift_card_print_px",
+        "min": 8,
+        "max": 108,
+        "step": 1,
+        "unit": "px",
+        "default": 14,
+        "visible_if": "{{ settings.gift_card_show_print }}"
+      },
+      {
+        "type": "range",
+        "id": "gift_card_print_px_mobile",
+        "label": "t:labels.gift_card_print_px_mobile",
+        "min": 8,
+        "max": 108,
+        "step": 1,
+        "unit": "px",
+        "default": 14,
+        "visible_if": "{{ settings.gift_card_show_print }}"
+      }
+    ]
+  },
+  {
     "name": "Search",
     "settings": [
       {

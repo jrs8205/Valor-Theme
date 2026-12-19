@@ -1,22 +1,7 @@
 {% layout none %}
 
-{%- comment -%}
-  Gift card template.
-
-  Standalone page rendered when a customer opens the gift-card link
-  emailed by Shopify. Uses {% layout none %} so the theme's header,
-  footer, and chrome are skipped — this page is meant to be standalone:
-  printable, redeemable in-store via QR, and usable at checkout via
-  the gift-card code.
-
-  Layout: centered card on the page (printable card-like presentation)
-  with the shop name, balance, instructions, the gift-card code, the
-  QR code, and action buttons (copy code, visit store, optionally add
-  to Apple Wallet, optionally print).
-{%- endcomment -%}
-
 <!doctype html>
-<html lang="{{ request.locale.iso_code }}">
+<html lang="{{ request.locale.iso_code }}" dir="{{ request.locale.direction | default: 'ltr' }}">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -47,205 +32,251 @@
         color-scheme: light;
       }
 
-      body {
-        margin: 0;
-        background-color: color-mix(in srgb, var(--color-foreground) 4%, var(--color-background));
-        color: var(--color-foreground);
-        font-family: var(--font-body--family);
-        font-size: var(--font-size-body-base);
-        line-height: 1.5;
-        min-height: 100dvh;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: clamp(1rem, 4vw, 3rem);
-        box-sizing: border-box;
-      }
-
       .valor-gift-card {
         width: 100%;
         max-width: 32rem;
-        background-color: var(--color-background);
-        border: 1px solid var(--valor-border-strong, var(--color-foreground));
-        padding: clamp(1.75rem, 5vw, 3rem);
-        text-align: center;
-        box-sizing: border-box;
+        overflow-wrap: anywhere;
       }
 
-      .valor-gift-card__shop-name {
-        margin: 0 0 0.5rem;
-        font-family: var(--font-heading--family);
-        font-style: var(--font-heading--style);
-        font-weight: var(--font-heading--weight);
-        font-size: var(--font-size-body-sm);
-        text-transform: uppercase;
-        letter-spacing: 0.1em;
-        color: color-mix(in srgb, var(--color-foreground) 80%, transparent);
-      }
-
+      .valor-gift-card__shop-name,
       .valor-gift-card__balance {
         margin: 0 0 0.5rem;
         font-family: var(--font-heading--family);
         font-style: var(--font-heading--style);
         font-weight: var(--font-heading--weight);
-        font-size: var(--font-size-heading-xl);
+      }
+
+      .valor-gift-card__shop-name,
+      .valor-gift-card__status {
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+      }
+
+      .valor-gift-card__balance {
         line-height: 1.1;
-        letter-spacing: 0;
       }
 
       .valor-gift-card__status {
         display: inline-block;
         padding: 0.25rem 0.75rem;
         margin: 0 0 1rem;
-        border: 1px solid var(--valor-color-error);
-        color: var(--valor-color-error);
-        font-size: var(--font-size-body-xs);
-        text-transform: uppercase;
-        letter-spacing: 0.1em;
+        border: 1px solid;
       }
 
-      .valor-gift-card__expires {
+      .valor-gift-card__expires,
+      .valor-gift-card__instructions,
+      .valor-gift-card__code,
+      .valor-gift-card__qr-wrap {
         margin: 0 0 1.5rem;
-        font-size: var(--font-size-body-sm);
-        color: color-mix(in srgb, var(--color-foreground) 80%, transparent);
       }
 
       .valor-gift-card__hero {
         margin: 1rem 0 1.5rem;
       }
+
       .valor-gift-card__hero-image {
         width: 100%;
         max-width: 18rem;
-        height: auto;
-        display: block;
         margin: 0 auto;
       }
 
-      .valor-gift-card__instructions {
-        margin: 0 0 1.5rem;
-        font-size: var(--font-size-body-sm);
-        color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
-      }
-
       .valor-gift-card__code {
-        margin: 0 0 1.5rem;
         padding: 0.875rem 1rem;
-        border: 1px dashed var(--valor-border-strong, var(--color-foreground));
+        border: 1px dashed;
         font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-        font-size: clamp(1rem, 4vw, 1.25rem);
         letter-spacing: 0.1em;
+        text-align: center;
         word-break: break-all;
       }
 
       .valor-gift-card__qr-wrap {
         display: flex;
         justify-content: center;
-        margin: 0 0 1.5rem;
       }
+
       .valor-gift-card__qr {
         padding: 0.5rem;
         background-color: #fff;
         border: 1px solid var(--valor-border-default);
       }
 
-      .valor-gift-card__apple-wallet {
-        display: inline-block;
-        margin: 0 0 1.25rem;
-      }
-      .valor-gift-card__apple-wallet img {
-        display: block;
-        width: 120px;
-        height: auto;
+      @media screen {
+        body {
+          background-color: color-mix(in srgb, var(--color-foreground) 4%, var(--color-background));
+          min-height: 100dvh;
+          align-items: center;
+          justify-content: center;
+          padding: clamp(1rem, 4vw, 3rem);
+        }
+
+        .valor-gift-card {
+          {% render 'text-size', name: 'gift-shop-name', desktop: settings.gift_card_shop_name_px, mobile: settings.gift_card_shop_name_px_mobile %}
+          {% render 'text-size', name: 'gift-balance', desktop: settings.gift_card_balance_px, mobile: settings.gift_card_balance_px_mobile %}
+          {% render 'text-size', name: 'gift-status', desktop: settings.gift_card_status_px, mobile: settings.gift_card_status_px_mobile %}
+          {% render 'text-size', name: 'gift-expires', desktop: settings.gift_card_expires_px, mobile: settings.gift_card_expires_px_mobile %}
+          {% render 'text-size', name: 'gift-instructions', desktop: settings.gift_card_instructions_px, mobile: settings.gift_card_instructions_px_mobile %}
+          {% render 'text-size', name: 'gift-code', desktop: settings.gift_card_code_px, mobile: settings.gift_card_code_px_mobile %}
+          {% render 'text-size', name: 'gift-copy', desktop: settings.gift_card_copy_px, mobile: settings.gift_card_copy_px_mobile %}
+          {% render 'text-size', name: 'gift-shop-link', desktop: settings.gift_card_shop_link_px, mobile: settings.gift_card_shop_link_px_mobile %}
+          {% render 'text-size', name: 'gift-print', desktop: settings.gift_card_print_px, mobile: settings.gift_card_print_px_mobile %}
+          --gift-text-align: {{ settings.gift_card_text_alignment | default: 'center' | replace: 'left', 'start' | replace: 'right', 'end' }};
+          background-color: var(--color-background);
+          border: 1px solid var(--valor-border-strong, var(--color-foreground));
+          padding: clamp(1.75rem, 5vw, 3rem);
+          text-align: var(--gift-text-align);
+        }
+
+        .valor-gift-card__shop-name,
+        .valor-gift-card__balance {
+          text-align: {{ settings.gift_card_heading_alignment | default: 'center' | replace: 'left', 'start' | replace: 'right', 'end' }};
+        }
+
+        .valor-gift-card__shop-name,
+        .valor-gift-card__expires {
+          color: color-mix(in srgb, var(--color-foreground) 80%, transparent);
+        }
+
+        .valor-gift-card__status {
+          color: var(--valor-color-error);
+        }
+
+        .valor-gift-card__instructions {
+          color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
+        }
+
+        .valor-gift-card__code {
+          border-color: var(--valor-border-strong, var(--color-foreground));
+        }
+
+        .valor-gift-card__apple-wallet {
+          display: inline-block;
+          margin: 0 0 1.25rem;
+        }
+
+        .valor-gift-card__buttons {
+          --button-outline-hover-opacity: var(--button-hover-opacity, 0.85);
+          display: flex;
+          flex-flow: column wrap;
+          gap: 0.625rem;
+          justify-content: var(--gift-text-align);
+        }
+
+        .valor-gift-card .valor-button {
+          --button-inset: 1.5rem;
+          max-width: 100%;
+          padding-block: 0.75rem;
+          border-radius: 0;
+          line-height: 1.5;
+          font-weight: 500;
+          text-transform: uppercase;
+          letter-spacing: 0.05em;
+        }
+
+        .valor-gift-card__copy-success {
+          display: block;
+          margin: 0.875rem 0 0;
+          color: var(--valor-color-success);
+          min-height: 1.25em;
+        }
+
+        .valor-gift-card__shop-name {
+          font-size: var(--valor-gift-shop-name-size-mobile, 0.875rem);
+        }
+        .valor-gift-card__balance {
+          font-size: var(--valor-gift-balance-size-mobile, 2.0625rem);
+        }
+        .valor-gift-card__status {
+          font-size: var(--valor-gift-status-size-mobile, 0.8125rem);
+        }
+        .valor-gift-card__expires {
+          font-size: var(--valor-gift-expires-size-mobile, 0.875rem);
+        }
+        .valor-gift-card__instructions {
+          font-size: var(--valor-gift-instructions-size-mobile, 0.875rem);
+        }
+        .valor-gift-card__code {
+          font-size: var(--valor-gift-code-size-mobile, 1rem);
+        }
+        .valor-gift-card__copy,
+        .valor-gift-card__copy-success {
+          font-size: var(--valor-gift-copy-size-mobile, 0.875rem);
+        }
+        .valor-gift-card__shop-link {
+          font-size: var(--valor-gift-shop-link-size-mobile, 0.875rem);
+        }
+        .valor-gift-card__print {
+          font-size: var(--valor-gift-print-size-mobile, 0.875rem);
+        }
       }
 
-      .valor-gift-card__buttons {
-        display: flex;
-        flex-direction: column;
-        gap: 0.625rem;
-        margin: 0;
-      }
-      @media (min-width: 480px) {
+      @media screen and (min-width: 480px) {
         .valor-gift-card__buttons {
           flex-direction: row;
-          justify-content: center;
+        }
+
+        .valor-gift-card__buttons:has(> :nth-child(3)):has(.valor-action-label--arrow) {
+          column-gap: 0.5rem;
         }
       }
 
-      .valor-gift-card__button {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        padding: 0.75rem 1.5rem;
-        background-color: var(--color-button-bg, var(--color-foreground));
-        color: var(--color-button-text, var(--color-background));
-        text-decoration: none;
-        border: var(--style-button-border-width, 1.5px) solid var(--color-button-border, var(--color-foreground));
-        font-family: var(--font-body--family);
-        font-size: var(--font-size-body-sm);
-        font-weight: 500;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        cursor: pointer;
-        transition:
-          opacity 0.15s ease,
-          background-color 0.15s ease,
-          color 0.15s ease,
-          border-color 0.15s ease;
-      }
-      .valor-gift-card__button:hover {
-        opacity: var(--button-hover-opacity, 0.85);
-        background-color: var(--color-button-hover-bg, var(--color-button-bg, var(--color-foreground)));
-        color: var(--color-button-hover-text, var(--color-button-text, var(--color-background)));
-        border-color: var(--color-button-hover-border, var(--color-button-border, var(--color-foreground)));
-      }
-      .valor-gift-card__button--secondary {
-        background-color: transparent;
-        color: var(--color-button-outline-text, var(--color-foreground));
-        border-color: var(--color-button-outline-border, var(--color-foreground));
-      }
-      .valor-gift-card__button--secondary:hover {
-        opacity: var(--button-hover-opacity, 0.85);
-        background-color: var(--color-button-outline-hover-bg, var(--color-foreground));
-        color: var(--color-button-outline-hover-text, var(--color-background));
-        border-color: var(
-          --color-button-outline-hover-border,
-          var(--color-button-outline-hover-bg, var(--color-foreground))
-        );
+      @media screen and (min-width: 750px) {
+        .valor-gift-card__shop-name {
+          font-size: var(--valor-gift-shop-name-size, 0.875rem);
+        }
+        .valor-gift-card__balance {
+          font-size: var(--valor-gift-balance-size, 2.75rem);
+        }
+        .valor-gift-card__status {
+          font-size: var(--valor-gift-status-size, 0.8125rem);
+        }
+        .valor-gift-card__expires {
+          font-size: var(--valor-gift-expires-size, 0.875rem);
+        }
+        .valor-gift-card__instructions {
+          font-size: var(--valor-gift-instructions-size, 0.875rem);
+        }
+        .valor-gift-card__code {
+          font-size: var(--valor-gift-code-size, 1.25rem);
+        }
+        .valor-gift-card__copy,
+        .valor-gift-card__copy-success {
+          font-size: var(--valor-gift-copy-size, 0.875rem);
+        }
+        .valor-gift-card__shop-link {
+          font-size: var(--valor-gift-shop-link-size, 0.875rem);
+        }
+        .valor-gift-card__print {
+          font-size: var(--valor-gift-print-size, 0.875rem);
+        }
       }
 
-      .valor-gift-card__copy-success {
-        display: block;
-        margin: 0.875rem 0 0;
-        font-size: var(--font-size-body-sm);
-        color: var(--valor-color-success);
-        min-height: 1.25em;
-      }
-
-      .valor-gift-card__a11y {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        padding: 0;
-        margin: -1px;
-        overflow: hidden;
-        clip: rect(0, 0, 0, 0);
-        white-space: nowrap;
-        border: 0;
-      }
-
-      /* Print styles — strip body bg, hide actions, fit on A4. */
       @media print {
         body {
-          background: #fff;
+          display: block;
+          min-height: 0;
           padding: 1.5cm;
-          align-items: flex-start;
+          background: #fff;
+          color: #000;
+          font-size: 14px;
+          text-align: center;
         }
-        .valor-gift-card {
-          border: none;
-          padding: 0;
+
+        .valor-gift-card__balance {
+          font-size: 32px;
         }
+
+        .valor-gift-card__code {
+          break-after: avoid;
+          font-size: 20px;
+        }
+
+        .valor-gift-card__code,
+        .valor-gift-card__qr-wrap {
+          break-inside: avoid;
+        }
+
         .valor-gift-card__no-print {
-          display: none !important;
+          display: none;
         }
       }
     </style>
@@ -253,7 +284,7 @@
 
   <body>
     <main class="valor-gift-card">
-      <p class="valor-gift-card__shop-name">{{ shop.name }}</p>
+      <p class="valor-gift-card__shop-name">{{ shop.name | escape }}</p>
 
       <h1 class="valor-gift-card__balance">
         {%- if shop.currency == cart.currency.iso_code -%}
@@ -268,7 +299,7 @@
       {%- elsif gift_card.expired -%}
         <p class="valor-gift-card__status">{{ 'gift_cards.issued.expired' | t }}</p>
       {%- elsif gift_card.expires_on -%}
-        {%- assign expires_on = gift_card.expires_on | date: '%B %e, %Y' -%}
+        {%- assign expires_on = gift_card.expires_on | date: format: 'date' -%}
         <p class="valor-gift-card__expires">
           {{ 'gift_cards.issued.expiration_date' | t: expires_on: expires_on }}
         </p>
@@ -298,20 +329,20 @@
         {{ 'gift_cards.issued.how_to_use_gift_card' | t }}
       </p>
 
-      <p id="GiftCardCode" class="valor-gift-card__code">
+      <p id="GiftCardCode" dir="ltr" class="valor-gift-card__code">
         {{- gift_card.code | format_code -}}
       </p>
 
       <div class="valor-gift-card__qr-wrap">
         <div
           class="valor-gift-card__qr"
-          data-identifier="{{ gift_card.qr_identifier }}"
+          data-identifier="{{ gift_card.qr_identifier | escape }}"
           aria-label="{{ 'gift_cards.issued.qr_image_alt' | t }}"
         ></div>
       </div>
 
       {%- if gift_card.pass_url -%}
-        <a href="{{ gift_card.pass_url }}" class="valor-gift-card__apple-wallet valor-gift-card__no-print">
+        <a href="{{ gift_card.pass_url | escape_once }}" class="valor-gift-card__apple-wallet valor-gift-card__no-print">
           <img
             src="{{ 'gift-card/add-to-apple-wallet.svg' | shopify_asset_url }}"
             width="120"
@@ -322,44 +353,68 @@
         </a>
       {%- endif -%}
 
-      <div class="valor-gift-card__buttons valor-gift-card__no-print">
-        <button
-          type="button"
-          class="valor-gift-card__button"
-          id="GiftCardCopyButton"
-          data-success="{{ 'gift_cards.issued.copy_code_success' | t }}"
-        >
-          {{ 'gift_cards.issued.copy_code' | t }}
-        </button>
-        <a
-          href="{{ shop.url }}"
-          class="valor-gift-card__button valor-gift-card__button--secondary"
-          target="_blank"
-          rel="noopener"
-          aria-describedby="ValorGiftCardA11yNewWindow"
-        >
-          {{ 'gift_cards.issued.shop_link' | t }}
-        </a>
-        <button
-          type="button"
-          class="valor-gift-card__button valor-gift-card__button--secondary"
-          onclick="window.print();"
-        >
-          {{ 'gift_cards.issued.print' | t }}
-        </button>
-      </div>
-
-      <span class="valor-gift-card__copy-success" id="GiftCardCopySuccess" role="status"></span>
-
-      <span hidden id="ValorGiftCardA11yNewWindow">{{ 'accessibility.link_messages.new_window' | t }}</span>
+      {%- liquid
+        assign show_copy = settings.gift_card_show_copy
+        assign show_shop_link = settings.gift_card_show_shop_link
+        assign show_print = settings.gift_card_show_print
+      -%}
+      {%- if show_copy or show_shop_link or show_print -%}
+        <div class="valor-gift-card__buttons valor-gift-card__no-print">
+          {%- if show_copy -%}
+            {%- liquid
+              assign copy_default = 'gift_cards.issued.copy_code' | t
+              assign copy_text = settings.gift_card_copy_text | strip | default: copy_default
+            -%}
+            <button
+              type="button"
+              class="valor-button valor-button--primary valor-gift-card__copy"
+              id="GiftCardCopyButton"
+              data-success="{{ 'gift_cards.issued.copy_code_success' | t }}"
+            >
+              {%- render 'action-label', text: copy_text -%}
+            </button>
+          {%- endif -%}
+          {%- if show_shop_link -%}
+            {%- liquid
+              assign shop_link_default = 'gift_cards.issued.shop_link' | t
+              assign shop_link_text = settings.gift_card_shop_link_text | strip | default: shop_link_default
+            -%}
+            <a
+              href="{{ shop.url }}"
+              class="valor-button valor-button--secondary valor-gift-card__shop-link"
+              target="_blank"
+              rel="noopener"
+              aria-describedby="ValorGiftCardA11yNewWindow"
+            >
+              {%- render 'action-label', text: shop_link_text, arrow: settings.gift_card_show_shop_link_arrow -%}
+            </a>
+          {%- endif -%}
+          {%- if show_print -%}
+            {%- liquid
+              assign print_default = 'gift_cards.issued.print' | t
+              assign print_text = settings.gift_card_print_text | strip | default: print_default
+            -%}
+            <button
+              type="button"
+              class="valor-button valor-button--secondary valor-gift-card__print"
+              onclick="window.print();"
+            >
+              {%- render 'action-label', text: print_text -%}
+            </button>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+      {%- if show_copy -%}
+        <span class="valor-gift-card__copy-success valor-gift-card__no-print" id="GiftCardCopySuccess" role="status"></span>
+      {%- endif -%}
+      {%- if show_shop_link -%}
+        <span hidden id="ValorGiftCardA11yNewWindow">{{ 'accessibility.link_messages.new_window' | t }}</span>
+      {%- endif -%}
     </main>
 
     <script>
       document.addEventListener('DOMContentLoaded', function () {
-        // Render the QR code into the .valor-gift-card__qr container.
-        // The QRCode library is loaded via vendor/qrcode.js earlier in
-        // the document and exposes a global QRCode constructor.
-        var qrContainer = document.querySelector('.valor-gift-card__qr');
+        const qrContainer = document.querySelector('.valor-gift-card__qr');
         if (qrContainer && typeof QRCode === 'function') {
           new QRCode(qrContainer, {
             text: qrContainer.dataset.identifier,
@@ -369,21 +424,28 @@
           });
         }
 
-        // Wire up the copy-to-clipboard button. Uses the Clipboard API
-        // and falls back silently if the API is unavailable (older
-        // browsers, insecure context). The success message clears
-        // itself after a short delay so subsequent clicks re-trigger.
-        var copyBtn = document.getElementById('GiftCardCopyButton');
-        var codeEl  = document.getElementById('GiftCardCode');
-        var msgEl   = document.getElementById('GiftCardCopySuccess');
-        if (copyBtn && codeEl && msgEl && navigator.clipboard) {
-          copyBtn.addEventListener('click', function () {
-            navigator.clipboard.writeText(codeEl.innerText.trim()).then(function () {
-              msgEl.textContent = copyBtn.dataset.success;
-              window.setTimeout(function () { msgEl.textContent = ''; }, 3000);
-            });
-          });
-        }
+        const copyButton = document.getElementById('GiftCardCopyButton');
+        if (!copyButton) return;
+
+        const code = document.getElementById('GiftCardCode');
+        const status = document.getElementById('GiftCardCopySuccess');
+        let timeout;
+        let latest = 0;
+        copyButton.addEventListener('click', async function () {
+          const attempt = ++latest;
+          window.clearTimeout(timeout);
+          status.textContent = '';
+          try {
+            if (!navigator.clipboard) return;
+            await navigator.clipboard.writeText(code.textContent.trim());
+          } catch {
+            // The visible code remains selectable when clipboard access is denied.
+            return;
+          }
+          if (attempt !== latest) return;
+          status.textContent = copyButton.dataset.success;
+          timeout = window.setTimeout(function () { status.textContent = ''; }, 3000);
+        });
       });
     </script>
   </body>

@@ -53,12 +53,14 @@
             <h3 class="valor-pickup-drawer__location">{{ place.location.name | escape }}</h3>
             <p class="valor-pickup-drawer__stock">
               {%- render 'pickup-status-dot', available: place.available -%}
-              {%- if place.available -%}
-                {{- 'pickup_availability.available' | t -}}
-                {%- if place.pick_up_time != blank -%}, {{ place.pick_up_time | downcase }}{%- endif -%}
-              {%- else -%}
-                {{- 'pickup_availability.currently_unavailable' | t -}}
-              {%- endif -%}
+              <span>
+                {%- if place.available -%}
+                  {{- 'pickup_availability.available' | t -}}
+                  {%- if place.pick_up_time != blank -%}, {{ place.pick_up_time | downcase }}{%- endif -%}
+                {%- else -%}
+                  {{- 'pickup_availability.currently_unavailable' | t -}}
+                {%- endif -%}
+              </span>
             </p>
             <address class="valor-pickup-drawer__address">
               {{- place_address | format_address -}}

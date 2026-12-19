@@ -12,6 +12,7 @@
   <script src="{{ 'pickup-availability.js' | asset_url }}" defer></script>
 
   {%- liquid
+    assign options = block.settings
     assign pickup_id = 'PickupAvailability-' | append: section.id
     assign pick_up_availabilities = variant.store_availabilities | where: 'pick_up_enabled', true
   -%}
@@ -19,9 +20,19 @@
   <div
     class="valor-product-pickup"
     style="
-      {% render 'text-size', name: 'pickup-heading', desktop: block.settings.pickup_heading_px, mobile: block.settings.pickup_heading_px_mobile %}
-      {% render 'text-size', name: 'pickup-text', desktop: block.settings.pickup_text_px, mobile: block.settings.pickup_text_px_mobile %}
-      {% render 'text-size', name: 'pickup-button', desktop: block.settings.pickup_button_px, mobile: block.settings.pickup_button_px_mobile %}
+      {% render 'text-size', name: 'pickup-heading', desktop: options.pickup_heading_px, mobile: options.pickup_heading_px_mobile %}
+      {% render 'text-size', name: 'pickup-text', desktop: options.pickup_text_px, mobile: options.pickup_text_px_mobile %}
+      {% render 'text-size', name: 'pickup-button', desktop: options.pickup_button_px, mobile: options.pickup_button_px_mobile %}
+      {% render 'text-size', name: 'sheet-heading', desktop: options.sheet_heading_px, mobile: options.sheet_heading_px_mobile %}
+      {% render 'text-size', name: 'sheet-variant', desktop: options.sheet_variant_px, mobile: options.sheet_variant_px_mobile %}
+      {% render 'text-size', name: 'sheet-location', desktop: options.sheet_location_px, mobile: options.sheet_location_px_mobile %}
+      {% render 'text-size', name: 'sheet-stock', desktop: options.sheet_stock_px, mobile: options.sheet_stock_px_mobile %}
+      {% render 'text-size', name: 'sheet-address', desktop: options.sheet_address_px, mobile: options.sheet_address_px_mobile %}
+      --sheet-heading-align: {{ options.sheet_heading_alignment | default: 'left' | replace: 'left', 'start' | replace: 'right', 'end' }};
+      --sheet-location-align: {{ options.sheet_location_alignment | default: 'left' | replace: 'left', 'start' | replace: 'right', 'end' }};
+      --sheet-text-align: {{ options.sheet_text_alignment | default: 'left' | replace: 'left', 'start' | replace: 'right', 'end' }};
+      {% render 'divider-line', name: 'sheet-header', width: options.sheet_header_line_width, color: options.sheet_header_line_color %}
+      {% render 'divider-line', name: 'sheet-location', width: options.sheet_location_line_width, color: options.sheet_location_line_color %}
     "
     {% if block %}
       {{- block.shopify_attributes -}}
@@ -30,8 +41,8 @@
     <valor-pickup-availability
       id="{{ pickup_id }}"
       class="valor-pickup"
-      data-other-stores="{{ block.settings.check_other_stores_text | strip | escape_once }}"
-      data-store-info="{{ block.settings.view_store_info_text | strip | escape_once }}"
+      data-other-stores="{{ options.check_other_stores_text | strip | escape_once }}"
+      data-store-info="{{ options.view_store_info_text | strip | escape_once }}"
       data-root-url="{{ routes.root_url }}"
       data-variant-id="{{ variant.id }}"
       data-pickup-id="{{ pickup_id }}"
