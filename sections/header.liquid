@@ -188,6 +188,7 @@
     class="color-{{ section.settings.color_scheme }} valor-header{% if large_type %} valor-header--large-type{% endif %} valor-header--logo-{{ section.settings.logo_position }}{% if section.settings.show_desktop_menu_button %} valor-header--desktop-menu-button{% endif %}{% if settings.transparent_logo != blank %} valor-header--has-transparent-logo{% endif %}"
     style="
       {% render 'text-size', name: 'header-logo', desktop: section.settings.logo_px, mobile: section.settings.logo_px_mobile %}
+      {% render 'text-size', name: 'header-search-field', desktop: section.settings.search_field_px, mobile: section.settings.search_field_px_mobile %}
       {% render 'text-size', name: 'header-menu-link', desktop: section.settings.menu_link_px %}
       {% render 'text-size', name: 'header-dropdown-link', desktop: section.settings.dropdown_link_px %}
       {% render 'text-size', name: 'header-dropdown-third', desktop: section.settings.dropdown_third_px %}
@@ -1337,8 +1338,11 @@
      height the field and the close button share; --valor-search-bleed is how far a result's
      highlight reaches past the text on either side. */
   .valor-search-modal__inner {
-    --valor-search-row: 3.5rem;
-    --valor-search-close: 2.75rem;
+    --search-field-size: var(--valor-header-search-field-size-mobile, 1.125rem);
+    --search-icon-size: clamp(1rem, 4 * var(--search-field-size) / 3, 2rem);
+    --valor-search-row: max(2.75rem, 1.5 * var(--search-field-size) + 1.8125rem);
+    --valor-search-close: calc(var(--search-icon-size) + 1.25rem);
+    --valor-suggestions-height: max(4rem, 100vh - var(--valor-search-row) - 4.5rem);
     --valor-search-bleed: 0.75rem;
     --valor-suggestions-inset: 0px;
     --valor-suggestions-gap: 0px;
@@ -1376,20 +1380,22 @@
     color: color-mix(in srgb, var(--color-foreground) 80%, transparent);
     pointer-events: none;
   }
-  .valor-search-modal__search-icon svg {
-    width: 1.5rem;
-    height: 1.5rem;
+  .valor-search-modal__search-icon svg,
+  .valor-search-modal__close svg {
+    width: var(--search-icon-size);
+    height: var(--search-icon-size);
   }
   .valor-search-modal__input {
     width: 100%;
     height: var(--valor-search-row);
-    padding: 0 2.5rem;
+    min-width: 0;
+    padding: 0 calc(var(--search-icon-size) + 1rem);
     background: transparent;
     color: var(--color-foreground);
     border: 0;
     border-bottom: 1px solid var(--valor-border-strong);
     font: inherit;
-    font-size: 1.125rem;
+    font-size: var(--search-field-size);
     border-radius: 0;
   }
   .valor-search-modal__input::-webkit-search-cancel-button,
@@ -1410,7 +1416,7 @@
     transform: translateY(-50%);
     background: transparent;
     border: 0;
-    min-width: 2.25rem;
+    min-width: calc(var(--search-icon-size) + 0.75rem);
     padding: 0.5rem 0;
     cursor: pointer;
     color: var(--color-foreground);
@@ -1419,8 +1425,8 @@
     justify-content: flex-end;
   }
   .valor-search-modal__reset svg {
-    width: 1.25rem;
-    height: 1.25rem;
+    width: calc(var(--search-icon-size) - 0.25rem);
+    height: calc(var(--search-icon-size) - 0.25rem);
   }
   .valor-search-modal__form:has(input[name='q']:not(:placeholder-shown)) .valor-search-modal__reset {
     display: flex;
@@ -1450,11 +1456,6 @@
     outline: 2px solid var(--color-foreground);
     outline-offset: 2px;
   }
-  .valor-search-modal__close svg {
-    width: 1.5rem;
-    height: 1.5rem;
-  }
-
   .valor-search-modal__reset[hidden] {
     display: none;
   }
@@ -1567,6 +1568,9 @@
     /* Desktop: the field and the results are one centred column, as wide as the field of the
        search page (assets/search.css), and clear of the close button with the room a row's
        highlight takes. */
+    .valor-search-modal__inner {
+      --search-field-size: var(--valor-header-search-field-size, 1.125rem);
+    }
     .valor-search-modal__form {
       max-width: min(36rem, 100% - 2 * (var(--valor-search-close) + var(--valor-search-bleed)));
       margin-inline: auto;
@@ -2934,6 +2938,28 @@
       "id": "enable_search",
       "label": "t:labels.enable_search",
       "default": true
+    },
+    {
+      "type": "range",
+      "id": "search_field_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.search_field_px",
+      "default": 18,
+      "visible_if": "{{ section.settings.enable_search }}"
+    },
+    {
+      "type": "range",
+      "id": "search_field_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.search_field_px_mobile",
+      "default": 18,
+      "visible_if": "{{ section.settings.enable_search }}"
     },
     {
       "type": "paragraph",

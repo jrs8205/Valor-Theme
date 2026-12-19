@@ -12,7 +12,7 @@
 
 <valor-cart-drawer
   id="ValorCartDrawer"
-  class="color-{{ section.settings.color_scheme }} valor-cart-drawer{% if cart == empty %} valor-cart-drawer--empty{% endif %}"
+  class="color-{{ section.settings.color_scheme }} valor-cart-drawer"
   {% render 'button-colors',
     background: section.settings.button_background_color,
     text: section.settings.button_text_color,
@@ -63,7 +63,7 @@
           {%- assign continue_url = settings.continue_shopping_collection.url | default: routes.all_products_collection_url -%}
           {%- render 'cart-empty', options: section.settings, url: continue_url, drawer: true -%}
         {%- else -%}
-          <div class="valor-cart-drawer__items-wrapper">
+          <div>
             {%- render 'cart-items', surface: 'drawer', options: section.settings, section_id: section.id -%}
           </div>
         {%- endif -%}
@@ -81,7 +81,7 @@
 
           <div class="valor-cart-amounts valor-cart-amounts--{{ section.settings.totals_alignment | default: 'layout' }}">
             <div class="valor-cart-drawer__totals valor-cart-amounts__row">
-              <span class="valor-cart-drawer__totals-label">{{ 'cart.subtotal' | t }}</span>
+              <span>{{ 'cart.subtotal' | t }}</span>
               <span class="valor-cart-drawer__totals-value">{{ cart_subtotal }}</span>
             </div>
           </div>

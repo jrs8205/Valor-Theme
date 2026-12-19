@@ -440,16 +440,9 @@
   outline: 2px solid var(--color-foreground);
   outline-offset: -2px;
 }
-/* "Show navigation arrows" turned off. The arrows are in the markup anyway
-   (--if-needed) and hidden, except where the shopper would have no other
-   control that leads to every media. That is wherever the gallery shows one
-   media at a time (below 990px, and in the "single" desktop layout) and:
-   - a video or 3D model is live: the player keeps its own gestures, so a
-     swipe on it does not change the media;
-   - the thumbnails are turned off too and the product has video or 3D
-     media: the image viewer shows images only;
-   - the thumbnails and the image viewer are both turned off: a swipe would
-     be the only way on, and a mouse or a keyboard has none. */
+/* With arrows disabled, keep them when they are the only controls that
+   reach all media. A live player owns its gestures, the viewer covers
+   images only, and swiping requires touch. */
 .valor-product-media__nav--if-needed {
   display: none;
 }

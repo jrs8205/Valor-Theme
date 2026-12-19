@@ -119,19 +119,8 @@
     --style-button-border-width:   {{ settings.button_border_width }}px;
     --style-border-radius-buttons: {{ settings.button_corner_radius }}px;
 
-    /* Borders & dividers — three opacity levels for visual hierarchy.
-
-       --valor-border-subtle:  decorative inner lines (cards, list rows,
-                                input internal borders). Visible on close
-                                inspection but doesn't compete for attention.
-       --valor-border-default: structural page dividers (header, footer,
-                                filter bar, cart totals). Should be clearly
-                                visible without dominating the layout.
-       --valor-border-strong:  interactive surfaces (mobile accordions,
-                                expand-collapse rows). Reads as a tappable
-                                separator on touch devices where 1px on
-                                a high-DPR mobile screen is easy to miss
-                                with lower opacity. */
+    /* Use subtle borders inside components, default borders between
+       sections and strong borders for interactive controls. */
     --valor-border-subtle:  color-mix(in srgb, var(--color-foreground) 16%, transparent);
     --valor-border-default: color-mix(in srgb, var(--color-foreground) 24%, transparent);
     --valor-border-strong:  var(--color-foreground);

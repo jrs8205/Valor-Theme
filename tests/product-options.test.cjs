@@ -421,7 +421,7 @@ test("pop-up labels escape once and page headings scale with the body in both pl
   })).join("");
   await page.setContent(pageHtml(html));
   await page.evaluate(() => document.querySelectorAll("dialog").forEach((el) => el.show()));
-  const labels = page.locator(".valor-mp__popup-trigger-text, .valor-mp__popup-dialog-heading");
+  const labels = page.locator(".valor-mp__popup-trigger > span, .valor-mp__popup-dialog-heading");
   assert.deepEqual((await labels.allTextContents()).map((s) => s.trim()), Array(4).fill(title));
   for (const width of [390, 750]) {
     await page.setViewportSize({ width, height: 900 });

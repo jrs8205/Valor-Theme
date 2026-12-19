@@ -40,7 +40,6 @@
     "article": "Article",
     "read_more": "Read more",
     "empty": "No articles yet — check back soon.",
-    "title": "Blog",
     "share": "Share",
     "facebook": "Facebook",
     "twitter": "Twitter",
@@ -63,7 +62,6 @@
     "checkout": "Checkout",
     "title": "Cart",
     "heading": "Shopping cart",
-    "update": "Update",
     "remove": "Remove",
     "remove_discount": "Remove discount",
     "empty": "Your cart is empty.",
@@ -158,23 +156,13 @@
   },
   "collections": {
     "title": "Collections",
-    "no_products": "No products found.",
     "empty": "No collections yet.",
     "product_count_singular": "1 product",
     "product_count": "{{ count }} products"
   },
-  "customers": {
-    "login": {
-      "email": "Email",
-      "password": "Password",
-      "submit": "Sign in",
-      "title": "Login"
-    }
-  },
   "general": {
     "heading": "Heading",
     "collapsible_row": "Collapsible row",
-    "vendor": "Vendor",
     "pagination": {
       "previous": "Previous",
       "next": "Next"
@@ -232,13 +220,6 @@
       }
     }
   },
-  "gift_card": {
-    "add_to_apple_wallet": "Add to Apple Wallet",
-    "card": "Gift card",
-    "expired": "This gift card has expired",
-    "expires_on": "Expires on {{ expires_on }}",
-    "use_at_checkout": "Use this gift card at checkout"
-  },
   "header": {
     "view_all": "View all {{ title }}",
     "account": "Account",
@@ -250,9 +231,7 @@
     "country_label": "Country/region",
     "language_label": "Language",
     "search": "Search",
-    "popular_countries_regions": "Popular countries/regions",
-    "update_country": "Update country/region",
-    "update_language": "Update language"
+    "popular_countries_regions": "Popular countries/regions"
   },
   "newsletter": {
     "label": "Email",
@@ -260,7 +239,6 @@
     "success": "Thanks for subscribing"
   },
   "password": {
-    "title": "This shop is private",
     "password": "Password",
     "enter": "Enter",
     "opening_soon": "Opening soon",
@@ -305,7 +283,6 @@
     "out_of_stock": "Out of stock",
     "share": "Share",
     "share_link_copied": "Link copied",
-    "vendor": "Vendor",
     "in_cart_count": "{{ count }} in cart",
     "in_cart_of": "{{ selected }} of {{ total }} in cart",
     "total_in_cart": "{{ total }} total in cart",
@@ -431,11 +408,8 @@
     "pause": "Pause video"
   },
   "search": {
-    "title": "Search",
     "placeholder": "Search articles, pages, or products",
-    "submit": "Search",
-    "no_results_html": "No results found for {{ terms }}",
-    "results_for_html": "{{ count }} results found for {{ terms }}"
+    "submit": "Search"
   },
   "templates": {
     "contact": {

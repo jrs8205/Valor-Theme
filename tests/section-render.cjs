@@ -241,7 +241,7 @@ function source(s) {
   );
 }
 const root = path.resolve(__dirname, "../snippets");
-const globals = {
+const store = {
   translations: {},
   shop: {
     name: "Store",
@@ -260,6 +260,7 @@ const globals = {
   cart: { item_count: 1 },
   request: { page_type: "index", locale: { iso_code: "en" } },
 };
+const globals = { ...store };
 const settings = {
   ...defaults(themeSettings),
   type_header_font: { family: "Arial", fallback_families: "sans-serif", style: "normal", weight: 600 },
@@ -517,12 +518,14 @@ function renderBlock(block) {
 }
 
 function markup(name, section = model(name), extra = {}) {
+  // Nested renders see the current fixture's globals. Do not pass an earlier
+  // section's shop, routes or resources into the next fixture.
+  for (const key of Object.keys(globals)) delete globals[key];
   Object.assign(
     globals,
+    store,
     {
       settings,
-      request: { page_type: "index", locale: { iso_code: "en" } },
-      translations: {},
       customer: null,
       paginate: null,
       current_page: 1,

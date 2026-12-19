@@ -74,7 +74,7 @@ test("codes keep punctuation, order, case-insensitive identity and eligibility s
     ])), ["Save", "UN~|~IT", "SH$&IP"].map((code) => [code, (i ? "Remove discount" : words) + ": " + code]));
     assert.equal(await host.locator("[data-shipping-discount-notice]").count(), 1);
   }
-  assert.equal(await page.locator(".valor-cart__discount-row--code").count(), 1);
+  assert.deepEqual(await page.locator(".valor-cart__discount-title").allTextContents(), ["Save", "Save"]);
   await display(page, 990, sections(cart({ line: [codeOf("Winter")], codes: [accepted("WINTER"), refused("NO")] })));
   assert.equal(await page.locator("[data-shipping-discount-notice]").count(), 0);
   assert.equal(await page.locator("[data-discount-remove]").count(), 2);

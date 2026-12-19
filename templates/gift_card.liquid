@@ -137,14 +137,17 @@
         }
 
         .valor-gift-card__status {
+          font-size: var(--valor-gift-status-size-mobile, 0.8125rem);
           color: var(--valor-color-error);
         }
 
         .valor-gift-card__instructions {
+          font-size: var(--valor-gift-instructions-size-mobile, 0.875rem);
           color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
         }
 
         .valor-gift-card__code {
+          font-size: var(--valor-gift-code-size-mobile, 1rem);
           border-color: var(--valor-border-strong, var(--color-foreground));
         }
 
@@ -185,17 +188,8 @@
         .valor-gift-card__balance {
           font-size: var(--valor-gift-balance-size-mobile, 2.0625rem);
         }
-        .valor-gift-card__status {
-          font-size: var(--valor-gift-status-size-mobile, 0.8125rem);
-        }
         .valor-gift-card__expires {
           font-size: var(--valor-gift-expires-size-mobile, 0.875rem);
-        }
-        .valor-gift-card__instructions {
-          font-size: var(--valor-gift-instructions-size-mobile, 0.875rem);
-        }
-        .valor-gift-card__code {
-          font-size: var(--valor-gift-code-size-mobile, 1rem);
         }
         .valor-gift-card__copy,
         .valor-gift-card__copy-success {
@@ -212,10 +206,6 @@
       @media screen and (min-width: 480px) {
         .valor-gift-card__buttons {
           flex-direction: row;
-        }
-
-        .valor-gift-card__buttons:has(> :nth-child(3)):has(.valor-action-label--arrow) {
-          column-gap: 0.5rem;
         }
       }
 

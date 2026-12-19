@@ -1,83 +1,14 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const fs = require("node:fs");
-const path = require("node:path");
 const { read, schemaOf } = require("./footer-fixture.cjs");
-const { sections, themeBlocks, schemas, schemaLabel } = require("./section-render.cjs");
+const { schemaLabel } = require("./section-render.cjs");
+const { sources, theme, schemas, groups, owners, styles, stylesheet, rules } = require("./theme-sources.cjs");
 
-const files = [...sections.map((s) => "sections/" + s + ".liquid"), ...themeBlocks.map((s) => s + ".liquid")];
-const sources = {};
-for (const dir of ["blocks", "sections", "layout", "assets", "config", "snippets", "templates"]) {
-  for (const name of fs.readdirSync(path.join(__dirname, "..", dir), { recursive: true })) {
-    if (/\.(liquid|css|js|json)$/.test(name)) sources[dir + "/" + name.replaceAll("\\", "/")] = read(dir, name);
-  }
-}
-const theme = Object.values(sources).join("\n");
 const templates = Object.keys(sources)
   .filter((f) => f.endsWith(".liquid"))
   .map(template)
   .join("\n");
-function stylesheet(file, keepComments = false) {
-  const source = sources[file];
-  const css = file.endsWith(".css")
-    ? source
-    : [...source.matchAll(/^\s*{%-?\s*(stylesheet|style)\s*-?%}([\s\S]*?){%-?\s*end\1\s*-?%}/gm)]
-        .map(([, , body]) => body.replace(/{{[\s\S]*?}}/g, "VALUE").replace(/{%[\s\S]*?%}/g, ""))
-        .join("\n");
-  return keepComments ? css : css.replace(/\/\*[\s\S]*?\*\//g, "");
-}
-const styles = Object.fromEntries(
-  Object.keys(sources)
-    .filter((f) => /\.(liquid|css)$/.test(f))
-    .map((f) => [f, stylesheet(f)]),
-);
-
-const scoped = [
-  "snippets/cart-items.liquid",
-  "snippets/cart-empty.liquid",
-  "snippets/cart-login.liquid",
-  "snippets/cart-summary-sizes.liquid",
-  "snippets/cart-discount.liquid",
-  "snippets/cart-note.liquid",
-  "snippets/cart-line-item.liquid",
-  "snippets/quantity-input.liquid",
-  "sections/page.liquid",
-  "sections/404.liquid",
-  "sections/contact-form.liquid",
-  "sections/password.liquid",
-  "sections/blog.liquid",
-  "sections/article.liquid",
-  "snippets/article-meta.liquid",
-  "snippets/editorial-copy.liquid",
-  "snippets/contact-field.liquid",
-  "assets/contact-form.css",
-  "snippets/page-content.liquid",
-  "assets/page-layout.css",
-  "assets/critical.css",
-  "sections/collection.liquid",
-  "snippets/facets-bar.liquid",
-  "snippets/facets.liquid",
-  "snippets/filter-styles.liquid",
-  "assets/facets-bar.css",
-  "assets/search.css",
-  "assets/component-predictive-search.css",
-  "sections/predictive-search.liquid",
-  "snippets/header-search.liquid",
-  "snippets/suggestion-panel.liquid",
-  "snippets/search-grid.liquid",
-  "sections/collections.liquid",
-  "snippets/collection-card.liquid",
-  "assets/collection.css",
-  "assets/lookbook.css",
-  "snippets/lookbook-card.liquid",
-  "snippets/pagination.liquid",
-  ...files,
-  ...Object.keys(styles).filter((f) =>
-    /^snippets\/(section-|action-label|collection-heading|header-menu|back-to-top|locale-picker|menu-view-all)|^assets\/(footer-bar|back-to-top)\.css/.test(
-      f,
-    ),
-  ),
-];
+const scoped = Object.keys(styles);
 
 test("both search forms share the panel, live status and styles", () => {
   for (const file of ["snippets/header-search.liquid", "sections/search.liquid"]) {
@@ -131,7 +62,7 @@ test("the six pagination calls share one stylesheet and one set of controls", ()
 
 test("continuations line up with the first word of a style comment", () => {
   const misplaced = [];
-  for (const file of [...scoped, "assets/cart-page.css", "assets/featured-collection.css"]) {
+  for (const file of scoped) {
     for (const [, indent, body] of stylesheet(file, true).matchAll(/^([ \t]*)\/\* ([\s\S]*?)\*\//gm)) {
       for (const line of body.split("\n").slice(1)) {
         if (line.trim() && line !== indent + "   " + line.trimStart()) misplaced.push(file + ": " + line);
@@ -140,24 +71,6 @@ test("continuations line up with the first word of a style comment", () => {
   }
   assert.deepEqual(misplaced, []);
 });
-
-// Read flat rules at any depth inside at-rules. Keep selector lists together.
-function* rules(css) {
-  const stack = [];
-  for (const [, part, brace] of css.matchAll(/([^{}]*)([{}])/g)) {
-    if (brace === "{") {
-      stack.push(
-        part
-          .trim()
-          .replace(/\s+/g, " ")
-          .replace(/\s*,\s*/g, ","),
-      );
-      continue;
-    }
-    const selector = stack.pop();
-    if (selector && !selector.startsWith("@")) yield { selector, conditions: stack.slice(), body: part };
-  }
-}
 
 test("width rules do not repeat a base declaration on the same selector", () => {
   const repeats = [];
@@ -182,6 +95,37 @@ test("the cart and its live region share the theme's hidden-text utility", () =>
   assert.deepEqual(Object.keys(styles).filter((file) => /^\s*\.visually-hidden\s*\{/m.test(styles[file])), ["assets/critical.css"]);
 });
 
+test("no dead snippets, custom property definitions or repeated declarations", () => {
+  const calls = new Set([...templates.matchAll(/\brender\s+'([\w-]+)'/g)].map((m) => m[1]));
+  const references = new Set([...theme.matchAll(/var\(\s*(--[\w-]+)|getPropertyValue\(['"](--[\w-]+)/g)]
+    .map((m) => m[1] || m[2]));
+  const issues = [];
+  const defined = new Set();
+  for (const [file, source] of Object.entries(sources)) {
+    if (file.startsWith("snippets/") && !calls.has(file.slice(9, -7))) issues.push(file);
+    const code = source.replace(/\/\*[\s\S]*?\*\//g, "");
+    for (const [, name] of code.matchAll(/(?:^|[\s;}"']|setProperty\(['"])(--[\w-]+)(?=\s*:|['"],)/gm)) {
+      defined.add(name);
+      if (!name.startsWith("--shopify-account-") && !references.has(name)) issues.push(file + " " + name);
+    }
+    for (const { selector, body } of rules(styles[file] || "")) {
+      const props = new Map();
+      for (const [, prop, value] of body.matchAll(/(?:^|;)\s*([\w-]+)\s*:\s*([^;]+)/g)) {
+        const pair = props.get(prop) + " → " + value.trim();
+        // Ordered feature fallbacks for overflow, container units and dynamic viewport units.
+        if (props.has(prop) && !["hidden → clip", "100% → 100cqi", "100vh → 100dvh"].includes(pair))
+          issues.push([file, selector, prop, pair]);
+        props.set(prop, value.trim());
+      }
+    }
+  }
+  for (const name of references) {
+    if (!defined.has(name) && !/^--valor-.*-(?:size(?:-mobile)?|width|length|color)$/.test(name))
+      issues.push("undefined " + name);
+  }
+  assert.deepEqual(issues, []);
+});
+
 test("one style rule per selector list and condition", () => {
   const repeats = [];
   for (const [file, css] of Object.entries(styles)) {
@@ -195,20 +139,38 @@ test("one style rule per selector list and condition", () => {
   assert.deepEqual(repeats, []);
 });
 
-test("visible_if stays off resource pickers in all section, block and theme settings", () => {
+test("every conditional field and sidebar entry uses a supported type and settings in its own scope", () => {
+  const supported = new Set(["range", "select", "color", "text", "header", "checkbox", "url",
+    "image_picker", "inline_richtext", "html", "paragraph"]);
+  const globals = groups.flatMap((group) => group.settings || []);
   const invalid = [];
-  function check(owner, { settings = [], blocks = [] }) {
-    for (const field of settings) {
-      if ("visible_if" in field && /^(product|collection|page|blog|article|metaobject)(_list)?$/.test(field.type))
-        invalid.push(owner + "." + field.id);
+  let checked = 0;
+  for (const [owner, fields, context] of owners()) {
+    const ids = fields.filter((field) => field.id).map((field) => field.id);
+    assert.equal(new Set(ids).size, ids.length, owner);
+    for (const [index, field] of fields.entries()) {
+      if (!("visible_if" in field)) continue;
+      checked++;
+      const label = owner + "." + (field.id || field.type + "[" + index + "]") + " " + field.visible_if;
+      const body = field.visible_if.match(/^{{\s*(.*?)\s*}}$/)?.[1];
+      if (!supported.has(field.type) || !body) {
+        invalid.push(label);
+        continue;
+      }
+      for (const clause of body.split(/\s+(?:and|or)\s+/)) {
+        const match = clause.match(/^(?:(section|block)\.)?settings\.(\w+)(?: (==|!=|>) (blank|true|false|\d+|'[^']*'))?$/);
+        const [, scope, id, operator, value] = match || [];
+        const target = (scope ? context[scope] : globals)?.find((item) => item.id === id);
+        if (!match || !target || target === field ||
+          ((!operator || value === "false" || value === "true") && target.type !== "checkbox") ||
+          (operator === ">" && target.type !== "range") ||
+          (value?.startsWith("'") && target.options && !target.options.some((o) => o.value === value.slice(1, -1))))
+          invalid.push(label);
+      }
     }
-    for (const block of blocks) check(owner + "." + block.type, block);
-  }
-  for (const group of JSON.parse(sources["config/settings_schema.json"])) check(group.name, group);
-  for (const file of Object.keys(sources)) {
-    if (/^(sections|blocks)\/.*\.liquid$/.test(file)) check(file, schemaOf(file));
   }
   assert.deepEqual(invalid, []);
+  assert.equal(checked, 738);
 });
 
 test("exactly the sections with sized blocks explain where to find their sizes", () => {
@@ -265,19 +227,47 @@ test("only the shared drawing reads the arrow style and no storefront code print
     assert.match(withSnippets(file), /settings\.arrow_style/, file);
 });
 
+function leaves(obj, prefix = "") {
+  return Object.entries(obj).flatMap(([k, v]) =>
+    typeof v === "object" ? leaves(v, prefix + k + ".") : [prefix + k]);
+}
+
+test("every storefront key has a translation call, including assembled sentences and plural leaves", () => {
+  const actual = new Set(leaves(JSON.parse(read("locales/en.default.json"))));
+  const used = new Set();
+  for (const [, key, count] of templates.matchAll(/['"]([\w.-]+)['"]\s*\|\s*t\b(:\s*count:)?/g)) {
+    if (count && !actual.has(key)) {
+      for (const form of ["one", "other"]) used.add(key + "." + form);
+    } else used.add(key);
+  }
+  for (const [, key] of templates.matchAll(/assign (?:lead_key|label_key) = '([\w.]+)'/g)) used.add(key);
+  for (const [, key] of templates.matchAll(/render '(?:product-button-text|default-text)',[^%]*?\bkey: '([\w.]+)'/g))
+    used.add(key);
+  const sentences = template("snippets/linked-sentence.liquid");
+  const tax = template("snippets/cart-tax-note.liquid");
+  const linked = (key, custom = key + "_link_html") => {
+    used.add(key + "_html");
+    used.add(custom);
+  };
+  for (const [, key, custom] of templates.matchAll(/render 'linked-sentence', key: '([\w.]+)'(?:, link_key: '([\w.]+)')?/g))
+    linked(key, custom);
+  assert.match(sentences, /key \| append: '_html'/);
+  assert.match(sentences, /key \| append: '_link_html'/);
+  const prefix = tax.match(/assign tail_key = '([\w.]+)'/)[1];
+  const parts = [...tax.matchAll(/tail_key \| append: '(\w+)'/g)].map((m) => m[1]);
+  const last = parts.pop();
+  for (const stem of parts.reduce((keys, part) => keys.flatMap((s) => [s, s + part]), [prefix])) {
+    used.add(stem + last);
+    linked(stem + last);
+  }
+  assert.deepEqual({ unused: [...actual].filter((k) => !used.has(k)), missing: [...used].filter((k) => !actual.has(k)) },
+    { unused: [], missing: [] });
+});
+
 test("schema labels have a consumer", () => {
   const used = new Set([...theme.matchAll(/"t:([\w.-]+)"/g)].map((m) => m[1]));
-  const unused = [],
-    missing = new Set(used);
-  function visit(o, prefix = "") {
-    for (const [k, v] of Object.entries(o)) {
-      const key = prefix + k;
-      if (typeof v === "object") visit(v, key + ".");
-      else if (!missing.delete(key)) unused.push(key);
-    }
-  }
-  visit(JSON.parse(read("locales/en.default.schema.json")));
-  assert.deepEqual({ unused, missing: [...missing] }, { unused: [], missing: [] });
+  const actual = new Set(leaves(JSON.parse(read("locales/en.default.schema.json"))));
+  assert.deepEqual(used, actual);
 });
 
 function template(file) {
@@ -302,20 +292,16 @@ function withSnippets(file, seen = new Set()) {
 }
 test("settings are read by their section or one of its snippets", () => {
   const unused = [];
-  const config = JSON.parse(sources["config/settings_schema.json"]);
   // Follow whole settings objects passed to snippets under a local name.
   const reads = templates + "\n" + [...templates.matchAll(/render '([\w-]+)', (\w+): settings(?=,|\s)/g)]
     .map(([, name, param]) => template("snippets/" + name + ".liquid").replaceAll(param + ".", "settings."))
     .join("\n");
-  for (const { settings = [] } of config)
+  for (const { settings = [] } of groups)
     for (const { id } of settings) {
       if (id && !new RegExp("\\bsettings\\." + id + "\\b").test(reads) && !templates.includes("'" + id + "'"))
         unused.push("theme." + id);
     }
-  const pages = { search: schemaOf("sections/search.liquid"), collection: schemaOf("sections/collection.liquid"), collections: schemaOf("sections/collections.liquid") };
-  for (const name of ["main-cart", "cart-drawer", "page", "404", "contact-form", "password", "blog", "article"])
-    pages[name] = schemaOf("sections/" + name + ".liquid");
-  for (const [name, schema] of Object.entries({ ...schemas, ...pages })) {
+  for (const [name, schema] of Object.entries(schemas)) {
     const liquid = withSnippets((name.startsWith("blocks/") ? "" : "sections/") + name + ".liquid");
     const prefixed = new Set();
     for (const [, prefix] of liquid.matchAll(/render 'collection-heading',\s*options: section.settings,\s*prefix: '(\w+)'/g)) {
@@ -341,27 +327,33 @@ test("section classes connect markup and styles or scripts", () => {
   // Shopify supplies the outer section. Template expressions, script selectors
   // and snippet arguments can supply classes outside a literal class attribute.
   const declared = new Set(templates.match(/[\w-]+/g));
-  declared.add("shopify-section");
+  for (const schema of Object.values(schemas)) if (schema.class) declared.add(schema.class);
+  for (const cls of ["shopify-section", "additional-checkout-buttons", "shopify-model-viewer-ui", "shopify-payment-button",
+    "shopify-payment-button__button", "shopify-payment-button__button--unbranded", "shopify-payment-button__more-options"])
+    declared.add(cls);
+  // A scheme id supplied by Liquid and the two branches of the availability dot.
+  if (templates.includes("color-{{")) declared.add("color-VALUE");
+  for (const state of ["available", "unavailable"]) {
+    if (template("snippets/pickup-status-dot.liquid").includes("%}" + state + "{%"))
+      declared.add("valor-pickup__status-dot--" + state);
+  }
   // Layout choices supply the entire class. Sized actions compose it from the slot name.
   for (const [, name] of JSON.stringify(schemas).matchAll(/"value":"(valor-[\w-]+)"/g)) declared.add(name);
   for (const [, name] of templates.matchAll(/(?:first_size|second_size|size_name)(?::| \| default:) '([\w-]+)'/g))
     declared.add("valor-" + name);
-  const dynamic = [...templates.matchAll(/\b(valor-[\w-]+){{/g)].map((m) => m[1]).filter((x) => x !== "valor-");
+  const dynamic = [...templates.matchAll(/\b((?:valor-|qty-style--)[\w-]*){{/g)].map((m) => m[1]).filter((x) => x !== "valor-");
   const used = new Set([...(css + scripts + templates).matchAll(/\.([a-zA-Z_][\w-]*)/g)].map((m) => m[1]));
   for (const [, name] of scripts.matchAll(/["']([\w-]+)["']/g)) used.add(name);
+  for (const [, suffix] of scripts.matchAll(/this\.classPrefix \+ "(__[\w-]+)"/g))
+    for (const prefix of ["valor-mp", "valor-fp"]) used.add(prefix + suffix);
   for (const file of scoped) {
     for (const [, name] of styles[file].matchAll(/\.([a-zA-Z_][\w-]*)/g)) {
-      if (
-        file === "assets/critical.css" &&
-        !/^valor-(clamp|page-heading|align-|stack-|self-|list$|scaled-link|media-(heading|subheading))/.test(name)
-      )
-        continue;
       if (!declared.has(name) && !dynamic.some((prefix) => name.startsWith(prefix)) && !scripts.includes(name))
         unused.add("selector " + name);
     }
     if (!file.endsWith(".liquid")) continue;
     for (const [, double, single] of template(file).matchAll(/\bclass=(?:"([^"]+)"|'([^']+)')/g)) {
-      for (const name of (double || single).replace(/{[{%][\s\S]*?[%}]}/g, " ").split(/\s+/)) {
+      for (const name of (double || single).replace(/\S*--{% if [^%]+%}\w+{% else %}\w+{% endif %}/g, " ").replace(/{[{%][\s\S]*?[%}]}/g, " ").split(/\s+/)) {
         if (/^[a-zA-Z_][\w-]*$/.test(name) && !name.endsWith("-") && !used.has(name)) unused.add("class " + name);
       }
     }

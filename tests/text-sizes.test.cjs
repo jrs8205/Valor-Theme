@@ -1,14 +1,12 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { engine, read, schemaOf, stylesheetOf, pixel } = require("./footer-fixture.cjs");
+const { engine, read, stylesheetOf, pixel } = require("./footer-fixture.cjs");
 const { roles: productRoles, optionRoles, rowRoles, key: sizeId } = require("./product-sizes.cjs");
 const { hosts: cardHosts, sizes: cardSizes } = require("./card-fixture.cjs");
 const {
   sectionPages,
   defaults,
   schemaLabel,
-  schemas,
-  themeSettings,
   groups,
   model,
   ordinaryHeader,
@@ -17,6 +15,9 @@ const {
   sections,
   themeBlocks,
 } = require("./section-render.cjs");
+
+const { sources, schemas, owners: discover, rules, styles } = require("./theme-sources.cjs");
+const owners = Object.fromEntries([...discover()].map(([key, fields]) => [key === "theme.Buttons" ? "buttons" : key, fields]));
 
 const newPage = sectionPages(4000, false);
 async function open(t, width, html, style) {
@@ -158,6 +159,7 @@ const inventory = {
   "announcement-bar": { text: [14, ".valor-announcement-bar__text"] },
   header: {
     logo: [28, ".valor-header__logo-text", 24],
+    search_field: [18, ".valor-search-modal__input"],
     menu_link: [16, ".valor-header__menu-link"],
     dropdown_link: [16, ".valor-header__submenu > li:not(.valor-header__submenu-view-all) > a"],
     dropdown_third: [15, ".valor-header__submenu-sublist a"],
@@ -231,7 +233,6 @@ const desktopOnly = new Set([
   "selector",
   "selector_list",
 ]);
-// Only the phone center position displays the Back to top text.
 const popoverRoles = new Set(["popover_title", "popover_price", "view_product"]);
 const { filterRoles } = require("./filter-fixture.cjs");
 const mobileOnly = new Set(["buttons.back_to_top", "collection.filter_button", "search.filter_button"]);
@@ -243,9 +244,7 @@ inventory["main-product"] = {
   sticky_compare_price: [16, ".valor-mp__sticky-atc-price-compare"],
   sticky_button: [15, "[data-sticky-add-button]"],
 };
-const owners = { buttons: themeSettings };
 for (const name of ["contact-form", "password"]) {
-  owners[name] = schemaOf("sections/" + name + ".liquid").settings;
   inventory[name] = { heading: [44, ".valor-page-heading", 33], field: [16, ".valor-form__control"], button: [15, ".valor-button"] };
 }
 Object.assign(inventory.password, {
@@ -254,31 +253,25 @@ Object.assign(inventory.password, {
   footer: [14, ".valor-password__admin-link"],
 });
 for (const name of ["page", "404"]) {
-  owners[name] = schemaOf("sections/" + name + ".liquid").settings;
   inventory[name] = { heading: [44, "h1", 33], text: [16, ".valor-page__content"] };
 }
 inventory["404"].button = [15, ".valor-button"];
 for (const name of ["main-cart", "cart-drawer"]) {
-  owners[name] = schemaOf("sections/" + name + ".liquid").settings;
   inventory[name] = require("./cart-rows.cjs").rowRoles(name);
 }
 for (const [owner, roles] of Object.entries(require("./cart-fixture.cjs").summary)) {
-  if (!owners[owner]) {
-    const [name, type] = owner.split(".");
-    owners[owner] = schemaOf("sections/" + name + ".liquid").blocks.find((block) => block.type === type).settings;
-  }
   Object.assign(inventory[owner] ||= {}, roles);
 }
-const cartFields = { discount_field: [14], apply: [14], active_code: [14] };
-for (const block of schemaOf("sections/main-cart.liquid").blocks) {
-  if (!["discount_code", "cart_note"].includes(block.type)) continue;
-  const owner = "main-cart." + block.type;
-  owners[owner] = block.settings;
-  inventory[owner] = block.type === "discount_code" ? cartFields : { note: [14] };
-}
-Object.assign(inventory["cart-drawer"], cartFields, { discount_field: [15], note: [15] });
+const cartFields = {
+  discount_field: [14, "[data-discount-input]"], apply: [14, "[data-discount-apply]"],
+  active_code: [14, "[data-active-discounts] li"],
+};
+inventory["main-cart.discount_code"] = cartFields;
+inventory["main-cart.cart_note"] = { note: [14, "[data-cart-note]"] };
+Object.assign(inventory["cart-drawer"], cartFields, {
+  discount_field: [15, "[data-discount-input]"], note: [15, "[data-cart-note]"],
+});
 for (const name of ["collection", "search", "collections", "blog", "article"]) {
-  owners[name] = schemaOf("sections/" + name + ".liquid").settings;
   inventory[name] = { pagination: [["collections", "blog", "article"].includes(name) ? 16 : 14, ".valor-pagination"] };
 }
 Object.assign(inventory.blog, {
@@ -294,20 +287,14 @@ Object.assign(inventory.article, {
   comment_meta: [14, ".valor-article__comment-meta"],
   comment_text: [16, ".valor-article__comment-body"],
   form_heading: [24, "form h3", 18],
-  field: [16, "form input"],
+  field: [16, ".valor-form__control"],
   button: [15, "form button"],
 });
-for (const block of schemaOf("sections/article.liquid").blocks) {
-  const roles = {
-    title: { heading: [44, "h1", 33], meta: [14, ".valor-article__meta"] },
-    content: { text: [16, ".valor-page__content.valor-prose"] },
-    share: { share: [14, ".valor-article__share"] },
-    custom_liquid: { text: [16, ".valor-page__inner.valor-page__content"] },
-  }[block.type];
-  if (!roles) continue;
-  owners["article." + block.type] = block.settings;
-  inventory["article." + block.type] = roles;
-}
+inventory["article.title"] = { heading: [44, "h1", 33], meta: [14, ".valor-article__meta"] };
+inventory["article.content"] = { text: [16, ".valor-page__content.valor-prose"] };
+inventory["article.share"] = { share: [14, ".valor-article__share"] };
+inventory["article.custom_liquid"] = { text: [16, ".valor-page__inner.valor-page__content"] };
+
 for (const name of ["collection", "search"]) Object.assign(inventory[name], filterRoles);
 Object.assign(inventory.search, {
   heading: [44, ".valor-search__title", 33],
@@ -332,17 +319,38 @@ Object.assign(inventory.collections, {
   card_count: [14, ".valor-collection-card__count"],
   empty_text: [16, ".valor-collections-page__empty"],
 });
-for (const [name, section] of Object.entries(schemas)) {
-  owners[name] = section.settings;
-  for (const block of section.blocks || []) {
-    if (!block.type.startsWith("@")) owners[name + "." + block.type] = block.settings || [];
-  }
-}
+const cardTargets = ["badge", "vendor", "title", "subtitle", "rating", "price-current", "price-compare", "unit-price", "quick-add-button"];
+const cards = Object.fromEntries(Object.entries(cardSizes).map(([role, size], i) =>
+  ["card_" + role, [size, ".valor-card__" + cardTargets[i]]]));
+inventory["theme.Products"] = { ...cards, lightbox_counter: [13, "[data-lightbox-counter]"] };
+inventory["theme.t:general.policy"] = {
+  policy_heading: [32, ".shopify-policy__title h1"],
+  policy_text: [16, ".shopify-policy__body .rte"],
+};
+inventory["theme.t:general.gift_card"] = {
+  gift_card_shop_name: [14, ".valor-gift-card__shop-name"],
+  gift_card_balance: [44, ".valor-gift-card__balance", 33],
+  gift_card_status: [13, ".valor-gift-card__status"],
+  gift_card_expires: [14, ".valor-gift-card__expires"],
+  gift_card_instructions: [14, ".valor-gift-card__instructions"],
+  gift_card_code: [20, ".valor-gift-card__code", 16],
+  gift_card_copy: [14, ".valor-gift-card__copy"],
+  gift_card_shop_link: [14, ".valor-gift-card__shop-link"],
+  gift_card_print: [14, ".valor-gift-card__print"],
+};
+inventory["theme.Search"] = {
+  suggestion_heading: [11, ".valor-psearch__heading"],
+  suggestion_text: [15, ".valor-psearch__item--text"],
+  suggestion_product: [15, ".valor-psearch__product-title"],
+  suggestion_price: [14, ".valor-psearch__product-price"],
+  suggestion_compare: [13, ".valor-psearch__price-compare"],
+  suggestion_empty: [15, ".valor-psearch__empty"],
+  suggestion_action: [15, ".valor-psearch__view-all"],
+};
+
 const productSections = ["main-product", "featured-product"];
 for (const name of productSections) {
   const featured = name === "featured-product";
-  const schema = schemaOf("sections/" + name + ".liquid");
-  owners[name] = schema.settings;
   inventory[name] = {
     ...inventory[name],
     gallery_counter: [12, "[data-gallery-counter]"],
@@ -363,8 +371,6 @@ for (const name of productSections) {
     sold_out: [15, "[data-add-button][data-sold-out]"],
     recipient: [15, "valor-recipient-form"],
   };
-  const blocks = schema.blocks;
-  for (const block of blocks) owners[name + "." + block.type] = block.settings || [];
   for (const [type, role, selector, desktop, other = desktop, mobile] of [...productRoles, ...optionRoles, ...rowRoles]) {
     if (featured && ["disclosures", "product_safety", "legal_guarantee"].includes(type)) continue;
     if (!featured && role === "view_more") continue;
@@ -385,49 +391,57 @@ function ranges(owner) {
   }
   return result;
 }
-test("each finished owner has precisely the sized roles and partners, including all seven card groups", () => {
-  const cards = Object.entries(cardSizes).flatMap(([role, value]) =>
-    ["_px", "_px_mobile"].map((suffix) => ({ id: "card_" + role + suffix, value })),
-  );
-  const all = { ...owners };
+test("all theme, section and block text ranges have exactly their expected owner, target, limits and default", () => {
+  const expected = new Map(), found = new Map();
+  for (const owner of Object.keys(inventory)) {
+    assert.ok(owners[owner], owner);
+    for (const { id, value, target } of ranges(owner)) {
+      const key = owner + "." + id;
+      assert.ok(target && Number.isInteger(value) && !expected.has(key), key);
+      expected.set(key, ["range", 8, 108, 1, "px", value]);
+    }
+  }
   for (const name of cardHosts) {
-    if (!all[name]) all[name] = schemaOf("sections/" + name + ".liquid").settings;
-  }
-  let total = 0;
-  for (const [owner, settings] of Object.entries(all)) {
-    const ids = settings.filter((s) => s.id).map((s) => s.id);
-    assert.equal(new Set(ids).size, ids.length, owner);
-    const expected = ranges(owner);
-    if (settings === themeSettings || cardHosts.includes(owner)) expected.push(...cards);
-    if (settings === themeSettings) {
+    for (const [role, [value, target]] of Object.entries(cards)) {
+      assert.ok(target);
       for (const suffix of ["_px", "_px_mobile"])
-        expected.push({ id: "policy_heading" + suffix, value: 32 }, { id: "policy_text" + suffix, value: 16 });
-      const gift = { shop_name: 14, balance: 44, status: 13, expires: 14, instructions: 14, code: 20,
-        copy: 14, shop_link: 14, print: 14 };
-      for (const [role, value] of Object.entries(gift)) {
-        const id = "gift_card_" + role + "_px";
-        expected.push({ id, value }, { id: id + "_mobile", value: ({ balance: 33, code: 16 })[role] ?? value });
-      }
-      const suggestions = { heading: 11, text: 15, product: 15, price: 14, compare: 13, empty: 15, action: 15 };
-      for (const [role, value] of Object.entries(suggestions))
-        for (const suffix of ["_px", "_px_mobile"]) expected.push({ id: "suggestion_" + role + suffix, value });
-      expected.push({ id: "lightbox_counter_px", value: 13 }, { id: "lightbox_counter_px_mobile", value: 13 });
-    }
-    total += expected.length;
-    // The two round button diameters are geometry, covered with the button's border.
-    const textIds = ids.filter((id) => /(_px|^price_font_size)(_mobile)?$/.test(id) && !/^back_to_top_button_px(_mobile)?$/.test(id));
-    assert.deepEqual(textIds.sort(), expected.map((s) => s.id).sort(), owner);
-    for (const { id, value } of expected) {
-      const s = settings.find((setting) => setting.id === id);
-      assert.deepEqual(
-        [s.type, s.min, s.max, s.step, s.unit, s.default],
-        ["range", 8, 108, 1, "px", value],
-        owner + "." + id,
-      );
+        expected.set(name + "." + role + suffix, ["range", 8, 108, 1, "px", value]);
     }
   }
-  for (const owner of Object.keys(inventory)) assert.ok(all[owner], owner);
-  assert.equal(total, 914);
+  for (const [owner, fields] of Object.entries(owners)) {
+    for (const { id, type, min, max, step, unit, default: value } of fields) {
+      if (!id || /^back_to_top_button_px(_mobile)?$/.test(id)) continue;
+      if (!/(_px|^price_font_size)(_mobile)?$/.test(id) && !(min === 8 && max === 108)) continue;
+      const key = owner + "." + id;
+      assert.ok(!found.has(key), key);
+      found.set(key, [type, min, max, step, unit, value]);
+    }
+  }
+  for (const key of new Set([...expected.keys(), ...found.keys()])) assert.deepEqual(found.get(key), expected.get(key), key);
+  const single = [...found.keys()].filter((id) => !found.has(id.endsWith("_mobile") ? id.slice(0, -7) : id + "_mobile"));
+  assert.deepEqual([found.size, single.length], [916, 16]);
+});
+
+test("percentages and size selects belong to layout, images, icons and option styles", () => {
+  const percentages = [], selects = [];
+  for (const [owner, fields] of Object.entries(owners)) {
+    for (const { id, type, unit, options } of fields) {
+      if (unit === "%" || options?.some((o) => String(o.value).includes("%"))) percentages.push(owner + "." + id);
+      if (type === "select" && /size|scale/.test(id)) selects.push(owner + "." + id);
+    }
+  }
+  assert.deepEqual(percentages.sort(), [
+    "collection-list.mobile_card_width", "featured-collection.mobile_card_width", "image-banner.image_overlay_opacity",
+    "main-cart.empty_recommendations_mobile_card_width", "promo-grid.promo.overlay_opacity",
+    "recently-viewed-products.mobile_card_width", "related-products.mobile_card_width", "separator.custom_width",
+    "shop-the-look.hotspot.x_position", "shop-the-look.hotspot.y_position", "slideshow.slide.overlay_opacity",
+    "theme.t:general.layout.max_page_width", "video.overlay_opacity",
+  ]);
+  assert.deepEqual(selects.sort(), [
+    "featured-product.image_size_mobile", "featured-product.size_option_style", "footer-bar.logo.size",
+    "footer-bar.social.size", "footer.social_icon_size", "main-product.image_size_mobile",
+    "main-product.variant_picker.size_option_style", "promo-grid.promo.card_size", "theme.Products.product_size_option_style",
+  ]);
 });
 
 test("no old scales, checkbox or size reads and release metadata moves together", () => {
@@ -435,25 +449,8 @@ test("no old scales, checkbox or size reads and release metadata moves together"
   assert.match(read("README.md"), /current release is `3\.0\.0`/);
   const lock = JSON.parse(read("package-lock.json"));
   for (const x of [lock, lock.packages[""], JSON.parse(read("package.json"))]) assert.equal(x.version, "3.0.0");
-  const fs = require("node:fs"),
-    path = require("node:path");
-  for (const dir of ["sections", "snippets", "templates", "assets", "config", "layout"]) {
-    for (const file of fs.readdirSync(path.join(__dirname, "..", dir), { recursive: true })) {
-      if (!/\.(liquid|css|json|js)$/.test(file)) continue;
-      assert.doesNotMatch(read(dir, file), /heading_scale|body_scale|--font-(?:body|heading)-scale/, file);
-    }
-  }
-  const retired = /\b(?:heading_size|body_size|text_size|font_size)\b/;
-  const finished = [...sections, "collection", "collections", "search", "page", "404", "contact-form", "password", "blog", "article"];
-  for (const file of [...finished.map((name) => "sections/" + name), ...themeBlocks, ...productSections.map((name) => "sections/" + name), "snippets/product-block", "snippets/lookbook-card"]) {
-    assert.doesNotMatch(read(file + ".liquid"), retired, file);
-  }
-  for (const file of fs.readdirSync(path.join(__dirname, "../templates"), { recursive: true })) {
-    if (!file.endsWith(".json")) continue;
-    const template = JSON.parse(read("templates", file).replace(/^\s*\/\*[\s\S]*?\*\//, ""));
-    for (const entry of Object.values(template.sections || {})) {
-      if (finished.includes(entry.type)) assert.doesNotMatch(JSON.stringify(entry), retired, file + " " + entry.type);
-    }
+  for (const [file, source] of Object.entries(sources)) {
+    assert.doesNotMatch(source, /heading_scale|body_scale|--font-(?:body|heading)-scale|\b(?:heading_size|empty_recommendations_heading_size|body_size|text_size|font_size)\b|--font-size-heading-|valor-heading--/, file);
   }
   for (const name of ["footer", "footer-bar", "announcement-bar"]) {
     assert.doesNotMatch(
@@ -464,159 +461,54 @@ test("no old scales, checkbox or size reads and release metadata moves together"
   assert.match(read("assets/critical.css"), /html\s*{\s*font-size:\s*100%;/);
 });
 
-// Fixed exceptions: count bubble (part of cart icon), skip link (focus
-// utility, inherits body), platform controls, notice artwork, visually
-// hidden names. Shared critical.css is still in use by unfinished rounds.
-// Currency and signup status scale with their form.
-test("every font-size in finished components is bound or explicitly accounted for", () => {
-  const files = [
-    ...sections.map((n) => "sections/" + n + ".liquid"),
-    ...themeBlocks.map((n) => n + ".liquid"),
-    "snippets/locale-picker.liquid",
-    "snippets/collection-heading.liquid",
-    "snippets/collection-card.liquid",
-    "sections/collections.liquid",
-    "snippets/action-label.liquid",
-    "snippets/section-button.liquid",
-    "snippets/section-buttons.liquid",
-    "snippets/section-copy.liquid",
-    "snippets/section-intro.liquid",
-    "snippets/section-prose.liquid",
-    "snippets/header-menu-promo.liquid",
-    "snippets/back-to-top.liquid",
-    "snippets/pagination.liquid",
-    "assets/back-to-top.css",
-    "assets/footer-bar.css",
-    "assets/featured-collection.css",
-    "assets/collection.css",
-    "assets/facets-bar.css",
-    "assets/search.css",
-    "assets/component-predictive-search.css",
-    "assets/critical.css",
-    "assets/lookbook.css",
-    "snippets/lookbook-card.liquid",
-    "assets/page-layout.css",
-    "sections/page.liquid",
-    "sections/404.liquid",
-    "snippets/page-content.liquid",
-    "assets/contact-form.css",
-    "sections/contact-form.liquid",
-    "sections/password.liquid",
-    "sections/blog.liquid",
-    "sections/article.liquid",
-    "snippets/article-meta.liquid",
-    "snippets/editorial-copy.liquid",
-  ];
+// Start from font declarations, following local aliases through every media
+// condition. In the other direction every text-size output must reach a font.
+test("every stylesheet text size has a producer and every output has a type consumer", () => {
+  const aliases = new Map(), fonts = [], produced = new Set(), consumed = new Set();
+  for (const [file, source] of Object.entries(sources)) {
+    const code = source.replace(/{%-?\s*(comment|doc)\s*-?%}[\s\S]*?{%-?\s*end\1\s*-?%}|\/\*[\s\S]*?\*\//g, "");
+    const outside = code.replace(/{%-?\s*(style|stylesheet)\s*-?%}[\s\S]*?{%-?\s*end\1\s*-?%}|<style\b[^>]*>[\s\S]*?<\/style>/gi, "");
+    if (!file.endsWith(".css")) {
+      assert.doesNotMatch(outside, /(?<![\w-])font(?:-size)?\s*:|\bfontSize\s*:|\.style(?:\.font(?:Size)?\b|\[['"]font(?:Size|-size)?['"]\])|setProperty\(['"]font(?:-size)?['"]/, file);
+    }
+    for (const [, name, args] of code.matchAll(/render 'text-size', name: '([\w-]+)'([^\n%]*)/g)) {
+      if (args.includes("desktop:")) produced.add("--valor-" + name + "-size");
+      if (args.includes("mobile:")) produced.add("--valor-" + name + "-size-mobile");
+    }
+    // The shared copy and button snippets receive a name from their caller or slot.
+    for (const [, name] of code.matchAll(/(?:first_size|second_size|size_name)(?::| \| default:) '([\w-]+)'/g))
+      for (const suffix of ["", "-mobile"]) produced.add("--valor-" + name + "-size" + suffix);
+    for (const { conditions, selector, body } of rules(styles[file] || "")) {
+      for (const [, prop, raw] of body.matchAll(/(?:^|;)\s*(--[\w-]+|font(?:-size)?)\s*:\s*([^;]+)/g)) {
+        const value = raw.trim().replace(/\s+/g, " ");
+        if (prop.startsWith("--")) {
+          if (!aliases.has(prop)) aliases.set(prop, new Set());
+          aliases.get(prop).add(value);
+        } else fonts.push([file, conditions.join(" "), selector, prop, value]);
+      }
+    }
+  }
+  function follow(value, seen = new Set()) {
+    let bound = false;
+    for (const [, key] of value.matchAll(/var\((--[\w-]+)/g)) {
+      if (seen.has(key)) continue;
+      seen.add(key);
+      if (produced.has(key)) {
+        consumed.add(key);
+        bound = true;
+      }
+      for (const alias of aliases.get(key) || []) if (follow(alias, seen)) bound = true;
+    }
+    return bound;
+  }
   const exceptions = [];
-  for (const file of files) {
-    const css = (file.endsWith(".css") ? read(file) : stylesheetOf(file)).replace(/\/\*[\s\S]*?\*\//g, "");
-    for (const [, selector, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-      if (file === "assets/critical.css" && !/\.valor-page-heading|\.shopify-policy|^\s*\.rte h[1-6]\s*$/.test(selector)) continue;
-      for (const [, value] of body.matchAll(/font-size:\s*([^;}]+)/g)) {
-        if (/var\(--valor-[\w-]+-size(?:-mobile)?,/.test(value)) continue;
-        exceptions.push([file, selector.trim(), value.trim()]);
-      }
-    }
+  for (const row of fonts) {
+    const bound = follow(row[4]);
+    if (!bound || !row[4].startsWith("var(")) exceptions.push(row);
   }
-  assert.deepEqual(
-    exceptions.sort(),
-    [
-      ["assets/contact-form.css", ".valor-form__label,\n.valor-password__form-label", "0.875em"],
-      ["assets/contact-form.css", ".valor-form__field-error", "0.8125em"],
-      ["assets/contact-form.css", ".valor-form__message", "var(--message-size, 0.875em)"],
-      ["assets/contact-form.css", ".valor-password__error", "0.875em"],
-      ["assets/contact-form.css", ".valor-article__comment-moderation", "0.875em"],
-      ["assets/collection.css", ".valor-collection__filter-count", "max(0.5rem, calc(12em / 14))"],
-      ["assets/collection.css", ".valor-facets__price-label", "max(0.5rem, calc(12em / 14))"],
-      ["assets/collection.css", ".valor-facets__price-input", "inherit"],
-      ["assets/facets-bar.css", ".valor-facets__price-label", "max(0.5rem, calc(12em / 15))"],
-      ["assets/facets-bar.css", ".valor-facets__price-currency", "max(0.5rem, calc(14em / 15))"],
-      ["assets/lookbook.css", ".valor-lookbook__card-note", "0.8125rem"], // Editor only.
-      ["sections/header.liquid", ".valor-cart-count", "0.6875rem"],
-      ["sections/header.liquid", ".valor-search-modal__input", "1.125rem"],
-      ["snippets/locale-picker.liquid", ".valor-localization__currency", "calc(13em / 14)"],
-      ["sections/footer.liquid", ".valor-footer__newsletter-message", "max(0.5rem, calc(13em / 15))"],
-      ["sections/newsletter.liquid", ".valor-newsletter__message", "max(0.5rem, calc(13em / 15))"],
-      ...["clamp(1.75rem, 3.5vw, 2.25rem)", "clamp(1.5rem, 3vw, 1.875rem)", "clamp(1.25rem, 2.5vw, 1.5rem)",
-        "1.125rem", "1rem", "0.9375rem"].map((size, i) => [
-        "assets/critical.css", ".rte h" + (i + 1), "var(--prose-h" + (i + 1) + ", " + size + ")",
-      ]),
-      ["sections/image-with-text.liquid", ".valor-iwt__button-wrap .valor-button", "inherit"],
-    ].sort(),
-  );
-});
-
-test("cart type is bound to the row or follows its field and icons", () => {
-  const critical = read("assets/critical.css");
-  const summary = stylesheetOf("snippets/cart-summary-sizes.liquid");
-  const list = stylesheetOf("snippets/cart-items.liquid");
-  const styles = [
-    list,
-    critical.slice(critical.indexOf(".valor-disclosures--cart {"), critical.indexOf(".valor-action-arrow {")),
-    summary.slice(summary.indexOf(".valor-cart-item__error,"), summary.indexOf(".valor-cart-discount__icon {")),
-  ].join("\n");
-  const fixed = [];
-  for (const [, value] of styles.matchAll(/\bfont(?:-size)?:\s*([^;}]+)/g)) {
-    if (value === "inherit" || /var\(--valor-cart-[\w-]+-size(?:-mobile)?,/.test(value)) continue;
-    const role = value.match(/^var\((--row-[\w-]+)\)$/)?.[1];
-    if (role && ["-mobile", ""].every((suffix) =>
-      list.includes(role + ": var(--valor-cart-" + role.slice(6) + "-size" + suffix + ","))) continue;
-    fixed.push(value);
-  }
-  assert.deepEqual(fixed, ["var(--row-sign, 1em)", "calc(16em / 14)"]);
-});
-
-test("product typography has only the documented ratios, editor hints and platform controls", () => {
-  const critical = read("assets/critical.css");
-  const files = {
-    disclosures: critical.slice(critical.indexOf(".valor-disclosures {"), critical.indexOf(".valor-disclosures--cart {")),
-    compare: critical.match(/\.valor-price-compare-label\s*\{[^}]*}/)[0],
-    pickup: read("assets/pickup-availability.css"),
-    ...Object.fromEntries(["product-info", "product-card", "product-media-gallery", "lightbox", "recipient-form"]
-      .map((name) => [name, read("assets/" + name + ".css")])),
-    ...Object.fromEntries([...productSections, "related-products", "recently-viewed-products"]
-      .map((name) => [name, stylesheetOf("sections/" + name + ".liquid")])),
-  };
-  const fixed = [];
-  for (const [file, source] of Object.entries(files)) {
-    const css = source.replace(/\/\*[\s\S]*?\*\//g, "");
-    for (const [, selector, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-      for (const [, prop, value] of body.matchAll(/\b(font-size|font):\s*([^;}]+)/g)) {
-        if (prop === "font" && value === "inherit") continue;
-        if (/var\(--valor-[\w-]+-size(?:-mobile)?,/.test(value)) continue;
-        fixed.push([file, selector.trim().replace(/\s+/g, " "), value.trim()]);
-      }
-    }
-  }
-  assert.deepEqual(fixed.sort(), [
-    ["compare", ".valor-price-compare-label", "0.875em"],
-    ["disclosures", ".valor-disclosures__panel", "0.875rem"],
-    ["disclosures", ".valor-disclosures__text :is(p, ul, ol, li, h1, h2, h3, h4, h5, h6), " +
-      ".valor-disclosures .rte.valor-disclosures__text :is(h1, h2, h3, h4, h5, h6)", "inherit"],
-    ["product-info", ".valor-mp__quantity-btn", "1.2em"],
-    ["product-info", ".valor-mp__quantity-input", "inherit"],
-    ["product-info", ".valor-mp__add", "var(--product-add-size)"],
-    ["product-info", ".valor-mp__add[data-sold-out]", "var(--product-sold-out-size)"],
-    ["product-info", ".valor-mp__add-error", "max(0.5rem, calc(var(--product-add-size) * 14 / 15))"],
-    ["product-info", ".valor-mp__rating-stars", "min(calc(16em / 13), 16cqi)"],
-    ["main-product", ".valor-mp__sticky-atc-button", "var(--sticky-action-size)"],
-    ["main-product", ".valor-mp__sticky-atc-error", "max(0.5rem, calc(var(--sticky-action-size) * 14 / 15))"],
-    ["recipient-form", ".valor-recipient-form__hint", "max(0.5rem, 0.8em)"],
-    ["recipient-form", ".valor-recipient-form__errors", "calc(16em / 15)"],
-    ["recipient-form", ".valor-recipient-form__field-error", "max(0.5rem, calc(13em / 15))"],
-    ["product-card", ".valor-card__rating-stars", "min(1em, 18cqi)"],
-    ["product-card", ".valor-card__quick-add-button", "1em"],
-    ["product-card", ".valor-card__quick-add-error", "max(0.5rem, calc(12em / 13))"],
-    // Accelerated checkout owns the rendered controls.
-    ["product-info", ":is(.valor-mp__form, .valor-fp__form) .shopify-payment-button__button", "0.9375rem !important"],
-    ["product-info", ":is(.valor-mp__form, .valor-fp__form) .shopify-payment-button__more-options", "0.8125rem"],
-    // Editor only.
-    ["product-info", ".valor-mp__collapsible-empty-heading, .valor-mp__popup-empty-heading", "0.9375rem"],
-    ["product-info", ".valor-mp__collapsible-empty-text, .valor-mp__popup-empty-text", "0.8125rem"],
-    ["product-info", ".valor-mp__complementary-editor", "0.8125rem"],
-    ["related-products", ".valor-related-products__editor-info p", "0.9375rem"],
-    ["recently-viewed-products", ".valor-recently-viewed-products__editor-info p", "0.9375rem"],
-  ].sort());
+  assert.deepEqual([...produced].filter((name) => !consumed.has(name)), []);
+  assert.deepEqual(exceptions.sort(), require("./type-exceptions.cjs").slice().sort());
+  assert.equal(fonts.length, 601);
 });
 
 // Open the branches under test without changing typography. Use the actual
@@ -626,6 +518,7 @@ async function measure(page, html, target) {
     ({ html, target }) => {
       document.body.innerHTML = html;
       const all = (s) => [...document.querySelectorAll(s)];
+      if (target.includes(".valor-search-modal__input")) document.querySelector("#ValorSearchModal").showModal();
       all("details").forEach((e) => (e.open = true));
       all("[data-countdown-expired],.valor-lookbook__card-error").forEach((e) => {
         e.hidden = false;
@@ -761,11 +654,9 @@ for (const name of [...sections, ...themeBlocks, "buttons"]) {
               before.sizes.map(() => 37),
               label,
             );
-            if (withControl) {
-              delete settings[id];
-              assert.deepEqual(await measure(page, render(), target), before, label + " rem fallback");
-              settings[id] = value;
-            }
+            delete settings[id];
+            assert.deepEqual(await measure(page, render(), target), before, label + " rem fallback");
+            settings[id] = value;
           } else assert.deepEqual(after.sizes, before.sizes, label + " crossed breakpoint");
           assert.deepEqual(after.unrelated, before.unrelated, label + " leaked");
         }
@@ -1111,6 +1002,55 @@ test("8, 40 and 108 px wrap without horizontal clipping, including the phone pil
       });
       assert.deepEqual(bad, [], width + " / " + size + ": " + JSON.stringify(bad));
     }
+});
+
+test("the sixteen single-width texts are visible only where their settings apply", async (t) => {
+  const product = require("./product-fixture.cjs");
+  const filters = require("./filter-fixture.cjs");
+  const checks = [
+    ["header", desktopOnly, (w) => w >= 990],
+    ["shop-the-look", popoverRoles, (w) => w >= 990],
+    ["main-product", stickyAmounts, (w) => w >= 750],
+    ["buttons", ["back_to_top"], (w) => w < 750],
+    ...["collection", "search"].map((name) => [name, ["filter_button"], (w) => w < 750]),
+  ];
+  const page = await open(t, 749);
+  for (const [name, roles, visible] of checks) {
+    const probes = [...roles].map((role, i) => [inventory[name][role][1], 21 + i]);
+    const local = Object.fromEntries([...roles].map((role, i) =>
+      [role + (mobileOnly.has(name + "." + role) ? "_px_mobile" : "_px"), probes[i][1]]));
+    if (name === product.main) {
+      await page.setContent(product.pageHtml(product.section(name, {
+        types: ["buy_buttons"], local: { ...local, enable_sticky_add_to_cart: true },
+      })));
+      await page.locator("[data-sticky-atc]").evaluate((bar) => {
+        bar.hidden = false;
+        bar.classList.add("is-visible");
+      });
+    } else if (["collection", "search"].includes(name)) {
+      await page.setContent(filters.documentHtml(filters.section(name, filters.queries(name, filters.active), { local })));
+    } else {
+      const instance = model(name);
+      Object.assign(instance.settings, local);
+      await screen(page, 749, markup(name, instance));
+      await page.evaluate(() => {
+        document.querySelectorAll("details").forEach((el) => (el.open = true));
+        document.querySelectorAll(".valor-header__submenu, .valor-header__mega").forEach((el) => (el.style.display = "block"));
+        document.querySelectorAll(".valor-back-to-top").forEach((el) => {
+          el.hidden = false;
+          el.classList.add("is-visible");
+        });
+      });
+    }
+    for (const width of [390, 749, 750, 989, 990, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      const result = await page.evaluate((probes) => probes.map(([selector]) =>
+        [...new Set([...document.querySelectorAll(selector)]
+          .filter((el) => el.getClientRects().length && getComputedStyle(el).visibility === "visible")
+          .map((el) => parseFloat(getComputedStyle(el).fontSize)))]), probes);
+      assert.deepEqual(result, probes.map(([, value]) => visible(width) ? [value] : []), name + " " + width);
+    }
+  }
 });
 
 test("breakpoints include 750 and 990 and desktop drawer retains the desktop size", async (t) => {

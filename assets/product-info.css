@@ -1328,7 +1328,6 @@ product-info:has([data-cart-error]:not([hidden])) [data-buy-example] .valor-mp__
     font-size: var(--valor-product-custom-text-size-mobile, 0.875rem);
   }
   .valor-mp__popup-dialog-inner {
-    margin: 1rem;
     max-width: calc(100% - 2rem);
   }
   .valor-mp__popup-dialog-header {

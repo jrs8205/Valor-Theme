@@ -29,12 +29,13 @@ function response(options = {}, resources = mixed, terms = "hood", translations 
   });
 }
 
-function documentHtml(options = {}, { header = true, reverse = false, variables = true } = {}) {
+function documentHtml(options = {}, { header = true, reverse = false, variables = true, field = {} } = {}) {
   const extra = {
     settings: { ...settings, ...options }, routes, search: { performed: false, terms: null },
     collections: { all: { products: [] } }, request: { page_type: "search", locale: { iso_code: "en" } },
   };
   const top = model("header");
+  Object.assign(top.settings, field);
   top.settings.enable_search = header;
   const body = markup("header", top, extra) + markup("search", {
     id: "search", settings: defaults(schemaOf("sections/search.liquid").settings),
@@ -103,6 +104,55 @@ test("both real forms keep their default boxes, group spacing, price row and act
       else assert.ok(row["valor-psearch__view-all"]);
       if (state === "mixed") assert.equal(row["valor-psearch__view-all"][7], "View all results for hood");
       assert.ok(!row["valor-psearch__view-all-arrow"]);
+    }
+  }
+});
+
+test("the header field owns its size, row and icons with suggestions on or off", async (t) => {
+  const p = await open(t);
+  const answer = response({}, many);
+  const inputs = schemaOf("sections/header.liquid").settings.filter((s) => /^search_field_px/.test(s.id));
+  assert.deepEqual(inputs.map((s) => s.visible_if), Array(2).fill("{{ section.settings.enable_search }}"));
+  for (const predictive of [false, true]) {
+    for (const [desktop, mobile] of [[null, null], [8, 108], [108, 8]]) {
+      const field = { search_field_px: desktop, search_field_px_mobile: mobile };
+      await p.setContent(documentHtml({ enable_predictive_search: predictive }, { field, reverse: mobile === 8 }));
+      await p.evaluate(draw, { html: answer, dir: mobile === 8 ? "rtl" : "ltr" });
+      await p.locator("#ValorSearchInput").fill("winter");
+      for (const width of [320, 480, 749, 750, 990, 1280]) {
+        await p.setViewportSize({ width, height: 360 });
+        const size = (width < 750 ? mobile : desktop) ?? 18;
+        const data = await p.evaluate(() => {
+          const modal = document.querySelector("#ValorSearchModal");
+          const find = (name) => modal.querySelector(".valor-search-modal__" + name);
+          const box = (name) => find(name).getBoundingClientRect();
+          const input = getComputedStyle(find("input"));
+          const panel = modal.querySelector(".valor-psearch__panel")?.getBoundingClientRect();
+          const reset = find("reset");
+          reset.hidden = false;
+          return {
+            size: parseFloat(input.fontSize), line: parseFloat(input.lineHeight), row: box("input").height,
+            icon: box("search-icon svg").width, close: box("close").height, form: box("form").width,
+            room: box("input").width - parseFloat(input.paddingLeft) - parseFloat(input.paddingRight),
+            reset: box("reset svg").width, closeIcon: box("close svg").width,
+            fits: modal.scrollWidth <= modal.clientWidth && box("reset").width <= parseFloat(input.paddingInlineEnd) &&
+              box("close").width >= box("close svg").width && box("search-icon svg").width <= parseFloat(input.paddingInlineStart),
+            bottom: panel?.bottom, other: getComputedStyle(document.querySelector("#SearchInput")).fontSize,
+          };
+        });
+        const msg = JSON.stringify({ width, size, data });
+        assert.deepEqual([data.size, data.line, data.other], [size, size * 1.5, "16px"], msg);
+        assert.ok(data.row > data.line && data.row === data.close && data.room >= size && data.fits, msg);
+        if (predictive) assert.ok(data.bottom > data.row + 24 && data.bottom <= 360, msg);
+        else assert.equal(data.bottom, undefined);
+        if (size === 18) {
+          assert.deepEqual([data.row, data.icon, data.reset, data.closeIcon], [56, 24, 20, 24]);
+          if (width === 480) assert.ok(Math.abs(data.form - 442) < 1, msg);
+        } else {
+          for (const [actual, base] of [[data.row, 56], [data.icon, 24], [data.reset, 20], [data.closeIcon, 24]])
+            assert.equal(Math.sign(actual - base), Math.sign(size - 18), msg);
+        }
+      }
     }
   }
 });

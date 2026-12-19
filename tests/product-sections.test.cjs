@@ -210,7 +210,7 @@ test("logical alignment moves text, prices, controls and rating together in both
             for (const selectors of [
               [".valor-mp__option-pill"],
               [".valor-mp__quantity-wrapper"], [".valor-mp__rating-stars", ".valor-mp__rating-text"],
-              [".valor-mp__inventory"], [".valor-mp__popup-trigger"], [".valor-mp__share-icon", ".valor-mp__share-label"],
+              [".valor-mp__inventory"], [".valor-mp__popup-trigger"], [".valor-mp__share-icon", "[data-share-button] > span:last-child"],
             ]) {
               const nodes = [...info.querySelectorAll(selectors.join(","))];
               const first = nodes[0].getBoundingClientRect();
@@ -412,7 +412,7 @@ test("vendor, SKU, merchant share text and translated fallback render as text on
   assert.equal(await page.locator("product-info h2 a").count(), 1);
   assert.deepEqual(await page.locator("[data-test=vendor] a").allTextContents(), [product.vendor, product.vendor]);
   for (const sku of await page.locator("[data-test=sku]").allTextContents()) assert.match(sku, /S<&>/);
-  assert.deepEqual(await page.locator(".valor-mp__share-label").allTextContents(), ["John's & <coats>", "John's & <coats>", "Jaa & lue", "Jaa & lue"]);
+  assert.deepEqual(await page.locator("[data-share-button] > span:last-child").allTextContents(), ["John's & <coats>", "John's & <coats>", "Jaa & lue", "Jaa & lue"]);
 });
 
 test("feedback, threshold, numeric rating and author styles use the real blocks", async (t) => {
@@ -458,7 +458,7 @@ test("the editor shows share feedback even without clipboard access, outside the
   const label = "Share Jane's <coat> & scarf";
   const extra = { request: { design_mode: true }, translations: { "product.share_link_copied": msg, "product.share": label } };
   await page.setContent(pageHtml(names.map((name) => section(name, { types: ["share"], fields, extra })).join("")));
-  assert.deepEqual(await page.locator(".valor-mp__share-label").allTextContents(), [label, label]);
+  assert.deepEqual(await page.locator("[data-share-button] > span:last-child").allTextContents(), [label, label]);
   assert.equal(await page.locator("[data-share-message][role=status][hidden]").count(), 2);
   for (const width of [390, 750]) {
     await page.setViewportSize({ width, height: 900 });

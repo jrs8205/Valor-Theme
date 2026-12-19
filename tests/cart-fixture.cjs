@@ -83,7 +83,7 @@ const summary = {
     heading: [18, "#ValorCartDrawerTitle"],
     empty_text: [18, ".valor-cart-empty__text"],
     login_text: [15, ".valor-cart-login__text"],
-    subtotal: [16, ".valor-cart-drawer__totals-label"],
+    subtotal: [16, ".valor-cart-drawer__totals > span:first-child"],
     subtotal_value: [18, ".valor-cart-drawer__totals-value"],
     tax_note: [13, ".valor-cart-drawer__taxes"],
     view_cart: [15, ".valor-cart-drawer__ctas a"],

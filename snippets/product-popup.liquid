@@ -27,7 +27,7 @@
 
 {%- if content != blank -%}
   <div
-    class="valor-mp__popup{% if inline %} valor-mp__popup--inline{% endif %}"
+    {% if inline %}class="valor-mp__popup--inline"{% endif %}
     style="
       {% render 'text-size', name: 'product-popup-link', desktop: block.settings.link_px, mobile: block.settings.link_px_mobile %}
       {% render 'text-size', name: 'product-popup-heading', desktop: block.settings.heading_px, mobile: block.settings.heading_px_mobile %}
@@ -119,7 +119,7 @@
             </svg>
         {%- endcase -%}
       {%- endunless -%}
-      <span class="valor-mp__popup-trigger-text">
+      <span>
         {{- trigger_text | escape_once -}}
       </span>
     </button>

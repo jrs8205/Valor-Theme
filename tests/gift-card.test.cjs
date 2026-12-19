@@ -137,25 +137,29 @@ test("screen and print boxes across the action and size breakpoints", async (t) 
   assert.deepEqual(failures, []);
 });
 
-test("the three gift card actions keep equal insets and one row with or without the store arrow", async (t) => {
+test("the three gift card actions keep equal insets and wrap only when their natural widths need it", async (t) => {
   const page = await open(t);
   const failures = [];
   for (const arrow of [false, true]) {
     await draw(page, { local: { show_shop_link_arrow: arrow } });
     const buttons = page.locator(".valor-gift-card__buttons");
     assert.equal(await buttons.locator("a svg").count(), Number(arrow));
-    for (const width of [749, 750, 990, 1280, 1440]) {
+    for (const width of [480, 749, 750, 990, 1280, 1440]) {
       await page.setViewportSize({ width, height: 900 });
-      const { gap, row } = await buttons.evaluate((el) => ({
+      const { gap, available, row } = await buttons.evaluate((el) => ({
         gap: getComputedStyle(el).columnGap,
+        available: el.getBoundingClientRect().width,
         row: Array.from(el.children, (button) => {
           const style = getComputedStyle(button);
           const { y, width, height } = button.getBoundingClientRect();
           return { start: style.paddingInlineStart, end: style.paddingInlineEnd, y, width, height };
         }),
       }));
-      if (gap !== (arrow ? "8px" : "10px") || row.length !== 3 || row.some(({ start, end, y, height }) =>
-        start !== "24px" || end !== start || y !== row[0].y || height !== 47)) failures.push({ width, arrow, gap, row });
+      const needed = row.reduce((sum, item) => sum + item.width, 20);
+      const lines = new Set(row.map((item) => item.y)).size;
+      if (gap !== "10px" || lines !== (needed <= available ? 1 : 2) || row.length !== 3 ||
+        row.some(({ start, end, height }) => start !== "24px" || end !== start || height !== 47))
+        failures.push({ width, arrow, gap, available, needed, row });
     }
   }
   assert.deepEqual(failures, []);

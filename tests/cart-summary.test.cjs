@@ -53,7 +53,8 @@ test("cart summary, empty state and recommendation geometry with both account st
           const stem = i ? ".valor-cart-drawer__" : ".valor-cart__";
           for (const id of ["heading", "title", "close", "totals-label", "totals-value", "discount-title", "discount-amount",
             "taxes", "taxes-note", "block--shipping-note", "trust-badges-heading", "trust-badges-content", "continue-shopping",
-            "login-inline", "block--custom-liquid"]) measure(host, prefix + id, stem + id);
+            "login-inline", "block--custom-liquid"]) measure(host, prefix + id,
+              i && id === "totals-label" ? ".valor-cart-drawer__totals > span:first-child" : stem + id);
           measure(host, prefix + "action", ".valor-button");
           measure(host, prefix + "empty", ".valor-cart-empty__text," + stem + "empty-text");
           measure(host, prefix + "invitation", ".valor-cart-login > *," + stem + "empty-login > *," + stem + "login > *");

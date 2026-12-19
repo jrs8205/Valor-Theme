@@ -62,7 +62,7 @@
 ></valor-view-event>
 
 <valor-cart-page
-  class="color-{{ section.settings.color_scheme }} valor-cart valor-section valor-cart--heading-align-{{ section.settings.heading_alignment }} valor-cart--summary-align-{{ summary_align }}{% if cart_is_empty %} valor-cart--empty{% endif %}"
+  class="color-{{ section.settings.color_scheme }} valor-cart valor-cart--heading-align-{{ section.settings.heading_alignment }} valor-cart--summary-align-{{ summary_align }}"
   style="--valor-section-padding-top: {{ section.settings.padding_top }}px; --valor-section-padding-bottom: {{ section.settings.padding_bottom }}px;{% render 'button-colors', background: section.settings.button_background_color, text: section.settings.button_text_color, border: section.settings.button_border_color %}"
   data-section-id="{{ section.id }}"
   data-section-type="main-cart"
@@ -136,7 +136,6 @@
           action="{{ routes.cart_url }}"
           method="post"
           id="cart"
-          class="valor-cart__form"
           data-cart-form
           novalidate
         >
@@ -147,7 +146,7 @@
             action="{{ routes.cart_url }}"
             method="post"
             id="cart"
-            class="valor-cart__form valor-cart__items-column"
+            class="valor-cart__items-column"
             data-cart-form
             data-cart-items-wrapper
             novalidate
@@ -190,7 +189,7 @@
                 <ul class="valor-cart__discounts-list" aria-label="{{ 'cart.discounts' | t }}">
                   {%- for discount in cart.cart_level_discount_applications -%}
                     <li
-                      class="valor-cart-amounts__row valor-cart__discount-row{% if discount.type == 'discount_code' %} valor-cart__discount-row--code{% endif %}"
+                      class="valor-cart-amounts__row valor-cart__discount-row"
                       data-discount-title="{{ discount.title | escape }}"
                     >
                       <span class="valor-cart__discount-label">

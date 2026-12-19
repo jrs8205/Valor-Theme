@@ -9,7 +9,7 @@ valor-predictive-search {
 .valor-psearch__panel {
   display: none;
   position: relative;
-  max-height: calc(100vh - 8rem);
+  max-height: var(--valor-suggestions-height, calc(100vh - 8rem));
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   margin-top: var(--valor-suggestions-gap, 0.75rem);
