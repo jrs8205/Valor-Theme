@@ -1,0 +1,47 @@
+{%- liquid
+  assign fallback = 'cart.continue_shopping' | t
+  assign label = options.empty_button_text | strip | default: fallback
+  assign alignment = options.empty_alignment | default: 'center'
+-%}
+<div class="valor-cart-empty valor-stack-{{ alignment }}"{% unless drawer %} data-cart-empty{% endunless %}>
+  <p class="valor-cart-empty__text">{{ 'cart.empty' | t }}</p>
+  <a
+    href="{{ url | escape }}"
+    class="valor-button valor-button--primary"
+    {% if drawer %}data-cart-drawer-close{% endif %}
+  >
+    {{- label | escape_once -}}
+  </a>
+  {%- render 'cart-login', options: options, drawer: drawer -%}
+</div>
+
+{% stylesheet %}
+  .valor-cart-empty {
+    overflow-wrap: anywhere;
+    padding: 2rem 0 4rem;
+  }
+  .valor-cart-drawer .valor-cart-empty {
+    display: flex;
+    flex-direction: column;
+    padding: 3rem 0;
+    gap: 1.5rem;
+  }
+  .valor-cart-empty__text {
+    margin: 0;
+    font-size: var(--cart-empty-text);
+  }
+  .valor-cart .valor-cart-empty__text {
+    margin-bottom: 1.5rem;
+  }
+  .valor-cart-drawer .valor-cart-empty__text {
+    color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
+  }
+  .valor-cart-empty .valor-button {
+    max-width: 100%;
+    font-size: var(--cart-empty-button);
+  }
+  .valor-cart .valor-cart-empty .valor-button {
+    display: inline-block;
+    margin-bottom: 2.5rem;
+  }
+{% endstylesheet %}

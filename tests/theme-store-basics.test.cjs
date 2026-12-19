@@ -56,7 +56,8 @@ for (const [file, wrapper] of [
     assert.equal(block.name, "Custom Liquid");
     assert.deepEqual(
       block.settings.map((setting) => [setting.type, setting.id]),
-      [["liquid", "custom_liquid"]],
+      [["liquid", "custom_liquid"], ...(file === "main-cart.liquid" ?
+        [["range", "text_px"], ["range", "text_px_mobile"], ["select", "text_alignment"]] : [])],
     );
     assert.ok(block.settings[0].label, "the setting has a label");
     const markup = markupOf(source);
@@ -68,7 +69,7 @@ for (const [file, wrapper] of [
     const rendered = markup.slice(markup.indexOf("when 'custom_liquid'"));
     const wrapperTag = rendered.slice(rendered.indexOf(wrapper));
     assert.match(
-      wrapperTag.slice(0, wrapperTag.indexOf("{{ block.settings.custom_liquid }}")),
+      wrapperTag.slice(0, wrapperTag.indexOf(file === "main-cart.liquid" ? "{{ custom_liquid_output }}" : "{{ block.settings.custom_liquid }}")),
       /block\.shopify_attributes/,
       "the wrapper is selectable in the editor",
     );
@@ -165,7 +166,7 @@ test("the cart's Custom Liquid block carries its id and a fingerprint of its out
   );
   assert.match(block, /data-cart-block="{{ block\.id }}"/);
   assert.match(block, /data-cart-block-version="{{ custom_liquid_output \| md5 }}"/);
-  assert.match(block, /{{ block\.settings\.custom_liquid }}/, "its Liquid is output");
+  assert.match(block, /{{ custom_liquid_output }}/, "the fingerprinted output is rendered");
 });
 
 test("the search-for option marks the searched term, inside whatever the translation says around it", () => {

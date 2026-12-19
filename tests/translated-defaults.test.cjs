@@ -111,7 +111,7 @@ function cartPage(empty, locale, saved = {}) {
 test("cart defaults translate in both states, rich text stays rich and clearing an optional field removes it", async (t) => {
   const page = await open(t);
   const optional = [
-    ".valor-featured-collection__title", ".valor-cart__block--shipping-note", ".valor-cart__trust-badges-heading",
+    ".valor-collection-heading__title", ".valor-cart__block--shipping-note", ".valor-cart__trust-badges-heading",
   ];
   for (const state of ["english", "unsaved", "default", "own", "cleared"]) {
     const locale = state === "english" ? {} : translations;

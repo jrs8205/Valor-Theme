@@ -160,7 +160,7 @@ test("Long keeps short labels together and fits narrow cards and columns at larg
   }
 });
 
-test("the blog and empty cart share the drawing while the cart's mobile button stays plain", async (t) => {
+test("the blog and empty cart share the drawing on both screens", async (t) => {
   const page = await open(t);
   const article = { title: "Winter", url: "/winter" };
   const blog = render("sections/blog.liquid", {
@@ -174,6 +174,7 @@ test("the blog and empty cart share the drawing while the cart's mobile button s
         show_empty_recommendations: true,
         empty_recommendations_collection: "winter",
         empty_recommendations_show_view_all: true,
+        empty_recommendations_show_view_all_arrow: true,
       },
     },
     cart: { item_count: 0, items: [], cart_level_discount_applications: [], discount_codes: [] },
@@ -186,7 +187,7 @@ test("the blog and empty cart share the drawing while the cart's mobile button s
     assert.equal(await more.locator("svg.valor-action-arrow").count(), 1);
     assert.equal(await more.getAttribute("href"), "/winter");
     assert.equal(await all.count(), 1);
-    assert.equal(await all.locator("svg.valor-action-arrow").count(), Number(width === 1440));
+    assert.equal(await all.locator("svg.valor-action-arrow").count(), 1);
     assert.equal(await all.getAttribute("href"), "/coats");
   }
 });

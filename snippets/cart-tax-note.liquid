@@ -6,6 +6,8 @@
   shipping policy when the store has one.
 
   @param {boolean} [discounts_in_cart] - Whether this cart surface shows a discount code input. Defaults to false.
+  @param {string} [shipping_link_text] - Optional policy link label.
+  @param {string} [alignment] - Logical paragraph alignment.
   @param {string} [class] - CSS class for the paragraph.
 
   @example
@@ -33,13 +35,12 @@
   endif
   assign tail_key = tail_key | append: 'shipping'
 -%}
-<p class="{{ class }}">
+<p class="{{ class }} valor-cart-tax valor-align-{{ alignment }}">
   {%- if lead_key != blank -%}
     {{- lead_key | t }}
   {% endif -%}
   {%- if shop.shipping_policy.body != blank -%}
-    {%- assign tail_key = tail_key | append: '_html' -%}
-    {{- tail_key | t: link: shop.shipping_policy.url -}}
+    {%- render 'cart-linked-sentence', key: tail_key, url: shop.shipping_policy.url, text: shipping_link_text -%}
   {%- else -%}
     {{- tail_key | t -}}
   {%- endif -%}

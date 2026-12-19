@@ -34,6 +34,9 @@ const styles = Object.fromEntries(
 
 const scoped = [
   "snippets/cart-items.liquid",
+  "snippets/cart-empty.liquid",
+  "snippets/cart-login.liquid",
+  "snippets/cart-summary-sizes.liquid",
   "snippets/cart-discount.liquid",
   "snippets/cart-note.liquid",
   "snippets/cart-line-item.liquid",
@@ -117,7 +120,7 @@ test("the six pagination calls share one stylesheet and one set of controls", ()
 
 test("continuations line up with the first word of a style comment", () => {
   const misplaced = [];
-  for (const file of scoped) {
+  for (const file of [...scoped, "assets/cart-page.css", "assets/featured-collection.css"]) {
     for (const [, indent, body] of stylesheet(file, true).matchAll(/^([ \t]*)\/\* ([\s\S]*?)\*\//gm)) {
       for (const line of body.split("\n").slice(1)) {
         if (line.trim() && line !== indent + "   " + line.trimStart()) misplaced.push(file + ": " + line);
@@ -162,6 +165,10 @@ test("width rules do not repeat a base declaration on the same selector", () => 
     for (const key of responsive) if (base.has(key)) repeats.push(file + " " + key);
   }
   assert.deepEqual(repeats, []);
+});
+
+test("the cart and its live region share the theme's hidden-text utility", () => {
+  assert.deepEqual(Object.keys(styles).filter((file) => /^\s*\.visually-hidden\s*\{/m.test(styles[file])), ["assets/critical.css"]);
 });
 
 test("one style rule per selector list and condition", () => {
@@ -297,9 +304,14 @@ test("settings are read by their section or one of its snippets", () => {
   for (const name of ["main-cart", "cart-drawer"]) pages[name] = schemaOf("sections/" + name + ".liquid");
   for (const [name, schema] of Object.entries({ ...schemas, ...pages })) {
     const liquid = withSnippets((name.startsWith("blocks/") ? "" : "sections/") + name + ".liquid");
+    const prefixed = new Set();
+    for (const [, prefix] of liquid.matchAll(/render 'collection-heading',\s*options: section.settings,\s*prefix: '(\w+)'/g)) {
+      for (const [, variable, suffix] of liquid.matchAll(/assign (\w+) = '(\w+)' \| prepend: (?:size_)?prefix/g))
+        if (liquid.includes("options[" + variable + "]")) prefixed.add(prefix + suffix);
+    }
     for (const owner of [schema, ...(schema.blocks || [])]) {
       for (const { id } of owner.settings || []) {
-        if (id && !new RegExp("[.\\[\"']" + id + "\\b").test(liquid)) unused.push(name + "." + id);
+        if (id && !prefixed.has(id) && !new RegExp("[.\\[\"']" + id + "\\b").test(liquid)) unused.push(name + "." + id);
       }
     }
   }

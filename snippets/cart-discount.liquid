@@ -68,6 +68,7 @@
   "
   data-discount-form
   data-discount-applied="{{ 'cart.discount_applied' | t: code: '__VALOR_CODE__' }}"
+  data-discount-error="{{ 'cart.error_generic' | t }}"
   data-discount-invalid="{{ 'cart.discount_invalid' | t }}"
   {{ block.shopify_attributes }}
 >
@@ -254,20 +255,6 @@
   }
   .valor-cart-discount__code [data-code-title] {
     flex: 1 1 1em;
-  }
-  .valor-cart-discount__icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: calc(16em / 12);
-    height: calc(16em / 12);
-    border-radius: 50%;
-    background: var(--valor-color-success);
-    color: var(--color-background);
-    font-size: min(calc(12em / 14), 1.5rem);
-    font-weight: var(--font-body--weight-bold);
-    line-height: 1;
-    flex: 0 0 auto;
   }
   .valor-cart-discount__remove {
     background: transparent;

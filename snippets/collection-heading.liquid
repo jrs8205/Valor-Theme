@@ -3,12 +3,16 @@
   takes space or enters the tab order. The mobile heading stays above.
 {%- endcomment -%}
 {%- liquid
-  assign heading = options.title
+  assign heading_key = 'heading_alignment' | prepend: prefix
+  assign align_key = 'view_all_alignment' | prepend: prefix
+  assign show_key = 'show_view_all' | prepend: prefix
   if mobile
     assign heading = ''
+  elsif prefix == blank
+    assign heading = options.title
   endif
-  assign heading_align = options.heading_alignment | default: 'left'
-  assign action_align = options.view_all_alignment | default: 'layout'
+  assign heading_align = options[heading_key] | default: 'left'
+  assign action_align = options[align_key] | default: 'layout'
   if action_align == 'layout'
     assign action_align = heading_align
     if mobile
@@ -18,7 +22,14 @@
     endif
   endif
   assign show_action = false
-  if options.show_view_all and url != blank
+  if options[show_key] and url != blank
+    assign style_key = 'view_all_style' | prepend: prefix
+    assign text_key = 'view_all_text' | prepend: prefix
+    assign arrow_key = 'show_view_all_arrow' | prepend: prefix
+    assign desktop_key = 'view_all_px' | prepend: prefix
+    assign mobile_key = 'view_all_px_mobile' | prepend: prefix
+    assign action_style = options[style_key] | default: 'secondary'
+    assign action_text = options[text_key] | strip | default: label
     assign show_action = true
   endif
 -%}
@@ -29,6 +40,7 @@
         role: 'heading',
         options: options,
         heading: heading,
+        size_prefix: prefix,
         size_name: 'collection-heading',
         field_class: 'valor-collection-heading__title',
         heading_alignment: heading_align,
@@ -38,14 +50,13 @@
     {%- if show_action -%}
       <a
         href="{{ url | escape }}"
-        class="valor-button valor-button--{{ options.view_all_style }} valor-collection-heading__action valor-self-{{ action_align }}"
-        style="{% render 'text-size', name: 'collection-view-all', desktop: options.view_all_px, mobile: options.view_all_px_mobile %}"
+        class="valor-button valor-button--{{ action_style }} valor-collection-heading__action valor-self-{{ action_align }}"
+        style="{% render 'text-size', name: 'collection-view-all', desktop: options[desktop_key], mobile: options[mobile_key] %}"
       >
-        {%- assign action_text = options.view_all_text | strip | default: label -%}
         {%- render 'action-label',
           text: action_text,
-          arrow: options.show_view_all_arrow,
-          underline: options.view_all_style
+          arrow: options[arrow_key],
+          underline: action_style
         -%}
       </a>
     {%- endif -%}
@@ -104,7 +115,7 @@
 
   @media not all and (min-width: 750px) {
     .valor-collection-heading .valor-collection-heading__action:has(.valor-icon-flip-rtl) {
-      --extra: clamp(0px, 1.2em - 50%, 1rem);
+      --extra: clamp(0px, 1.2em - 50%, min(2rem, max(0px, 50vw - 50%)));
       max-width: calc(100% + 2 * var(--extra));
       margin-inline: calc(-1 * var(--extra));
     }

@@ -1,14 +1,4 @@
-/*
- * Cart page styles.
- *
- * Covers: section padding, two-column layout (sticky summary on desktop,
- * stacked on mobile), heading, empty cart state, inline errors,
- * order summary card with subtotal, applied discounts, merchant blocks,
- * checkout flow, accelerated checkout buttons, continue-shopping link.
- *
- * Heading sizes are inherited from .valor-heading / .valor-heading--{small,
- * medium,large} defined in critical.css. We do not duplicate them here.
- */
+/* Cart page layout, inline errors, summary blocks and checkout. */
 
 .valor-cart {
   background-color: var(--color-background);
@@ -38,56 +28,15 @@
   text-align: end;
 }
 
-/* ----------------------------------------------------------------------------
- * Empty cart state
- * ------------------------------------------------------------------------- */
-
-.valor-cart__empty {
-  text-align: center;
-  padding: 2rem 0 4rem;
+.valor-cart__heading {
+  font-size: var(--cart-heading);
+  overflow-wrap: anywhere;
 }
 
-.valor-cart__empty-text {
-  font-size: 1.25rem;
-  margin: 0 0 1.5rem 0;
-}
-
-.valor-cart__empty-cta {
-  display: inline-block;
-  margin-bottom: 2.5rem;
-}
-
-.valor-cart__empty-login {
-  padding-top: 2rem;
-  border-top: 1px solid var(--valor-border-default);
-  max-width: 24rem;
-  margin: 0 auto;
-}
-
-.valor-cart__empty-login-title {
-  font-family: var(--font-heading--family);
-  font-style: var(--font-heading--style);
-  font-weight: var(--font-heading--weight);
-  margin: 0 0 0.5rem 0;
-}
-
-.valor-cart__empty-login-text {
-  margin: 0;
-}
-
-.valor-cart__empty-login a {
-  color: inherit;
-  text-decoration: underline;
-}
-
-/* ----------------------------------------------------------------------------
- * Two-column layout
- * Mobile: stacked. Desktop: items column + sticky summary column.
- * ------------------------------------------------------------------------- */
-
+/* Stacked columns with a sticky summary from 990 px. */
 .valor-cart__layout {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 2rem;
 }
 
@@ -167,30 +116,23 @@
   --cart-error-margin: 0 0 1rem;
 }
 
-/* ----------------------------------------------------------------------------
- * Order summary: totals (subtotal, discounts, total)
- * ------------------------------------------------------------------------- */
-
+/* Order summary */
 .valor-cart__totals {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
   padding-bottom: 1rem;
-  border-bottom: 1px solid var(--valor-border-default);
+  border-bottom: var(--valor-cart-totals-width, 1px) solid var(--valor-cart-totals-color, var(--valor-border-default));
 }
 
 .valor-cart__totals-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  align-items: baseline;
-  font-size: 0.9375rem;
+  font-size: var(--cart-subtotal);
 }
 
 .valor-cart__totals-row--total {
   padding-top: 0.5rem;
-  border-top: 1px solid var(--valor-border-default);
-  font-size: 1.125rem;
+  border-top: var(--valor-cart-total-width, 1px) solid var(--valor-cart-total-color, var(--valor-border-default));
+  font-size: var(--cart-total);
   font-weight: var(--font-body--weight-bold);
 }
 
@@ -198,9 +140,9 @@
   color: var(--color-foreground);
 }
 
-.valor-cart__totals-value {
+.valor-cart__totals-value,
+.valor-cart__discount-amount {
   font-weight: var(--font-body--weight-bold);
-  white-space: nowrap;
 }
 
 /* Applied discounts list (within totals) */
@@ -215,11 +157,9 @@
 }
 
 .valor-cart__discount-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.75rem;
-  align-items: center;
-  font-size: 0.875rem;
+  --amount-gap: 0.75rem;
+  --amount-align: center;
+  font-size: var(--cart-summary-discount);
   color: var(--valor-color-success);
 }
 
@@ -230,36 +170,11 @@
   min-width: 0;
 }
 
-.valor-cart__discount-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1rem;
-  height: 1rem;
-  border-radius: 50%;
-  background: var(--valor-color-success);
-  color: var(--color-background);
-  font-size: 0.75rem;
-  font-weight: var(--font-body--weight-bold);
-  line-height: 1;
-  flex: 0 0 auto;
-}
-
 .valor-cart__discount-title {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  min-width: 0;
 }
 
-.valor-cart__discount-amount {
-  font-weight: var(--font-body--weight-bold);
-  white-space: nowrap;
-}
-
-/* ----------------------------------------------------------------------------
- * Summary blocks (merchant-configurable)
- * ------------------------------------------------------------------------- */
-
+/* Summary blocks */
 .valor-cart__blocks {
   display: flex;
   flex-direction: column;
@@ -270,21 +185,27 @@
   margin: 0;
 }
 
-/* Shipping note block */
-
-.valor-cart__block--shipping-note {
-  font-size: 0.8125rem;
+.valor-cart__block--shipping-note,
+.valor-cart__trust-badges-content {
+  --prose-base: 13;
+  font-size: var(--valor-copy-text-size-mobile, 0.8125rem);
   color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
 }
 
-.valor-cart__block--shipping-note p {
+.valor-cart__block--shipping-note p,
+.valor-cart__trust-badges-content p {
   margin: 0;
+}
+
+.valor-cart__block--custom-liquid {
+  font-size: var(--valor-cart-custom-size-mobile, 1rem);
+  overflow-wrap: anywhere;
 }
 
 /* Trust badges block */
 
 .valor-cart__block--trust-badges {
-  border-top: 1px solid color-mix(in srgb, var(--color-foreground) 10%, transparent);
+  border-top: var(--valor-cart-trust-width, 1px) solid var(--valor-cart-trust-color, color-mix(in srgb, var(--color-foreground) 10%, transparent));
   padding-top: 1rem;
 }
 
@@ -293,42 +214,34 @@
   font-family: var(--font-heading--family);
   font-style: var(--font-heading--style);
   font-weight: var(--font-heading--weight-bold);
-  font-size: 0.8125rem;
+  font-size: var(--valor-cart-trust-heading-size-mobile, 0.8125rem);
+  overflow-wrap: anywhere;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: color-mix(in srgb, var(--color-foreground) 80%, transparent);
 }
 
-.valor-cart__trust-badges-content {
-  font-size: 0.8125rem;
-  color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
+@media (min-width: 750px) {
+  .valor-cart__block--shipping-note,
+  .valor-cart__trust-badges-content {
+    font-size: var(--valor-copy-text-size, 0.8125rem);
+  }
+
+  .valor-cart__block--custom-liquid {
+    font-size: var(--valor-cart-custom-size, 1rem);
+  }
+
+  .valor-cart__trust-badges-heading {
+    font-size: var(--valor-cart-trust-heading-size, 0.8125rem);
+  }
 }
 
-.valor-cart__trust-badges-content p {
-  margin: 0;
-}
-
-/* ----------------------------------------------------------------------------
- * Taxes & shipping note (always visible above checkout)
- * ------------------------------------------------------------------------- */
-
+/* Taxes and shipping */
 .valor-cart__taxes-note {
   margin: 0;
-  font-size: 0.75rem;
-  color: color-mix(in srgb, var(--color-foreground) 80%, transparent);
-  text-align: center;
 }
 
-.valor-cart__taxes-note a {
-  color: inherit;
-  text-decoration: underline;
-  text-underline-offset: 0.15em;
-}
-
-/* ----------------------------------------------------------------------------
- * Checkout flow (hard-coded: button, accelerated buttons, continue shopping)
- * ------------------------------------------------------------------------- */
-
+/* Checkout and Continue shopping */
 .valor-cart__checkout-flow {
   display: flex;
   flex-direction: column;
@@ -337,9 +250,9 @@
 }
 
 .valor-cart__checkout-button {
-  width: 100%;
-  height: 3rem;
-  font-size: 1rem;
+  min-height: 3rem;
+  padding-block: 0;
+  padding-inline: clamp(0.25rem, 50% - 0.65em, 1.75rem);
 }
 
 .valor-cart__checkout-button:disabled {
@@ -354,17 +267,17 @@
   align-items: stretch;
 }
 
-/* Reset Shopify's default centering on accelerated checkout buttons so
-   they fill the summary card width consistently with the main button. */
+/* Fill the same width as the primary checkout button. */
 .valor-cart__additional-checkout-buttons .additional-checkout-buttons {
   width: 100%;
   text-align: center;
 }
 
 .valor-cart__continue-shopping {
-  align-self: center;
   margin-top: 0.25rem;
-  font-size: 0.875rem;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-size: var(--cart-continue-link);
   color: var(--color-foreground);
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -372,19 +285,4 @@
 
 .valor-cart__continue-shopping:hover {
   text-decoration: none;
-}
-
-/* ----------------------------------------------------------------------------
- * Visually hidden utility (live region, summary heading, screen-reader labels)
- * ------------------------------------------------------------------------- */
-
-.visually-hidden {
-  position: absolute !important;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  height: 1px;
-  width: 1px;
-  margin: -1px;
-  padding: 0;
-  border: 0;
 }

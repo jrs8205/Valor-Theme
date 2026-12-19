@@ -248,6 +248,13 @@ for (const name of ["main-cart", "cart-drawer"]) {
   owners[name] = schemaOf("sections/" + name + ".liquid").settings;
   inventory[name] = require("./cart-rows.cjs").rowRoles(name);
 }
+for (const [owner, roles] of Object.entries(require("./cart-fixture.cjs").summary)) {
+  if (!owners[owner]) {
+    const [name, type] = owner.split(".");
+    owners[owner] = schemaOf("sections/" + name + ".liquid").blocks.find((block) => block.type === type).settings;
+  }
+  Object.assign(inventory[owner] ||= {}, roles);
+}
 const cartFields = { discount_field: [14], apply: [14], active_code: [14] };
 for (const block of schemaOf("sections/main-cart.liquid").blocks) {
   if (!["discount_code", "cart_note"].includes(block.type)) continue;
@@ -366,7 +373,7 @@ test("each finished owner has precisely the sized roles and partners, including 
     }
   }
   for (const owner of Object.keys(inventory)) assert.ok(all[owner], owner);
-  assert.equal(total, 750);
+  assert.equal(total, 806);
 });
 
 test("no old scales, checkbox or size reads and release metadata moves together", () => {
@@ -456,7 +463,6 @@ test("every font-size in finished components is bound or explicitly accounted fo
       ["assets/facets-bar.css", ".valor-facets__price-currency", "max(0.5rem, calc(14em / 15))"],
       ["assets/lookbook.css", ".valor-lookbook__card-note", "0.8125rem"], // Editor only.
       ["sections/header.liquid", ".valor-cart-count", "0.6875rem"],
-      ["assets/featured-collection.css", ".valor-featured-collection__view-all", "0.9375rem"], // Cart recommendations still own this link.
       ["sections/header.liquid", ".valor-search-modal__input", "1.125rem"],
       ["snippets/locale-picker.liquid", ".valor-localization__currency", "calc(13em / 14)"],
       ["sections/footer.liquid", ".valor-footer__newsletter-message", "max(0.5rem, calc(13em / 15))"],

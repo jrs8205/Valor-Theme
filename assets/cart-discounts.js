@@ -145,7 +145,8 @@
         })
         .catch(function (err) {
           if (operation && !err.cartResponseHandled) operation.fail(err);
-          feedback(host, "error", host.dataset.stringsErrorGeneric || host.dataset.stringsCartError);
+          console.error("[Valor cart] discount update failed:", err);
+          feedback(host, "error", form.dataset.discountError);
         })
         .finally(function () {
           pending -= 1;

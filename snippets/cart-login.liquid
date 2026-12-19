@@ -1,0 +1,76 @@
+{%- if options.show_login != false and shop.customer_accounts_enabled and customer == null -%}
+  {%- capture invitation -%}
+    {%- render 'cart-linked-sentence', key: 'cart.login_text', url: routes.account_login_url, text: options.login_link_text -%}
+  {%- endcapture -%}
+  {%- if footer -%}
+    <p class="valor-cart-drawer__login-inline valor-align-{{ options.footer_login_alignment | default: 'center' }}">
+      {{- invitation -}}
+    </p>
+  {%- else -%}
+    {%- liquid
+      assign alignment = options.login_text_alignment | default: 'center'
+      assign tag = 'p'
+      if drawer
+        assign tag = 'h3'
+      endif
+    -%}
+    <div
+      class="valor-cart-login valor-align-{{ alignment }}"
+      style="{% render 'divider-line', name: 'cart-login', width: options.login_line_width, color: options.login_line_color %}"
+    >
+      <{{ tag }} class="valor-cart-login__heading valor-align-{{ options.login_heading_alignment | default: 'center' }}">
+        {{- 'cart.login_title' | t -}}
+      </{{ tag }}>
+      <p class="valor-cart-login__text">{{ invitation }}</p>
+    </div>
+  {%- endif -%}
+{%- endif -%}
+
+{% stylesheet %}
+  .valor-cart-login {
+    width: 100%;
+    border-top: var(--valor-cart-login-width, 1px) solid var(--valor-cart-login-color, var(--valor-border-default));
+  }
+  .valor-cart .valor-cart-login {
+    max-width: 24rem;
+    margin-inline: auto;
+    padding-top: 2rem;
+  }
+  .valor-cart .valor-cart-login.valor-align-left {
+    margin-inline-start: 0;
+  }
+  .valor-cart .valor-cart-login.valor-align-right {
+    margin-inline-end: 0;
+  }
+  .valor-cart-drawer .valor-cart-login {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+  }
+  .valor-cart-login__heading {
+    margin: 0 0 0.5rem;
+    font-size: var(--cart-login-heading);
+    font-weight: var(--font-body--weight);
+  }
+  .valor-cart .valor-cart-login__heading {
+    font-family: var(--font-heading--family);
+    font-style: var(--font-heading--style);
+    font-weight: var(--font-heading--weight);
+  }
+  .valor-cart-login__text {
+    margin: 0;
+    font-size: var(--cart-login-text);
+  }
+  .valor-cart-drawer .valor-cart-login__text,
+  .valor-cart-drawer__login-inline {
+    color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
+  }
+  .valor-cart-login a,
+  .valor-cart-drawer__login-inline a {
+    color: var(--color-foreground);
+    text-decoration: underline;
+  }
+  .valor-cart-drawer .valor-cart-login a,
+  .valor-cart-drawer__login-inline a {
+    text-underline-offset: 2px;
+  }
+{% endstylesheet %}

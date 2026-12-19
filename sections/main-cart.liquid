@@ -14,10 +14,7 @@
   other surfaces (cart drawer, in-cart product labels) can listen and
   update without re-fetching the cart.
 
-  Critical checkout flow (subtotal, checkout button, accelerated
-  checkout, continue shopping) is hard-coded so a misconfigured
-  block list cannot break the cart. Merchants can add, remove, and
-  reorder the merchant blocks in between.
+  Checkout and accelerated checkout are independent of merchant blocks.
 
   All Liquid output uses translatable cart.* locale keys.
 {% endcomment %}
@@ -29,12 +26,10 @@
 <script src="{{ 'cart-page.js' | asset_url }}" defer="defer"></script>
 
 {%- liquid
-  assign heading_size_class = 'valor-heading--' | append: section.settings.heading_size
-
-  assign cart_heading = section.settings.heading
-  if cart_heading == blank
-    assign cart_heading = 'cart.heading' | t
-  endif
+  assign heading_default = 'cart.heading' | t
+  assign cart_heading = section.settings.heading | strip | default: heading_default
+  assign checkout_default = 'cart.checkout' | t
+  assign checkout_label = section.settings.checkout_text | strip | default: checkout_default
 
   assign cart_is_empty = false
   if cart.item_count == 0
@@ -80,9 +75,12 @@
     data-cart-live-region
   ></div>
 
-  <div class="valor-cart__container" style="{% render 'text-size', name: 'cart-quantity', desktop: section.settings.quantity_px, mobile: section.settings.quantity_px_mobile %}">
+  <div
+    class="valor-cart__container"
+    style="{% render 'cart-summary-sizes', options: section.settings %}{% render 'text-size', name: 'cart-quantity', desktop: section.settings.quantity_px, mobile: section.settings.quantity_px_mobile %}"
+  >
     <header class="valor-cart__header">
-      <h1 class="valor-heading {{ heading_size_class }} valor-cart__heading">
+      <h1 class="valor-heading valor-cart__heading">
         {{ cart_heading | escape_once }}
       </h1>
     </header>
@@ -92,45 +90,19 @@
     </div>
 
     {%- if cart_is_empty -%}
-      <div class="valor-cart__empty" data-cart-empty>
-        <p class="valor-cart__empty-text">
-          {{ 'cart.empty' | t }}
-        </p>
-
-        <a
-          href="{{ continue_url }}"
-          class="valor-button valor-button--primary valor-cart__empty-cta"
-        >
-          {{ 'cart.continue_shopping' | t }}
-        </a>
-
-        {%- if shop.customer_accounts_enabled and customer == null -%}
-          <div class="valor-cart__empty-login">
-            <p class="valor-cart__empty-login-title">{{ 'cart.login_title' | t }}</p>
-            <p class="valor-cart__empty-login-text">
-              {{ 'cart.login_text_html' | t: link: routes.account_login_url }}
-            </p>
-          </div>
-        {%- endif -%}
-      </div>
-
+      {%- render 'cart-empty', options: section.settings, url: continue_url -%}
     {%- else -%}
       {%- comment -%}
-        The cart form wraps the lines and the summary, as it did up to
-        2.3.0: a field or a button that an app block or a Custom Liquid block
-        puts in the summary (a cart attribute, for one) is the cart form's,
-        with or without JavaScript.
+        The cart form wraps the lines and summary so cart attributes in
+        app and Custom Liquid blocks work with or without JavaScript.
 
-        A block can also put out a form of its own, which HTML does not
-        allow inside another form. The blocks' output is looked through for
-        one first. When there is one, the cart form holds the lines only and
-        ends before the summary. What belongs to the cart form from out
-        there names it with form="cart": the note and the Check out button
-        always do, and assets/cart-page.js does the same for a block's
-        fields and buttons that have no form of their own.
+        HTML forbids nested forms. Check the rendered blocks before opening
+        the cart form. If a block has a form, end the cart form before the
+        summary. The note and Checkout name their owner with form="cart".
+        assets/cart-page.js associates a block's unowned fields and buttons
+        with the same form.
 
-        An app block is rendered once more further down, where it is shown:
-        here its output is only read.
+        App blocks render here for the check and again in the summary.
       {%- endcomment -%}
       {%- liquid
         assign summary_has_form = false
@@ -207,9 +179,9 @@
               when at least one cart-level discount is applied. Otherwise
               a single subtotal row equal to cart.total_price.
             {%- endcomment -%}
-            <div class="valor-cart__totals" data-cart-totals>
+            <div class="valor-cart__totals valor-cart-amounts valor-cart-amounts--{{ section.settings.totals_alignment | default: 'layout' }}" data-cart-totals>
               {%- if cart.cart_level_discount_applications.size > 0 -%}
-                <div class="valor-cart__totals-row">
+                <div class="valor-cart-amounts__row valor-cart__totals-row">
                   <span class="valor-cart__totals-label">{{ 'cart.subtotal' | t }}</span>
                   <span class="valor-cart__totals-value">{{ cart.items_subtotal_price | money_with_currency }}</span>
                 </div>
@@ -217,11 +189,11 @@
                 <ul class="valor-cart__discounts-list" aria-label="{{ 'cart.discounts' | t }}">
                   {%- for discount in cart.cart_level_discount_applications -%}
                     <li
-                      class="valor-cart__discount-row{% if discount.type == 'discount_code' %} valor-cart__discount-row--code{% endif %}"
+                      class="valor-cart-amounts__row valor-cart__discount-row{% if discount.type == 'discount_code' %} valor-cart__discount-row--code{% endif %}"
                       data-discount-title="{{ discount.title | escape }}"
                     >
                       <span class="valor-cart__discount-label">
-                        <span class="valor-cart__discount-icon" aria-hidden="true">−</span>
+                        <span class="valor-cart-discount__icon" aria-hidden="true">−</span>
                         <span class="valor-cart__discount-title">{{ discount.title | escape }}</span>
                       </span>
                       <span class="valor-cart__discount-amount">−{{ discount.total_allocated_amount | money }}</span>
@@ -229,12 +201,12 @@
                   {%- endfor -%}
                 </ul>
 
-                <div class="valor-cart__totals-row valor-cart__totals-row--total">
+                <div class="valor-cart-amounts__row valor-cart__totals-row valor-cart__totals-row--total">
                   <span class="valor-cart__totals-label">{{ 'cart.total' | t }}</span>
                   <span class="valor-cart__totals-value">{{ cart.total_price | money_with_currency }}</span>
                 </div>
               {%- else -%}
-                <div class="valor-cart__totals-row">
+                <div class="valor-cart-amounts__row valor-cart__totals-row">
                   <span class="valor-cart__totals-label">{{ 'cart.subtotal' | t }}</span>
                   <span class="valor-cart__totals-value">{{ cart.total_price | money_with_currency }}</span>
                 </div>
@@ -249,6 +221,12 @@
             {%- if section.blocks.size > 0 -%}
               <div class="valor-cart__blocks">
                 {%- for block in section.blocks -%}
+                  {%- liquid
+                    assign block_align = block.settings.text_alignment | default: 'text'
+                    if block_align == 'text'
+                      assign block_align = summary_align
+                    endif
+                  -%}
                   {%- case block.type -%}
                     {%- when '@app' -%}
                       {%- comment -%}
@@ -270,39 +248,58 @@
 
                     {%- when 'shipping_note' -%}
                       {%- if block.settings.note != blank -%}
-                        <div
-                          class="valor-cart__block valor-cart__block--shipping-note rte"
-                          {{ block.shopify_attributes }}
-                        >
+                        {%- capture shipping_note -%}
                           {%- render 'cart-default-text',
                             text: block.settings.note,
                             original: '<p>Shipping and taxes calculated at checkout</p>',
                             key: 'cart.shipping_note_html',
                             rich: true
                           -%}
-                        </div>
+                        {%- endcapture -%}
+                        {%- render 'section-prose',
+                          copy: shipping_note,
+                          copy_class: 'valor-cart__block--shipping-note',
+                          alignment: block_align,
+                          desktop_size: block.settings.text_px,
+                          mobile_size: block.settings.text_px_mobile,
+                          attributes: block.shopify_attributes
+                        -%}
                       {%- endif -%}
 
                     {%- when 'cart_note' -%}
                       {% render 'cart-note', options: block.settings, block: block, section_id: section.id, summary_align: summary_align %}
 
                     {%- when 'trust_badges' -%}
-                      <div class="valor-cart__block valor-cart__block--trust-badges" {{ block.shopify_attributes }}>
-                        {%- if block.settings.heading != blank -%}
-                          <h3 class="valor-cart__trust-badges-heading">
-                            {%- render 'cart-default-text',
-                              text: block.settings.heading,
-                              original: 'Secure checkout',
-                              key: 'cart.secure_checkout'
+                      {%- if block.settings.heading != blank or block.settings.content != blank -%}
+                        <div
+                          class="valor-cart__block--trust-badges valor-align-{{ block_align }}"
+                          style="{% render 'divider-line', name: 'cart-trust', width: block.settings.trust_line_width, color: block.settings.trust_line_color %}"
+                          {{ block.shopify_attributes }}
+                        >
+                          {%- if block.settings.heading != blank -%}
+                            {%- assign trust_align = block.settings.heading_alignment | default: 'text' -%}
+                            <h3
+                              class="valor-cart__trust-badges-heading{% unless trust_align == 'text' %} valor-align-{{ trust_align }}{% endunless %}"
+                              style="{% render 'text-size', name: 'cart-trust-heading', desktop: block.settings.heading_px, mobile: block.settings.heading_px_mobile %}"
+                            >
+                              {%- render 'cart-default-text',
+                                text: block.settings.heading,
+                                original: 'Secure checkout',
+                                key: 'cart.secure_checkout'
+                              -%}
+                            </h3>
+                          {%- endif -%}
+                          {%- if block.settings.content != blank -%}
+                            {%- render 'section-prose',
+                              copy: block.settings.content,
+                              copy_class: 'valor-cart__trust-badges-content',
+                              alignment: block_align,
+                              desktop_size: block.settings.text_px,
+                              mobile_size: block.settings.text_px_mobile
                             -%}
-                          </h3>
-                        {%- endif -%}
-                        {%- if block.settings.content != blank -%}
-                          <div class="valor-cart__trust-badges-content rte">
-                            {{ block.settings.content }}
-                          </div>
-                        {%- endif -%}
-                      </div>
+                          {%- endif -%}
+                        </div>
+                      {%- endif -%}
 
                     {%- when 'custom_liquid' -%}
                       {%- if block.settings.custom_liquid != blank -%}
@@ -319,12 +316,13 @@
                           {{ block.settings.custom_liquid }}
                         {%- endcapture -%}
                         <div
-                          class="valor-cart__block valor-cart__block--custom-liquid"
-                          data-cart-block="{{ block.id }}"
-                          data-cart-block-version="{{ custom_liquid_output | md5 }}"
+                          class="valor-cart__block--custom-liquid valor-align-{{ block_align }}"
+                          style="{% render 'text-size', name: 'cart-custom', desktop: block.settings.text_px, mobile: block.settings.text_px_mobile %}"
                           {{ block.shopify_attributes }}
                         >
-                          {{ block.settings.custom_liquid }}
+                          <div data-cart-block="{{ block.id }}" data-cart-block-version="{{ custom_liquid_output | md5 }}">
+                            {{ custom_liquid_output }}
+                          </div>
                         </div>
                       {%- endif -%}
                   {%- endcase -%}
@@ -341,7 +339,12 @@
                 endif
               endfor
             -%}
-            {%- render 'cart-tax-note', discounts_in_cart: cart_has_discount_input, class: 'valor-cart__taxes-note' -%}
+            {%- render 'cart-tax-note',
+              discounts_in_cart: cart_has_discount_input,
+              class: 'valor-cart__taxes-note',
+              alignment: section.settings.tax_note_alignment,
+              shipping_link_text: section.settings.shipping_link_text
+            -%}
 
             {%- comment -%}
               Critical checkout flow: hard-coded so merchants cannot
@@ -352,11 +355,11 @@
               <button
                 type="submit"
                 name="checkout"
-                class="valor-button valor-button--primary valor-cart__checkout-button"
                 form="cart"
+                class="valor-button valor-button--primary valor-cart__checkout-button valor-cart-action valor-align-{{ section.settings.checkout_alignment | default: 'center' }}"
                 data-cart-checkout
               >
-                {{ 'cart.checkout' | t }}
+                {{ checkout_label | escape_once }}
               </button>
 
               {%- if additional_checkout_buttons -%}
@@ -365,12 +368,15 @@
                 </div>
               {%- endif -%}
 
-              <a
-                href="{{ continue_url }}"
-                class="valor-cart__continue-shopping"
-              >
-                {{ 'cart.continue_shopping' | t }}
-              </a>
+              {%- if section.settings.show_continue != false -%}
+                {%- assign continue_default = 'cart.continue_shopping' | t -%}
+                <a
+                  href="{{ continue_url | escape }}"
+                  class="valor-cart__continue-shopping valor-self-{{ section.settings.continue_link_alignment | default: 'center' }}"
+                >
+                  {{- section.settings.continue_text | strip | default: continue_default | escape_once -}}
+                </a>
+              {%- endif -%}
             </div>
           </div>
         </aside>
@@ -383,26 +389,7 @@
 </valor-cart-page>
 
 {%- comment -%}
-  Empty-cart product recommendations.
-
-  Rendered OUTSIDE <valor-cart-page> so that it sits as a direct child
-  of the .shopify-section grid. This is critical because:
-
-    1. The base layout (assets/critical.css) assigns grid-column: 2 to direct children of
-       .shopify-section, so this block aligns to the same content
-       column as featured-collection / related-products on other pages
-       — flush with the page edges, not nested inside the cart's
-       container which would create double padding.
-
-    2. The .valor-featured-collection--mobile-full-bleed class targets
-       direct children of .shopify-section to break out to the full
-       viewport width on mobile (for swipe-on-mobile). That selector
-       only works if this block is at the root of the section.
-
-  Markup itself is identical to featured-collection.liquid and
-  related-products.liquid. Setting names mirror featured-collection
-  1:1, prefixed with empty_recommendations_ to namespace them within
-  this section.
+  Keep recommendations on the section grid so mobile swipe can span its gutters.
 {%- endcomment -%}
 {%- if cart_is_empty and section.settings.show_empty_recommendations -%}
   {%- liquid
@@ -413,9 +400,7 @@
     assign recs_image_ratio = section.settings.empty_recommendations_image_ratio | default: 'square'
     assign recs_show_secondary_image = section.settings.empty_recommendations_show_secondary_image
     assign recs_show_vendor = section.settings.empty_recommendations_show_vendor
-    assign recs_show_view_all = section.settings.empty_recommendations_show_view_all
     assign recs_view_all_text = 'sections.featured_collection.view_all' | t
-    assign recs_view_all_style = section.settings.empty_recommendations_view_all_style | default: 'secondary'
     assign recs_full_width = section.settings.empty_recommendations_full_width
     assign recs_swipe_on_mobile = section.settings.empty_recommendations_swipe_on_mobile
     assign recs_mobile_card_width = section.settings.empty_recommendations_mobile_card_width | default: 70
@@ -423,9 +408,9 @@
     assign recs_column_gap_mobile = section.settings.empty_recommendations_column_gap_mobile | default: 12
     assign recs_padding_top = section.settings.empty_recommendations_padding_top | default: 40
     assign recs_padding_bottom = section.settings.empty_recommendations_padding_bottom | default: 24
-    assign recs_heading = section.settings.empty_recommendations_heading
-    assign recs_heading_size = section.settings.empty_recommendations_heading_size | default: 'medium'
-    assign recs_heading_alignment = section.settings.empty_recommendations_heading_alignment | default: 'center'
+    capture recs_heading
+      render 'cart-default-text', text: section.settings.empty_recommendations_heading, original: 'You may also like', key: 'cart.recommendations_heading', rich: true
+    endcapture
 
     assign recs_products = recs_collection.products
     assign recs_view_all_url = recs_collection.url
@@ -441,29 +426,13 @@
       style="{% render 'product-card-sizes', options: section.settings %}--valor-section-padding-top: {{ recs_padding_top }}px; --valor-section-padding-bottom: {{ recs_padding_bottom }}px; --valor-grid-gap: {{ recs_column_gap }}px; --valor-grid-gap-mobile: {{ recs_column_gap_mobile }}px; --valor-mobile-card-width: {{ recs_mobile_card_width }}%;"
     >
       <div class="valor-featured-collection__inner{% if recs_full_width %} valor-featured-collection__inner--full-width{% endif %}">
-        {%- if recs_heading != blank or recs_show_view_all -%}
-          <header class="valor-featured-collection__header valor-featured-collection__header--align-{{ recs_heading_alignment }}">
-            {%- if recs_heading != blank -%}
-              <h2 class="valor-featured-collection__title valor-heading valor-heading--{{ recs_heading_size }}">
-                {%- render 'cart-default-text',
-                  text: recs_heading,
-                  original: 'You may also like',
-                  key: 'cart.recommendations_heading',
-                  rich: true
-                -%}
-              </h2>
-            {%- endif -%}
-
-            {%- if recs_show_view_all and recs_view_all_url != blank -%}
-              <a
-                href="{{ recs_view_all_url }}"
-                class="valor-featured-collection__view-all valor-featured-collection__view-all--desktop"
-              >
-                {%- render 'action-label', text: recs_view_all_text, arrow: true -%}
-              </a>
-            {%- endif -%}
-          </header>
-        {%- endif -%}
+        {%- render 'collection-heading',
+          options: section.settings,
+          prefix: 'empty_recommendations_',
+          heading: recs_heading,
+          url: recs_view_all_url,
+          label: recs_view_all_text
+        -%}
 
         <div
           class="valor-featured-collection__grid valor-featured-collection__grid--cols-{{ recs_columns_desktop }} valor-featured-collection__grid--mobile-{{ recs_columns_mobile }}{% if recs_swipe_on_mobile %} valor-featured-collection__grid--swipe-mobile{% endif %}"
@@ -480,13 +449,13 @@
           {%- endfor -%}
         </div>
 
-        {%- if recs_show_view_all and recs_view_all_url != blank -%}
-          <div class="valor-featured-collection__view-all-mobile">
-            <a href="{{ recs_view_all_url }}" class="valor-button valor-button--{{ recs_view_all_style }}">
-              {{ recs_view_all_text }}
-            </a>
-          </div>
-        {%- endif -%}
+        {%- render 'collection-heading',
+          options: section.settings,
+          prefix: 'empty_recommendations_',
+          mobile: true,
+          url: recs_view_all_url,
+          label: recs_view_all_text
+        -%}
       </div>
     </div>
   {%- endif -%}
@@ -527,24 +496,24 @@
       "info": "t:labels.translated_text_info"
     },
     {
-      "type": "select",
-      "id": "heading_size",
-      "label": "Heading size",
-      "options": [
-        {
-          "value": "small",
-          "label": "Small"
-        },
-        {
-          "value": "medium",
-          "label": "Medium"
-        },
-        {
-          "value": "large",
-          "label": "Large"
-        }
-      ],
-      "default": "medium"
+      "type": "range",
+      "id": "heading_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 32,
+      "label": "t:labels.heading_px"
+    },
+    {
+      "type": "range",
+      "id": "heading_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 25,
+      "label": "t:labels.heading_px_mobile"
     },
     {
       "type": "header",
@@ -593,6 +562,500 @@
         }
       ],
       "default": "center"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.cart_empty_group"
+    },
+    {
+      "type": "select",
+      "id": "empty_alignment",
+      "label": "t:labels.cart_empty_alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        },
+        {
+          "value": "right",
+          "label": "t:options.alignment.right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.text_sizes"
+    },
+    {
+      "type": "range",
+      "id": "empty_text_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 20,
+      "label": "t:labels.cart_empty_text_px"
+    },
+    {
+      "type": "range",
+      "id": "empty_text_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 20,
+      "label": "t:labels.cart_empty_text_px_mobile"
+    },
+    {
+      "type": "text",
+      "id": "empty_button_text",
+      "label": "t:labels.cart_empty_button_text",
+      "info": "t:labels.translated_text_info"
+    },
+    {
+      "type": "range",
+      "id": "empty_button_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 15,
+      "label": "t:labels.cart_empty_button_px"
+    },
+    {
+      "type": "range",
+      "id": "empty_button_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 15,
+      "label": "t:labels.cart_empty_button_px_mobile"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.cart_login_group"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_login",
+      "label": "t:labels.cart_show_login",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "login_heading_alignment",
+      "label": "t:labels.cart_login_heading_alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        },
+        {
+          "value": "right",
+          "label": "t:options.alignment.right"
+        }
+      ],
+      "default": "center",
+      "visible_if": "{{ section.settings.show_login }}"
+    },
+    {
+      "type": "select",
+      "id": "login_text_alignment",
+      "label": "t:labels.cart_login_text_alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        },
+        {
+          "value": "right",
+          "label": "t:options.alignment.right"
+        }
+      ],
+      "default": "center",
+      "visible_if": "{{ section.settings.show_login }}"
+    },
+    {
+      "type": "text",
+      "id": "login_link_text",
+      "label": "t:labels.cart_login_link_text",
+      "info": "t:labels.translated_text_info",
+      "visible_if": "{{ section.settings.show_login }}"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.text_sizes",
+      "visible_if": "{{ section.settings.show_login }}"
+    },
+    {
+      "type": "range",
+      "id": "login_heading_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16,
+      "label": "t:labels.cart_login_heading_px",
+      "visible_if": "{{ section.settings.show_login }}"
+    },
+    {
+      "type": "range",
+      "id": "login_heading_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16,
+      "label": "t:labels.cart_login_heading_px_mobile",
+      "visible_if": "{{ section.settings.show_login }}"
+    },
+    {
+      "type": "range",
+      "id": "login_text_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16,
+      "label": "t:labels.cart_login_text_px",
+      "visible_if": "{{ section.settings.show_login }}"
+    },
+    {
+      "type": "range",
+      "id": "login_text_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16,
+      "label": "t:labels.cart_login_text_px_mobile",
+      "visible_if": "{{ section.settings.show_login }}"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.cart_login_line",
+      "visible_if": "{{ section.settings.show_login }}"
+    },
+    {
+      "type": "range",
+      "id": "login_line_width",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "default": 1,
+      "label": "t:labels.line_width",
+      "info": "t:labels.line_width_info",
+      "visible_if": "{{ section.settings.show_login }}"
+    },
+    {
+      "type": "color",
+      "id": "login_line_color",
+      "label": "t:labels.color",
+      "info": "t:labels.line_color_info",
+      "visible_if": "{{ section.settings.show_login and section.settings.login_line_width > 0 }}"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.cart_totals_group"
+    },
+    {
+      "type": "select",
+      "id": "totals_alignment",
+      "label": "t:labels.cart_totals_alignment",
+      "options": [
+        {
+          "value": "layout",
+          "label": "t:labels.follow_layout"
+        },
+        {
+          "value": "left",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        },
+        {
+          "value": "right",
+          "label": "t:options.alignment.right"
+        }
+      ],
+      "default": "layout"
+    },
+    {
+      "type": "select",
+      "id": "tax_note_alignment",
+      "label": "t:labels.cart_tax_note_alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        },
+        {
+          "value": "right",
+          "label": "t:options.alignment.right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "text",
+      "id": "shipping_link_text",
+      "label": "t:labels.cart_shipping_link_text",
+      "info": "t:labels.translated_text_info"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.text_sizes"
+    },
+    {
+      "type": "range",
+      "id": "subtotal_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 15,
+      "label": "t:labels.cart_subtotal_px"
+    },
+    {
+      "type": "range",
+      "id": "subtotal_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 15,
+      "label": "t:labels.cart_subtotal_px_mobile"
+    },
+    {
+      "type": "range",
+      "id": "summary_discount_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 14,
+      "label": "t:labels.cart_summary_discount_px"
+    },
+    {
+      "type": "range",
+      "id": "summary_discount_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 14,
+      "label": "t:labels.cart_summary_discount_px_mobile"
+    },
+    {
+      "type": "range",
+      "id": "total_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 18,
+      "label": "t:labels.cart_total_px"
+    },
+    {
+      "type": "range",
+      "id": "total_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 18,
+      "label": "t:labels.cart_total_px_mobile"
+    },
+    {
+      "type": "range",
+      "id": "tax_note_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 12,
+      "label": "t:labels.cart_tax_note_px"
+    },
+    {
+      "type": "range",
+      "id": "tax_note_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 12,
+      "label": "t:labels.cart_tax_note_px_mobile"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.cart_total_line"
+    },
+    {
+      "type": "range",
+      "id": "total_line_width",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "default": 1,
+      "label": "t:labels.line_width",
+      "info": "t:labels.line_width_info"
+    },
+    {
+      "type": "color",
+      "id": "total_line_color",
+      "label": "t:labels.color",
+      "info": "t:labels.line_color_info",
+      "visible_if": "{{ section.settings.total_line_width > 0 }}"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.cart_totals_line"
+    },
+    {
+      "type": "range",
+      "id": "totals_line_width",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "default": 1,
+      "label": "t:labels.line_width",
+      "info": "t:labels.line_width_info"
+    },
+    {
+      "type": "color",
+      "id": "totals_line_color",
+      "label": "t:labels.color",
+      "info": "t:labels.line_color_info",
+      "visible_if": "{{ section.settings.totals_line_width > 0 }}"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.cart_actions"
+    },
+    {
+      "type": "select",
+      "id": "checkout_alignment",
+      "label": "t:labels.cart_checkout_alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        },
+        {
+          "value": "right",
+          "label": "t:options.alignment.right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "text",
+      "id": "checkout_text",
+      "label": "t:labels.cart_checkout_text",
+      "info": "t:labels.translated_text_info"
+    },
+    {
+      "type": "range",
+      "id": "checkout_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16,
+      "label": "t:labels.cart_checkout_px"
+    },
+    {
+      "type": "range",
+      "id": "checkout_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16,
+      "label": "t:labels.cart_checkout_px_mobile"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_continue",
+      "label": "t:labels.cart_show_continue",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "continue_link_alignment",
+      "label": "t:labels.cart_continue_link_alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        },
+        {
+          "value": "right",
+          "label": "t:options.alignment.right"
+        }
+      ],
+      "default": "center",
+      "visible_if": "{{ section.settings.show_continue }}"
+    },
+    {
+      "type": "text",
+      "id": "continue_text",
+      "label": "t:labels.cart_continue_text",
+      "info": "t:labels.translated_text_info",
+      "visible_if": "{{ section.settings.show_continue }}"
+    },
+    {
+      "type": "range",
+      "id": "continue_link_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 14,
+      "label": "t:labels.cart_continue_link_px",
+      "visible_if": "{{ section.settings.show_continue }}"
+    },
+    {
+      "type": "range",
+      "id": "continue_link_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 14,
+      "label": "t:labels.cart_continue_link_px_mobile",
+      "visible_if": "{{ section.settings.show_continue }}"
     },
     {
       "type": "header",
@@ -989,26 +1452,47 @@
       "default": "You may also like"
     },
     {
-      "type": "select",
-      "id": "empty_recommendations_heading_size",
-      "label": "Heading size",
-      "options": [
-        { "value": "small", "label": "Small" },
-        { "value": "medium", "label": "Medium" },
-        { "value": "large", "label": "Large" }
-      ],
-      "default": "medium"
+      "type": "range",
+      "id": "empty_recommendations_heading_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 32,
+      "label": "t:labels.heading_px",
+      "visible_if": "{{ section.settings.show_empty_recommendations and section.settings.empty_recommendations_heading != blank }}"
+    },
+    {
+      "type": "range",
+      "id": "empty_recommendations_heading_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 25,
+      "label": "t:labels.heading_px_mobile",
+      "visible_if": "{{ section.settings.show_empty_recommendations and section.settings.empty_recommendations_heading != blank }}"
     },
     {
       "type": "select",
       "id": "empty_recommendations_heading_alignment",
-      "label": "Heading alignment",
+      "label": "t:labels.cart_empty_recommendations_heading_alignment",
       "options": [
-        { "value": "left", "label": "Left" },
-        { "value": "center", "label": "Center" },
-        { "value": "right", "label": "Right" }
+        {
+          "value": "left",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        },
+        {
+          "value": "right",
+          "label": "t:options.alignment.right"
+        }
       ],
-      "default": "center"
+      "default": "center",
+      "visible_if": "{{ section.settings.show_empty_recommendations and section.settings.empty_recommendations_heading != blank }}"
     },
     {
       "type": "collection",
@@ -1029,17 +1513,86 @@
       "type": "checkbox",
       "id": "empty_recommendations_show_view_all",
       "label": "Show \"View all\" link",
-      "default": false
+      "default": false,
+      "visible_if": "{{ section.settings.show_empty_recommendations }}"
+    },
+    {
+      "type": "text",
+      "id": "empty_recommendations_view_all_text",
+      "label": "t:labels.cart_empty_recommendations_view_all_text",
+      "info": "t:labels.translated_text_info",
+      "visible_if": "{{ section.settings.show_empty_recommendations and section.settings.empty_recommendations_show_view_all }}"
+    },
+    {
+      "type": "range",
+      "id": "empty_recommendations_view_all_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 15,
+      "label": "t:labels.view_all_px",
+      "visible_if": "{{ section.settings.show_empty_recommendations and section.settings.empty_recommendations_show_view_all }}"
+    },
+    {
+      "type": "range",
+      "id": "empty_recommendations_view_all_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 15,
+      "label": "t:labels.view_all_px_mobile",
+      "visible_if": "{{ section.settings.show_empty_recommendations and section.settings.empty_recommendations_show_view_all }}"
     },
     {
       "type": "select",
       "id": "empty_recommendations_view_all_style",
-      "label": "\"View all\" button style (mobile)",
+      "label": "t:labels.view_all_style",
       "options": [
-        { "value": "primary", "label": "Solid" },
-        { "value": "secondary", "label": "Outline" }
+        {
+          "value": "primary",
+          "label": "Solid"
+        },
+        {
+          "value": "secondary",
+          "label": "Outline"
+        }
       ],
-      "default": "secondary"
+      "default": "secondary",
+      "visible_if": "{{ section.settings.show_empty_recommendations and section.settings.empty_recommendations_show_view_all }}"
+    },
+    {
+      "type": "select",
+      "id": "empty_recommendations_view_all_alignment",
+      "label": "t:labels.cart_empty_recommendations_view_all_alignment",
+      "options": [
+        {
+          "value": "layout",
+          "label": "t:labels.follow_layout"
+        },
+        {
+          "value": "left",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        },
+        {
+          "value": "right",
+          "label": "t:options.alignment.right"
+        }
+      ],
+      "default": "layout",
+      "visible_if": "{{ section.settings.show_empty_recommendations and section.settings.empty_recommendations_show_view_all }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "empty_recommendations_show_view_all_arrow",
+      "label": "t:labels.show_arrow",
+      "default": false,
+      "visible_if": "{{ section.settings.show_empty_recommendations and section.settings.empty_recommendations_show_view_all }}"
     },
     {
       "type": "checkbox",
@@ -1541,6 +2094,53 @@
           "id": "note",
           "label": "Note",
           "default": "<p>Shipping and taxes calculated at checkout</p>"
+        },
+        {
+          "type": "range",
+          "id": "text_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 13,
+          "label": "t:labels.text_px",
+          "visible_if": "{{ block.settings.note != blank }}"
+        },
+        {
+          "type": "range",
+          "id": "text_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 13,
+          "label": "t:labels.text_px_mobile",
+          "visible_if": "{{ block.settings.note != blank }}"
+        },
+        {
+          "type": "select",
+          "id": "text_alignment",
+          "label": "t:labels.text_alignment",
+          "options": [
+            {
+              "value": "text",
+              "label": "t:labels.same_as_text"
+            },
+            {
+              "value": "left",
+              "label": "t:options.alignment.left"
+            },
+            {
+              "value": "center",
+              "label": "t:options.alignment.center"
+            },
+            {
+              "value": "right",
+              "label": "t:options.alignment.right"
+            }
+          ],
+          "default": "text",
+          "visible_if": "{{ block.settings.note != blank }}"
         }
       ]
     },
@@ -1646,10 +2246,125 @@
           "default": "Secure checkout"
         },
         {
+          "type": "range",
+          "id": "heading_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 13,
+          "label": "t:labels.heading_px",
+          "visible_if": "{{ block.settings.heading != blank }}"
+        },
+        {
+          "type": "range",
+          "id": "heading_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 13,
+          "label": "t:labels.heading_px_mobile",
+          "visible_if": "{{ block.settings.heading != blank }}"
+        },
+        {
+          "type": "select",
+          "id": "heading_alignment",
+          "label": "t:labels.heading_alignment",
+          "options": [
+            {
+              "value": "text",
+              "label": "t:labels.same_as_text"
+            },
+            {
+              "value": "left",
+              "label": "t:options.alignment.left"
+            },
+            {
+              "value": "center",
+              "label": "t:options.alignment.center"
+            },
+            {
+              "value": "right",
+              "label": "t:options.alignment.right"
+            }
+          ],
+          "default": "text",
+          "visible_if": "{{ block.settings.heading != blank }}"
+        },
+        {
           "type": "richtext",
           "id": "content",
           "label": "Content",
           "default": "<p>Visa · Mastercard · PayPal · Apple Pay</p>"
+        },
+        {
+          "type": "range",
+          "id": "text_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 13,
+          "label": "t:labels.text_px",
+          "visible_if": "{{ block.settings.content != blank }}"
+        },
+        {
+          "type": "range",
+          "id": "text_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 13,
+          "label": "t:labels.text_px_mobile",
+          "visible_if": "{{ block.settings.content != blank }}"
+        },
+        {
+          "type": "select",
+          "id": "text_alignment",
+          "label": "t:labels.text_alignment",
+          "options": [
+            {
+              "value": "text",
+              "label": "t:labels.same_as_text"
+            },
+            {
+              "value": "left",
+              "label": "t:options.alignment.left"
+            },
+            {
+              "value": "center",
+              "label": "t:options.alignment.center"
+            },
+            {
+              "value": "right",
+              "label": "t:options.alignment.right"
+            }
+          ],
+          "default": "text"
+        },
+        {
+          "type": "header",
+          "content": "t:labels.cart_trust_line"
+        },
+        {
+          "type": "range",
+          "id": "trust_line_width",
+          "min": 0,
+          "max": 10,
+          "step": 1,
+          "unit": "px",
+          "default": 1,
+          "label": "t:labels.line_width",
+          "info": "t:labels.line_width_info"
+        },
+        {
+          "type": "color",
+          "id": "trust_line_color",
+          "label": "t:labels.color",
+          "info": "t:labels.line_color_info",
+          "visible_if": "{{ block.settings.trust_line_width > 0 }}"
         }
       ]
     },
@@ -1662,6 +2377,50 @@
           "id": "custom_liquid",
           "label": "Custom Liquid",
           "info": "Add app snippets or other Liquid code to create advanced customizations."
+        },
+        {
+          "type": "range",
+          "id": "text_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 16,
+          "label": "t:labels.text_px"
+        },
+        {
+          "type": "range",
+          "id": "text_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 16,
+          "label": "t:labels.text_px_mobile"
+        },
+        {
+          "type": "select",
+          "id": "text_alignment",
+          "label": "t:labels.text_alignment",
+          "options": [
+            {
+              "value": "text",
+              "label": "t:labels.same_as_text"
+            },
+            {
+              "value": "left",
+              "label": "t:options.alignment.left"
+            },
+            {
+              "value": "center",
+              "label": "t:options.alignment.center"
+            },
+            {
+              "value": "right",
+              "label": "t:options.alignment.right"
+            }
+          ],
+          "default": "text"
         }
       ]
     }

@@ -1,21 +1,5 @@
-/* ============================================================================
- * Featured collection — shared product grid styles
- *
- * These rules style the .valor-featured-collection / __inner / __header /
- * __grid / __view-all class set used by:
- *   - sections/featured-collection.liquid
- *   - sections/related-products.liquid
- *   - sections/recently-viewed-products.liquid
- *   - sections/main-cart.liquid (empty cart recommendations block)
- *
- * The classes were originally scoped via {% stylesheet %} inside
- * featured-collection.liquid, but section-scoped stylesheets only load
- * when that specific section is rendered. Pulling the CSS into a
- * separate asset and loading it from each consuming section keeps the
- * grid visually consistent across the storefront — same gap, same card
- * sizing, same responsive behavior — regardless of which section is
- * actually on the page.
- * ============================================================================ */
+/* Each section with a featured collection grid loads this asset so the grid
+   also works when that section is the only one on the page. */
 
 .valor-featured-collection {
   padding-top: var(--valor-section-padding-top, 56px);
@@ -40,52 +24,6 @@
    padding, so content still has comfortable gutters at the viewport edges. */
 .shopify-section > .valor-featured-collection--full-width {
   grid-column: 1 / -1;
-}
-
-/* Header row */
-.valor-featured-collection__header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 1.75rem;
-  flex-wrap: wrap;
-}
-/* Centered heading: stack title and View all link vertically, centered.
-   The mobile View all button (at the bottom of the section) is unaffected. */
-.valor-featured-collection__header--align-center {
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 0.75rem;
-}
-/* Right alignment: stack vertically, end-aligned. Same logic as center
-   but pinned to the right edge of the section. */
-.valor-featured-collection__header--align-right {
-  flex-direction: column;
-  align-items: flex-end;
-  text-align: end;
-  gap: 0.75rem;
-}
-.valor-featured-collection__view-all {
-  color: var(--color-foreground);
-  text-decoration: none;
-  font-size: 0.9375rem;
-  font-weight: 500;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  border-bottom: 1px solid currentColor;
-  padding-bottom: 2px;
-  transition: opacity 0.15s ease;
-}
-.valor-featured-collection__view-all:hover {
-  opacity: 0.7;
-}
-@media (max-width: 749px) {
-  .valor-featured-collection__view-all--desktop {
-    display: none;
-  }
 }
 
 /* Grid */
@@ -159,18 +97,6 @@
   }
   .valor-featured-collection__grid--swipe-mobile .valor-card {
     scroll-snap-align: start;
-  }
-}
-
-/* Mobile view-all button */
-.valor-featured-collection__view-all-mobile {
-  display: none;
-  text-align: center;
-  margin-top: 2rem;
-}
-@media (max-width: 749px) {
-  .valor-featured-collection__view-all-mobile {
-    display: block;
   }
 }
 

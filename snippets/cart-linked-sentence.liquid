@@ -1,0 +1,16 @@
+{%- liquid
+  assign label = text | strip
+  assign href = url | escape
+  if label == blank
+    assign sentence = key | append: '_html'
+    echo sentence | t: link: href
+  else
+    assign sentence = key | append: '_link_html'
+    capture link
+      echo '<a href="' | append: href | append: '">'
+      echo label | escape_once
+      echo '</a>'
+    endcapture
+    echo sentence | t: link: link
+  endif
+-%}

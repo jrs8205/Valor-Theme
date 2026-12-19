@@ -2,62 +2,13 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const { read, schemaOf, stylesheetOf } = require("./footer-fixture.cjs");
-const { sectionPages, defaults, markup, screen, sampleImage, settings, schemaLabel } = require("./section-render.cjs");
+const { read } = require("./footer-fixture.cjs");
+const { sectionPages, schemaLabel } = require("./section-render.cjs");
+const { owners, fields, words, longCode, codeOf, sides, cart, sections, display } = require("./cart-fixture.cjs");
 
 const open = sectionPages(6000, false);
-const names = ["main-cart", "cart-drawer"];
-const owners = names.map((name) => schemaOf("sections/" + name + ".liquid"));
-const fields = (type) => owners[0].blocks.find((block) => block.type === type).settings;
-const css = [stylesheetOf("sections/cart-drawer.liquid"), stylesheetOf("snippets/cart-items.liquid"),
-  stylesheetOf("snippets/cart-discount.liquid"), stylesheetOf("snippets/cart-note.liquid"), read("assets/cart-page.css")].join("\n");
-const words = "L'été & \"bleu\" <ici>";
-const longCode = "ABC123".repeat(5);
-const codeOf = (title, type = "discount_code") => ({ title, type, total_allocated_amount: 400 });
 const accepted = (code) => ({ code, applicable: true });
 const refused = (code) => ({ code, applicable: false });
-const sides = ["valor-cart-page", "valor-cart-drawer"];
-
-function cart({ order = [], line = [], codes = [], note = "", long = false } = {}) {
-  const title = long ? "Valor Premium Heavyweight Organic Cotton Hoodie" : "Linen shirt";
-  const variant = long ? "Dark ocean blue and silver / Extra large with a longer hem" : "Blue";
-  const price = long ? 123456789012 : 2000;
-  return {
-    note, item_count: 1, total_price: price, items_subtotal_price: price + 400,
-    cart_level_discount_applications: order, discount_codes: codes,
-    items: [{
-      key: "42:key", quantity: 1, url: "/shirt", image: sampleImage(1), variant_id: 42, properties: [],
-      product: { title, vendor: long ? title + " Company" : "Maker", has_only_default_variant: false },
-      variant: { id: 42, title: variant, quantity_rule: { min: 1, increment: 1 } },
-      options_with_values: [{ name: "Color", value: variant }],
-      original_line_price: price, final_line_price: price,
-      line_level_discount_allocations: line.map((discount_application) => ({ discount_application, amount: 400 })),
-    }],
-  };
-}
-
-function sections(data, { page = {}, drawer = {}, discount = {}, note = {}, translations = {}, split = false,
-  enable = true, blocks = ["discount_code", "cart_note"] } = {}) {
-  return names.map((name, i) => markup(name, {
-    id: name, settings: defaults(owners[i].settings, i ? drawer : page),
-    blocks: i ? [] : [
-      ...blocks.map((type) => ({ id: type, type, settings: defaults(fields(type), type === "cart_note" ? note : discount) })),
-      ...(split ? [{ id: "custom", type: "custom_liquid", settings: { custom_liquid: '<form id="other"></form>' } }] : []),
-    ],
-  }, { cart: data, translations, settings: { ...settings, enable_discount_input: enable, enable_cart_note: enable } } ));
-}
-
-async function display(page, width, parts, openNotes = true) {
-  await screen(page, width, parts.join(""), css);
-  await page.evaluate((expand) => {
-    const drawer = document.querySelector("valor-cart-drawer");
-    if (drawer) {
-      drawer.hidden = false;
-      drawer.setAttribute("data-open", "");
-    }
-    if (expand) document.querySelectorAll("details").forEach((el) => { el.open = true; });
-  }, openNotes);
-}
 
 test("cart fields, short and long codes, notes and money at all layout boundaries", async (t) => {
   const page = await open(t);
@@ -328,10 +279,20 @@ for (const [side, standalone] of [[0, false], [1, false], [0, true]]) {
     await apply("BAD");
     await page.waitForFunction((s) => document.querySelector(s + " [data-discount-message]").dataset.state === "error", sides[side]);
     assert.equal(await message.textContent(), "Invalid " + words);
+    const errors = [];
+    page.on("console", (entry) => {
+      if (entry.type() === "error") errors.push(entry.text());
+    });
+    await root.evaluate((el) => {
+      delete el.dataset.stringsErrorGeneric;
+      delete el.dataset.stringsCartError;
+    });
     await reply(cart(), 500);
     const code = "X$&~|~Q";
     await apply(code);
-    await page.waitForFunction((s) => document.querySelector(s + " [data-discount-message]").textContent.startsWith("Retry"), sides[side]);
+    await page.waitForFunction((s) => window.posts.length === 2 && !document.querySelector(s + " [data-discount-apply]").disabled, sides[side]);
+    assert.equal(errors.length, 1);
+    assert.match(errors[0], /discount.*500/i);
     assert.equal(await message.textContent(), "Retry " + words);
     const applied = cart({ order: [codeOf(code), codeOf(code, "automatic")] });
     await reply(applied, 200, true);
@@ -451,4 +412,11 @@ test("discount codes and confirmation icons follow explicit alignment and preser
       assert.deepEqual(positions, [Array(3).fill(expected), Array(3).fill(choice === "text" ? "start" : expected)]);
     }
   }
+});
+
+test("each discount form owns the translated failure message", async (t) => {
+  const page = await open(t);
+  await display(page, 390, sections(cart(), { translations: { "cart.error_generic": words } }));
+  assert.deepEqual(await page.locator("[data-discount-form]").evaluateAll((els) =>
+    els.map((el) => el.dataset.discountError)), [words, words]);
 });

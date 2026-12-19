@@ -9,6 +9,8 @@
 {%- case role -%}
   {%- when 'heading' -%}
     {%- liquid
+      assign desktop_key = 'heading_px' | prepend: size_prefix
+      assign mobile_key = 'heading_px_mobile' | prepend: size_prefix
       assign desktop = heading_alignment | default: options.desktop_heading_alignment | default: options.heading_alignment
       assign mobile = options.mobile_heading_alignment
       assign alignment_class = 'valor-align-'
@@ -19,7 +21,7 @@
     -%}
     <h2
       class="valor-heading {{ field_class | default: 'valor-copy-heading' }}{% if desktop != 'text' and desktop != blank %} {{ alignment_class }}{{ desktop }}{% endif %}{% if mobile %} valor-align-mobile-{{ mobile }}{% endif %}"
-      style="{% render 'text-size', name: size_name, desktop: options.heading_px, mobile: options.heading_px_mobile %}"
+      style="{% render 'text-size', name: size_name, desktop: options[desktop_key], mobile: options[mobile_key] %}"
       {{ block.shopify_attributes }}
     >
       {{- heading | default: options.heading -}}
