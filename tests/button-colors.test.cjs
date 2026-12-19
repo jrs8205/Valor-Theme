@@ -254,7 +254,7 @@ test("every section that can draw a button has the settings, or is named as taki
 });
 
 for (const name of SECTIONS) {
-  test(`sections/${name}.liquid: three optional colours under the color scheme, handed to the snippet on the section's root`, () => {
+  test(`sections/${name}.liquid: three optional colours under the color scheme, handed to the button colours snippet`, () => {
     const settings = schemaOf(name).settings;
     const at = settings.findIndex((setting) => setting.id === "color_scheme");
     assert.ok(at >= 0, "the section has a color scheme");
@@ -272,6 +272,17 @@ for (const name of SECTIONS) {
       assert.ok(!("default" in setting), `${setting.id} is empty until a merchant picks a colour`);
     }
     assert.equal(three[0].info, "t:labels.button_colors_info");
+    if (name === "404") {
+      const { markup, defaults } = require("./section-render.cjs");
+      const html = markup(name, { id: "error", settings: { ...defaults(settings), color_scheme: "ocean",
+        button_background_color: "#112233", button_text_color: "#ffffff", button_border_color: "#445566" } });
+      assert.match(html, /class="color-ocean [^"]*"[\s\S]*<a\s/);
+      const button = html.match(/<a\s[^>]*>/)[0];
+      assert.match(button, /--color-button-bg:\s*#112233/);
+      assert.match(button, /--color-button-text:\s*#ffffff/);
+      assert.match(button, /--color-button-border:\s*#445566/);
+      return;
+    }
     const rootTag = sectionSource(name).match(
       /<[\w-]+\s[^<]*?class="color-{{ section\.settings\.color_scheme }}[\s\S]*?\n?\s*>/,
     );

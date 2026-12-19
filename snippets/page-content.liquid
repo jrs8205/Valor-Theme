@@ -1,0 +1,31 @@
+{{ 'page-layout.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign heading_alignment = options.heading_alignment | default: alignment
+  assign text_alignment = options.body_alignment | default: alignment
+-%}
+<div
+  class="color-{{ options.color_scheme }} valor-page valor-page--{{ options.container_width | default: 'narrow' }}"
+  style="--valor-section-padding-top: {{ options.padding_top }}px; --valor-section-padding-bottom: {{ options.padding_bottom }}px;{% render 'text-size', name: 'page-text', desktop: options.text_px, mobile: options.text_px_mobile %}"
+>
+  <div class="valor-page__inner">
+    {%- if heading != blank -%}
+      <header class="valor-page__header valor-align-{{ heading_alignment }}">
+        <h1
+          class="valor-heading valor-page-heading"
+          style="{% render 'text-size', name: 'page-heading', desktop: options.heading_px, mobile: options.heading_px_mobile %}"
+        >
+          {{- heading -}}
+        </h1>
+      </header>
+    {%- endif -%}
+
+    {%- if rich -%}
+      {%- render 'section-prose', copy: body, copy_class: 'valor-page__content', alignment: text_alignment -%}
+    {%- else -%}
+      <div class="valor-page__content valor-align-{{ text_alignment }}">
+        {{- body -}}
+      </div>
+    {%- endif -%}
+  </div>
+</div>

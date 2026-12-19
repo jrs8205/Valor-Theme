@@ -489,25 +489,86 @@ a:hover .valor-action-label--hover .valor-action-label__text {
      bottom margin keeps heading close to its own paragraph (proximity). */
   margin: 1.6em 0 0.75em;
 }
+/* A rich field and the platform's policy copy use the same heading scale.
+   Resolve the design size on the field. The em unit follows authored type
+   inside that field. Unsized rich text keeps the fluid heading scale. */
+:where(.valor-prose:not(.valor-sized-copy)) {
+  --prose-base: 16;
+}
+.rte.valor-prose,
+.shopify-policy__body {
+  --prose-h1: calc(28em / var(--prose-base, 16));
+  --prose-h2: calc(24em / var(--prose-base, 16));
+  --prose-h3: calc(20em / var(--prose-base, 16));
+  --prose-h4: calc(18em / var(--prose-base, 16));
+  --prose-h5: calc(16em / var(--prose-base, 16));
+  --prose-h6: calc(15em / var(--prose-base, 16));
+  max-width: var(--prose-width, 100%);
+}
 .rte h1 {
-  font-size: clamp(1.75rem, 3.5vw, 2.25rem);
+  font-size: var(--prose-h1, clamp(1.75rem, 3.5vw, 2.25rem));
 }
 .rte h2 {
-  font-size: clamp(1.5rem, 3vw, 1.875rem);
+  font-size: var(--prose-h2, clamp(1.5rem, 3vw, 1.875rem));
 }
 .rte h3 {
-  font-size: clamp(1.25rem, 2.5vw, 1.5rem);
+  font-size: var(--prose-h3, clamp(1.25rem, 2.5vw, 1.5rem));
 }
 .rte h4 {
-  font-size: 1.125rem;
+  font-size: var(--prose-h4, 1.125rem);
 }
 .rte h5 {
-  font-size: 1rem;
+  font-size: var(--prose-h5, 1rem);
 }
 .rte h6 {
-  font-size: 0.9375rem;
+  font-size: var(--prose-h6, 0.9375rem);
   text-transform: uppercase;
   letter-spacing: 0.05em;
+}
+
+:is(.rte.valor-prose, .shopify-policy__body .rte),
+:is(.rte.valor-prose, .shopify-policy__body .rte) :is(h1, h2, h3, h4, h5, h6, p) {
+  overflow-wrap: var(--prose-wrap, anywhere);
+}
+
+.shopify-policy__title h1 {
+  font-size: var(--valor-policy-heading-size-mobile, 2rem);
+  text-align: var(--policy-heading-alignment, center);
+  overflow-wrap: anywhere;
+}
+.shopify-policy__body .rte {
+  font-size: var(--valor-policy-text-size-mobile, 1rem);
+  text-align: var(--policy-text-alignment, start);
+}
+@media (min-width: 750px) {
+  .rte.valor-prose,
+  .shopify-policy__body {
+    --prose-h1: calc(36em / var(--prose-base, 16));
+    --prose-h2: calc(30em / var(--prose-base, 16));
+    --prose-h3: calc(24em / var(--prose-base, 16));
+  }
+  .shopify-policy__title h1 {
+    font-size: var(--valor-policy-heading-size, 2rem);
+  }
+  .shopify-policy__body .rte {
+    font-size: var(--valor-policy-text-size, 1rem);
+  }
+}
+
+/* Keep room for a glyph even in nested lists at the largest text size. */
+.valor-page__content,
+.shopify-policy__body .rte {
+  --list-indent-min: 0px;
+}
+.valor-page__content:is(.valor-align-center, .valor-align-right) {
+  --copy-image-start: auto;
+}
+.valor-page__content.valor-align-right {
+  --copy-cell-alignment: end;
+}
+.valor-page__content.valor-align-center {
+  --copy-image-end: auto;
+  --copy-cell-alignment: center;
 }
 
 .rte a {
@@ -539,8 +600,10 @@ a:hover .valor-action-label--hover .valor-action-label__text {
 }
 /* Only centered or end-aligned copy brings the marker into the line.
    Keep room for one wide glyph beside a hanging marker at maximum size. */
-.valor-prose:not(.valor-sized-copy) :is(ul, ol) {
-  padding-inline-start: clamp(1em, 100% - 1em, 1.5em);
+.valor-prose:not(.valor-sized-copy) :is(ul, ol),
+.shopify-policy__body .rte :is(ul, ol) {
+  padding-inline-start: var(--copy-indent, clamp(var(--list-indent-min, 1em), 100% - 1em, 1.5em));
+  list-style-position: var(--copy-marker, outside);
 }
 :is(.valor-list, .valor-prose):is(.valor-align-center, .valor-align-right) :is(ul, ol):where(:not([role="list"])) {
   padding-inline-start: 0;
@@ -587,7 +650,8 @@ a:hover .valor-action-label--hover .valor-action-label__text {
   max-width: 100%;
   height: auto;
   display: block;
-  margin: 1.5em 0;
+  margin-block: 1.5em;
+  margin-inline: var(--copy-image-start, 0) var(--copy-image-end, 0);
 }
 
 .rte code {
@@ -609,6 +673,10 @@ a:hover .valor-action-label--hover .valor-action-label__text {
   background: transparent;
 }
 
+/* Keep the table's native layout and let its containing column scroll. */
+:is(.valor-page__content, .shopify-policy__body .rte):has(table) {
+  overflow-x: auto;
+}
 .rte table {
   width: 100%;
   margin: 0 0 1em;
@@ -618,7 +686,7 @@ a:hover .valor-action-label--hover .valor-action-label__text {
 .rte td {
   padding: 0.5rem 0.75rem;
   border-bottom: 1px solid var(--valor-border-default);
-  text-align: start;
+  text-align: var(--copy-cell-alignment, start);
 }
 .rte th {
   font-weight: var(--font-body--weight-bold);

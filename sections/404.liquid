@@ -1,54 +1,42 @@
-{%- comment -%}
-  404 (Page not found) section.
-
-  Renders the friendly error page when a customer hits a URL that
-  doesn't resolve to a product, collection, page, blog, or article.
-  Same design system (heading + body size + alignment + container
-  width + padding) as Page and Policy sections, so the 404 stays
-  visually consistent with the rest of the theme.
-{%- endcomment -%}
-
-{{ 'page-layout.css' | asset_url | stylesheet_tag }}
-
 {%- liquid
-  assign container = section.settings.container_width | default: 'narrow'
-  assign heading_size = section.settings.heading_size | default: 'large'
-  assign body_size = section.settings.body_size | default: 'medium'
-  assign heading_align = section.settings.heading_alignment | default: 'center'
-  assign body_align = section.settings.body_alignment | default: 'center'
+  assign options = section.settings
+  assign heading = '404.title' | t
+  assign fallback = '404.back_to_shopping' | t
+  assign label = options.button_text | strip | default: fallback
 -%}
-
-<div
-  class="color-{{ section.settings.color_scheme }} valor-page valor-page--{{ container }} valor-404"
-  style="--valor-section-padding-top: {{ section.settings.padding_top }}px; --valor-section-padding-bottom: {{ section.settings.padding_bottom }}px;{% render 'button-colors', background: section.settings.button_background_color, text: section.settings.button_text_color, border: section.settings.button_border_color %}"
->
-  <div class="valor-page__inner">
-    <header class="valor-page__header valor-page__header--{{ heading_align }}">
-      <h1 class="valor-page__title valor-heading valor-heading--{{ heading_size }}">{{ '404.title' | t }}</h1>
-    </header>
-
-    <div class="valor-page__content valor-page__content--{{ body_align }} valor-page__content--body-{{ body_size }}">
-      <p>{{ '404.not_found' | t }}</p>
-
-      <p class="valor-404__cta-wrap">
-        <a href="{{ routes.all_products_collection_url }}" class="valor-button valor-button--primary">
-          {{ '404.back_to_shopping' | t }}
-        </a>
-      </p>
-    </div>
-  </div>
-</div>
+{%- capture message -%}
+  <p>{{ '404.not_found' | t }}</p>
+  <p class="valor-404__cta-wrap">
+    <a
+      href="{{ routes.all_products_collection_url | escape }}"
+      class="valor-button valor-button--primary"
+      style="{% render 'text-size', name: '404-button', desktop: options.button_px, mobile: options.button_px_mobile %}{% render 'button-colors', background: options.button_background_color, text: options.button_text_color, border: options.button_border_color %}"
+    >
+      {%- render 'action-label', text: label, arrow: options.show_arrow -%}
+    </a>
+  </p>
+{%- endcapture -%}
+{%- render 'page-content', options: options, heading: heading, body: message, alignment: 'center' -%}
 
 {% stylesheet %}
-  /* Layout-only rule — typography, container width, and page-level
-     spacing come from assets/page-layout.css (loaded above). The CTA
-     uses .valor-button--primary from critical.css, the same primary
-     style as the cart's "Continue shopping" button. The content
-     wrapper deliberately omits the .rte class — the 404 body is just
-     a translated message and a CTA, not merchant rich-text — so
-     .rte a rules don't interfere with the button's own colors. */
   .valor-404__cta-wrap {
     margin-top: 1.5rem;
+  }
+  .valor-404__cta-wrap .valor-button {
+    max-width: 100%;
+    font-size: var(--valor-404-button-size-mobile, 0.9375rem);
+  }
+  /* Fit the last letter and arrow together, using the inner gutter if needed. */
+  .valor-404__cta-wrap .valor-button:has(.valor-action-label--arrow) {
+    --button-inset: clamp(-1rem, 50% - 1.25em, 1.75rem);
+    padding-inline: max(0.25rem, var(--button-inset));
+    margin-inline: min(0px, var(--button-inset));
+    max-width: calc(100% - 2 * min(0px, var(--button-inset)));
+  }
+  @media (min-width: 750px) {
+    .valor-404__cta-wrap .valor-button {
+      font-size: var(--valor-404-button-size, 0.9375rem);
+    }
   }
 {% endstylesheet %}
 
@@ -92,57 +80,115 @@
       "default": "narrow"
     },
     {
-      "type": "select",
-      "id": "heading_size",
-      "label": "Heading size",
-      "options": [
-        { "value": "small", "label": "Small" },
-        { "value": "medium", "label": "Medium" },
-        { "value": "large", "label": "Large" }
-      ],
-      "default": "large"
+      "type": "header",
+      "content": "t:labels.text_sizes"
+    },
+    {
+      "type": "range",
+      "id": "heading_px",
+      "label": "t:labels.heading_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 44
+    },
+    {
+      "type": "range",
+      "id": "heading_px_mobile",
+      "label": "t:labels.heading_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 33
     },
     {
       "type": "select",
       "id": "heading_alignment",
-      "label": "Heading alignment",
+      "label": "t:labels.heading_alignment",
       "options": [
-        { "value": "left", "label": "Left" },
-        { "value": "center", "label": "Center" },
-        { "value": "right", "label": "Right" }
+        { "value": "left", "label": "t:options.alignment.left" },
+        { "value": "center", "label": "t:options.alignment.center" },
+        { "value": "right", "label": "t:options.alignment.right" }
       ],
       "default": "center"
     },
     {
-      "type": "select",
-      "id": "body_size",
-      "label": "Body size",
-      "options": [
-        { "value": "small", "label": "Small" },
-        { "value": "medium", "label": "Medium" },
-        { "value": "large", "label": "Large" }
-      ],
-      "default": "medium"
+      "type": "range",
+      "id": "text_px",
+      "label": "t:labels.text_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "text_px_mobile",
+      "label": "t:labels.text_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16
     },
     {
       "type": "select",
       "id": "body_alignment",
-      "label": "Body alignment",
+      "label": "t:labels.text_alignment",
       "options": [
-        { "value": "left", "label": "Left" },
-        { "value": "center", "label": "Center" },
-        { "value": "right", "label": "Right" }
+        { "value": "left", "label": "t:options.alignment.left" },
+        { "value": "center", "label": "t:options.alignment.center" },
+        { "value": "right", "label": "t:options.alignment.right" }
       ],
       "default": "center"
     },
     {
       "type": "header",
-      "content": "Section padding"
+      "content": "t:labels.button"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "t:labels.button_label",
+      "info": "t:labels.translated_text_info"
+    },
+    {
+      "type": "range",
+      "id": "button_px",
+      "label": "t:labels.button_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "button_px_mobile",
+      "label": "t:labels.button_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrow",
+      "label": "t:labels.show_arrow",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "t:labels.padding"
     },
     {
       "type": "range",
       "id": "padding_top",
-      "label": "Top padding",
+      "label": "t:labels.padding_top",
       "min": 0,
       "max": 200,
       "step": 4,
@@ -152,7 +198,7 @@
     {
       "type": "range",
       "id": "padding_bottom",
-      "label": "Bottom padding",
+      "label": "t:labels.padding_bottom",
       "min": 0,
       "max": 200,
       "step": 4,

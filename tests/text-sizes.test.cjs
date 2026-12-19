@@ -244,6 +244,11 @@ inventory["main-product"] = {
   sticky_button: [15, "[data-sticky-add-button]"],
 };
 const owners = { buttons: themeSettings };
+for (const name of ["page", "404"]) {
+  owners[name] = schemaOf("sections/" + name + ".liquid").settings;
+  inventory[name] = { heading: [44, "h1", 33], text: [16, ".valor-page__content"] };
+}
+inventory["404"].button = [15, ".valor-button"];
 for (const name of ["main-cart", "cart-drawer"]) {
   owners[name] = schemaOf("sections/" + name + ".liquid").settings;
   inventory[name] = require("./cart-rows.cjs").rowRoles(name);
@@ -354,6 +359,8 @@ test("each finished owner has precisely the sized roles and partners, including 
     const expected = ranges(owner);
     if (settings === themeSettings || cardHosts.includes(owner)) expected.push(...cards);
     if (settings === themeSettings) {
+      for (const suffix of ["_px", "_px_mobile"])
+        expected.push({ id: "policy_heading" + suffix, value: 32 }, { id: "policy_text" + suffix, value: 16 });
       const suggestions = { heading: 11, text: 15, product: 15, price: 14, compare: 13, empty: 15, action: 15 };
       for (const [role, value] of Object.entries(suggestions))
         for (const suffix of ["_px", "_px_mobile"]) expected.push({ id: "suggestion_" + role + suffix, value });
@@ -373,7 +380,7 @@ test("each finished owner has precisely the sized roles and partners, including 
     }
   }
   for (const owner of Object.keys(inventory)) assert.ok(all[owner], owner);
-  assert.equal(total, 806);
+  assert.equal(total, 820);
 });
 
 test("no old scales, checkbox or size reads and release metadata moves together", () => {
@@ -390,7 +397,7 @@ test("no old scales, checkbox or size reads and release metadata moves together"
     }
   }
   const retired = /\b(?:heading_size|body_size|text_size|font_size)\b/;
-  const finished = [...sections, "collection", "collections", "search"];
+  const finished = [...sections, "collection", "collections", "search", "page", "404"];
   for (const file of [...finished.map((name) => "sections/" + name), ...themeBlocks, ...productSections.map((name) => "sections/" + name), "snippets/product-block", "snippets/lookbook-card"]) {
     assert.doesNotMatch(read(file + ".liquid"), retired, file);
   }
@@ -441,12 +448,16 @@ test("every font-size in finished components is bound or explicitly accounted fo
     "assets/critical.css",
     "assets/lookbook.css",
     "snippets/lookbook-card.liquid",
+    "assets/page-layout.css",
+    "sections/page.liquid",
+    "sections/404.liquid",
+    "snippets/page-content.liquid",
   ];
   const exceptions = [];
   for (const file of files) {
     const css = (file.endsWith(".css") ? read(file) : stylesheetOf(file)).replace(/\/\*[\s\S]*?\*\//g, "");
     for (const [, selector, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-      if (file === "assets/critical.css" && !selector.includes(".valor-page-heading")) continue;
+      if (file === "assets/critical.css" && !/\.valor-page-heading|\.shopify-policy|^\s*\.rte h[1-6]\s*$/.test(selector)) continue;
       for (const [, value] of body.matchAll(/font-size:\s*([^;}]+)/g)) {
         if (/var\(--valor-[\w-]+-size(?:-mobile)?,/.test(value)) continue;
         exceptions.push([file, selector.trim(), value.trim()]);
@@ -467,10 +478,9 @@ test("every font-size in finished components is bound or explicitly accounted fo
       ["snippets/locale-picker.liquid", ".valor-localization__currency", "calc(13em / 14)"],
       ["sections/footer.liquid", ".valor-footer__newsletter-message", "max(0.5rem, calc(13em / 15))"],
       ["sections/newsletter.liquid", ".valor-newsletter__message", "max(0.5rem, calc(13em / 15))"],
-      ...[28, 24, 20, 18, 16, 15, 36, 30, 24].map((size, i) => [
-        "snippets/section-prose.liquid",
-        ".rte.valor-prose h" + ((i % 6) + 1),
-        "calc(" + size + "em / var(--prose-base, 16))",
+      ...["clamp(1.75rem, 3.5vw, 2.25rem)", "clamp(1.5rem, 3vw, 1.875rem)", "clamp(1.25rem, 2.5vw, 1.5rem)",
+        "1.125rem", "1rem", "0.9375rem"].map((size, i) => [
+        "assets/critical.css", ".rte h" + (i + 1), "var(--prose-h" + (i + 1) + ", " + size + ")",
       ]),
       ["sections/image-with-text.liquid", ".valor-iwt__button-wrap .valor-button", "inherit"],
     ].sort(),
@@ -590,15 +600,17 @@ async function measure(page, html, target) {
     { html, target },
   );
 }
-for (const name of ["collection", "collections"]) {
+for (const name of ["collection", "collections", "page", "404"]) {
   test(name + ": copy ranges change only their own text, with matching fallbacks and a second section", async (t) => {
     const style = name === "collection" ? read("assets/collection.css") + read("assets/facets-bar.css") :
-      stylesheetOf("sections/collections.liquid");
+      (name === "collections" ? "" : read("assets/page-layout.css")) + stylesheetOf("sections/" + name + ".liquid");
     const page = await open(t, 1440, "", style);
     const collection = { title: "Winter", description: "<p>Warm layers</p>", products: [], products_count: 0,
       url: "/winter", filters: [{ type: "list", active_values: [{ label: "Blue" }], values: [] }] };
     const instance = (id, local, empty) => {
       const settings = { ...defaults(owners[name]), ...local };
+      if (name === "page" || name === "404")
+        return markup(name, { id, settings }, { page: { title: "Winter", content: collection.description } });
       if (name === "collections") settings.text = collection.description;
       return markup(name, { id, settings }, { collection, collections: empty ? [] : [{ ...collection, all_products_count: 3 }] });
     };

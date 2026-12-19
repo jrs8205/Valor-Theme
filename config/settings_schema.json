@@ -228,6 +228,77 @@
     ]
   },
   {
+    "name": "t:general.policy",
+    "settings": [
+      {
+        "type": "header",
+        "content": "t:labels.text_sizes"
+      },
+      {
+        "type": "range",
+        "id": "policy_heading_px",
+        "label": "t:labels.heading_px",
+        "min": 8,
+        "max": 108,
+        "step": 1,
+        "unit": "px",
+        "default": 32
+      },
+      {
+        "type": "range",
+        "id": "policy_heading_px_mobile",
+        "label": "t:labels.heading_px_mobile",
+        "min": 8,
+        "max": 108,
+        "step": 1,
+        "unit": "px",
+        "default": 32
+      },
+      {
+        "type": "select",
+        "id": "policy_heading_alignment",
+        "label": "t:labels.heading_alignment",
+        "options": [
+          { "value": "left", "label": "t:options.alignment.left" },
+          { "value": "center", "label": "t:options.alignment.center" },
+          { "value": "right", "label": "t:options.alignment.right" }
+        ],
+        "default": "center"
+      },
+      {
+        "type": "range",
+        "id": "policy_text_px",
+        "label": "t:labels.text_px",
+        "min": 8,
+        "max": 108,
+        "step": 1,
+        "unit": "px",
+        "default": 16
+      },
+      {
+        "type": "range",
+        "id": "policy_text_px_mobile",
+        "label": "t:labels.text_px_mobile",
+        "min": 8,
+        "max": 108,
+        "step": 1,
+        "unit": "px",
+        "default": 16
+      },
+      {
+        "type": "select",
+        "id": "policy_text_alignment",
+        "label": "t:labels.text_alignment",
+        "options": [
+          { "value": "left", "label": "t:options.alignment.left" },
+          { "value": "center", "label": "t:options.alignment.center" },
+          { "value": "right", "label": "t:options.alignment.right" }
+        ],
+        "default": "left"
+      }
+    ]
+  },
+  {
     "name": "Search",
     "settings": [
       {

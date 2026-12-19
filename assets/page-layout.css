@@ -1,24 +1,3 @@
-/*
-  Page layout — shared visual styles for sections that render a single
-  long-form page (Page, Policy, 404, and any future "centered prose"
-  templates). Loaded from each section's Liquid file via asset_url so
-  the styles travel with whichever section happens to be active on a
-  given URL — important for Policy and 404 which never appear together
-  with the main Page section.
-
-  The styles cover:
-    - Container width modifiers (narrow / medium / wide)
-    - Inner padding (responsive horizontal gutter)
-    - Header alignment (left / center / right)
-    - Body alignment + body-size modifiers (small / medium / large)
-    - Page-level vertical padding via --valor-section-padding-* vars
-
-  Heading sizing comes from the global .valor-heading and
-  .valor-heading--{small|medium|large} classes in critical.css.
-  Body typography (h1-h6, p, ul, blockquote, etc.) comes from the
-  global .rte ruleset, also in critical.css.
-*/
-
 .valor-page {
   padding-top: var(--valor-section-padding-top, 56px);
   padding-bottom: var(--valor-section-padding-bottom, 56px);
@@ -49,57 +28,13 @@
 .valor-page__header {
   margin-bottom: clamp(1.5rem, 4vw, 2.5rem);
 }
-.valor-page__header--left {
-  text-align: start;
-}
-.valor-page__header--center {
-  text-align: center;
-}
-.valor-page__header--right {
-  text-align: end;
-}
 
-/* Page content uses the global .rte rules from critical.css for
-   headings, paragraphs, lists, blockquotes, links, etc. We only add
-   a couple of fine-tuning rules here. */
-.valor-page__content > :first-child {
-  margin-top: 0;
+.valor-page__content {
+  font-size: var(--valor-page-text-size-mobile, 1rem);
+  overflow-wrap: anywhere;
 }
-.valor-page__content > :last-child {
-  margin-bottom: 0;
-}
-.valor-page__content--left {
-  text-align: start;
-}
-.valor-page__content--center {
-  text-align: center;
-}
-.valor-page__content--right {
-  text-align: end;
-}
-
-/* Body size modifiers — sets the base font-size on the content
-   container; rte's em-based child sizes scale proportionally so
-   headings, paragraphs, and lists all grow/shrink together. */
-.valor-page__content--body-small {
-  font-size: var(--font-size-body-sm);
-}
-.valor-page__content--body-medium {
-  font-size: var(--font-size-body-base);
-}
-.valor-page__content--body-large {
-  font-size: var(--font-size-body-lg);
-}
-
-.valor-page__content img {
-  max-width: 100%;
-  height: auto;
-  display: block;
-}
-
-/* When the body is centered, also center block-level images so they
-   don't hang to the left edge against centered surrounding text. */
-.valor-page__content--center img {
-  margin-inline-start: auto;
-  margin-inline-end: auto;
+@media (min-width: 750px) {
+  .valor-page__content {
+    font-size: var(--valor-page-text-size, 1rem);
+  }
 }

@@ -13,51 +13,14 @@
 </div>
 
 {% stylesheet %}
-  :where(.valor-prose:not(.valor-sized-copy)) {
-    --prose-base: 16;
-  }
-  .rte.valor-prose {
-    max-width: var(--prose-width, 100%);
-  }
-  .rte.valor-prose,
-  .rte.valor-prose :is(h1, h2, h3, h4, h5, h6, p) {
-    overflow-wrap: var(--prose-wrap, anywhere);
-  }
   .rte.valor-sized-copy {
     font-size: var(--valor-copy-text-size-mobile, 1rem);
     line-height: 1.6;
     color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
   }
-  .rte.valor-prose h1 {
-    font-size: calc(28em / var(--prose-base, 16));
-  }
-  .rte.valor-prose h2 {
-    font-size: calc(24em / var(--prose-base, 16));
-  }
-  .rte.valor-prose h3 {
-    font-size: calc(20em / var(--prose-base, 16));
-  }
-  .rte.valor-prose h4 {
-    font-size: calc(18em / var(--prose-base, 16));
-  }
-  .rte.valor-prose h5 {
-    font-size: calc(16em / var(--prose-base, 16));
-  }
-  .rte.valor-prose h6 {
-    font-size: calc(15em / var(--prose-base, 16));
-  }
   @media (min-width: 750px) {
     .rte.valor-sized-copy {
       font-size: var(--valor-copy-text-size, 1rem);
-    }
-    .rte.valor-prose h1 {
-      font-size: calc(36em / var(--prose-base, 16));
-    }
-    .rte.valor-prose h2 {
-      font-size: calc(30em / var(--prose-base, 16));
-    }
-    .rte.valor-prose h3 {
-      font-size: calc(24em / var(--prose-base, 16));
     }
   }
 {% endstylesheet %}
