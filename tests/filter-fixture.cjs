@@ -76,7 +76,7 @@ function section(name, query, {
 function documentHtml(content) {
   return html('<button id="outside">Outside</button>' + content, theme)
     .replace("<head>", '<head><meta charset="utf-8">')
-    .replace("</head>", "<style>" + stylesheetOf("snippets/pagination.liquid") + "</style></head>");
+    .replace("</head>", "<style>" + stylesheetOf("snippets/pagination.liquid") + stylesheetOf("snippets/editorial-copy.liquid") + "</style></head>");
 }
 
 const filterRoles = {

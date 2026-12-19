@@ -44,6 +44,8 @@ async function open(t, html, width = 1200, height = 800) {
 
 test("the password page builds the logo's width before the image tag, not after it", () => {
   const source = markupOf(read("sections", "password.liquid"));
+  assert.doesNotMatch(source, /\boptions\./);
+  assert.match(source, /\n      {%- liquid\s+assign message_size = section\.settings\.text_px/);
   const output = source.match(/{{\s*section\.settings\.logo\b[\s\S]*?}}/);
   assert.ok(output, "the logo is printed from section.settings.logo");
   const afterTag = output[0].split("image_tag")[1];
@@ -565,17 +567,17 @@ test("a dropdown that is open while the window gets narrower is moved inside it,
 
 test("a blog card shows the post's comment count when the blog takes comments", () => {
   const source = markupOf(read("sections", "blog.liquid"));
-  const card = source.match(/<div class="valor-blog-card__body">([\s\S]*?)<h2 class="valor-blog-card__title/);
+  const card = source.match(/<div class="valor-blog-card__body [^"]+">([\s\S]*?)render 'editorial-copy'/);
   assert.ok(card, "the card's meta line comes before its title");
   assert.match(card[1], /blog\.comments_enabled\?/, "only when comments are on for the blog");
   assert.match(card[1], /article\.comments_count > 0/, "and the post has some");
   assert.match(
     card[1],
-    /<span class="valor-blog-card__comments">\s*{{-?\s*'blog\.comments_count' \| t: count: article\.comments_count\s*-?}}\s*<\/span>/,
+    /{{-?\s*'blog\.comments_count' \| t: count: article\.comments_count\s*-?}}/,
   );
   assert.match(
     card[1],
-    /{%-?\s*if show_date or show_author or show_comment_count\s*-?%}\s*<p class="valor-blog-card__meta">/,
+    /{%-?\s*if has_date or has_author or show_comment_count\s*-?%}\s*<p class="valor-blog-card__meta /,
     "the meta line is there for the count alone too",
   );
 });

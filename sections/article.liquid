@@ -37,7 +37,7 @@
             class="valor-article__hero valor-article__hero--{{ block.settings.image_height }}"
             {{ block.shopify_attributes }}
           >
-            {%- assign hero_alt = article.image.alt | default: article.title | escape -%}
+            {%- assign hero_alt = article.image.alt | default: article.title | escape_once -%}
             {{
               article.image
               | image_url: width: 2200
@@ -58,7 +58,7 @@
         <header class="valor-article__header valor-page valor-page--narrow" {{ block.shopify_attributes }}>
           <div class="valor-page__inner">
             <h1 class="valor-article__title valor-heading valor-heading--{{ block.settings.heading_size | default: 'large' }}">
-              {{ article.title | escape }}
+              {{ article.title | escape_once }}
             </h1>
 
             {%- if block.settings.show_date or block.settings.show_author -%}
@@ -162,7 +162,7 @@
             </ul>
 
             {%- if paginate.pages > 1 -%}
-              {%- render 'pagination', paginate: paginate -%}
+              {%- render 'pagination', paginate: paginate, options: section.settings -%}
             {%- endif -%}
           {%- endpaginate -%}
         {%- endif -%}

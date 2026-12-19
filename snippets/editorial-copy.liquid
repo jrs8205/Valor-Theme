@@ -1,0 +1,55 @@
+{%- comment -%}
+  Blog links the full title. Search links the entire card and clamps the title and excerpt.
+{%- endcomment -%}
+{%- liquid
+  assign title = item.title | escape_once
+  if title_url
+    assign title_class = 'valor-blog-card__title valor-heading'
+    assign excerpt_class = 'valor-blog-card__excerpt'
+    assign words = 30
+  else
+    assign title_class = 'valor-search__resource-title valor-clamp'
+    assign excerpt_class = 'valor-search__resource-excerpt valor-clamp'
+    assign words = 20
+  endif
+
+  if show_excerpt
+    if item.object_type == 'page'
+      assign content = item.content
+      assign words = 24
+    else
+      assign content = item.excerpt_or_content
+    endif
+    assign excerpt = content | strip_html | strip | truncatewords: words
+  endif
+-%}
+<h2 class="{{ title_class }} valor-align-{{ title_align }}">
+  {%- if title_url -%}
+    <a href="{{ title_url }}" class="valor-blog-card__link">{{ title }}</a>
+  {%- else -%}
+    <span>{{ title }}</span>
+  {%- endif -%}
+</h2>
+{%- if excerpt != blank -%}
+  <p class="{{ excerpt_class }} valor-editorial-excerpt valor-align-{{ text_align }}">
+    <span>{{ excerpt | escape_once }}</span>
+  </p>
+{%- endif -%}
+
+{% stylesheet %}
+  .valor-editorial-copy {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .valor-editorial-copy > h2,
+  .valor-editorial-excerpt {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  .valor-editorial-excerpt {
+    line-height: 1.5;
+    color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
+  }
+{% endstylesheet %}

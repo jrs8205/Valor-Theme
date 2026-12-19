@@ -8,9 +8,9 @@ const { sectionPages, schemaLabel, settings, defaults, render, renderString, mar
 const { host, goods } = require("./card-fixture.cjs");
 
 const open = sectionPages(5000, false);
-const owners = ["collection", "search", "collections"];
-const configurable = ["collection", "search", "fallback", "collections"];
-const paths = [...configurable, "blog", "article"];
+const owners = ["collection", "search", "collections", "blog"];
+const configurable = [...owners, "fallback"];
+const paths = [...configurable, "article"];
 const sectionName = (path) => path === "fallback" ? "search" : path;
 const nav = ".valor-pagination";
 const gap = "&hellip;";
@@ -48,6 +48,7 @@ function html(path, content, dir = "ltr", reverse = false) {
   const file = "sections/" + sectionName(path) + ".liquid";
   const assets = [...read(file).matchAll(/'([\w-]+\.css)' \| asset_url \| stylesheet_tag/g)].map(([, name]) => read("assets", name));
   const embedded = [file, "snippets/action-label.liquid", "snippets/pagination.liquid"].map(stylesheetOf);
+  if (path === "blog" || path === "search") embedded.push(stylesheetOf("snippets/editorial-copy.liquid"));
   if (path === "collections") embedded.push(stylesheetOf("snippets/collection-card.liquid"), stylesheetOf("snippets/section-prose.liquid"));
   const css = [read("assets/critical.css"), ...(reverse ? embedded.reverse() : embedded), ...assets].join("\n");
   return '<!doctype html><html dir="' + dir + '"><head>' + render("snippets/css-variables.liquid", { settings }) +
@@ -255,7 +256,7 @@ test("each direction handles custom, cleared and blank wording, with or without 
 test("each size changes only that instance at its breakpoint and the chevrons track it", async (t) => {
   const page = await open(t);
   for (const path of configurable) {
-    const normal = path === "collections" ? 16 : 14;
+    const normal = ["collections", "blog"].includes(path) ? 16 : 14;
     const local = { pagination_px: 40, pagination_px_mobile: 8 };
     const content = body(path, states[1], local) + body(path, states[1], {}, {}, "other");
     await page.setContent(html(path, content));

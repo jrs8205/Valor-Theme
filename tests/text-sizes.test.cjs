@@ -277,10 +277,18 @@ for (const block of schemaOf("sections/main-cart.liquid").blocks) {
   inventory[owner] = block.type === "discount_code" ? cartFields : { note: [14] };
 }
 Object.assign(inventory["cart-drawer"], cartFields, { discount_field: [15], note: [15] });
-for (const name of ["collection", "collections", "search"]) {
+for (const name of ["collection", "search", "collections", "blog"]) {
   owners[name] = schemaOf("sections/" + name + ".liquid").settings;
-  inventory[name] = { pagination: [name === "collections" ? 16 : 14, ".valor-pagination"] };
+  inventory[name] = { pagination: [["collections", "blog"].includes(name) ? 16 : 14, ".valor-pagination"] };
 }
+Object.assign(inventory.blog, {
+  heading: [44, "h1", 33],
+  card_title: [24, ".valor-blog-card__title", 18],
+  card_meta: [13, ".valor-blog-card__meta"],
+  card_excerpt: [16, ".valor-blog-card__excerpt"],
+  read_more: [14, ".valor-blog-card__cta"],
+  empty_text: [16, ".valor-blog__empty"],
+});
 for (const name of ["collection", "search"]) Object.assign(inventory[name], filterRoles);
 Object.assign(inventory.search, {
   heading: [44, ".valor-search__title", 33],
@@ -389,7 +397,7 @@ test("each finished owner has precisely the sized roles and partners, including 
     }
   }
   for (const owner of Object.keys(inventory)) assert.ok(all[owner], owner);
-  assert.equal(total, 838);
+  assert.equal(total, 852);
 });
 
 test("no old scales, checkbox or size reads and release metadata moves together", () => {
@@ -406,7 +414,7 @@ test("no old scales, checkbox or size reads and release metadata moves together"
     }
   }
   const retired = /\b(?:heading_size|body_size|text_size|font_size)\b/;
-  const finished = [...sections, "collection", "collections", "search", "page", "404", "contact-form", "password"];
+  const finished = [...sections, "collection", "collections", "search", "page", "404", "contact-form", "password", "blog"];
   for (const file of [...finished.map((name) => "sections/" + name), ...themeBlocks, ...productSections.map((name) => "sections/" + name), "snippets/product-block", "snippets/lookbook-card"]) {
     assert.doesNotMatch(read(file + ".liquid"), retired, file);
   }
@@ -464,6 +472,8 @@ test("every font-size in finished components is bound or explicitly accounted fo
     "assets/contact-form.css",
     "sections/contact-form.liquid",
     "sections/password.liquid",
+    "sections/blog.liquid",
+    "snippets/editorial-copy.liquid",
   ];
   const exceptions = [];
   for (const file of files) {

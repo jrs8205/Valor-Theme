@@ -45,6 +45,8 @@ const scoped = [
   "sections/404.liquid",
   "sections/contact-form.liquid",
   "sections/password.liquid",
+  "sections/blog.liquid",
+  "snippets/editorial-copy.liquid",
   "snippets/contact-field.liquid",
   "assets/contact-form.css",
   "snippets/page-content.liquid",
@@ -104,7 +106,7 @@ test("the two collection grids use one card with a single image, placeholder, li
 
 test("search shares its resource body and fallback list without a sidebar layout", () => {
   const page = template("sections/search.liquid");
-  const source = page + (sources["snippets/search-grid.liquid"] || "");
+  const source = page + template("snippets/search-grid.liquid") + template("snippets/editorial-copy.liquid");
   assert.doesNotMatch(page, /valor-collection__layout--no-sidebar/);
   for (const role of ["resource-body", "resource-title", "resource-badge", "resource-excerpt", "empty-toolbar", "grid-item"])
     assert.equal(source.split("valor-search__" + role).length, 2, role);
@@ -118,7 +120,9 @@ test("the six pagination calls share one stylesheet and one set of controls", ()
   assert.deepEqual(calls.sort(), ["article", "blog", "collection", "collections", "search", "search"].map((n) => "sections/" + n + ".liquid"));
   for (const file of new Set(calls)) {
     const fields = schemaOf(file).settings.filter((f) => f.id?.startsWith("pagination_"));
-    if (/\/(article|blog)\./.test(file)) assert.deepEqual(fields, []);
+    for (const call of template(file).matchAll(/render 'pagination'[^%]*/g))
+      assert.match(call[0], /options: section\.settings/, file);
+    if (file === "sections/article.liquid") assert.deepEqual(fields, []);
     else {
       assert.equal(fields.length, 4, file);
       for (const field of fields) assert.ok(template("snippets/pagination.liquid").includes("." + field.id), field.id);
@@ -309,7 +313,7 @@ test("settings are read by their section or one of its snippets", () => {
         unused.push("theme." + id);
     }
   const pages = { search: schemaOf("sections/search.liquid"), collection: schemaOf("sections/collection.liquid"), collections: schemaOf("sections/collections.liquid") };
-  for (const name of ["main-cart", "cart-drawer", "page", "404", "contact-form", "password"])
+  for (const name of ["main-cart", "cart-drawer", "page", "404", "contact-form", "password", "blog"])
     pages[name] = schemaOf("sections/" + name + ".liquid");
   for (const [name, schema] of Object.entries({ ...schemas, ...pages })) {
     const liquid = withSnippets((name.startsWith("blocks/") ? "" : "sections/") + name + ".liquid");

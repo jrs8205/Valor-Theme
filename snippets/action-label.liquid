@@ -19,12 +19,12 @@
   /* Only the label may wrap. Keep the arrow on that last line even
      when the browser rounds the available width to a fractional pixel. */
   .valor-action-label--arrow {
-    --arrow-width: 1em;
+    --arrow-width: min(var(--arrow-length, 1em), var(--arrow-limit, 2em));
     white-space: nowrap;
   }
   /* At large text sizes, narrow Long toward 1em to leave room for the last letter. */
   .valor-action-label--arrow:has(.valor-action-arrow--long) {
-    --arrow-width: clamp(1em, 5rem, 38em / 24);
+    --arrow-length: clamp(1em, 5rem, 38em / 24);
   }
   /* Inline end padding belongs to the last line, even when a long word
      breaks. Keep the arrow at its static position just after that span

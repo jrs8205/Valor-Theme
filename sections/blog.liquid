@@ -1,64 +1,71 @@
-{%- comment -%}
-  Blog index section.
-
-  Renders the blog page that lists every article in a blog. Two layouts:
-    grid    — uniform cards in a responsive grid (1col mobile, 2col tablet, 3col desktop)
-    list    — full-width single-column layout, ideal for editorial-feel blogs
-              with longer excerpts.
-
-  Card styling lives in the embedded {% stylesheet %} so the section is
-  self-contained. Heading sizing/alignment uses the same tokens as Page,
-  Collection, and Search for visual consistency across the theme.
-
-  Heading: blog.title from the Shopify admin (Online Store → Blog posts).
-  Articles per page is configurable.
-{%- endcomment -%}
-
 {{ 'page-layout.css' | asset_url | stylesheet_tag }}
 
 {%- liquid
-  assign heading_size = section.settings.heading_size | default: 'large'
-  assign heading_align = section.settings.heading_alignment | default: 'left'
   assign layout = section.settings.layout | default: 'grid'
   assign per_page = section.settings.posts_per_page | default: 9
+  assign heading_align = section.settings.heading_alignment | default: 'left'
+  assign title_align = section.settings.card_title_alignment | default: 'left'
+  assign text_align = section.settings.card_text_alignment | default: 'left'
+  assign empty_align = section.settings.empty_text_alignment | default: 'center'
   assign show_image = section.settings.show_image
   assign image_ratio = section.settings.image_ratio | default: 'landscape'
+  if layout == 'list'
+    assign image_sizes = '(min-width: 750px) 18rem, 100vw'
+  else
+    assign image_sizes = '(min-width: 990px) 33vw, (min-width: 750px) 50vw, 100vw'
+  endif
   assign show_date = section.settings.show_date
   assign show_author = section.settings.show_author
   assign show_excerpt = section.settings.show_excerpt
-  assign read_more = 'blog.read_more' | t
+  if section.settings.show_read_more != false
+    assign read_more = 'blog.read_more' | t
+    assign read_more = section.settings.read_more_text | strip | default: read_more
+    assign arrow = section.settings.show_read_more_arrow | default: true, allow_false: true
+  endif
 -%}
 
 <div
-  class="color-{{ section.settings.color_scheme }} valor-blog valor-blog--{{ layout }}"
-  style="--valor-section-padding-top: {{ section.settings.padding_top }}px; --valor-section-padding-bottom: {{ section.settings.padding_bottom }}px;"
+  class="color-{{ section.settings.color_scheme }} valor-blog valor-page valor-blog--{{ layout }}"
+  style="
+    --valor-section-padding-top: {{ section.settings.padding_top }}px;
+    --valor-section-padding-bottom: {{ section.settings.padding_bottom }}px;
+    {% render 'text-size', name: 'page-heading', desktop: section.settings.heading_px, mobile: section.settings.heading_px_mobile %}
+    {% render 'text-size', name: 'blog-title', desktop: section.settings.card_title_px, mobile: section.settings.card_title_px_mobile %}
+    {% render 'text-size', name: 'blog-meta', desktop: section.settings.card_meta_px, mobile: section.settings.card_meta_px_mobile %}
+    {% render 'text-size', name: 'blog-excerpt', desktop: section.settings.card_excerpt_px, mobile: section.settings.card_excerpt_px_mobile %}
+    {% render 'text-size', name: 'blog-read-more', desktop: section.settings.read_more_px, mobile: section.settings.read_more_px_mobile %}
+    {% render 'text-size', name: 'blog-empty', desktop: section.settings.empty_text_px, mobile: section.settings.empty_text_px_mobile %}
+  "
 >
-  <div class="valor-blog__inner">
-    <header class="valor-blog__header valor-blog__header--{{ heading_align }}">
-      <h1 class="valor-blog__title valor-heading valor-heading--{{ heading_size }}">{{ blog.title | escape }}</h1>
+  <div class="valor-page__inner">
+    <header class="valor-page__header valor-align-{{ heading_align }}">
+      <h1 class="valor-heading valor-page-heading">{{ blog.title | escape }}</h1>
     </header>
 
     {%- paginate blog.articles by per_page -%}
       {%- if blog.articles_count > 0 -%}
-        <ul class="valor-blog__list valor-blog__list--{{ layout }}" role="list">
+        <ul class="valor-blog__list" role="list">
           {%- for article in blog.articles -%}
-            {%- assign article_image_loading = 'lazy' -%}
-            {%- assign article_image_fetchpriority = 'auto' -%}
-            {%- if section.location == 'template' and section.index == 1 and forloop.first -%}
-              {%- assign article_image_loading = 'eager' -%}
-              {%- assign article_image_fetchpriority = 'high' -%}
-            {%- endif -%}
+            {%- assign article_url = article.url | escape -%}
             <li class="valor-blog__item">
               <article class="valor-blog-card">
                 {%- if show_image -%}
                   <a
-                    href="{{ article.url }}"
+                    href="{{ article_url }}"
                     class="valor-blog-card__media valor-blog-card__media--{{ image_ratio }}"
                     aria-hidden="true"
                     tabindex="-1"
                   >
                     {%- if article.image -%}
-                      {%- assign card_alt = article.image.alt | default: article.title | escape -%}
+                      {%- liquid
+                        assign card_alt = article.image.alt | default: article.title | escape_once
+                        assign article_image_loading = 'lazy'
+                        assign article_image_fetchpriority = 'auto'
+                        if section.location == 'template' and section.index == 1 and forloop.first
+                          assign article_image_loading = 'eager'
+                          assign article_image_fetchpriority = 'high'
+                        endif
+                      -%}
                       {{
                         article.image
                         | image_url: width: 1100
@@ -66,7 +73,7 @@
                           loading: article_image_loading,
                           fetchpriority: article_image_fetchpriority,
                           widths: '350,500,750,1100',
-                          sizes: '(min-width: 990px) 33vw, (min-width: 750px) 50vw, 100vw',
+                          sizes: image_sizes,
                           width: article.image.width,
                           height: article.image.height,
                           alt: card_alt,
@@ -80,49 +87,49 @@
                   </a>
                 {%- endif -%}
 
-                <div class="valor-blog-card__body">
+                <div class="valor-blog-card__body valor-editorial-copy">
                   {%- liquid
+                    assign has_date = false
+                    if show_date and article.published_at != blank
+                      assign has_date = true
+                    endif
+                    assign has_author = false
+                    if show_author and article.author != blank
+                      assign has_author = true
+                    endif
                     assign show_comment_count = false
                     if blog.comments_enabled? and article.comments_count > 0
                       assign show_comment_count = true
                     endif
-                    assign meta_started = false
                   -%}
-                  {%- if show_date or show_author or show_comment_count -%}
-                    <p class="valor-blog-card__meta">
-                      {%- if show_date -%}
-                        <time datetime="{{ article.published_at | date: '%Y-%m-%d' }}">
-                          {{ article.published_at | date: format: 'date' }}
-                        </time>
-                        {%- assign meta_started = true -%}
+                  {%- if has_date or has_author or show_comment_count -%}
+                    <p class="valor-blog-card__meta valor-align-{{ text_align }}">
+                      {%- if has_date -%}
+                        <time datetime="{{ article.published_at | date: '%Y-%m-%d' }}">{{ article.published_at | date: format: 'date' }}</time>
                       {%- endif -%}
-                      {%- if show_author and article.author != blank -%}
-                        {%- if meta_started %} · {% endif -%}
-                        <span class="valor-blog-card__author">{{ article.author | escape }}</span>
-                        {%- assign meta_started = true -%}
+                      {%- if has_author -%}
+                        {%- if has_date %} · {% endif -%}
+                        {{- article.author | escape -}}
                       {%- endif -%}
                       {%- if show_comment_count -%}
-                        {%- if meta_started %} · {% endif -%}
-                        <span class="valor-blog-card__comments">
-                          {{- 'blog.comments_count' | t: count: article.comments_count -}}
-                        </span>
+                        {%- if has_date or has_author %} · {% endif -%}
+                        {{- 'blog.comments_count' | t: count: article.comments_count -}}
                       {%- endif -%}
                     </p>
                   {%- endif -%}
 
-                  <h2 class="valor-blog-card__title valor-heading valor-heading--small">
-                    <a href="{{ article.url }}" class="valor-blog-card__link">{{ article.title | escape }}</a>
-                  </h2>
-
-                  {%- if show_excerpt and article.excerpt_or_content != blank -%}
-                    <div class="valor-blog-card__excerpt">
-                      {{ article.excerpt_or_content | strip_html | truncatewords: 30 }}
-                    </div>
+                  {%- render 'editorial-copy',
+                    item: article,
+                    title_url: article_url,
+                    title_align: title_align,
+                    text_align: text_align,
+                    show_excerpt: show_excerpt
+                  -%}
+                  {%- if read_more != blank -%}
+                    <a href="{{ article_url }}" class="valor-blog-card__cta valor-self-{{ text_align }}">
+                      {%- render 'action-label', text: read_more, arrow: arrow -%}
+                    </a>
                   {%- endif -%}
-
-                  <a href="{{ article.url }}" class="valor-blog-card__cta">
-                    {%- render 'action-label', text: read_more, arrow: true -%}
-                  </a>
                 </div>
               </article>
             </li>
@@ -130,48 +137,18 @@
         </ul>
 
         {%- if paginate.pages > 1 -%}
-          {%- render 'pagination', paginate: paginate -%}
+          {%- render 'pagination', paginate: paginate, options: section.settings -%}
         {%- endif -%}
       {%- else -%}
-        <p class="valor-blog__empty">{{ 'blog.empty' | t }}</p>
+        <p class="valor-blog__empty valor-align-{{ empty_align }}">{{ 'blog.empty' | t }}</p>
       {%- endif -%}
     {%- endpaginate -%}
   </div>
 </div>
 
 {% stylesheet %}
-  .valor-blog {
-    padding-top: var(--valor-section-padding-top, 56px);
-    padding-bottom: var(--valor-section-padding-bottom, 56px);
-    background-color: var(--color-background);
-    color: var(--color-foreground);
-  }
-
-  .valor-blog__inner {
-    width: 100%;
+  .valor-blog > .valor-page__inner {
     max-width: var(--page-width, 75rem);
-    margin: 0 auto;
-    padding: 0 clamp(1rem, 4vw, 3rem);
-    box-sizing: border-box;
-  }
-
-  .valor-blog__header {
-    margin-bottom: clamp(1.5rem, 4vw, 2.5rem);
-  }
-  .valor-blog__header--left {
-    text-align: start;
-  }
-  .valor-blog__header--center {
-    text-align: center;
-  }
-  .valor-blog__header--right {
-    text-align: end;
-  }
-
-  .valor-blog__title {
-    margin: 0;
-    line-height: 1.15;
-    letter-spacing: 0;
   }
 
   .valor-blog__list {
@@ -180,47 +157,39 @@
     padding: 0;
     display: grid;
     gap: clamp(1.5rem, 3vw, 2.5rem) clamp(1rem, 2vw, 2rem);
-  }
-
-  /* Grid layout: 1 col mobile, 2 col tablet, 3 col desktop. */
-  .valor-blog__list--grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   @media (min-width: 750px) {
-    .valor-blog__list--grid {
-      grid-template-columns: repeat(2, 1fr);
+    .valor-blog--grid .valor-blog__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
   @media (min-width: 990px) {
-    .valor-blog__list--grid {
-      grid-template-columns: repeat(3, 1fr);
+    .valor-blog--grid .valor-blog__list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 
-  /* List layout: full width, single column with media on the left
-     side from tablet up. */
-  .valor-blog__list--list {
-    grid-template-columns: 1fr;
+  .valor-blog--list .valor-blog__list {
     max-width: 56rem;
     margin: 0 auto;
   }
   @media (min-width: 750px) {
-    .valor-blog__list--list .valor-blog-card {
+    .valor-blog--list .valor-blog-card:has(.valor-blog-card__media) {
       display: grid;
-      grid-template-columns: 18rem 1fr;
+      grid-template-columns: 18rem minmax(0, 1fr);
       gap: clamp(1.25rem, 2vw, 2rem);
       align-items: start;
     }
-    .valor-blog__list--list .valor-blog-card__body {
+    .valor-blog--list .valor-blog-card__body {
       padding-top: 0.25rem;
     }
   }
 
   .valor-blog__item {
-    margin: 0;
+    min-width: 0;
   }
 
-  /* === Article card === */
   .valor-blog-card {
     display: flex;
     flex-direction: column;
@@ -271,24 +240,22 @@
   }
 
   .valor-blog-card__body {
-    display: flex;
-    flex-direction: column;
+    container-type: inline-size;
     gap: 0.625rem;
     flex: 1 1 auto;
   }
 
   .valor-blog-card__meta {
-    margin: 0;
-    font-size: var(--font-size-body-xs);
+    overflow-wrap: anywhere;
+    font-size: var(--valor-blog-meta-size-mobile, 0.8125rem);
     color: color-mix(in srgb, var(--color-foreground) 80%, transparent);
     text-transform: uppercase;
     letter-spacing: 0.05em;
   }
 
   .valor-blog-card__title {
-    margin: 0;
+    font-size: var(--valor-blog-title-size-mobile, 1.125rem);
     line-height: 1.25;
-    letter-spacing: 0;
   }
   .valor-blog-card__link {
     color: inherit;
@@ -299,18 +266,17 @@
   }
 
   .valor-blog-card__excerpt {
-    margin: 0;
-    font-size: var(--font-size-body-base);
-    line-height: 1.5;
-    color: color-mix(in srgb, var(--color-foreground) 85%, transparent);
+    font-size: var(--valor-blog-excerpt-size-mobile, 1rem);
   }
 
   .valor-blog-card__cta {
+    /* Leave room for the last letter, tracking and the quarter-em gap. */
+    --arrow-limit: max(0.35em, 100cqi - 1.3em);
     margin-top: auto;
-    align-self: flex-start;
+    max-width: 100%;
     color: inherit;
     text-decoration: none;
-    font-size: var(--font-size-body-sm);
+    font-size: var(--valor-blog-read-more-size-mobile, 0.875rem);
     font-weight: 500;
     letter-spacing: 0.02em;
     text-transform: uppercase;
@@ -327,8 +293,26 @@
 
   .valor-blog__empty {
     margin: 2rem 0;
-    text-align: center;
+    overflow-wrap: anywhere;
+    font-size: var(--valor-blog-empty-size-mobile, 1rem);
     color: color-mix(in srgb, var(--color-foreground) 80%, transparent);
+  }
+  @media (min-width: 750px) {
+    .valor-blog-card__meta {
+      font-size: var(--valor-blog-meta-size, 0.8125rem);
+    }
+    .valor-blog-card__title {
+      font-size: var(--valor-blog-title-size, 1.5rem);
+    }
+    .valor-blog-card__excerpt {
+      font-size: var(--valor-blog-excerpt-size, 1rem);
+    }
+    .valor-blog-card__cta {
+      font-size: var(--valor-blog-read-more-size, 0.875rem);
+    }
+    .valor-blog__empty {
+      font-size: var(--valor-blog-empty-size, 1rem);
+    }
   }
 {% endstylesheet %}
 
@@ -345,24 +329,37 @@
       "default": "scheme-1"
     },
     {
-      "type": "select",
-      "id": "heading_size",
-      "label": "Heading size",
-      "options": [
-        { "value": "small", "label": "Small" },
-        { "value": "medium", "label": "Medium" },
-        { "value": "large", "label": "Large" }
-      ],
-      "default": "large"
+      "type": "header",
+      "content": "t:labels.heading"
+    },
+    {
+      "type": "range",
+      "id": "heading_px",
+      "label": "t:labels.heading_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 44
+    },
+    {
+      "type": "range",
+      "id": "heading_px_mobile",
+      "label": "t:labels.heading_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 33
     },
     {
       "type": "select",
       "id": "heading_alignment",
-      "label": "Heading alignment",
+      "label": "t:labels.heading_alignment",
       "options": [
-        { "value": "left", "label": "Left" },
-        { "value": "center", "label": "Center" },
-        { "value": "right", "label": "Right" }
+        { "value": "left", "label": "t:options.alignment.left" },
+        { "value": "center", "label": "t:options.alignment.center" },
+        { "value": "right", "label": "t:options.alignment.right" }
       ],
       "default": "left"
     },
@@ -390,12 +387,55 @@
       "type": "select",
       "id": "image_ratio",
       "label": "Image ratio",
+      "visible_if": "{{ section.settings.show_image }}",
       "options": [
         { "value": "landscape", "label": "Landscape (4:3)" },
         { "value": "square", "label": "Square (1:1)" },
         { "value": "portrait", "label": "Portrait (3:4)" }
       ],
       "default": "landscape"
+    },
+    {
+      "type": "range",
+      "id": "card_title_px",
+      "label": "t:labels.card_title_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "card_title_px_mobile",
+      "label": "t:labels.card_title_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "select",
+      "id": "card_title_alignment",
+      "label": "t:labels.card_title_alignment",
+      "options": [
+        { "value": "left", "label": "t:options.alignment.left" },
+        { "value": "center", "label": "t:options.alignment.center" },
+        { "value": "right", "label": "t:options.alignment.right" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "select",
+      "id": "card_text_alignment",
+      "label": "t:labels.card_text_alignment",
+      "options": [
+        { "value": "left", "label": "t:options.alignment.left" },
+        { "value": "center", "label": "t:options.alignment.center" },
+        { "value": "right", "label": "t:options.alignment.right" }
+      ],
+      "default": "left"
     },
     {
       "type": "checkbox",
@@ -410,10 +450,137 @@
       "default": false
     },
     {
+      "type": "range",
+      "id": "card_meta_px",
+      "label": "t:labels.card_meta_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 13
+    },
+    {
+      "type": "range",
+      "id": "card_meta_px_mobile",
+      "label": "t:labels.card_meta_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 13
+    },
+    {
       "type": "checkbox",
       "id": "show_excerpt",
       "label": "Show excerpt",
       "default": true
+    },
+    {
+      "type": "range",
+      "id": "card_excerpt_px",
+      "label": "t:labels.resource_excerpt_px",
+      "visible_if": "{{ section.settings.show_excerpt }}",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "card_excerpt_px_mobile",
+      "label": "t:labels.resource_excerpt_px_mobile",
+      "visible_if": "{{ section.settings.show_excerpt }}",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "t:labels.read_more"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_read_more",
+      "label": "t:labels.show_read_more",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "read_more_text",
+      "label": "t:labels.read_more_text",
+      "visible_if": "{{ section.settings.show_read_more }}",
+      "info": "t:labels.translated_text_info"
+    },
+    {
+      "type": "range",
+      "id": "read_more_px",
+      "label": "t:labels.read_more_px",
+      "visible_if": "{{ section.settings.show_read_more }}",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "read_more_px_mobile",
+      "label": "t:labels.read_more_px_mobile",
+      "visible_if": "{{ section.settings.show_read_more }}",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "checkbox",
+      "id": "show_read_more_arrow",
+      "label": "t:labels.show_arrow",
+      "visible_if": "{{ section.settings.show_read_more }}",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:labels.empty_blog"
+    },
+    {
+      "type": "range",
+      "id": "empty_text_px",
+      "label": "t:labels.empty_text_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "empty_text_px_mobile",
+      "label": "t:labels.empty_text_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "select",
+      "id": "empty_text_alignment",
+      "label": "t:labels.empty_text_alignment",
+      "options": [
+        { "value": "left", "label": "t:options.alignment.left" },
+        { "value": "center", "label": "t:options.alignment.center" },
+        { "value": "right", "label": "t:options.alignment.right" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.pagination"
     },
     {
       "type": "range",
@@ -423,6 +590,38 @@
       "max": 24,
       "step": 1,
       "default": 9
+    },
+    {
+      "type": "text",
+      "id": "pagination_previous_text",
+      "label": "t:labels.pagination_previous_text",
+      "info": "t:labels.translated_text_info"
+    },
+    {
+      "type": "text",
+      "id": "pagination_next_text",
+      "label": "t:labels.pagination_next_text",
+      "info": "t:labels.translated_text_info"
+    },
+    {
+      "type": "range",
+      "id": "pagination_px",
+      "label": "t:labels.pagination_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "pagination_px_mobile",
+      "label": "t:labels.pagination_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16
     },
     {
       "type": "header",

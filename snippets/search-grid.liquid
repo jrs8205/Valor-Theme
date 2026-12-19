@@ -29,14 +29,9 @@
         {%- liquid
           if item.object_type == 'article'
             assign badge = 'blog.article' | t
-            assign content = item.excerpt_or_content
-            assign words = 20
           else
             assign badge = 'templates.search.page' | t
-            assign content = item.content
-            assign words = 24
           endif
-          assign excerpt = content | strip_html | truncatewords: words
         -%}
         <a
           href="{{ item.url | escape }}"
@@ -59,14 +54,14 @@
               >
             </div>
           {%- endif -%}
-          <div class="valor-search__resource-body">
+          <div class="valor-search__resource-body valor-editorial-copy">
             <span class="valor-search__resource-badge valor-self-{{ text_align }}">{{ badge }}</span>
-            <h2 class="valor-search__resource-title valor-clamp valor-align-{{ title_align }}"><span>{{ item.title | escape_once }}</span></h2>
-            {%- if excerpt != blank -%}
-              <p class="valor-search__resource-excerpt valor-clamp valor-align-{{ text_align }}">
-                <span>{{ excerpt | escape_once }}</span>
-              </p>
-            {%- endif -%}
+            {% render 'editorial-copy',
+              item: item,
+              title_align: title_align,
+              text_align: text_align,
+              show_excerpt: true
+            %}
           </div>
         </a>
       {%- endif -%}
