@@ -7,6 +7,7 @@
   assign checkout_label = section.settings.checkout_text | strip | default: checkout_default
   assign view_default = 'cart.view_cart' | t
   assign view_label = section.settings.view_cart_text | strip | default: view_default
+  assign cart_subtotal = cart.total_price | money_with_currency
 -%}
 
 <valor-cart-drawer
@@ -18,101 +19,103 @@
     border: section.settings.button_border_color,
     attribute: true
   %}
-  role="dialog"
-  aria-modal="true"
-  aria-labelledby="ValorCartDrawerTitle"
+  {% render 'cart-strings', subtotal: cart_subtotal %}
   data-cart-item-count="{{ cart.item_count }}"
   hidden
 >
-  <div class="valor-cart-drawer__overlay" data-cart-drawer-close></div>
+  <dialog class="valor-cart-drawer__dialog" aria-labelledby="ValorCartDrawerTitle">
+    <div class="visually-hidden" role="status" aria-live="polite" data-cart-live-region></div>
+    <div class="valor-cart-drawer__overlay" data-cart-drawer-close></div>
 
-  <aside class="valor-cart-drawer__inner" style="{% render 'cart-summary-sizes', options: section.settings, drawer: true %}">
-    {%- comment -%}
-      shopify:cart:view (context "dialog"). Manual trigger: cart-drawer.js
-      dispatches it each time the drawer opens. It lives inside the drawer
-      markup that is re-rendered after every cart change, so the payload
-      always matches the cart the buyer sees.
-    {%- endcomment -%}
-    <valor-view-event
-      hidden
-      data-cart-view
-      view-event-trigger="manual"
-      view-event-payload="{{ cart | standard_event_data: 'view', context: 'dialog' | escape }}"
-    ></valor-view-event>
-    <header class="valor-cart-drawer__topbar">
-      <h2
-        id="ValorCartDrawerTitle"
-        class="valor-cart-drawer__title valor-align-{{ section.settings.heading_alignment | default: 'left' }}"
-      >
-        {{- heading | escape_once -}}
-      </h2>
-      <button
-        type="button"
-        class="valor-cart-drawer__close"
-        aria-label="{{ 'accessibility.close' | t }}"
-        data-cart-drawer-close
-      >
-        {{ 'icon-close.svg' | inline_asset_content }}
-      </button>
-    </header>
+    <aside class="valor-cart-drawer__inner" style="{% render 'cart-summary-sizes', options: section.settings, drawer: true %}{% render 'text-size', name: 'cart-quantity', desktop: section.settings.quantity_px, mobile: section.settings.quantity_px_mobile %}">
+      {%- comment -%}
+        shopify:cart:view (context "dialog"). Manual trigger: cart-drawer.js
+        dispatches it each time the drawer opens. It lives inside the drawer
+        markup that is re-rendered after every cart change, so the payload
+        always matches the cart the buyer sees.
+      {%- endcomment -%}
+      <valor-view-event
+        hidden
+        data-cart-view
+        view-event-trigger="manual"
+        view-event-payload="{{ cart | standard_event_data: 'view', context: 'dialog' | escape }}"
+      ></valor-view-event>
+      <header class="valor-cart-drawer__topbar">
+        <h2
+          id="ValorCartDrawerTitle"
+          class="valor-cart-drawer__title valor-align-{{ section.settings.heading_alignment | default: 'left' }}"
+        >
+          {{- heading | escape_once -}}
+        </h2>
+        <button
+          type="button"
+          class="valor-cart-drawer__close"
+          aria-label="{{ 'accessibility.close' | t }}"
+          data-cart-drawer-close
+        >
+          {{ 'icon-close.svg' | inline_asset_content }}
+        </button>
+      </header>
 
-    <div class="valor-cart-drawer__body">
-      {%- if cart == empty -%}
-        {%- assign continue_url = settings.continue_shopping_collection.url | default: routes.all_products_collection_url -%}
-        {%- render 'cart-empty', options: section.settings, url: continue_url, drawer: true -%}
-      {%- else -%}
-        <div class="valor-cart-drawer__items-wrapper" style="{% render 'text-size', name: 'cart-quantity', desktop: section.settings.quantity_px, mobile: section.settings.quantity_px_mobile %}">
-          {%- render 'cart-items', surface: 'drawer', options: section.settings, section_id: section.id -%}
-        </div>
+      <div class="valor-cart-drawer__body">
+        <div class="valor-cart__notice" data-cart-notice><small></small></div>
+        {%- if cart == empty -%}
+          {%- assign continue_url = settings.continue_shopping_collection.url | default: routes.all_products_collection_url -%}
+          {%- render 'cart-empty', options: section.settings, url: continue_url, drawer: true -%}
+        {%- else -%}
+          <div class="valor-cart-drawer__items-wrapper">
+            {%- render 'cart-items', surface: 'drawer', options: section.settings, section_id: section.id -%}
+          </div>
+        {%- endif -%}
+      </div>
+
+      {%- if cart != empty -%}
+        <footer class="valor-cart-drawer__footer">
+          {%- if show_cart_note -%}
+            {% render 'cart-note', options: section.settings, section_id: section.id, drawer: true %}
+          {%- endif -%}
+
+          {%- if show_discount -%}
+            {% render 'cart-discount', options: section.settings, drawer: true %}
+          {%- endif -%}
+
+          <div class="valor-cart-amounts valor-cart-amounts--{{ section.settings.totals_alignment | default: 'layout' }}">
+            <div class="valor-cart-drawer__totals valor-cart-amounts__row">
+              <span class="valor-cart-drawer__totals-label">{{ 'cart.subtotal' | t }}</span>
+              <span class="valor-cart-drawer__totals-value">{{ cart_subtotal }}</span>
+            </div>
+          </div>
+
+          {%- render 'cart-tax-note',
+            discounts_in_cart: show_discount,
+            class: 'valor-cart-drawer__taxes',
+            alignment: section.settings.tax_note_alignment,
+            shipping_link_text: section.settings.shipping_link_text
+          -%}
+
+          <form action="{{ routes.cart_url }}" method="post" id="ValorCartDrawerForm" novalidate>
+            <div class="valor-cart-drawer__ctas">
+              <a
+                href="{{ routes.cart_url }}"
+                class="valor-button valor-button--secondary valor-cart-action valor-align-{{ section.settings.view_cart_alignment | default: 'center' }}"
+              >
+                {{ view_label | escape_once }}
+              </a>
+              <button
+                type="submit"
+                name="checkout"
+                class="valor-button valor-button--primary valor-cart-action valor-align-{{ section.settings.checkout_alignment | default: 'center' }}"
+              >
+                {{ checkout_label | escape_once }}
+              </button>
+            </div>
+          </form>
+
+          {%- render 'cart-login', options: section.settings, footer: true -%}
+        </footer>
       {%- endif -%}
-    </div>
-
-    {%- if cart != empty -%}
-      <footer class="valor-cart-drawer__footer">
-        {%- if show_cart_note -%}
-          {% render 'cart-note', options: section.settings, section_id: section.id, drawer: true %}
-        {%- endif -%}
-
-        {%- if show_discount -%}
-          {% render 'cart-discount', options: section.settings, drawer: true %}
-        {%- endif -%}
-
-        <div class="valor-cart-amounts valor-cart-amounts--{{ section.settings.totals_alignment | default: 'layout' }}">
-          <div class="valor-cart-drawer__totals valor-cart-amounts__row">
-            <span class="valor-cart-drawer__totals-label">{{ 'cart.subtotal' | t }}</span>
-            <span class="valor-cart-drawer__totals-value">{{ cart.total_price | money_with_currency }}</span>
-          </div>
-        </div>
-
-        {%- render 'cart-tax-note',
-          discounts_in_cart: show_discount,
-          class: 'valor-cart-drawer__taxes',
-          alignment: section.settings.tax_note_alignment,
-          shipping_link_text: section.settings.shipping_link_text
-        -%}
-
-        <form action="{{ routes.cart_url }}" method="post" id="ValorCartDrawerForm" novalidate>
-          <div class="valor-cart-drawer__ctas">
-            <a
-              href="{{ routes.cart_url }}"
-              class="valor-button valor-button--secondary valor-cart-action valor-align-{{ section.settings.view_cart_alignment | default: 'center' }}"
-            >
-              {{ view_label | escape_once }}
-            </a>
-            <button
-              type="submit"
-              name="checkout"
-              class="valor-button valor-button--primary valor-cart-action valor-align-{{ section.settings.checkout_alignment | default: 'center' }}"
-            >
-              {{ checkout_label | escape_once }}
-            </button>
-          </div>
-        </form>
-
-        {%- render 'cart-login', options: section.settings, footer: true -%}
-      </footer>
-    {%- endif -%}
-  </aside>
+    </aside>
+  </dialog>
 </valor-cart-drawer>
 
 {% stylesheet %}
@@ -124,6 +127,23 @@
     inset: 0;
     z-index: 200;
     display: block;
+  }
+  .valor-cart-drawer__dialog {
+    position: fixed;
+    inset: 0;
+    display: block;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    border: 0;
+    background: transparent;
+    color: inherit;
+  }
+  .valor-cart-drawer__dialog::backdrop {
+    background: transparent;
   }
   .valor-cart-drawer__overlay {
     position: absolute;
@@ -146,6 +166,8 @@
     color: var(--color-foreground);
     display: flex;
     flex-direction: column;
+    overflow-y: auto;
+    overscroll-behavior: contain;
     transform: translateX(100%);
     transition: transform 0.25s ease;
     box-shadow: -4px 0 24px rgba(0, 0, 0, 0.1);
@@ -215,11 +237,8 @@
     height: 1.5rem;
   }
 
-  /* Body (scrollable area) */
   .valor-cart-drawer__body {
-    flex: 1 1 auto;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
+    flex: 1 0 auto;
     padding: 1.25rem;
   }
   /* Footer */

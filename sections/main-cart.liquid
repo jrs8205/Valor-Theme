@@ -23,7 +23,8 @@
 {{ 'product-card.css' | asset_url | stylesheet_tag }}
 {{ 'featured-collection.css' | asset_url | stylesheet_tag }}
 
-<script src="{{ 'cart-page.js' | asset_url }}" defer="defer"></script>
+{% render 'cart-scripts' %}
+<script src="{{ 'cart-page.js' | asset_url }}" defer></script>
 
 {%- liquid
   assign heading_default = 'cart.heading' | t
@@ -39,6 +40,12 @@
   assign continue_url = settings.continue_shopping_collection.url
   if continue_url == blank
     assign continue_url = routes.all_products_collection_url
+  endif
+
+  assign cart_total = cart.total_price | money_with_currency
+  assign cart_subtotal = cart_total
+  if cart.cart_level_discount_applications.size > 0
+    assign cart_subtotal = cart.items_subtotal_price | money_with_currency
   endif
 
   assign summary_align = section.settings.summary_text_alignment | default: 'center'
@@ -59,13 +66,7 @@
   style="--valor-section-padding-top: {{ section.settings.padding_top }}px; --valor-section-padding-bottom: {{ section.settings.padding_bottom }}px;{% render 'button-colors', background: section.settings.button_background_color, text: section.settings.button_text_color, border: section.settings.button_border_color %}"
   data-section-id="{{ section.id }}"
   data-section-type="main-cart"
-  data-strings-item-removed="{{ 'cart.item_removed' | t }}"
-  data-strings-item-updated="{{ 'cart.item_updated' | t }}"
-  data-strings-error-generic="{{ 'cart.error_generic' | t }}"
-  data-strings-line-changed="{{ 'cart.line_changed' | t }}"
-  data-strings-discount-added="{{ 'cart.discount_added' | t }}"
-  data-strings-discount-removed="{{ 'cart.discount_removed' | t }}"
-  data-strings-note-updated="{{ 'cart.note_updated' | t }}"
+  {% render 'cart-strings', subtotal: cart_subtotal %}
 >
   <div
     id="ValorCartLiveRegion"
@@ -180,12 +181,12 @@
               a single subtotal row equal to cart.total_price.
             {%- endcomment -%}
             <div class="valor-cart__totals valor-cart-amounts valor-cart-amounts--{{ section.settings.totals_alignment | default: 'layout' }}" data-cart-totals>
-              {%- if cart.cart_level_discount_applications.size > 0 -%}
-                <div class="valor-cart-amounts__row valor-cart__totals-row">
-                  <span class="valor-cart__totals-label">{{ 'cart.subtotal' | t }}</span>
-                  <span class="valor-cart__totals-value">{{ cart.items_subtotal_price | money_with_currency }}</span>
-                </div>
+              <div class="valor-cart-amounts__row valor-cart__totals-row">
+                <span class="valor-cart__totals-label">{{ 'cart.subtotal' | t }}</span>
+                <span class="valor-cart__totals-value">{{ cart_subtotal }}</span>
+              </div>
 
+              {%- if cart.cart_level_discount_applications.size > 0 -%}
                 <ul class="valor-cart__discounts-list" aria-label="{{ 'cart.discounts' | t }}">
                   {%- for discount in cart.cart_level_discount_applications -%}
                     <li
@@ -203,12 +204,7 @@
 
                 <div class="valor-cart-amounts__row valor-cart__totals-row valor-cart__totals-row--total">
                   <span class="valor-cart__totals-label">{{ 'cart.total' | t }}</span>
-                  <span class="valor-cart__totals-value">{{ cart.total_price | money_with_currency }}</span>
-                </div>
-              {%- else -%}
-                <div class="valor-cart-amounts__row valor-cart__totals-row">
-                  <span class="valor-cart__totals-label">{{ 'cart.subtotal' | t }}</span>
-                  <span class="valor-cart__totals-value">{{ cart.total_price | money_with_currency }}</span>
+                  <span class="valor-cart__totals-value">{{ cart_total }}</span>
                 </div>
               {%- endif -%}
             </div>

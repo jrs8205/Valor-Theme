@@ -96,8 +96,11 @@
       {% render 'video-copy-script' %}
     {%- endif -%}
 
-    {%- if request.page_type == 'cart' or settings.enable_cart_drawer and settings.enable_discount_input -%}
-      <script src="{{ 'cart-discounts.js' | asset_url }}" defer></script>
+    {%- if settings.enable_cart_drawer -%}
+      {%- capture cart_scripts -%}{% render 'cart-scripts' %}{%- endcapture -%}
+      {%- unless content_for_layout contains cart_scripts -%}
+        {{ cart_scripts }}
+      {%- endunless -%}
     {%- endif -%}
 
     <main id="MainContent" role="main" tabindex="-1" data-template="{{ template.name }}">
@@ -121,7 +124,7 @@
       drawer is disabled it still intercepts add-to-cart, then navigates to the
       cart page, as a cart of type "page" does.
     {%- endcomment -%}
-    <script src="{{ 'cart-drawer.js' | asset_url }}" defer></script>
+    <script src="{{ 'cart-drawer.js' | asset_url }}" data-cart-add-error="{{ 'cart.add_error' | t }}" defer></script>
 
     {%- if settings.enable_back_to_top -%}
       {%- render 'back-to-top' -%}

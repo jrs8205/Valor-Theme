@@ -132,6 +132,7 @@
     "quantity_label": "Quantity",
     "quantity_increase": "Increase quantity",
     "quantity_decrease": "Decrease quantity",
+    "add_error": "Could not add to cart",
     "item_removed": "Item removed.",
     "item_updated": "Cart updated. Subtotal: {{ subtotal }}.",
     "error_generic": "Something went wrong. Please try again.",

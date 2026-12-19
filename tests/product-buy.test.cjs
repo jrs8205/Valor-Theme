@@ -494,6 +494,9 @@ test("a declined add reaches the submitted form and the sticky sibling through t
       els.map((el) => [el.textContent, el.hidden, parseFloat(getComputedStyle(el).fontSize).toFixed(2)]));
     const expected = [[french, false, "23.33"]];
     if (sticky) expected.push([french, false, "28.00"]);
+    const alerts = root.locator('[data-cart-error][role="alert"]:visible, [data-sticky-cart-error][role="alert"]:visible');
+    assert.equal(await alerts.count(), 1);
+    assert.equal(await alerts.evaluate((el) => el.hasAttribute("data-sticky-cart-error")), !!sticky);
     assert.deepEqual(result, expected);
   }
 });

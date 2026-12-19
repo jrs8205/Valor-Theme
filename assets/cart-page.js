@@ -88,22 +88,7 @@
     return window.ValorCartDrawer || null;
   }
 
-  // An error response is not a cart. Preserve its event classification while
-  // sending the UI through its error/recovery path instead of publishing it.
-  function settleCartResponse(operation, response) {
-    if (operation) operation.settle(response.status, response.body);
-    if (!response.ok) {
-      var body = response.body;
-      var error = new Error(
-        (body && (body.description || body.message)) || "Cart request failed (" + response.status + ")",
-      );
-      error.cartResponseHandled = true;
-      throw error;
-    }
-    return response.body;
-  }
-
-  var discounts = window.ValorCartDiscounts && window.ValorCartDiscounts(cartRequest, cartUrl, settleCartResponse);
+  var discounts = window.ValorCartDiscounts && window.ValorCartDiscounts(cartRequest, cartUrl);
 
   /* JSON cart request through the shared serial queue; resolves with
      { ok, status, body, generation } (see cart-drawer.js cartRequest). */
@@ -143,6 +128,14 @@
     if (api && typeof api.lineTarget === "function") return api.lineTarget(row);
     var key = row && row.getAttribute("data-key");
     return key ? { key: key } : null;
+  }
+
+  function matchRow(rows, target) {
+    var api = sharedCartApi();
+    if (api && typeof api.matchRow === "function") return api.matchRow(rows, target);
+    return rows.find(function (row) {
+      return row.dataset.key === target.key;
+    });
   }
 
   function changeLineRequest(target, quantity, sections) {
@@ -235,19 +228,6 @@
     var event = new CustomEvent("valor:cart:updated", { detail: cart });
     if (source) event.valorSource = source;
     document.dispatchEvent(event);
-  }
-
-  /* Shows message in an error element (its <small> holds the text), or
-     hides the element when message is empty. */
-  function setErrorMessage(el, message) {
-    if (!el) return;
-    var small = el.querySelector("small");
-    if (small) small.textContent = message;
-    if (message) {
-      el.setAttribute("data-has-error", "true");
-    } else {
-      el.removeAttribute("data-has-error");
-    }
   }
 
   /* Runs the scripts inside markup that was set as HTML, which the browser
@@ -363,11 +343,11 @@
     if (!field.name) return field.defaultChecked ? field.value : null;
     var controls = field.ownerDocument.getElementsByName(field.name);
     var value = null;
-    for (var other of controls) {
+    controls.forEach(function (other) {
       if (other.type === "radio" && other.name === field.name && other.form === field.form && other.defaultChecked) {
         value = other.value;
       }
-    }
+    });
     return value;
   }
 
@@ -468,10 +448,10 @@
   if (!customElements.get("valor-cart-page")) {
     customElements.define(
       "valor-cart-page",
-      class ValorCartPage extends HTMLElement {
+      class ValorCartPage extends window.ValorCartSurface {
         connectedCallback() {
           this.sectionId = this.dataset.sectionId;
-          this.liveRegion = this.querySelector("[data-cart-live-region]");
+          this.connectCart({ cartRequest, cartUrl, lineTarget, matchRow, changeLineRequest, discounts });
 
           if (!this._bound) {
             this._bindDelegatedEvents();
@@ -484,22 +464,6 @@
             this._onExternalCartUpdate = this._onExternalCartUpdate.bind(this);
             document.addEventListener("valor:cart:updated", this._onExternalCartUpdate);
             this._broadcastBound = true;
-          }
-
-          // Page-load shipping pill sync: GET /cart.js to find any
-          // shipping codes that Liquid couldn't render server-side.
-          // One-shot per element instance; subsequent cart mutations
-          // already include the cart object in their AJAX response.
-          if (!this._shippingSynced) {
-            this._shippingSynced = true;
-            var self = this;
-            // Through the serial cart queue, so this snapshot can't land
-            // after (and undo) a newer cart render.
-            cartRequest(cartUrl("cart.js"), { credentials: "same-origin" })
-              .then(function (res) {
-                if (res.ok && discounts) discounts.sync(self, res.body, res.generation);
-              })
-              .catch(function () {});
           }
         }
 
@@ -526,10 +490,6 @@
             if (!control.form && !control.hasAttribute("form")) control.setAttribute("form", "cart");
           });
         }
-
-        /* External cart mutations (e.g. drawer remove) trigger a section
-           refresh so our markup re-syncs. We skip the event we dispatched
-           ourselves to avoid an infinite loop. */
         /* Another surface changed the cart: re-render this section. Our
            own notifications carry event.valorSource === this and are
            skipped (the section was already rendered from the response).
@@ -547,24 +507,15 @@
         _bindDelegatedEvents() {
           var self = this;
 
-          /* All change events: quantity inputs (from <quantity-input>) and
-             cart note textareas (which fire change on blur after value
-             changes). One handler routes by data attribute. */
           this.addEventListener("change", function (event) {
             var target = event.target;
             if (!target.matches) return;
 
-            if (target.matches("[data-quantity-field]")) {
+            if (!self._rendering && target.matches("[data-quantity-field]")) {
               var line = parseInt(target.dataset.line, 10);
               var quantity = parseInt(target.value, 10);
               if (isNaN(line) || isNaN(quantity)) return;
               self.changeLine(line, quantity, target);
-              return;
-            }
-
-            if (target.matches("[data-cart-note]")) {
-              self.updateNote(target.value);
-              return;
             }
           });
 
@@ -626,94 +577,6 @@
           });
         }
 
-        /* ----- Cart mutations ----- */
-
-        /* Per-line quantity change. quantity=0 removes the line.
-           Bundled section render: one POST returns cart object + freshly
-           rendered cart-page HTML. */
-        changeLine(line, quantity, sourceInput) {
-          var self = this;
-          if (!this.sectionId) return;
-          this.clearChangeErrors();
-
-          var target = lineTarget(this.querySelector('[data-cart-item][data-line="' + line + '"]'));
-          if (!target) return this.refreshSection();
-
-          this.setBusy(true);
-          this.setLineBusy(line, true);
-
-          // shopify:cart:lines-update. The row carries the AJAX line key.
-          var ev = events();
-          var linesOp = ev
-            ? ev.cartLinesUpdate(this, {
-                action: quantity === 0 ? "remove" : "update",
-                context: "cart",
-                lines: [{ id: target.key, quantity: quantity }],
-              })
-            : null;
-
-          // The key the change was sent with (the line may have been
-          // re-keyed while it waited), so an error lands on the right row.
-          var sentKey = target.key;
-          return changeLineRequest(target, quantity, this.getSectionsToRender())
-            .then(function (res) {
-              if (res.key) sentKey = res.key;
-              return {
-                ok: res.ok,
-                status: res.status,
-                data: res.body,
-                generation: res.generation,
-                skipped: !!res.skipped,
-                failed: !!res.failed,
-              };
-            })
-            .then(function (result) {
-              var gen = result.generation;
-              if (result.skipped && !result.failed) {
-                // A removal whose line is already gone: nothing to do.
-                if (linesOp) linesOp.resolveFromServer();
-                self.setLineBusy(line, false);
-                self.setBusy(false);
-                return;
-              }
-              if (result.skipped) {
-                // The line is gone, or can't be told apart from another line
-                // any more: nothing was sent. Say so above the lines (there is
-                // no line to point at) and show the cart as it stands.
-                if (linesOp) linesOp.decline("The cart line changed before the update was sent.");
-                self.showChangeError(
-                  null,
-                  self._getString("line_changed") ||
-                    "Your cart changed before this update was saved. Please check your cart and try again.",
-                );
-                self.setLineBusy(line, false);
-                self.setBusy(false);
-                return self.refreshSection();
-              }
-              if (linesOp) linesOp.settle(result.status, result.data);
-              if (!result.ok) {
-                self.handleLineError(sentKey, result.data, sourceInput);
-                self.setLineBusy(line, false);
-                self.setBusy(false);
-                return;
-              }
-
-              var cart = result.data;
-              if (self.applyCartResponse(cart, gen)) {
-                self.announce(self.formatUpdateMessage(cart, line, quantity));
-                return;
-              }
-              return self.refreshSection();
-            })
-            .catch(function (err) {
-              console.error("[Valor cart] change failed:", err);
-              if (linesOp) linesOp.fail(err);
-              self.handleLineError((err && err.lineKey) || sentKey, null, sourceInput);
-              self.setLineBusy(line, false);
-              self.setBusy(false);
-            });
-        }
-
         submitDiscount(form) {
           if (!form) return;
           var input = form.querySelector("[data-discount-input]");
@@ -730,49 +593,6 @@
           if (this.sectionId && discounts) return discounts.change(this, code, true, this.getSectionsToRender());
         }
 
-        /* Update the cart note. Triggered on textarea change (which fires
-           on blur if the value has changed). No bundled section render
-           needed because no visible totals depend on the note value —
-           keeps the request light. */
-        updateNote(note) {
-          var self = this;
-
-          var ev = events();
-          var noteOp = ev ? ev.cartNoteUpdate(this, { context: "cart", note: note }) : null;
-          var gen = cartGeneration();
-
-          cartRequest(
-            cartUrl("cart/update.js"),
-            {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                Accept: "application/json",
-              },
-              body: JSON.stringify({
-                note: note,
-                sections: this.getSectionsToRender(),
-                sections_url: window.location.pathname,
-              }),
-            },
-            { mutation: true },
-          )
-            .then(function (res) {
-              gen = res.generation;
-              return settleCartResponse(noteOp, res);
-            })
-            .then(function (cart) {
-              // applyCartResponse() publishes the cart state either way
-              // (with or without section markup in the response).
-              self.applyCartResponse(cart, gen);
-              self.announce(self._getString("note_updated"));
-            })
-            .catch(function (err) {
-              console.error("[Valor cart] note update failed:", err);
-              if (noteOp && !err.cartResponseHandled) noteOp.fail(err);
-            });
-        }
-
         /* ----- Section render helpers ----- */
 
         getSectionsToRender() {
@@ -785,36 +605,26 @@
         }
 
         renderExternalSections(cart, generation) {
-          var sections = cart.sections;
-          if (!sections || !sections[CART_DRAWER_SECTION_ID]) return;
           var drawer = document.getElementById("ValorCartDrawer");
-          if (drawer && typeof drawer.renderFromSections === "function") {
-            if (drawer.renderFromSections(sections, generation) && discounts) discounts.sync(drawer, cart, generation);
-          }
+          if (!drawer || !drawer.renderFromSections) return;
+          var sync = function () {
+            if (discounts) discounts.sync(drawer, cart, generation);
+          };
+          if (drawer.renderFromSections(cart.sections, generation)) sync();
+          else drawer.loadSection().then(sync).catch(function (error) {
+            console.error("[Valor cart] drawer section recovery failed:", error);
+          });
         }
 
-        /* Apply a cart response: render the freshly rendered section if
-           the bundled response carried it, update the icon bubble, broadcast
-           cart state. Returns true on success. */
-        /* generation: the cart generation this response belongs to (from
-           cartMutated() when the response arrived). */
         applyCartResponse(cart, generation) {
-          if (!cart) return false;
           var gen = typeof generation === "number" ? generation : cartGeneration();
           this.renderExternalSections(cart, gen);
-          var newSectionHtml = cart.sections && cart.sections[this.sectionId];
-          if (!newSectionHtml) {
-            updateCartIconBubble(cart, gen);
-            broadcastCartState(cart, gen, this);
-            return false;
-          }
-
-          this.renderSection(newSectionHtml, { generation: gen });
+          var html = cart.sections && cart.sections[this.sectionId];
+          var rendered = !!html && this.renderSection(html, { generation: gen, noFallback: true });
+          if (rendered && discounts) discounts.sync(this, cart, gen);
           updateCartIconBubble(cart, gen);
-          if (discounts) discounts.sync(this, cart, gen);
           broadcastCartState(cart, gen, this);
-          this.setBusy(false);
-          return true;
+          return rendered;
         }
 
         /* Returns true when the markup was replaced. options.noFallback:
@@ -833,7 +643,7 @@
           // (options.generation: the cart generation the HTML belongs to).
           var gen = options && typeof options.generation === "number" ? options.generation : cartGeneration();
           if (typeof this._renderedGeneration === "number" && gen < this._renderedGeneration) return true;
-          this._renderedGeneration = gen;
+          var state = this.beforeRender(fresh, gen);
 
           // The summary's blocks (data-cart-block). An app block stays as it
           // is: its markup is the app's to update, as in Shopify's reference
@@ -902,6 +712,12 @@
             else remembered[id] = rememberBlock(before, focused);
           });
 
+          var live = fresh.querySelector("[data-cart-live-region]");
+          if (live && this.liveRegion) {
+            stays.set(live, this.liveRegion);
+            claimed.set(this.liveRegion, live);
+            kept.add(this.liveRegion);
+          }
           // onPage's children become incoming's: an element that stays is
           // left where it is (and what is inside it is settled the same way,
           // unless it is a block that stays), the rest is replaced.
@@ -910,31 +726,18 @@
               if (!claimed.has(node)) onPage.removeChild(node);
             });
             var cursor = onPage.firstChild;
-            var run = [];
-            var flush = function () {
-              if (!run.length) return;
-              var box = doc.createElement("div");
-              run.forEach(function (node) {
-                box.appendChild(node);
-              });
-              run = [];
-              if (cursor) cursor.insertAdjacentHTML("beforebegin", box.innerHTML);
-              else onPage.insertAdjacentHTML("beforeend", box.innerHTML);
-            };
             Array.prototype.slice.call(incoming.childNodes).forEach(function (node) {
               var mine = stays.get(node);
               if (!mine) {
-                run.push(node);
+                onPage.insertBefore(node, cursor);
                 return;
               }
-              flush();
               if (mine === cursor) cursor = cursor.nextSibling;
               else onPage.insertBefore(mine, cursor);
               if (kept.has(mine)) return;
               takeAttributes(mine, node);
               settle(mine, node);
             });
-            flush();
           };
           settle(this, fresh);
 
@@ -961,8 +764,7 @@
           });
           runScripts(scripts);
 
-          this.liveRegion = this.querySelector("[data-cart-live-region]");
-          this.renderChangeErrors();
+          this.afterRender(state);
 
           // The empty-cart recommendations block is rendered as a SIBLING
           // of <valor-cart-page>, not a child, so it would otherwise be
@@ -1047,122 +849,6 @@
             console.error("[Valor cart] section refresh failed:", err);
             if (strict) throw err;
           });
-        }
-
-        /* ----- Loading state ----- */
-
-        setBusy(isBusy) {
-          var items = this.querySelector("valor-cart-items");
-          if (items) items.setAttribute("aria-busy", isBusy ? "true" : "false");
-        }
-
-        setLineBusy(line, isBusy) {
-          var item = this.querySelector('[data-cart-item][data-line="' + line + '"]');
-          if (!item) return;
-          var input = item.querySelector("[data-quantity-field]");
-          if (isBusy) {
-            item.setAttribute("data-line-busy", "true");
-            if (input) input.disabled = true;
-          } else {
-            item.removeAttribute("data-line-busy");
-            if (input) input.disabled = false;
-          }
-        }
-
-        /* ----- Error & message handling ----- */
-
-        /* key: the AJAX key of the line the failed change was for. */
-        handleLineError(key, errorData, sourceInput) {
-          var message =
-            (errorData && (errorData.description || errorData.message)) ||
-            this._getString("error_generic") ||
-            "Something went wrong. Please try again.";
-
-          this.showChangeError(key, message);
-
-          // Re-fetch section so the quantity input value reflects the cart's
-          // authoritative state (Shopify doesn't roll back our optimistic
-          // value). The message is shown again on the re-rendered line.
-          if (sourceInput) {
-            this.refreshSection();
-          }
-        }
-
-        /* Messages of the buyer's changes that did not go through, by line
-           key ("" for a change whose line can't be pointed at any more).
-           Each is shown on the row with its key (never by position, which
-           shifts); one whose line isn't on screen (key "", a key that changed
-           since, a line that is gone) is shown above the lines instead.
-           Drawn again after every re-render (a refresh must not take away why
-           a change didn't happen); all are cleared when the buyer next changes
-           the cart here. */
-        showChangeError(key, message) {
-          if (!this._changeErrors) this._changeErrors = Object.create(null);
-          this._changeErrors[key || ""] = message;
-          this.renderChangeErrors();
-          this.announce(message);
-        }
-
-        clearChangeErrors() {
-          if (!this._changeErrors) return;
-          this._changeErrors = null;
-          this.renderChangeErrors();
-        }
-
-        renderChangeErrors() {
-          var errors = this._changeErrors || Object.create(null);
-          var placed = Object.create(null);
-          this.querySelectorAll("[data-cart-item]").forEach(function (row) {
-            var key = row.getAttribute("data-key");
-            var el = row.querySelector("[data-line-error]");
-            var message = (key && errors[key]) || "";
-            if (message && el) placed[key] = true;
-            setErrorMessage(el, message);
-          });
-          var notice = [];
-          Object.keys(errors).forEach(function (key) {
-            if (!placed[key] && notice.indexOf(errors[key]) === -1) notice.push(errors[key]);
-          });
-          setErrorMessage(this.querySelector("[data-cart-notice]"), notice.join(" "));
-        }
-
-        /* ----- Live region ----- */
-
-        announce(message) {
-          if (!this.liveRegion || !message) return;
-          this.liveRegion.textContent = "";
-          var self = this;
-          setTimeout(function () {
-            if (self.liveRegion) self.liveRegion.textContent = message;
-          }, 50);
-        }
-
-        formatUpdateMessage(cart, line, quantity) {
-          if (quantity === 0) {
-            return this._getString("item_removed") || "Item removed.";
-          }
-          var subtotalStr = this._formatMoney(cart.items_subtotal_price || cart.total_price);
-          var tpl = this._getString("item_updated") || "Cart updated. Subtotal: {{ subtotal }}.";
-          return tpl.replace("{{ subtotal }}", subtotalStr).replace("{{subtotal}}", subtotalStr);
-        }
-
-        /* Read a string from the data-strings-* attribute on the host,
-           falling back to undefined. Liquid populates these attributes
-           from the locale file so messages stay translatable. */
-        _getString(key) {
-          var camel = key.replace(/_([a-z])/g, function (_, c) {
-            return c.toUpperCase();
-          });
-          return this.dataset["strings" + camel.charAt(0).toUpperCase() + camel.slice(1)];
-        }
-
-        _formatMoney(cents) {
-          if (typeof window.Shopify === "object" && typeof window.Shopify.formatMoney === "function") {
-            return window.Shopify.formatMoney(cents);
-          }
-          var amount = (cents / 100).toFixed(2);
-          var currency = (window.Shopify && window.Shopify.currency && window.Shopify.currency.active) || "";
-          return currency ? currency + " " + amount : amount;
         }
       },
     );

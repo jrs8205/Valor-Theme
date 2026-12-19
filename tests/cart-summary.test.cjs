@@ -37,6 +37,7 @@ test("cart summary, empty state and recommendation geometry with both account st
     const parts = renderCarts({ empty, long, signed, translations: long ? { "cart.title": heading } : {}, page: { empty_recommendations_show_view_all: long } });
     await display(page, 390, parts, false);
     await page.addStyleTag({ content: "* { transition: none !important }" });
+    await page.locator("valor-cart-drawer dialog").evaluate((dialog) => dialog.showModal());
     for (const width of widths) {
       await page.setViewportSize({ width, height: 900 });
       const { boxes, wide } = await page.evaluate(() => {
@@ -151,7 +152,7 @@ test("blank and custom actions, invitation visibility, drawer name and recommend
       empty_recommendations_show_view_all: true, empty_recommendations_show_view_all_arrow: true,
       empty_recommendations_view_all_style: "primary", empty_recommendations_collection: "chosen" } }));
     assert.equal(await page.locator("#ValorCartDrawerTitle").textContent().then((s) => s.trim()), words);
-    assert.equal(await page.locator("valor-cart-drawer").getAttribute("aria-labelledby"), "ValorCartDrawerTitle");
+    assert.equal(await page.locator("valor-cart-drawer dialog").getAttribute("aria-labelledby"), "ValorCartDrawerTitle");
     const count = empty ? 2 : 1;
     assert.equal(await page.locator('a[href*="/login"]').count(), count);
     assert.equal(await page.locator('a[href*="/shipping"]').count(), empty ? 0 : 2);
@@ -316,6 +317,7 @@ test("last removal and first add replace the sibling, keep card settings and lea
     custom_liquid: '<span style="font-size:11px">Inner</span>', text_px: size } } })[0];
   await display(page, 1280, [make(false, 22)]);
   await page.evaluate(() => { window.fetch = async () => new Response("{}"); });
+  await page.addScriptTag({ content: read("assets/cart-surface.js") });
   await page.addScriptTag({ content: read("assets/cart-page.js") });
   const result = await page.evaluate(([filled, empty]) => {
     const host = document.querySelector("valor-cart-page");

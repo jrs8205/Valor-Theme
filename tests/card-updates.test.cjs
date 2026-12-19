@@ -98,6 +98,7 @@ for (const own of [false, true]) {
   test("both empty search branches and a newly empty cart use " + mode + " sizes", async (t) => {
     const page = await storefront(t, '<valor-cart-page data-section-id="cart"><div data-cart-items>Item</div></valor-cart-page>',
       theme, () => ({ json: {} }));
+    await script(page, "cart-surface");
     await script(page, "cart-page");
     const fresh = host("main-cart", { local, theme });
     await page.locator("valor-cart-page").evaluate((el, body) => el.renderSection(body), fresh);

@@ -12,6 +12,7 @@ const engine = playwright[process.env.VALOR_BROWSER || "chromium"];
 // All storefront requests stay inside this fixture. No store credentials,
 // customer data, checkout or Shopify mutation endpoints are used.
 const root = path.resolve(__dirname, "..");
+const strings = JSON.parse(fs.readFileSync(path.join(root, "locales/en.default.json"))).cart;
 const blockLiquid = new Liquid({ root: path.join(root, "snippets"), extname: ".liquid", cache: true });
 require("./storefront-filters.cjs").registerStorefrontFilters(blockLiquid);
 let browser;
@@ -92,12 +93,16 @@ function markup(cart, surface, blocks) {
   const body =
     surface === "page" ? pageBody : `${items}<form id="ValorCartDrawerForm" action="/cart" method="post">${checkout}</form>`;
   const notice = surface === "page" ? "<div data-cart-notice><small></small></div>" : "";
+  const drawer = surface === "drawer";
   return `<valor-cart-${surface} id="${surface === "drawer" ? "ValorCartDrawer" : "CartPage"}"
-      data-section-id="main-cart" data-cart-item-count="${cart.item_count}">
+    data-strings-error-generic="${strings.error_generic}" data-strings-line-changed="${strings.line_changed}"
+    data-section-id="main-cart" data-cart-item-count="${cart.item_count}">
+    ${drawer ? '<dialog class="valor-cart-drawer__dialog" style="position:static;display:block"><aside>' : ""}
     ${notice}${body}
     <div data-discount-form><input id="ValorCartDiscountInput" data-discount-input>
       <button data-discount-apply>Apply</button><p data-discount-message></p></div>
-    <ul data-active-discounts>${codes}</ul><p data-cart-live-region></p>
+    <ul data-active-discounts>${codes}</ul>${drawer ? '</aside>' : ''}<p data-cart-live-region></p>
+    ${drawer ? '</dialog>' : ''}
   </valor-cart-${surface}>`;
 }
 
@@ -178,9 +183,10 @@ async function fixture(t, options = {}) {
           });</script>
         ${process.env.VALOR_STANDARD_EVENTS ? '<script type="module">import * as SE from "/standard-events.js"; window.StandardEvents=SE;</script>' : ""}
         <script src="/assets/storefront-events.js" defer></script>
+        <script src="/assets/cart-surface.js" defer></script>
         <script src="/assets/cart-discounts.js" defer></script>
-        ${options.drawerScript === false ? "" : '<script src="/assets/cart-drawer.js" defer></script>'}
         <script src="/assets/cart-page.js" defer></script>
+        ${options.drawerScript === false ? "" : '<script src="/assets/cart-drawer.js" defer></script>'}
       </body></html>`,
       });
       return;

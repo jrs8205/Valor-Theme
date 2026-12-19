@@ -254,7 +254,7 @@ async function live(t, side, standalone = false) {
       return new Response(JSON.stringify(next.body), { status: next.status });
     };
   }, start);
-  for (const name of ["cart-discounts", ...standalone ? [] : ["cart-drawer"], "cart-page"]) await page.addScriptTag({ content: read("assets/" + name + ".js") });
+  for (const name of ["cart-surface", "cart-discounts", "cart-page", ...standalone ? [] : ["cart-drawer"]]) await page.addScriptTag({ content: read("assets/" + name + ".js") });
   const reply = async (data, status = 200, hold = false, rendered = data) => {
     const [main, drawer] = parts(rendered);
     await page.evaluate((r) => window.replies.push(r), { body: { ...data,

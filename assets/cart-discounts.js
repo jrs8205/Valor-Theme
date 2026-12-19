@@ -6,9 +6,7 @@
   var pending = 0;
   var codes;
 
-  function key(code) {
-    return code.trim().toLowerCase();
-  }
+  var key = window.ValorCartSurface.discountKey;
 
   function collect(cart) {
     var active = new Map();
@@ -68,6 +66,7 @@
   }
 
   function feedback(host, state, text) {
+    if (state === "error") host.announce(text);
     var message = host.querySelector("[data-discount-message]");
     if (!message) return;
     message.textContent = text || "";
@@ -75,16 +74,17 @@
     else delete message.dataset.state;
   }
 
-  window.ValorCartDiscounts = function (cartRequest, cartUrl, settleCartResponse) {
+  window.ValorCartDiscounts = function (cartRequest, cartUrl) {
     function change(host, code, remove, sections) {
       if (!code || !code.trim()) return;
       var id = key(code);
       var form = host.querySelector("[data-discount-form]");
       var button = host.querySelector("[data-discount-apply]");
+      var restoreApply = button && document.activeElement === button;
       if (button) button.disabled = true;
       feedback(host);
       host.setBusy(true);
-      if (host.clearChangeErrors) host.clearChangeErrors();
+      host.clearChangeErrors();
 
       if (!pending) {
         codes = new Map();
@@ -109,7 +109,7 @@
         };
       }
       function onResponse(response) {
-        if (!response.ok) return;
+        if (!response.ok || !window.ValorCartSurface.isCart(response.body)) return;
         // Settle before the next request builds its body. A refusal must
         // never be retried implicitly by the next apply or removal.
         var active = collect(response.body);
@@ -121,27 +121,30 @@
       }
       return cartRequest(cartUrl("cart/update.js"), request, { mutation: true, onResponse: onResponse })
         .then(function (response) {
-          var cart = settleCartResponse(operation, response);
+          var cart = window.ValorCartSurface.settle(operation, response);
           var gen = response.generation;
           if (gen < host._renderedGeneration) return;
-          if (!remove && !result) {
-            var invalid = form.dataset.discountInvalid;
-            feedback(host, "error", invalid);
-            if (host.announce) host.announce(invalid);
+          if (remove && result) {
+            feedback(host, "error", form.dataset.discountError);
             return;
           }
-          if (!host.applyCartResponse(cart, gen)) {
-            return host.refreshSection ? host.refreshSection() : host.refresh();
+          if (!remove && !result) {
+            feedback(host, "error", form.dataset.discountInvalid);
+            return;
           }
+          return host.renderCart(cart, gen);
+        })
+        .then(function (rendered) {
+          if (!rendered) return;
           if (!remove) {
             var input = host.querySelector("[data-discount-input]");
-            if (input) input.value = "";
+            if (input && key(input.value) === id) input.value = "";
             if (!result.shipping) {
               var applied = form.dataset.discountApplied || "";
               feedback(host, "success", applied.split("__VALOR_CODE__").join(code));
             }
           }
-          if (host.announce) host.announce(remove ? host.dataset.stringsDiscountRemoved : host.dataset.stringsDiscountAdded);
+          host.announce(remove ? host.dataset.stringsDiscountRemoved : host.dataset.stringsDiscountAdded);
         })
         .catch(function (err) {
           if (operation && !err.cartResponseHandled) operation.fail(err);
@@ -152,6 +155,10 @@
           pending -= 1;
           if (!pending) codes = null;
           if (button) button.disabled = false;
+          if (restoreApply && (document.activeElement === document.body || document.activeElement === host.dialog)) {
+            var apply = host.querySelector("[data-discount-apply]");
+            if (apply) apply.focus({ preventScroll: true });
+          }
           host.setBusy(false);
         });
     }

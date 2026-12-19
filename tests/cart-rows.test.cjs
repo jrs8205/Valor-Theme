@@ -11,7 +11,7 @@ const names = ["main-cart", "cart-drawer"];
 const widths = [390, 749, 750, 989, 990, 1280, 1440];
 const fields = names.map((name) => schemaOf("sections/" + name + ".liquid").settings);
 const css = [stylesheetOf("sections/cart-drawer.liquid"), stylesheetOf("snippets/cart-items.liquid"),
-  read("assets/cart-page.css")];
+  stylesheetOf("snippets/cart-summary-sizes.liquid"), read("assets/cart-page.css")];
 const words = "L'été & \"bleu\" <ici>";
 
 function item(i, long = "") {
@@ -274,8 +274,8 @@ test("one row implementation, two names and two line identities, including liter
     label, label + ": Linen shirt", label, i ? "updates[42:key1]" : "updates[]", i ? "" : "cart", "42:key1", "7",
     words, words, !i, "a.png", false, false, i ? words : "Color: Blue",
   ]));
-  assert.equal(await page.locator("valor-cart-items [id]").evaluateAll((els) => new Set(els.map((el) => el.id)).size), 6);
-  assert.equal(await page.locator("valor-cart-items [id]").count(), 6);
+  assert.equal(await page.locator("valor-cart-items [id]").evaluateAll((els) => new Set(els.map((el) => el.id)).size), 8);
+  assert.equal(await page.locator("valor-cart-items [id]").count(), 8);
   assert.equal(await page.locator("valor-cart-items ici").count(), 0);
   assert.equal(await page.locator("valor-cart-items .valor-disclosures__text.valor-prose").count(), 4);
 });
@@ -374,7 +374,7 @@ test("one quantity handler per surface, by key after a drawer redraw, and one Re
   await page.evaluate(() => {
     window.fetch = async () => new Response('{"items":[],"discount_codes":[]}');
   });
-  for (const name of ["cart-drawer", "cart-page", "quantity-input"]) await page.addScriptTag({ content: read("assets/" + name + ".js") });
+  for (const name of ["cart-surface", "cart-page", "cart-drawer", "quantity-input"]) await page.addScriptTag({ content: read("assets/" + name + ".js") });
   const result = await page.evaluate((fresh) => {
     const page = document.querySelector("valor-cart-page"), drawer = document.querySelector("valor-cart-drawer");
     const commits = [];
@@ -441,10 +441,10 @@ test("row spacing, page error ratios and drawer-only styles survive the other su
       });
       return [sizes, positions];
     });
-    assert.deepEqual(result, [Array(3).fill(width < 750 ? "8px" : "39px"),
+    assert.deepEqual(result, [[...Array(3).fill(width < 750 ? "8px" : "39px"), ...Array(3).fill("13px")],
       [[24, "24px", "1px", "0px"], [20, "20px", "0px", "0px"]]]);
     const standalone = html.slice(html.indexOf('<div id="shopify-section-cart-drawer"'));
-    await screen(page, width, standalone, css.slice(0, 2).join("\n"));
+    await screen(page, width, standalone, css.slice(0, 3).join("\n"));
     await page.locator("valor-cart-drawer").evaluate((el) => { el.hidden = false; el.setAttribute("data-open", ""); });
     assert.equal(await page.locator(".valor-cart-item__price").first().evaluate((el) => getComputedStyle(el).fontSize), "15px");
   }

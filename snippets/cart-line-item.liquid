@@ -149,16 +149,13 @@
       </button>
     </div>
 
-    {%- unless drawer -%}
-      <div
-        id="LineItemError-{{ section_id }}-{{ line_index }}"
-        class="valor-cart-item__error"
-        role="alert"
-        data-line-error
-        data-line="{{ line_index }}"
-      >
-        <small></small>
-      </div>
-    {%- endunless -%}
+    <div
+      id="LineItemError-{{ section_id }}-{{ line_index }}"
+      class="valor-cart-item__error"
+      data-line-error
+      data-line="{{ line_index }}"
+    >
+      <small></small>
+    </div>
   </div>
 </li>

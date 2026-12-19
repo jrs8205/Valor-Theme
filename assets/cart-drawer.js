@@ -69,6 +69,7 @@
   var SECTION_ID = "cart-drawer";
   var CART_ICON_BUBBLE_SELECTOR = ".valor-header__cart";
   var CART_COUNT_SELECTOR = ".valor-cart-count";
+  var addError = document.currentScript && document.currentScript.dataset.cartAddError;
 
   /* Locale-aware URL root. Falls back to '/' if Shopify global isn't
      loaded yet, which is fine for single-locale stores. */
@@ -169,7 +170,7 @@
       : Object.keys(parsed).map(function (name) {
           return [name, parsed[name]];
         });
-    var properties = {};
+    var properties = Object.create(null);
     for (var i = 0; i < pairs.length; i++) {
       if (!Array.isArray(pairs[i]) || pairs[i].length !== 2) return null;
       properties[decodeEntities(String(pairs[i][0]))] = decodeEntities(pairs[i][1]);
@@ -177,38 +178,35 @@
     return properties;
   }
 
-  var IDENTITY_ATTRIBUTES = ["data-variant-id", "data-selling-plan-id", "data-properties"];
-
-  /* Another row on the same cart surface shows a line identical to row's. */
-  function hasIdenticalTwin(row) {
-    var scope = row.closest("valor-cart-drawer, valor-cart-page") || row.parentNode;
-    if (!scope) return false;
-    var rows = scope.querySelectorAll("[data-key][data-variant-id]");
-    for (var i = 0; i < rows.length; i++) {
-      if (rows[i] === row || rows[i].getAttribute("data-key") === row.getAttribute("data-key")) continue;
-      var identical = IDENTITY_ATTRIBUTES.every(function (name) {
-        return rows[i].getAttribute(name) === row.getAttribute(name);
-      });
-      if (identical) return true;
-    }
-    return false;
+  function rowIdentity(row) {
+    var plan = row.dataset.sellingPlanId;
+    return {
+      key: row.dataset.key,
+      variant_id: row.dataset.variantId,
+      properties: readLineProperties(row),
+      selling_plan_allocation: plan ? { selling_plan: { id: plan } } : null,
+    };
   }
 
-  /* What identifies the line a cart row shows (the Liquid row carries
-     data-key, data-variant-id, data-selling-plan-id and data-properties),
-     whether an identical line was on screen with it, and the cart
-     generation the buyer saw it at. null without a key. */
   function lineTarget(row) {
-    var key = row && row.getAttribute("data-key");
-    if (!key) return null;
-    return {
-      key: key,
-      variantId: row.getAttribute("data-variant-id") || "",
-      sellingPlanId: row.getAttribute("data-selling-plan-id") || "",
+    if (!row || !row.dataset.key) return null;
+    var target = {
+      key: row.dataset.key,
+      variantId: row.dataset.variantId || "",
+      sellingPlanId: row.dataset.sellingPlanId || "",
       properties: readLineProperties(row),
-      hasTwin: hasIdenticalTwin(row),
       generation: cartGeneration(),
     };
+    var scope = row.closest("valor-cart-drawer, valor-cart-page") || row.parentNode;
+    target.hasTwin = Array.from(scope.querySelectorAll("[data-cart-item]")).some(function (other) {
+      return other !== row && isSameLine(rowIdentity(other), target);
+    });
+    return target;
+  }
+
+  function matchRow(rows, target) {
+    var match = findLine(rows.map(rowIdentity), target);
+    return match.key && rows.find(function (row) { return row.dataset.key === match.key; });
   }
 
   function propertyValue(value) {
@@ -220,8 +218,8 @@
     var allocation = item.selling_plan_allocation;
     var plan = allocation && allocation.selling_plan ? String(allocation.selling_plan.id) : "";
     if (plan !== target.sellingPlanId) return false;
-    // Without readable properties on the row, uniqueness alone decides.
-    if (!target.properties) return true;
+    // A new key requires a complete identity, including readable properties.
+    if (!target.properties) return false;
     var own = target.properties;
     var other = item.properties || {};
     var names = Object.keys(own);
@@ -248,7 +246,7 @@
     var removedAt = removedLines[target.key];
     if (removedAt !== undefined && removedAt > target.generation) return { key: null, gone: true };
     if (hasLineKey(items, target.key)) return { key: target.key, gone: false };
-    if (!target.variantId || target.hasTwin) return { key: null, gone: false };
+    if (!target.variantId || !target.properties || target.hasTwin) return { key: null, gone: false };
     var matches = items.filter(function (item) {
       return isSameLine(item, target);
     });
@@ -280,22 +278,6 @@
     if (ev && typeof ev.isDeclineStatus === "function") return ev.isDeclineStatus(status);
     status = Number(status) || 0;
     return status >= 400 && status < 500 && status !== 408 && status !== 429;
-  }
-
-  // Settle the standard event, but never render an HTTP error body as a cart.
-  // A business decline can still be awaiting its cart read; the catch path
-  // must not turn that already-classified response into a service failure.
-  function settleCartResponse(operation, response) {
-    if (operation) operation.settle(response.status, response.body);
-    if (!response.ok) {
-      var body = response.body;
-      var error = new Error(
-        (body && (body.description || body.message)) || "Cart request failed (" + response.status + ")",
-      );
-      error.cartResponseHandled = true;
-      throw error;
-    }
-    return response.body;
   }
 
   /* ----- Serial cart request queue (see "Ordering" above) -----
@@ -447,7 +429,7 @@
     true,
   );
 
-  var discounts = window.ValorCartDiscounts && window.ValorCartDiscounts(cartRequest, cartUrl, settleCartResponse);
+  var discounts = window.ValorCartDiscounts && window.ValorCartDiscounts(cartRequest, cartUrl);
 
   /* A JSON cart request through the queue. Resolves with
      { ok, status, body, generation }. options.mutation: the request changes
@@ -710,195 +692,156 @@
   }
 
   /* ----- <valor-cart-drawer> custom element ----- */
-  if (!customElements.get("valor-cart-drawer")) {
+  if (window.ValorCartSurface && !customElements.get("valor-cart-drawer")) {
     customElements.define(
       "valor-cart-drawer",
-      class ValorCartDrawer extends HTMLElement {
+      class ValorCartDrawer extends window.ValorCartSurface {
         connectedCallback() {
-          // Two-tier binding:
-          //   - Global events (cart icon click, ESC keyup, document
-          //     valor:cart:added listener) live on long-lived hosts
-          //     that don't change when the drawer's innerHTML is
-          //     replaced. Bind them once, guarded by _globalBound,
-          //     so re-renders don't pile up duplicate handlers.
-          //   - Drawer-internal events (close buttons, discount input,
-          //     quantity controls) are inside our own innerHTML and
-          //     get destroyed on every re-render — they need to be
-          //     re-bound after each renderFromSections() / refresh().
-          if (!this._globalBound) {
-            this._bindGlobalEvents();
-            this._globalBound = true;
+          this.connectCart({ cartRequest, cartUrl, lineTarget, matchRow, changeLineRequest, discounts });
+          if (!this._drafts) {
+            this._drafts = new Set();
+            this._bindControls();
+            this.bindQuantityControls();
           }
-          this._bindDrawerControls();
-
-          // Page-load shipping pill sync: GET /cart.js to find any
-          // shipping codes that Liquid couldn't render server-side
-          // (cart.discount_codes is unreliable for manual codes).
-          if (!this._shippingSynced) {
-            this._shippingSynced = true;
-            var self = this;
-            // Through the serial cart queue, so this snapshot can't land
-            // after (and undo) a newer cart render.
-            cartRequest(cartUrl("cart.js"), { credentials: "same-origin" })
-              .then(function (res) {
-                if (res.ok && discounts) discounts.sync(self, res.body, res.generation);
-              })
-              .catch(function () {});
+          this._listeners = new AbortController();
+          if (!this.canOpen()) return;
+          var options = { signal: this._listeners.signal };
+          var icon = document.querySelector(CART_ICON_BUBBLE_SELECTOR);
+          if (icon) {
+            icon.setAttribute("role", "button");
+            icon.setAttribute("aria-haspopup", "dialog");
+            icon.setAttribute("aria-controls", this.id);
           }
-        }
-
-        _bindGlobalEvents() {
           var self = this;
-
-          this.addEventListener("click", function (event) {
-            var button = event.target.closest("[data-discount-remove]");
-            if (!button) return;
+          document.addEventListener("click", function (event) {
+            var link = event.target.closest(CART_ICON_BUBBLE_SELECTOR);
+            if (!link || !self.canOpen()) return;
             event.preventDefault();
-            self.removeDiscount(button.dataset.discountCode);
-          });
-
-          // Esc key — bound on the host element, survives innerHTML swaps
-          this.addEventListener("keyup", function (e) {
-            if (e.code === "Escape") self.close();
-          });
-
-          // Cart icon lives in the header section, outside our element
-          this.bindCartIcon();
-
-          // Listen for "cart-updated" events from product forms.
-          // If the event detail carries pre-rendered section HTML
-          // (the bundled-section-rendering path), apply it atomically;
-          // otherwise fall back to re-fetching the section. After the
-          // markup is in place we trigger a single canonical cart-state
-          // broadcast so product-info and other listeners get the new
-          // cart without each one fetching /cart.js independently.
-          // /cart/add.js doesn't include the full cart object in its
-          // response, so _broadcastCartState() with no argument fetches
-          // /cart.js once on everyone's behalf. refresh() handles its
-          // own broadcast internally.
-          document.addEventListener("valor:cart:added", function (e) {
-            var detail = e && e.detail;
-            if (detail && detail.sections && detail.sections[SECTION_ID]) {
-              var ok = self.renderFromSections(detail.sections, cartGeneration());
-              if (ok) {
-                self.open();
-                self._broadcastCartState();
-                return;
-              }
+            self.open(link);
+          }, options);
+          document.addEventListener("keydown", function (event) {
+            if (event.key === " " && event.target.matches(CART_ICON_BUBBLE_SELECTOR) && self.canOpen()) {
+              event.preventDefault();
+              self.open(event.target);
             }
-            self
-              .refresh()
-              .then(function () {
-                self.open();
-              })
-              .catch(function (err) {
-                console.error("[Valor cart] drawer refresh failed:", err);
-              });
-          });
-        }
-
-        _bindDrawerControls() {
-          var self = this;
-
-          // Close handlers — but DON'T preventDefault on links, so they navigate
-          this.querySelectorAll("[data-cart-drawer-close]").forEach(function (el) {
-            el.addEventListener("click", function (e) {
-              // If this is a link or submit button, let it do its job
-              // (close button is <button type="button"> so no default to suppress)
-              var isNav = el.tagName === "A" || (el.tagName === "BUTTON" && el.type === "submit");
-              if (!isNav) e.preventDefault();
-              self.close();
-            });
-          });
-
-          // Discount apply
-          var applyBtn = this.querySelector("[data-discount-apply]");
-          if (applyBtn) {
-            applyBtn.addEventListener("click", function () {
-              self.applyDiscount();
-            });
-          }
-          var discountInput = this.querySelector("#ValorCartDiscountInput");
-          if (discountInput) {
-            discountInput.addEventListener("keydown", function (e) {
-              if (e.code === "Enter") {
-                e.preventDefault();
-                self.applyDiscount();
+          }, options);
+          document.addEventListener("valor:cart:added", function (event) {
+            var opener = event.valorOpener || document.activeElement;
+            if (self.renderFromSections(event.detail && event.detail.sections, cartGeneration())) {
+              self.open(opener);
+              self._broadcastCartState();
+              return;
+            }
+            self.refresh().then(function () {
+              if (!options.signal.aborted) self.open(opener);
+            }).catch(function (error) {
+              console.error("[Valor cart] drawer refresh failed:", error);
+              if (!options.signal.aborted) {
+                self.open(opener);
+                self.showChangeError(null, self.dataset.stringsErrorGeneric);
               }
             });
-          }
-
-          // Cart note — persist on change (fires on blur after edit) so a note
-          // typed in the drawer is saved even if the customer closes the drawer
-          // or navigates away instead of clicking Checkout.
-          var noteInput = this.querySelector("[data-cart-note]");
-          if (noteInput) {
-            noteInput.addEventListener("change", function () {
-              self.updateNote(noteInput.value);
-            });
-          }
-
-          // Quantity controls inside the items list
-          this.bindQuantityControls();
+          }, options);
         }
 
-        bindCartIcon() {
-          var cartIcon = document.querySelector(CART_ICON_BUBBLE_SELECTOR);
-          if (!cartIcon) return;
+        disconnectedCallback() {
+          this._listeners.abort();
+          clearTimeout(this._hide);
+          if (this.hasAttribute("data-open")) this.close();
+          this.hidden = true;
+        }
+
+        _bindControls() {
           var self = this;
-          cartIcon.setAttribute("role", "button");
-          cartIcon.setAttribute("aria-haspopup", "dialog");
-          cartIcon.setAttribute("aria-controls", this.id);
-          cartIcon.addEventListener("click", function (e) {
-            e.preventDefault();
-            self.open();
+          this.addEventListener("click", function (event) {
+            var close = event.target.closest("[data-cart-drawer-close]");
+            if (close) {
+              if (close.tagName !== "A") event.preventDefault();
+              self.close();
+              return;
+            }
+            var button = event.target.closest("[data-discount-remove]");
+            if (button) self.removeDiscount(button.dataset.discountCode);
+            if (event.target.closest("[data-discount-apply]")) self.applyDiscount();
+          });
+          this.dialog.addEventListener("cancel", function (event) {
+            event.preventDefault();
+            self.close();
+          });
+          this.addEventListener("keydown", function (event) {
+            if (event.key === "Escape" && self.dialog.open) {
+              event.preventDefault();
+              self.close();
+              return;
+            }
+            if (event.key === "Enter" && event.target.matches("[data-discount-input]")) {
+              event.preventDefault();
+              self.applyDiscount();
+            }
+            if (event.key !== "Tab" || !self.dialog.open) return;
+            var stops = Array.from(self.dialog.querySelectorAll("a[href], button, input, textarea, select, summary, [tabindex]"))
+              .filter(function (el) {
+                return el.tabIndex >= 0 && !el.disabled && !el.closest("[inert]") && el.getClientRects().length;
+              });
+            var first = stops[0];
+            var last = stops[stops.length - 1];
+            if (first && (event.target === self.dialog || event.target === (event.shiftKey ? first : last))) {
+              event.preventDefault();
+              (event.shiftKey ? last : first).focus();
+            }
           });
         }
 
-        open() {
-          // Close the mobile drawer if it's open (avoid stacked drawers)
-          var mobileDrawer = document.getElementById("MobileDrawer");
-          if (mobileDrawer && mobileDrawer.hasAttribute("data-open")) {
-            var toggleBtn = document.querySelector("[data-drawer-toggle]");
-            if (toggleBtn) toggleBtn.click();
-          }
+        canOpen() {
+          return this.isConnected && this.dialog && typeof this.dialog.showModal === "function";
+        }
 
-          var wasOpen = this.hasAttribute("data-open");
-          // A layer that opens over the page says so first: a video or 3D
-          // model playing under it stops (assets/product-media-gallery.js).
-          if (!wasOpen) {
-            document.dispatchEvent(new CustomEvent("valor:overlay:open", { detail: { overlay: "cart-drawer" } }));
+        open(opener) {
+          if (!this.canOpen() || this.dialog.open) return;
+          var mobile = document.getElementById("MobileDrawer");
+          if (mobile && mobile.hasAttribute("data-open")) {
+            var toggle = document.querySelector("[data-drawer-toggle]");
+            if (toggle) toggle.click();
           }
-          this.removeAttribute("hidden");
-          // Force reflow so the slide-in transition runs from initial state
-          // eslint-disable-next-line no-unused-expressions
-          this.offsetWidth;
+          this._opener = opener || document.activeElement;
+          document.dispatchEvent(new CustomEvent("valor:overlay:open", { detail: { overlay: "cart-drawer" } }));
+          clearTimeout(this._hide);
+          this.hidden = false;
+          this.inert = false;
+          this.dialog.showModal();
+          var panel = this.dialog.querySelector("aside");
+          panel.scrollTop = 0;
           this.setAttribute("data-open", "");
           document.body.classList.add("valor-cart-drawer-open");
-
-          // shopify:cart:view (context "dialog"). The drawer isn't a native
-          // <dialog>, so its view-event element uses the manual trigger and
-          // fires here: once per opening, from the markup that was just
-          // rendered, so the payload always reflects the current cart.
-          if (!wasOpen) {
-            var viewEvent = this.querySelector("valor-view-event[data-cart-view]");
-            if (viewEvent && typeof viewEvent.dispatchViewEvent === "function") {
-              try {
-                viewEvent.dispatchViewEvent();
-              } catch (e) {
-                /* informational event; never block opening the drawer */
-              }
-            }
+          var close = this.querySelector(".valor-cart-drawer__close");
+          if (close) close.focus({ preventScroll: true });
+          var view = this.querySelector("valor-view-event[data-cart-view]");
+          try {
+            if (view && view.dispatchViewEvent) view.dispatchViewEvent();
+          } catch (error) {
+            console.error("[Valor cart] view event failed:", error);
           }
         }
 
         close() {
+          if (!this.hasAttribute("data-open")) return;
           this.removeAttribute("data-open");
           document.body.classList.remove("valor-cart-drawer-open");
-          var self = this;
-          setTimeout(function () {
-            if (!self.hasAttribute("data-open")) self.setAttribute("hidden", "");
-          }, 250);
+          this.dialog.close();
+          this.inert = true;
+          var opener = this._opener;
+          this._opener = null;
+          if (opener && opener.isConnected && opener !== document.body && !opener.disabled && opener.getClientRects().length)
+            opener.focus({ preventScroll: true });
+          if (!opener || opener === document.body || document.activeElement !== opener) {
+            var icon = document.querySelector(CART_ICON_BUBBLE_SELECTOR);
+            if (icon) icon.focus({ preventScroll: true });
+          }
+          if (!this.isConnected || matchMedia("(prefers-reduced-motion: reduce)").matches) this.hidden = true;
+          else {
+            var self = this;
+            this._hide = setTimeout(function () { self.hidden = true; }, 250);
+          }
         }
 
         /* Clamp a desired quantity to the line's quantity rule (min / max /
@@ -936,6 +879,7 @@
               var direction = parseInt(btn.dataset.direction, 10);
               var input = self.querySelector('[data-qty-input][data-line="' + line + '"]');
               if (!input) return;
+              if (input._draft) input._draft.cancel();
               var step = parseInt(input.dataset.step, 10);
               if (isNaN(step) || step < 1) step = 1;
               var min = parseInt(input.dataset.min, 10);
@@ -949,35 +893,33 @@
             });
           });
 
-          // Direct input change (debounced) — snap to the nearest valid value.
-          // A waiting edit is registered so Check out can flush it, and
-          // Enter commits it at once. The edit remembers its line (lineTarget):
-          // an earlier save can re-render the drawer (detaching this input)
-          // before the debounce ends, and the buyer's value must still be sent
-          // for the same line, even when that save gave it a new key.
+          // The edit belongs to the original target even if a redraw supplies
+          // a new input before its timer fires.
           this.querySelectorAll("[data-qty-input]").forEach(function (input) {
-            var timer = null;
-            var target = null;
-            var commit = function () {
-              if (timer === null) return;
-              clearTimeout(timer);
-              timer = null;
-              removePendingQuantityCommit(commit);
-              var line = parseInt(input.dataset.line, 10);
-              var raw = parseInt(input.value, 10);
-              if (isNaN(raw)) raw = 0;
-              self.changeLine(line, self.clampQuantity(input, raw), target);
-            };
             input.addEventListener("input", function () {
-              target = lineTarget(input.closest("[data-key]"));
-              clearTimeout(timer);
-              timer = setTimeout(commit, 500);
-              addPendingQuantityCommit(commit);
+              if (input._draft) input._draft.cancel();
+              var draft = { input: input, target: lineTarget(input.closest("[data-cart-item]")) };
+              draft.cancel = function () {
+                clearTimeout(draft.timer);
+                removePendingQuantityCommit(draft.commit);
+                self._drafts.delete(draft);
+                delete draft.input._draft;
+              };
+              draft.commit = function () {
+                if (!self._drafts.has(draft)) return;
+                draft.cancel();
+                var field = draft.input;
+                self.changeLine(Number(field.dataset.line), self.clampQuantity(field, parseInt(field.value, 10)), draft.target);
+              };
+              input._draft = draft;
+              self._drafts.add(draft);
+              draft.timer = setTimeout(draft.commit, 500);
+              addPendingQuantityCommit(draft.commit);
             });
             input.addEventListener("keydown", function (event) {
               if (event.key !== "Enter") return;
               event.preventDefault();
-              commit();
+              if (input._draft) input._draft.commit();
             });
           });
 
@@ -985,74 +927,15 @@
           this.querySelectorAll("[data-line-remove]").forEach(function (btn) {
             btn.addEventListener("click", function () {
               var line = parseInt(btn.dataset.line, 10);
+              var input = btn.closest("[data-cart-item]").querySelector("[data-qty-input]");
+              if (input && input._draft) input._draft.cancel();
               self.changeLine(line, 0);
             });
           });
         }
 
-        setBusy(isBusy) {
-          var items = this.querySelector("valor-cart-items");
-          if (items) items.setAttribute("aria-busy", isBusy ? "true" : "false");
-        }
-
-        /* Per-line quantity change. Uses bundled section rendering:
-           one POST to /cart/change.js with sections=cart-drawer returns
-           the cart object inline AND the freshly rendered drawer HTML
-           in a single round trip. The three-fetch refresh()
-           path remains the fallback when the response doesn't carry usable
-           section HTML. */
-        changeLine(line, quantity, knownTarget) {
-          var self = this;
-
-          // shopify:cart:lines-update. The line is identified by its AJAX
-          // key, which the Liquid row carries as data-key, and by what still
-          // identifies it when that key changes (lineTarget). A debounced
-          // edit passes the target it was made on (its row may have been
-          // re-rendered since).
-          var target = knownTarget || lineTarget(this.querySelector('[data-line="' + line + '"][data-key]'));
-          // Never retain a position across the queue: removing an earlier
-          // row shifts every following line. A missing key requires a refresh.
-          if (!target) return this.refresh();
-          this.setBusy(true);
-          var ev = events();
-          var linesOp = ev
-            ? ev.cartLinesUpdate(this, {
-                action: quantity === 0 ? "remove" : "update",
-                context: "dialog",
-                lines: [{ id: target.key, quantity: quantity }],
-              })
-            : null;
-
-          // The key is settled on the request's turn: an earlier change may
-          // have re-keyed or removed this line.
-          return changeLineRequest(target, quantity, SECTION_ID)
-            .then(function (res) {
-              var cart = res.body;
-              var gen = res.generation;
-              if (res.skipped && !res.failed) {
-                // A removal whose line is already gone: nothing to do.
-                if (linesOp) linesOp.resolveFromServer();
-                self.setBusy(false);
-                return;
-              }
-              if (res.skipped) {
-                // The line is gone, or can't be told apart from another line
-                // any more: nothing was sent. Show the cart as it stands.
-                if (linesOp) linesOp.decline("The cart line changed before the update was sent.");
-                return self.refresh();
-              }
-              if (linesOp) linesOp.settle(res.status, cart);
-              // /cart/change.js returns the cart object directly. With
-              // the sections parameter it also includes a sections key.
-              if (res.ok && self.applyCartResponse(cart, gen)) return;
-              // Fallback: section markup is missing, so re-render the drawer.
-              return self.refresh();
-            })
-            .catch(function (err) {
-              console.error("[Valor cart] change failed:", err);
-              if (linesOp) linesOp.fail(err);
-              self.setBusy(false);
-            });
+        getSectionsToRender() {
+          return SECTION_ID;
         }
 
         applyCartResponse(cart, gen) {
@@ -1073,62 +956,37 @@
           if (discounts) return discounts.change(this, code, true, SECTION_ID);
         }
 
-        /* Apply pre-rendered section HTML returned by Shopify's bundled
-           section rendering (when /cart/add.js is called with a sections
-           parameter). Atomic, single-pass update — no extra fetches.
-
-           Returns true if the drawer was successfully replaced, false
-           if the response didn't contain usable HTML for our section.
-           Callers should fall back to refresh() on false.
-
-           generation: the cart generation the markup belongs to. Markup
-           older than what the drawer already shows is not applied (returns
-           true: there is nothing to fall back for, the drawer is newer). */
+        // Bundled and individually fetched sections use the same guard.
+        // Keep the modal, its return target and its live region connected.
         renderFromSections(sections, generation) {
-          if (!sections || typeof sections[SECTION_ID] !== "string") return false;
-
-          var doc = new DOMParser().parseFromString(sections[SECTION_ID], "text/html");
-          var newDrawer = doc.querySelector("#" + this.id);
-          if (!newDrawer) return false;
-
+          var html = sections && sections[SECTION_ID];
+          if (typeof html !== "string" || !this.isConnected) return false;
+          var fresh = new DOMParser().parseFromString(html, "text/html").getElementById(this.id);
+          var incoming = fresh && fresh.querySelector("dialog > aside");
+          if (!incoming) return false;
           var gen = generationOf(generation);
-          if (typeof this._renderedGeneration === "number" && gen < this._renderedGeneration) return true;
-          this._renderedGeneration = gen;
-
-          var wasOpen = this.hasAttribute("data-open");
-          this.innerHTML = newDrawer.innerHTML;
-          // Re-bind drawer-internal controls only — global events (cart
-          // icon click, ESC keyup, document-level cart event listener)
-          // are still attached to long-lived hosts and don't need to
-          // be re-created.
-          this._bindDrawerControls();
-          if (wasOpen) {
-            this.setAttribute("data-open", "");
-            this.removeAttribute("hidden");
-            document.body.classList.add("valor-cart-drawer-open");
-          }
-          if (newDrawer.classList.contains("valor-cart-drawer--empty")) {
-            this.classList.add("valor-cart-drawer--empty");
-          } else {
-            this.classList.remove("valor-cart-drawer--empty");
-          }
-
-          // Update the cart-item-count attribute on the host element
-          // and the header cart count bubble from the freshly rendered
-          // drawer. This is atomic — the count value comes from the
-          // same response that produced the new HTML, so it can never
-          // get out of sync with the drawer contents.
-          var newCount = newDrawer.getAttribute("data-cart-item-count");
-          if (newCount != null) {
-            this.setAttribute("data-cart-item-count", newCount);
-            this.updateCartCount({ item_count: parseInt(newCount, 10) || 0 }, gen);
-          }
-
-          // The caller is responsible for broadcasting cart state.
-          // - valor:cart:added handler doesn't have the cart object yet,
-          //   so it triggers _broadcastCartState() (which fetches /cart.js).
-          // - changeLine() already has the cart object in hand from
-          //   /cart/change.js, so it passes it directly — no extra fetch.
+          if (gen < this._renderedGeneration) return true;
+          var state = this.beforeRender(fresh, gen);
+          var panel = this.dialog.querySelector("aside");
+          var scroll = panel.scrollTop;
+          panel.replaceWith(incoming);
+          this.bindQuantityControls();
+          var self = this;
+          this._drafts.forEach(function (draft) {
+            var row = self.rowFor(draft.target);
+            var field = row && row.querySelector("[data-qty-input]");
+            if (field) {
+              field.value = draft.input.value;
+              field._draft = draft;
+              draft.input = field;
+            }
+          });
+          this.afterRender(state);
+          incoming.scrollTop = scroll;
+          if (this.dialog.open && incoming.contains(document.activeElement))
+            document.activeElement.scrollIntoView({ block: "nearest" });
+          var count = fresh.dataset.cartItemCount;
+          if (count != null) this.updateCartCount({ item_count: Number(count) || 0 }, gen);
           return true;
         }
 
@@ -1152,102 +1010,30 @@
           // generation-guarded loop (see publishFromServer).
           var read = publishFromServer();
           if (strict) return read;
-          return read.catch(function () {
-            /* fail silently; listeners can fetch on next event */
+          return read.catch(function (error) {
+            console.error("[Valor cart] drawer cart read failed:", error);
           });
         }
 
-        /* Re-fetch the cart section and replace the drawer's inner markup.
-           Also updates the header cart count bubble.
-
-           Used as a fallback by the add-to-cart path (when bundled section
-           rendering response is missing) and by the discount-apply flow.
-           Per-line quantity changes use the leaner /cart/change.js +
-           bundled section rendering path in changeLine(). */
-        refresh(options) {
+        // A missing drawer in a page response needs just its markup.
+        // The page already publishes the accepted cart.
+        loadSection() {
           var self = this;
-          var strict = !!(options && options.strict);
-          // Queued behind every earlier cart request; tagged with the
-          // generation current when it starts. A response older than the
-          // markup already shown is not applied.
-          var gen;
-          return cartSectionRequest(cartUrl("?section_id=" + SECTION_ID))
-            .then(function (res) {
-              if (!res.ok) throw new Error("Cart drawer section request failed (" + res.status + ")");
-              gen = res.generation;
-              return res.html;
-            })
-            .then(function (html) {
-              var doc = new DOMParser().parseFromString(html, "text/html");
-              var newDrawer = doc.querySelector("#" + self.id);
-              if (!newDrawer) throw new Error("Cart drawer markup missing from section response");
-              var isStale = typeof self._renderedGeneration === "number" && gen < self._renderedGeneration;
-              if (!isStale) {
-                self._renderedGeneration = gen;
-                // Preserve open state
-                var wasOpen = self.hasAttribute("data-open");
-                self.innerHTML = newDrawer.innerHTML;
-                // Re-bind drawer-internal controls only — global events
-                // (cart icon, ESC, valor:cart:added) stay bound on
-                // long-lived hosts across re-renders.
-                self._bindDrawerControls();
-                if (wasOpen) {
-                  self.setAttribute("data-open", "");
-                  self.removeAttribute("hidden");
-                  document.body.classList.add("valor-cart-drawer-open");
-                }
-                // Toggle empty class
-                if (newDrawer.classList.contains("valor-cart-drawer--empty")) {
-                  self.classList.add("valor-cart-drawer--empty");
-                } else {
-                  self.classList.remove("valor-cart-drawer--empty");
-                }
-                // Keep the host's item count in step with the new markup,
-                // as renderFromSections() does.
-                var refreshedCount = newDrawer.getAttribute("data-cart-item-count");
-                if (refreshedCount != null) self.setAttribute("data-cart-item-count", refreshedCount);
-              }
-              // Read and publish the cart through the canonical publisher,
-              // which also updates the bubble (generation-guarded).
-              return self._broadcastCartState(undefined, strict);
-            })
-            .then(function (cart) {
-              self.setBusy(false);
-              return cart;
-            })
-            .catch(function (err) {
-              // Never leave the items list flagged busy; callers (the
-              // updateCart action, the bfcache restore) handle the error.
-              self.setBusy(false);
-              throw err;
-            });
+          return cartSectionRequest(cartUrl("?section_id=" + SECTION_ID)).then(function (res) {
+            if (!res.ok) throw new Error("Cart drawer section request failed (" + res.status + ")");
+            if (!self.renderFromSections({ [SECTION_ID]: res.html }, res.generation))
+              throw new Error("Cart drawer markup missing from section response");
+          });
         }
 
-        /* Persist the cart note. Fire-and-forget — no section render or
-           broadcast needed because no visible totals or counts depend on the
-           note value. Mirrors the cart page, which also saves the note on
-           change rather than only on checkout. */
-        updateNote(note) {
-          var ev = events();
-          var noteOp = ev ? ev.cartNoteUpdate(this, { context: "dialog", note: note }) : null;
-          cartRequest(
-            cartUrl("cart/update.js"),
-            {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                Accept: "application/json",
-              },
-              body: JSON.stringify({ note: note }),
-            },
-            { mutation: true },
-          )
-            .then(function (res) {
-              settleCartResponse(noteOp, res);
+        refresh(options) {
+          var self = this;
+          return this.loadSection()
+            .then(function () {
+              return self._broadcastCartState(undefined, options && options.strict);
             })
-            .catch(function (err) {
-              console.error("[Valor cart] note update failed:", err);
-              if (noteOp && !err.cartResponseHandled) noteOp.fail(err);
+            .finally(function () {
+              self.setBusy(false);
             });
         }
 
@@ -1328,7 +1114,7 @@
         if (submitBtn) submitBtn.removeAttribute("aria-busy");
         if (!res.ok) {
           // Shopify returns { status, message, description } on error.
-          var msg = (res.body && (res.body.description || res.body.message)) || "Could not add to cart";
+          var msg = (res.body && (res.body.description || res.body.message)) || addError;
           var declined = isDeclineStatus(res.status);
           if (declined) {
             // The cart declined the add (sold out, quantity rule, …). It
@@ -1350,6 +1136,10 @@
             }),
           );
           if (errorEl) {
+            // The sticky and main controls display the same failure.
+            // Only the control that submitted the form announces it.
+            if (stickyErrorEl) errorEl.removeAttribute("role");
+            else errorEl.setAttribute("role", "alert");
             errorEl.textContent = msg;
             errorEl.hidden = false;
           }
@@ -1367,7 +1157,9 @@
         }
         // (The new cart generation was started inside the queue when the
         // response arrived; see cartRequest.)
-        document.dispatchEvent(new CustomEvent("valor:cart:added", { detail: res.body }));
+        var added = new CustomEvent("valor:cart:added", { detail: res.body });
+        added.valorOpener = submitBtn;
+        document.dispatchEvent(added);
         // /cart/add.js returns the added item, not the cart; resolve from
         // /cart.js (shared with the drawer's cart-state broadcast above,
         // which belongs to the same cart generation).
@@ -1378,14 +1170,9 @@
           }),
         );
 
-        // If the cart drawer isn't on the page (merchant turned off "Enable
-        // cart drawer"), there's no panel to slide open — navigate to the cart
-        // page after the AJAX add, which is what a cart of type "page" does.
-        // The AJAX add already ran, so inline sold-out errors and
-        // the cart-count update still work; only the post-add destination
-        // differs. When the drawer IS present its valor:cart:added listener
-        // opens it and this branch is skipped.
-        if (!document.querySelector("valor-cart-drawer")) {
+        // Use the ordinary cart destination when there is no usable dialog.
+        var drawer = document.querySelector("valor-cart-drawer");
+        if (!drawer || !drawer.canOpen || !drawer.canOpen()) {
           window.location = cartUrl("cart");
         }
       })
@@ -1434,6 +1221,7 @@
     publishCartState: publishCartState,
     cartRequest: cartRequest,
     lineTarget: lineTarget,
+    matchRow: matchRow,
     changeLineRequest: changeLineRequest,
     cartSectionRequest: cartSectionRequest,
     whenCartIdle: whenCartIdle,

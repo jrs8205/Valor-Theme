@@ -479,12 +479,12 @@ test("every font-size in finished components is bound or explicitly accounted fo
 
 test("cart type is bound to the row or follows its field and icons", () => {
   const critical = read("assets/critical.css");
-  const page = read("assets/cart-page.css");
+  const summary = stylesheetOf("snippets/cart-summary-sizes.liquid");
   const list = stylesheetOf("snippets/cart-items.liquid");
   const styles = [
     list,
     critical.slice(critical.indexOf(".valor-disclosures--cart {"), critical.indexOf(".valor-action-arrow {")),
-    page.slice(page.indexOf(".valor-cart-item__error,"), page.indexOf(".valor-cart__totals {")),
+    summary.slice(summary.indexOf(".valor-cart-item__error,"), summary.indexOf(".valor-cart-discount__icon {")),
   ].join("\n");
   const fixed = [];
   for (const [, value] of styles.matchAll(/\bfont(?:-size)?:\s*([^;}]+)/g)) {
