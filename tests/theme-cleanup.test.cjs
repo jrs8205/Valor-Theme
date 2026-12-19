@@ -33,6 +33,9 @@ const styles = Object.fromEntries(
 );
 
 const scoped = [
+  "snippets/cart-items.liquid",
+  "snippets/cart-line-item.liquid",
+  "snippets/quantity-input.liquid",
   "assets/critical.css",
   "sections/collection.liquid",
   "snippets/facets-bar.liquid",
@@ -289,6 +292,7 @@ test("settings are read by their section or one of its snippets", () => {
         unused.push("theme." + id);
     }
   const pages = { search: schemaOf("sections/search.liquid"), collection: schemaOf("sections/collection.liquid"), collections: schemaOf("sections/collections.liquid") };
+  for (const name of ["main-cart", "cart-drawer"]) pages[name] = schemaOf("sections/" + name + ".liquid");
   for (const [name, schema] of Object.entries({ ...schemas, ...pages })) {
     const liquid = withSnippets((name.startsWith("blocks/") ? "" : "sections/") + name + ".liquid");
     for (const owner of [schema, ...(schema.blocks || [])]) {

@@ -30,12 +30,16 @@ test("the cart tax note can start with a blank key and translate the remaining s
   assert.equal(html.replace(/<[^>]+>/g, "").trim(), "Taxes, discounts and shipping calculated at checkout.");
 });
 
-test("translated menu titles and merchant overrides reach text and attributes intact", async (t) => {
+test("menu titles, merchant wording and translated quantity labels reach text and attributes intact", async (t) => {
   const page = await open(t);
   const menu = (view_all_text) =>
     render("snippets/menu-view-all.liquid", { link: { title: sample }, options: { view_all_text } });
   const quantity = render("snippets/quantity-input.liquid", {
-    aria_label: sample, increase_label: sample, decrease_label: sample,
+    translations: {
+      "cart.quantity_decrease": "− " + sample,
+      "cart.quantity_label": sample,
+      "cart.quantity_increase": "+ " + sample,
+    },
   });
   await page.setContent(menu("") + menu("See [title] & [title]") + quantity);
   assert.deepEqual(await page.locator(".valor-action-label__text").allTextContents(), [
@@ -44,7 +48,7 @@ test("translated menu titles and merchant overrides reach text and attributes in
   const labels = await page.locator("quantity-input [aria-label]").evaluateAll((els) =>
     els.map((el) => el.getAttribute("aria-label")),
   );
-  assert.deepEqual(labels, [sample, sample, sample]);
+  assert.deepEqual(labels, ["− " + sample, sample, "+ " + sample]);
   assert.equal(await page.locator("small").count(), 0);
 });
 

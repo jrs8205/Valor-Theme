@@ -9,32 +9,17 @@
   - data_min: {Number} Quantity rule min value for JS validation
   - max: {Number} Quantity rule max value
   - step: {Number} Quantity rule increment
-  - aria_label: {String} Input aria-label (optional override)
-  - decrease_label: {String} Decrease button accessible label (optional override)
-  - increase_label: {String} Increase button accessible label (optional override)
   - data_line: {String|Number} Cart line number
   - data_key: {String} Cart item key
   - data_variant_id: {String|Number} Variant id
-  - form_id: {String} Optional form id
-  - disabled: {Boolean} Disable controls
-  - classes: {String} Additional wrapper classes
-
-  Usage:
-  {% render 'quantity-input',
-    id: quantity_id,
-    name: 'updates[]',
-    value: item.quantity,
-    min: 0,
-    data_min: item.variant.quantity_rule.min,
-    max: item.variant.quantity_rule.max,
-    step: item.variant.quantity_rule.increment,
-    data_line: line_index,
-    data_key: item.key,
-    data_variant_id: item.variant.id
-  %}
+  - drawer: {Boolean} Let the cart drawer own the step buttons and pending edits
 {% endcomment %}
 
 {%- liquid
+  assign wrapper_tag = 'quantity-input'
+  if drawer
+    assign wrapper_tag = 'div'
+  endif
   assign quantity_id = id | default: 'Quantity'
   assign quantity_name = name | default: 'quantity'
   assign quantity_value = value | default: 1
@@ -45,38 +30,29 @@
   if quantity_step == blank or quantity_step == 0
     assign quantity_step = 1
   endif
-
-  assign default_quantity_label = 'cart.quantity_label' | t
-  assign default_decrease_label = 'cart.quantity_decrease' | t
-  assign default_increase_label = 'cart.quantity_increase' | t
-
-  assign quantity_aria_label = aria_label | default: default_quantity_label
-  assign quantity_decrease_label = decrease_label | default: default_decrease_label
-  assign quantity_increase_label = increase_label | default: default_increase_label
-
-  assign quantity_classes = 'valor-quantity'
-  if classes != blank
-    assign quantity_classes = quantity_classes | append: ' ' | append: classes
-  endif
 -%}
 
-<quantity-input class="{{ quantity_classes }}" data-valor-quantity-input>
+<{{ wrapper_tag }} class="valor-quantity">
   <button
     type="button"
-    class="valor-quantity__button valor-quantity__button--minus"
-    name="minus"
-    aria-label="{{ quantity_decrease_label | escape_once }}"
+    class="valor-quantity__button"
+    aria-label="{{ 'cart.quantity_decrease' | t }}"
     aria-controls="{{ quantity_id | escape }}"
-    data-quantity-minus
-    {% if disabled %}
-      disabled
+    {% if drawer %}
+      data-qty-change data-direction="-1" data-line="{{ data_line }}"
+    {% else %}
+      name="minus" data-quantity-minus
     {% endif %}
   >
-    <span aria-hidden="true" class="valor-quantity__icon">
-      <svg viewBox="0 0 10 10" focusable="false">
-        <path d="M1.5 5h7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"></path>
-      </svg>
-    </span>
+    {%- if drawer -%}
+      <span aria-hidden="true">−</span>
+    {%- else -%}
+      <span aria-hidden="true" class="valor-quantity__icon">
+        <svg viewBox="0 0 10 10" focusable="false">
+          <path d="M1.5 5h7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"></path>
+        </svg>
+      </span>
+    {%- endif -%}
   </button>
 
   <input
@@ -88,46 +64,45 @@
     min="{{ quantity_min }}"
     data-min="{{ quantity_data_min }}"
     {% if max != blank %}
-      max="{{ max }}" data-max="{{ max }}"
+      {% unless drawer %}max="{{ max }}"{% endunless %}
+      data-max="{{ max }}"
     {% endif %}
     step="{{ quantity_step }}"
     data-step="{{ quantity_step }}"
     inputmode="numeric"
     autocomplete="off"
-    aria-label="{{ quantity_aria_label | escape_once }}"
-    data-quantity-field
+    aria-label="{{ 'cart.quantity_label' | t }}"
+    {% if drawer %}data-qty-input{% else %}data-quantity-field{% endif %}
     {% if data_line != blank %}
       data-line="{{ data_line }}"
     {% endif %}
-    {% if data_key != blank %}
+    {% if data_key != blank and drawer != true %}
       data-key="{{ data_key | escape }}"
     {% endif %}
-    {% if data_variant_id != blank %}
+    {% if data_variant_id != blank and drawer != true %}
       data-variant-id="{{ data_variant_id }}"
-    {% endif %}
-    {% if form_id != blank %}
-      form="{{ form_id | escape }}"
-    {% endif %}
-    {% if disabled %}
-      disabled
     {% endif %}
   >
 
   <button
     type="button"
-    class="valor-quantity__button valor-quantity__button--plus"
-    name="plus"
-    aria-label="{{ quantity_increase_label | escape_once }}"
+    class="valor-quantity__button"
+    aria-label="{{ 'cart.quantity_increase' | t }}"
     aria-controls="{{ quantity_id | escape }}"
-    data-quantity-plus
-    {% if disabled %}
-      disabled
+    {% if drawer %}
+      data-qty-change data-direction="1" data-line="{{ data_line }}"
+    {% else %}
+      name="plus" data-quantity-plus
     {% endif %}
   >
-    <span aria-hidden="true" class="valor-quantity__icon">
-      <svg viewBox="0 0 10 10" focusable="false">
-        <path d="M5 1.5v7M1.5 5h7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"></path>
-      </svg>
-    </span>
+    {%- if drawer -%}
+      <span aria-hidden="true">+</span>
+    {%- else -%}
+      <span aria-hidden="true" class="valor-quantity__icon">
+        <svg viewBox="0 0 10 10" focusable="false">
+          <path d="M5 1.5v7M1.5 5h7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"></path>
+        </svg>
+      </span>
+    {%- endif -%}
   </button>
-</quantity-input>
+</{{ wrapper_tag }}>

@@ -33,6 +33,8 @@
   Accepts:
     product     {Object}  required
     surface     {String}  'product_page' (default) or 'cart'
+    cart_label  {String}  optional cart summary wording
+    cart_heading_alignment  {String}  cart warning title alignment
     heading     {String}  optional heading above the panel (product page)
     open        {Boolean} expanded by default (default false)
     block       {Object}  optional theme block (for shopify_attributes)
@@ -130,14 +132,10 @@
             {{- info_icon -}}
           {%- endif -%}
           <div class="valor-disclosures__item-body">
-            <p class="valor-disclosures__item-title">{{ disclosure_title | escape }}</p>
+            <p class="valor-disclosures__item-title{% if cart_heading_alignment %} valor-align-{{ cart_heading_alignment }}{% endif %}">{{ disclosure_title | escape }}</p>
             {%- if disclosure.content != blank -%}
               {%- assign body = disclosure.content | metafield_tag -%}
-              {%- if surface == 'cart' -%}
-                <div class="valor-disclosures__text">{{- body -}}</div>
-              {%- else -%}
-                {%- render 'section-prose', copy: body, copy_class: 'valor-disclosures__text', alignment: 'text' -%}
-              {%- endif -%}
+              {%- render 'section-prose', copy: body, copy_class: 'valor-disclosures__text', alignment: 'text' -%}
             {%- endif -%}
           </div>
         </li>
@@ -149,7 +147,8 @@
     <details class="valor-disclosures valor-disclosures--cart">
       <summary class="valor-disclosures__summary">
         {{- warning_icon -}}
-        <span class="valor-disclosures__summary-label">{{ 'product.disclosures.cart_label' | t }}</span>
+        {%- assign default_label = 'product.disclosures.cart_label' | t -%}
+        <span class="valor-disclosures__summary-label">{{ cart_label | strip | default: default_label | escape_once }}</span>
         {{- chevron_icon -}}
       </summary>
       <ul class="valor-disclosures__list" role="list">

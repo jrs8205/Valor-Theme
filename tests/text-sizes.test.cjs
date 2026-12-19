@@ -244,6 +244,10 @@ inventory["main-product"] = {
   sticky_button: [15, "[data-sticky-add-button]"],
 };
 const owners = { buttons: themeSettings };
+for (const name of ["main-cart", "cart-drawer"]) {
+  owners[name] = schemaOf("sections/" + name + ".liquid").settings;
+  inventory[name] = require("./cart-rows.cjs").rowRoles(name);
+}
 for (const name of ["collection", "collections", "search"]) {
   owners[name] = schemaOf("sections/" + name + ".liquid").settings;
   inventory[name] = { pagination: [name === "collections" ? 16 : 14, ".valor-pagination"] };
@@ -354,7 +358,7 @@ test("each finished owner has precisely the sized roles and partners, including 
     }
   }
   for (const owner of Object.keys(inventory)) assert.ok(all[owner], owner);
-  assert.equal(total, 684);
+  assert.equal(total, 734);
 });
 
 test("no old scales, checkbox or size reads and release metadata moves together", () => {
@@ -459,6 +463,26 @@ test("every font-size in finished components is bound or explicitly accounted fo
   );
 });
 
+test("cart type is bound to the row or follows its field and icons", () => {
+  const critical = read("assets/critical.css");
+  const page = read("assets/cart-page.css");
+  const list = stylesheetOf("snippets/cart-items.liquid");
+  const styles = [
+    list,
+    critical.slice(critical.indexOf(".valor-disclosures--cart {"), critical.indexOf(".valor-action-arrow {")),
+    page.slice(page.indexOf(".valor-cart-item__error,"), page.indexOf(".valor-cart__totals {")),
+  ].join("\n");
+  const fixed = [];
+  for (const [, value] of styles.matchAll(/\bfont(?:-size)?:\s*([^;}]+)/g)) {
+    if (value === "inherit" || /var\(--valor-cart-[\w-]+-size(?:-mobile)?,/.test(value)) continue;
+    const role = value.match(/^var\((--row-[\w-]+)\)$/)?.[1];
+    if (role && ["-mobile", ""].every((suffix) =>
+      list.includes(role + ": var(--valor-cart-" + role.slice(6) + "-size" + suffix + ","))) continue;
+    fixed.push(value);
+  }
+  assert.deepEqual(fixed, ["var(--row-sign, 1em)", "calc(16em / 14)"]);
+});
+
 test("product typography has only the documented ratios, editor hints and platform controls", () => {
   const critical = read("assets/critical.css");
   const files = {
@@ -485,7 +509,7 @@ test("product typography has only the documented ratios, editor hints and platfo
     ["compare", ".valor-price-compare-label", "0.875em"],
     ["disclosures", ".valor-disclosures__panel", "0.875rem"],
     ["disclosures", ".valor-disclosures__text :is(p, ul, ol, li, h1, h2, h3, h4, h5, h6), " +
-      ".valor-disclosures--product .rte.valor-disclosures__text :is(h1, h2, h3, h4, h5, h6)", "inherit"],
+      ".valor-disclosures .rte.valor-disclosures__text :is(h1, h2, h3, h4, h5, h6)", "inherit"],
     ["product-info", ".valor-mp__quantity-btn", "1.2em"],
     ["product-info", ".valor-mp__quantity-input", "inherit"],
     ["product-info", ".valor-mp__add", "var(--product-add-size)"],

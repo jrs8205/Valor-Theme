@@ -766,7 +766,7 @@ a:hover .valor-action-label--hover .valor-action-label__text {
 }
 /* Rich text from the metafield follows the panel's type size. */
 .valor-disclosures__text :is(p, ul, ol, li, h1, h2, h3, h4, h5, h6),
-.valor-disclosures--product .rte.valor-disclosures__text :is(h1, h2, h3, h4, h5, h6) {
+.valor-disclosures .rte.valor-disclosures__text :is(h1, h2, h3, h4, h5, h6) {
   margin: 0 0 0.375em;
   font-size: inherit;
   line-height: inherit;
@@ -854,16 +854,17 @@ a:hover .valor-action-label--hover .valor-action-label__text {
   }
 }
 
-/* Cart line item: a small inline toggle. */
+/* Cart disclosures share the product symbols and rich text rules. */
 .valor-disclosures--cart {
   margin-top: 0.5rem;
-  font-size: 0.8125rem;
+  font-size: var(--valor-cart-disclosure-summary-size-mobile, 0.8125rem);
   line-height: 1.45;
 }
 .valor-disclosures--cart .valor-disclosures__summary {
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
+  max-width: 100%;
   padding: 0.125rem 0;
 }
 .valor-disclosures--cart .valor-disclosures__summary-label {
@@ -871,17 +872,50 @@ a:hover .valor-action-label--hover .valor-action-label__text {
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
-.valor-disclosures--cart .valor-disclosures__warning-icon {
-  width: 14px;
-  height: 14px;
+.valor-disclosures--cart .valor-disclosures__warning-icon,
+.valor-disclosures--cart .valor-disclosures__chevron {
+  width: var(--cart-symbol-size, calc(14em / 13));
+  max-width: 17%;
+  height: auto;
 }
 .valor-disclosures--cart .valor-disclosures__chevron {
-  width: 12px;
-  height: 12px;
+  --cart-symbol-size: calc(12em / 13);
 }
 .valor-disclosures--cart .valor-disclosures__list {
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.5rem;
   padding: 0.5rem 0 0.125rem;
+}
+.valor-disclosures--cart .valor-disclosures__item {
+  flex-wrap: wrap;
+  justify-content: var(--cart-item-justify, start);
+  font-size: var(--valor-cart-disclosure-title-size-mobile, 0.8125rem);
+}
+.valor-disclosures--cart .valor-disclosures__symbol {
+  height: calc(18em / 13);
+  max-width: min(100%, 48em / 13);
+}
+.valor-disclosures--cart .valor-disclosures__symbol--fallback {
+  width: calc(18em / 13);
+}
+.valor-disclosures--cart .valor-disclosures__item-body {
+  flex: 1 1 min-content;
+  max-width: var(--cart-warning-width, max-content);
+}
+.valor-disclosures--cart .valor-disclosures__text {
+  font-size: var(--valor-cart-disclosure-text-size-mobile, 0.8125rem);
+  line-height: inherit;
+}
+@media (min-width: 750px) {
+  .valor-disclosures--cart {
+    font-size: var(--valor-cart-disclosure-summary-size, 0.8125rem);
+  }
+  .valor-disclosures--cart .valor-disclosures__item {
+    font-size: var(--valor-cart-disclosure-title-size, 0.8125rem);
+  }
+  .valor-disclosures--cart .valor-disclosures__text {
+    font-size: var(--valor-cart-disclosure-text-size, 0.8125rem);
+  }
 }
 /* Use the drawing's aspect ratio at the label's size, including fetched results. */
 .valor-action-arrow {
@@ -905,12 +939,6 @@ a:hover .valor-action-label--hover .valor-action-label__text {
   font-size: 0.875em;
   color: color-mix(in srgb, var(--color-foreground) 70%, transparent);
   margin-inline-end: 0.25em;
-}
-.valor-disclosures--cart .valor-disclosures__symbol {
-  height: 1.125rem;
-}
-.valor-disclosures--cart .valor-disclosures__symbol--fallback {
-  width: 1.125rem;
 }
 
 @media (prefers-reduced-motion: reduce) {

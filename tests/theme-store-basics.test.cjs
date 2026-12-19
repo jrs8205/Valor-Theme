@@ -117,7 +117,7 @@ test("with no form in a block the cart form wraps the lines and the summary; wit
   const around = at(/{%-?\s*unless summary_has_form\s*-?%}\s*<form\s/);
   const layout = at(/<div class="valor-cart__layout">/);
   const linesOnly = at(/{%-?\s*if summary_has_form\s*-?%}\s*<form\s/);
-  const lines = at(/<valor-cart-items/);
+  const lines = at(/render 'cart-items', surface: 'page'/);
   const linesEnd = at(/{%-?\s*if summary_has_form\s*-?%}\s*<\/form>/);
   const summary = at(/<aside/);
   const summaryEnd = at(/<\/aside>/);

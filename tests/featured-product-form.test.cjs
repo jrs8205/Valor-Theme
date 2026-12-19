@@ -307,16 +307,18 @@ test("the product page's blocks are left as they are: a field outside its buy bu
 const { Liquid } = require("liquidjs");
 const liquid = new Liquid({ root: path.join(root, "snippets"), extname: ".liquid" });
 require("./storefront-filters.cjs").registerStorefrontFilters(liquid);
-// Shopify's documentation blocks produce no storefront output.
-liquid.registerTag("doc", {
-  parse(_tag, tokens) {
-    while (tokens.length) {
-      if (tokens.shift().name === "enddoc") return;
-    }
-    throw new Error("Unclosed Liquid documentation block");
-  },
-  render() { return ""; },
-});
+// Neither block contributes HTML to the form.
+for (const name of ["doc", "stylesheet"]) {
+  liquid.registerTag(name, {
+    parse(_tag, tokens) {
+      while (tokens.length) {
+        if (tokens.shift().name === "end" + name) return;
+      }
+      throw new Error("Unclosed Liquid " + name + " block");
+    },
+    render() { return ""; },
+  });
+}
 
 for (const [section, flag, name] of [
   ["featured-product", "block_has_form", "properties[Engraving]"],
