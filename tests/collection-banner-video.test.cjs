@@ -360,9 +360,14 @@ test("one responsive image has priority only in the first template section and s
 
 const frames = (page) => page.evaluate(() => new Promise((resolve) =>
   requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
-const resize = async (page, width) => {
+const resize = async (page, width, still) => {
   await page.setViewportSize({ width, height: 900 });
   await frames(page);
+  // The player can switch while currentSrc still names the previous file or is empty.
+  await page.waitForFunction(({ banner, still }) => {
+    const img = document.querySelector(banner + " picture img");
+    return img?.complete && img.naturalWidth > 0 && img.currentSrc && new URL(img.currentSrc).pathname === still;
+  }, { banner, still });
 };
 const all = { custom: own(set(15)) };
 for (const width of [390, 1280]) {
@@ -493,7 +498,7 @@ test("the phone picture stays whole alone and fills a different-shaped video fra
       assert.equal(box.width, 358);
       assert.equal(Math.round(box.height), 636);
     }
-    await resize(page, 750);
+    await resize(page, 750, "/wide.jpg");
     const [desktop, cover, position] = await geometry();
     assert.ok(Math.abs(desktop - ({ small: 4, large: 2 }[options.height] || 3)) < 0.02);
     assert.deepEqual([cover, position], ["cover", "20% 80%"]);
@@ -506,8 +511,7 @@ test("video without a preview never borrows a different slot's picture", async (
   assert.deepEqual(requests, []);
   assert.equal(await page.locator(banner + " img").evaluate((el) => el.naturalWidth), 1);
   assert.equal((await sample(page)).action, "Play video");
-  await resize(page, 390);
-  await page.waitForFunction(() => document.querySelector("picture img").currentSrc.includes("tall.jpg"));
+  await resize(page, 390, "/tall.jpg");
   assert.equal((await sample(page)).action, null);
   assert.equal(requests.length, 1);
 });
@@ -518,8 +522,7 @@ test("a missing mobile preview leaves the phone empty and both missing previews 
   const { page, requests } = await open(t, 390, { local }, "reduce");
   assert.deepEqual(requests, []);
   assert.equal(await page.locator(banner + " img").evaluate((el) => el.naturalWidth), 1);
-  await resize(page, 750);
-  await page.waitForFunction(() => document.querySelector("picture img").currentSrc.includes("ordinary.jpg"));
+  await resize(page, 750, "/ordinary.jpg");
   assert.equal((await sample(page)).action, null);
   const html = section({ local: { banner_video: film } });
   assert.doesNotMatch(html, /<picture/);
@@ -533,15 +536,19 @@ test("the same movie in both slots plays once and uses each slot's still and sha
   assert.equal(await page.locator(banner + " template").count(), 1);
   const a = await sample(page);
   assert.ok(Math.abs(a.box[2] / a.box[3] - 1.775) < 0.01);
-  await resize(page, 1440);
+  await resize(page, 1440, "/wide.jpg");
   const b = await sample(page);
   assert.deepEqual(b.plays, ["/d-1080.mp4"]);
   assert.ok(Math.abs(b.box[2] / b.box[3] - 3) < 0.01);
-  assert.match(await page.locator(banner + " img").evaluate((img) => img.currentSrc), /wide\.jpg/);
 });
 
 test("pause retains the frame and focus, survives a switch and reuses the activated movie on return", async (t) => {
   const { page } = await open(t, 1440, all);
+  // Keep the new picture in flight while the player switches screens.
+  await page.route("**/*.jpg*", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    await route.fallback();
+  });
   await page.locator(toggle).focus();
   await page.keyboard.press("Space");
   const paused = await sample(page);
@@ -549,13 +556,13 @@ test("pause retains the frame and focus, survives a switch and reuses the activa
   assert.equal(paused.action, "Play video");
   assert.equal(await page.locator(toggle).evaluate((b) => b.matches(":focus-visible") && getComputedStyle(b).outlineStyle !== "none"), true);
   await page.evaluate(() => { window.desktopFilm = document.querySelector("video"); });
-  await resize(page, 390);
+  await resize(page, 390, "/tall.jpg");
   const phone = await sample(page);
   assert.equal(phone.still, "/tall.jpg");
   assert.deepEqual(phone.plays, ["/d-1080.mp4"]);
   await page.click(toggle);
   assert.equal((await sample(page)).film, "/m-1080.mp4");
-  await resize(page, 1440);
+  await resize(page, 1440, "/wide.jpg");
   const back = await sample(page);
   assert.equal(back.film, "/d-1080.mp4");
   assert.deepEqual(back.plays, ["/d-1080.mp4", "/m-1080.mp4", "/d-1080.mp4"]);
@@ -581,8 +588,8 @@ test("a pending start can be paused, and late completion leaves its still and Pl
 test("an obsolete success or refusal cannot change the active film, and a media error restores the still", async (t) => {
   const { page } = await open(t, 1440, all, "pending");
   assert.equal((await sample(page)).still, "/wide.jpg");
-  await resize(page, 390);
-  await resize(page, 1440);
+  await resize(page, 390, "/tall.jpg");
+  await resize(page, 1440, "/wide.jpg");
   await page.evaluate(() => window.pending[0].resolve());
   assert.equal((await sample(page)).still, "/wide.jpg");
   await page.evaluate(() => window.pending[2].resolve());
@@ -601,12 +608,12 @@ test("an obsolete success or refusal cannot change the active film, and a media 
 
 test("moving into picture mode stops playback and hides the control, moving back resumes", async (t) => {
   const { page } = await open(t, 750, { local: set(9) });
-  await resize(page, 749);
+  await resize(page, 749, "/tall.jpg");
   assert.equal(await page.locator("video").evaluate((el) => el.paused), true);
   const phone = await sample(page);
   assert.equal(phone.action, null);
   assert.equal(phone.still, "/tall.jpg");
-  await resize(page, 750);
+  await resize(page, 750, "/d-preview.jpg");
   assert.equal((await sample(page)).action, "Pause video");
 });
 
