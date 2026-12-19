@@ -245,7 +245,7 @@
                     {%- when 'shipping_note' -%}
                       {%- if block.settings.note != blank -%}
                         {%- capture shipping_note -%}
-                          {%- render 'cart-default-text',
+                          {%- render 'default-text',
                             text: block.settings.note,
                             original: '<p>Shipping and taxes calculated at checkout</p>',
                             key: 'cart.shipping_note_html',
@@ -278,7 +278,7 @@
                               class="valor-cart__trust-badges-heading{% unless trust_align == 'text' %} valor-align-{{ trust_align }}{% endunless %}"
                               style="{% render 'text-size', name: 'cart-trust-heading', desktop: block.settings.heading_px, mobile: block.settings.heading_px_mobile %}"
                             >
-                              {%- render 'cart-default-text',
+                              {%- render 'default-text',
                                 text: block.settings.heading,
                                 original: 'Secure checkout',
                                 key: 'cart.secure_checkout'
@@ -405,7 +405,7 @@
     assign recs_padding_top = section.settings.empty_recommendations_padding_top | default: 40
     assign recs_padding_bottom = section.settings.empty_recommendations_padding_bottom | default: 24
     capture recs_heading
-      render 'cart-default-text', text: section.settings.empty_recommendations_heading, original: 'You may also like', key: 'cart.recommendations_heading', rich: true
+      render 'default-text', text: section.settings.empty_recommendations_heading, original: 'You may also like', key: 'cart.recommendations_heading', rich: true
     endcapture
 
     assign recs_products = recs_collection.products

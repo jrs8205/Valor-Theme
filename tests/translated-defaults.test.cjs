@@ -63,7 +63,10 @@ test("empty fields that use a translation tell the merchant so and have no schem
     field(schemaOf("sections/collection.liquid").settings, "empty_button_text"),
     field(schemaOf("sections/search.liquid").settings, "empty_link_text"),
     field(schemaOf("sections/blog.liquid").settings, "read_more_text"),
-    ...["collection", "collections", "search", "blog"].flatMap((name) => {
+    field(schemaOf("sections/article.liquid").settings, "post_text"),
+    ...["facebook", "twitter", "pinterest"].map((key) =>
+      field(blockFields(schemaOf("sections/article.liquid"), "share"), key + "_text")),
+    ...["collection", "collections", "search", "blog", "article"].flatMap((name) => {
       const { settings } = schemaOf("sections/" + name + ".liquid");
       return ["pagination_previous_text", "pagination_next_text"].map((id) => field(settings, id));
     }),

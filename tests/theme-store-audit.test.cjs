@@ -569,17 +569,11 @@ test("a blog card shows the post's comment count when the blog takes comments", 
   const source = markupOf(read("sections", "blog.liquid"));
   const card = source.match(/<div class="valor-blog-card__body [^"]+">([\s\S]*?)render 'editorial-copy'/);
   assert.ok(card, "the card's meta line comes before its title");
-  assert.match(card[1], /blog\.comments_enabled\?/, "only when comments are on for the blog");
-  assert.match(card[1], /article\.comments_count > 0/, "and the post has some");
-  assert.match(
-    card[1],
-    /{{-?\s*'blog\.comments_count' \| t: count: article\.comments_count\s*-?}}/,
-  );
-  assert.match(
-    card[1],
-    /{%-?\s*if has_date or has_author or show_comment_count\s*-?%}\s*<p class="valor-blog-card__meta /,
-    "the meta line is there for the count alone too",
-  );
+  assert.match(card[1], /render 'article-meta',[\s\S]*post: article,[\s\S]*comments_enabled: blog\.comments_enabled\?/);
+  const meta = markupOf(read("snippets", "article-meta.liquid"));
+  assert.match(meta, /if comments_enabled and post\.comments_count > 0/);
+  assert.match(meta, /{{-?\s*'blog\.comments_count' \| t: count: post\.comments_count\s*-?}}/);
+  assert.match(meta, /if has_date or has_author or show_comment_count\s*-?%}\s*<p /, "the count can stand alone");
 });
 
 test("the comment count has a singular and a plural form", () => {

@@ -534,6 +534,93 @@ for (const [side, selector] of sides.entries()) {
 }
 
 for (const [side, selector] of sides.entries()) {
+  for (const wrapped of [true, false]) {
+    test(selector + " confirms an order code with " + (wrapped ? "wrapped" : "flat") + " allocations", async (t) => {
+      const { page, root, reply, idle, status } = await setup(t, side);
+      const application = codeOf("WINTER");
+      const data = bundle(cart({ order: [application], codes: [{ code: "winter", applicable: true }] }));
+      if (wrapped) data.cart_level_discount_applications = [{ amount: 400, discount_application: application }];
+      await reply(data);
+      const field = root.locator("[data-discount-input]");
+      await field.fill("WINTER");
+      await field.press("Enter");
+      await idle();
+      assert.deepEqual(await status(), ["Käytössä"]);
+      assert.equal(await root.locator("[data-discount-message]").textContent(), "WINTER applied");
+      assert.equal(await field.inputValue(), "");
+      await reply(data);
+      await root.evaluate((el) => el.changeLine(1, 2));
+      await idle();
+      assert.equal(await page.locator("[data-shipping-discount-notice]").count(), 0);
+      assert.equal(await root.locator("[data-discount-remove]").count(), 1);
+    });
+  }
+
+  test(selector + " draws changed line prices and totals even when a code is refused", async (t) => {
+    const { root, reply, idle, status } = await setup(t, side);
+    const data = cart({ codes: [{ code: "bad", applicable: false }], line: [codeOf("Automatic", "automatic")] });
+    data.total_price = data.items_subtotal_price = data.items[0].final_line_price = 1600;
+    await reply(bundle(data));
+    const input = root.locator("[data-discount-input]");
+    await input.fill("BAD");
+    await input.press("Enter");
+    await idle();
+    assert.deepEqual(await status(), ["Ei käy"]);
+    assert.equal(await root.locator("[data-discount-message]").textContent(), "Ei käy");
+    assert.equal(await input.inputValue(), "BAD");
+    assert.ok(await input.evaluate((e) => e === document.activeElement));
+    assert.equal(await root.locator(".valor-cart-item__price").textContent(), "EUR 16");
+    assert.equal(await root.locator(".valor-cart__totals-value, .valor-cart-drawer__totals-value").first().textContent(), "1600");
+    assert.equal(await root.locator("[data-discount-remove]").count(), 0);
+  });
+
+  for (const shipping of [false, true]) {
+    const kind = shipping ? "a script-added shipping code" : "an order code";
+
+    test(selector + " clears a refused draft when it becomes " + kind, async (t) => {
+      const { root, reply, idle } = await setup(t, side);
+      const input = root.locator("[data-discount-input]");
+      await input.fill("  Spring ");
+      await reply(bundle(cart({ codes: [{ code: "spring", applicable: false }] })));
+      await input.press("Enter");
+      await idle();
+      assert.equal(await input.inputValue(), "  Spring ");
+      const active = bundle(cart({ order: shipping ? [] : [codeOf("SPRING")] }));
+      active.discount_codes = [{ code: "spring", applicable: true }];
+      await reply(active);
+      await root.evaluate((el) => el.changeLine(1, 2));
+      await idle();
+      assert.equal(await root.locator("[data-discount-remove]").count(), 1);
+      assert.equal(await root.locator("[data-shipping-pill]").count(), Number(shipping));
+      assert.equal(await input.inputValue(), "");
+    });
+
+    test(selector + " keeps a prefix matching " + kind + " already active before a queued redraw", async (t) => {
+      const active = bundle(cart({ order: shipping ? [] : [codeOf("VIP")] }));
+      active.discount_codes = [{ code: "vip", applicable: true }];
+      const { page, root, reply, idle } = await setup(t, side, active);
+      const input = root.locator("[data-discount-input]");
+      const pills = root.locator("[data-discount-remove]");
+      await pills.waitFor({ state: "attached" });
+      await reply(active, 200, { hold: true });
+      await root.evaluate((el) => { el.changeLine(1, 2); });
+      await page.waitForFunction(() => !!window.release);
+      await input.fill("ViP");
+      await page.evaluate(() => window.release());
+      await idle();
+      assert.equal(await input.inputValue(), "ViP");
+      await input.pressSequentially("20");
+      assert.equal(await input.inputValue(), "ViP20");
+      assert.equal(await pills.count(), 1);
+      assert.equal(await root.locator("[data-shipping-pill]").count(), Number(shipping));
+      await reply({ ...active, discount_codes: [...active.discount_codes, { code: "other", applicable: true }] });
+      await root.evaluate((el) => el.changeLine(1, 3));
+      await idle();
+      assert.equal(await pills.count(), 2);
+      assert.equal(await input.inputValue(), "ViP20");
+    });
+  }
+
   test(selector + " clears the live sentence between consecutive removals", async (t) => {
     const { page, root, idle, reply, status } = await setup(t, side, bundle(rows("A", "B")));
     await root.locator("[data-cart-live-region]").evaluate((live) => {

@@ -46,6 +46,8 @@ const scoped = [
   "sections/contact-form.liquid",
   "sections/password.liquid",
   "sections/blog.liquid",
+  "sections/article.liquid",
+  "snippets/article-meta.liquid",
   "snippets/editorial-copy.liquid",
   "snippets/contact-field.liquid",
   "assets/contact-form.css",
@@ -122,11 +124,8 @@ test("the six pagination calls share one stylesheet and one set of controls", ()
     const fields = schemaOf(file).settings.filter((f) => f.id?.startsWith("pagination_"));
     for (const call of template(file).matchAll(/render 'pagination'[^%]*/g))
       assert.match(call[0], /options: section\.settings/, file);
-    if (file === "sections/article.liquid") assert.deepEqual(fields, []);
-    else {
-      assert.equal(fields.length, 4, file);
-      for (const field of fields) assert.ok(template("snippets/pagination.liquid").includes("." + field.id), field.id);
-    }
+    assert.equal(fields.length, 4, file);
+    for (const field of fields) assert.ok(template("snippets/pagination.liquid").includes("." + field.id), field.id);
   }
 });
 
@@ -260,6 +259,7 @@ test("only the shared drawing reads the arrow style and no storefront code print
     "snippets/product-description.liquid",
     "sections/main-cart.liquid",
     "sections/blog.liquid",
+    "sections/article.liquid",
     "sections/predictive-search.liquid",
   ])
     assert.match(withSnippets(file), /settings\.arrow_style/, file);
@@ -313,7 +313,7 @@ test("settings are read by their section or one of its snippets", () => {
         unused.push("theme." + id);
     }
   const pages = { search: schemaOf("sections/search.liquid"), collection: schemaOf("sections/collection.liquid"), collections: schemaOf("sections/collections.liquid") };
-  for (const name of ["main-cart", "cart-drawer", "page", "404", "contact-form", "password", "blog"])
+  for (const name of ["main-cart", "cart-drawer", "page", "404", "contact-form", "password", "blog", "article"])
     pages[name] = schemaOf("sections/" + name + ".liquid");
   for (const [name, schema] of Object.entries({ ...schemas, ...pages })) {
     const liquid = withSnippets((name.startsWith("blocks/") ? "" : "sections/") + name + ".liquid");

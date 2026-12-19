@@ -1,0 +1,39 @@
+{%- liquid
+  assign has_date = false
+  if show_date and post.published_at != blank
+    assign has_date = true
+  endif
+  assign has_author = false
+  if show_author and post.author != blank
+    assign has_author = true
+  endif
+  assign show_comment_count = false
+  if comments_enabled and post.comments_count > 0
+    assign show_comment_count = true
+  endif
+-%}
+{%- if has_date or has_author or show_comment_count -%}
+  <p class="{{ meta_class }} valor-article-meta valor-align-{{ alignment }}">
+    {%- if has_date -%}
+      <time datetime="{{ post.published_at | date: '%Y-%m-%d' }}">{{ post.published_at | date: format: 'date' }}</time>
+    {%- endif -%}
+    {%- if has_author -%}
+      {%- if has_date %} · {% endif -%}
+      {{- post.author | escape -}}
+    {%- endif -%}
+    {%- if show_comment_count -%}
+      {%- if has_date or has_author %} · {% endif -%}
+      {{- 'blog.comments_count' | t: count: post.comments_count -}}
+    {%- endif -%}
+  </p>
+{%- endif -%}
+
+{% stylesheet %}
+  .valor-article-meta {
+    margin: 0;
+    overflow-wrap: anywhere;
+    color: color-mix(in srgb, var(--color-foreground) 80%, transparent);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+{% endstylesheet %}

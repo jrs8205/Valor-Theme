@@ -10,16 +10,15 @@
 
   function collect(cart) {
     var active = new Map();
-    function allocation(app) {
+    function allocation(entry) {
+      var app = entry && (entry.discount_application || entry);
       if (app && app.type === "discount_code" && app.title && !active.has(key(app.title))) {
         active.set(key(app.title), { code: app.title, shipping: false });
       }
     }
     (cart.cart_level_discount_applications || []).forEach(allocation);
     (cart.items || []).forEach(function (item) {
-      (item.line_level_discount_allocations || []).forEach(function (line) {
-        allocation(line.discount_application);
-      });
+      (item.line_level_discount_allocations || []).forEach(allocation);
     });
     (cart.discount_codes || []).forEach(function (entry) {
       if (!entry || !entry.code) return;
@@ -58,6 +57,7 @@
       pill.querySelector("[data-code-title]").textContent = entry.code;
       button.setAttribute("aria-label", button.getAttribute("aria-label") + entry.code);
       list.appendChild(pill);
+      host.clearNewCode(id);
     });
     list.hidden = !list.childElementCount;
     var notice = host.querySelector("[data-shipping-discount-notice]");
@@ -124,25 +124,15 @@
           var cart = window.ValorCartSurface.settle(operation, response);
           var gen = response.generation;
           if (gen < host._renderedGeneration) return;
-          if (remove && result) {
-            feedback(host, "error", form.dataset.discountError);
-            return;
-          }
-          if (!remove && !result) {
-            feedback(host, "error", form.dataset.discountInvalid);
-            return;
-          }
           return host.renderCart(cart, gen);
         })
         .then(function (rendered) {
           if (!rendered) return;
-          if (!remove) {
-            var input = host.querySelector("[data-discount-input]");
-            if (input && key(input.value) === id) input.value = "";
-            if (!result.shipping) {
-              var applied = form.dataset.discountApplied || "";
-              feedback(host, "success", applied.split("__VALOR_CODE__").join(code));
-            }
+          if (remove && result) return feedback(host, "error", form.dataset.discountError);
+          if (!remove && !result) return feedback(host, "error", form.dataset.discountInvalid);
+          if (!remove && !result.shipping) {
+            var applied = form.dataset.discountApplied || "";
+            feedback(host, "success", applied.split("__VALOR_CODE__").join(code));
           }
           host.announce(remove ? host.dataset.stringsDiscountRemoved : host.dataset.stringsDiscountAdded);
         })

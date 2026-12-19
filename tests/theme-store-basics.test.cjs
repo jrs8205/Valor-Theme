@@ -42,7 +42,7 @@ for (const file of ["collections.liquid", "collection-list.liquid"]) {
 
 for (const [file, wrapper] of [
   ["main-cart.liquid", "valor-cart__block--custom-liquid"],
-  ["article.liquid", "valor-article__custom-liquid"],
+  ["article.liquid", "valor-page valor-page--narrow"],
 ]) {
   test(`${file} has a Custom Liquid block beside its app blocks`, () => {
     const source = read("sections", file);
@@ -56,17 +56,16 @@ for (const [file, wrapper] of [
     assert.equal(block.name, "Custom Liquid");
     assert.deepEqual(
       block.settings.map((setting) => [setting.type, setting.id]),
-      [["liquid", "custom_liquid"], ...(file === "main-cart.liquid" ?
-        [["range", "text_px"], ["range", "text_px_mobile"], ["select", "text_alignment"]] : [])],
+      [["liquid", "custom_liquid"], ["range", "text_px"], ["range", "text_px_mobile"], ["select", "text_alignment"]],
     );
     assert.ok(block.settings[0].label, "the setting has a label");
     const markup = markupOf(source);
     assert.match(markup, /when 'custom_liquid'/, "the block type is rendered");
     assert.match(markup, /{{ block\.settings\.custom_liquid }}/, "its Liquid is output");
-    assert.ok(markup.includes(wrapper), `it renders inside .${wrapper}`);
     // The wrapper's own tag, up to the output it wraps (the cart's block
     // also captures its output once before the wrapper, for a fingerprint).
-    const rendered = markup.slice(markup.indexOf("when 'custom_liquid'"));
+    const rendered = markup.slice(markup.lastIndexOf("when 'custom_liquid'")).split(/{%-?\s*(?:when|endcase)\b/)[0];
+    assert.ok(rendered.includes(wrapper), `the Custom Liquid wrapper has ${wrapper}`);
     const wrapperTag = rendered.slice(rendered.indexOf(wrapper));
     assert.match(
       wrapperTag.slice(0, wrapperTag.indexOf(file === "main-cart.liquid" ? "{{ custom_liquid_output }}" : "{{ block.settings.custom_liquid }}")),

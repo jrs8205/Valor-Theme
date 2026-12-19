@@ -1,46 +1,115 @@
 {%- comment -%}
-  Renders a share button. JS uses the Web Share API on touch devices and
-  falls back to clipboard copy on desktop, with a brief "Link copied"
-  message after the fallback succeeds.
-
-  Accepts:
-    block   {Block}   required — for settings.share_label and shopify_attributes
+  Pass a share block and, for outbound article links, the post.
+  The product button uses the Web Share API or copies the address.
 {%- endcomment -%}
+{%- liquid
+  assign label = block.settings.share_label | strip
+  assign label_key = 'product.share'
+  if post
+    assign label_key = 'blog.share'
+  endif
+  capture share_label
+    render 'default-text', text: label, original: 'Share', key: label_key
+  endcapture
+-%}
 
-{%- assign default_label = 'product.share' | t -%}
-<div
-  class="valor-mp__share"
-  style="{% render 'text-size', name: 'product-share', desktop: block.settings.share_px, mobile: block.settings.share_px_mobile %}{% render 'text-size', name: 'product-share-message', desktop: block.settings.share_message_px, mobile: block.settings.share_message_px_mobile %}"
-  {{ block.shopify_attributes }}
-  data-share
->
-  <button
-    type="button"
-    class="valor-mp__share-btn"
-    data-share-button
-  >
-    <span class="valor-mp__share-icon" aria-hidden="true">
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.5"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        focusable="false"
-      >
-        <circle cx="18" cy="5" r="3"></circle>
-        <circle cx="6" cy="12" r="3"></circle>
-        <circle cx="18" cy="19" r="3"></circle>
-        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
-        <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
-      </svg>
-    </span>
-    <span class="valor-mp__share-label">{{ block.settings.share_label | strip | default: default_label | escape_once }}</span>
-  </button>
-  <span class="valor-mp__share-message" data-share-message hidden role="status"></span>
-  {%- if request.design_mode -%}
-    {%- comment -%}Preview the feedback even when the editor cannot use the clipboard.{%- endcomment -%}
-    <span class="valor-mp__share-message">{{ 'product.share_link_copied' | t }}</span>
+{%- if post -%}
+  {%- liquid
+    assign address = shop.url | append: post.url | url_encode
+    assign title = post.title | url_encode
+    assign networks = 'facebook,twitter,pinterest' | split: ','
+    assign share_name = 'blog.share_on' | t: network: '__NETWORK__'
+  -%}
+  {%- capture links -%}
+    {%- for network in networks -%}
+      {%- liquid
+        case network
+          when 'facebook'
+            if block.settings.show_facebook == false
+              continue
+            endif
+            assign custom = block.settings.facebook_text
+            assign name = 'blog.facebook' | t
+            assign destination = 'https://www.facebook.com/sharer.php?u=' | append: address
+          when 'twitter'
+            if block.settings.show_twitter == false
+              continue
+            endif
+            assign custom = block.settings.twitter_text
+            assign name = 'blog.twitter' | t
+            assign destination = 'https://twitter.com/share?text=' | append: title | append: '&url=' | append: address
+          when 'pinterest'
+            if block.settings.show_pinterest == false
+              continue
+            endif
+            assign custom = block.settings.pinterest_text
+            assign name = 'blog.pinterest' | t
+            assign destination = 'https://pinterest.com/pin/create/button/?url=' | append: address
+            if post.image
+              assign media = post.image | image_url: width: 800
+              assign prefix = media | slice: 0, 2
+              if prefix == '//'
+                assign media = media | prepend: 'https:'
+              endif
+              assign media = media | url_encode
+              assign destination = destination | append: '&media=' | append: media | append: '&description=' | append: title
+            endif
+        endcase
+        assign name = custom | strip | default: name | escape_once
+      -%}
+      <a
+        href="{{ destination | escape }}"
+        class="valor-article__share-link"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="{{ share_name | replace: '__NETWORK__', name }}"
+      >{{ name }}</a>
+    {%- endfor -%}
+  {%- endcapture -%}
+  {%- if links != blank -%}
+    {%- if share_label != blank -%}
+      <span class="valor-article__share-label">{{ share_label }}</span>
+    {%- endif -%}
+    {{- links -}}
   {%- endif -%}
-</div>
+{%- else -%}
+  {%- if share_label == blank -%}
+    {%- assign share_label = label_key | t -%}
+  {%- endif -%}
+  <div
+    class="valor-mp__share"
+    style="{% render 'text-size', name: 'product-share', desktop: block.settings.share_px, mobile: block.settings.share_px_mobile %}{% render 'text-size', name: 'product-share-message', desktop: block.settings.share_message_px, mobile: block.settings.share_message_px_mobile %}"
+    {{ block.shopify_attributes }}
+    data-share
+  >
+    <button
+      type="button"
+      class="valor-mp__share-btn"
+      data-share-button
+    >
+      <span class="valor-mp__share-icon" aria-hidden="true">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          focusable="false"
+        >
+          <circle cx="18" cy="5" r="3"></circle>
+          <circle cx="6" cy="12" r="3"></circle>
+          <circle cx="18" cy="19" r="3"></circle>
+          <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+          <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+        </svg>
+      </span>
+      <span class="valor-mp__share-label">{{ share_label }}</span>
+    </button>
+    <span class="valor-mp__share-message" data-share-message hidden role="status"></span>
+    {%- if request.design_mode -%}
+      {%- comment -%}Preview the feedback even when the editor cannot use the clipboard.{%- endcomment -%}
+      <span class="valor-mp__share-message">{{ 'product.share_link_copied' | t }}</span>
+    {%- endif -%}
+  </div>
+{%- endif -%}

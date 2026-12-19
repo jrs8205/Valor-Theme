@@ -1,18 +1,3 @@
-{%- comment -%}
-  Article (single blog post) section.
-
-  Block-based layout:
-    featured_image  — hero image at the top, three height options
-    title           — H1 + optional date and author meta
-    content         — article.content rendered through .rte
-    share           — small share row (web share api fallback to copy)
-
-  After the blocks, if blog.comments_enabled? is true, the section
-  renders the comments list and a post-comment form. Comment styling
-  is intentionally minimal — most jewelry / fashion stores leave
-  comments off, so we don't over-invest in editorial comment UI.
-{%- endcomment -%}
-
 {{ 'page-layout.css' | asset_url | stylesheet_tag }}
 {%- if blog.comments_enabled? -%}
   {{ 'contact-form.css' | asset_url | stylesheet_tag }}
@@ -56,77 +41,77 @@
 
       {%- when 'title' -%}
         <header class="valor-article__header valor-page valor-page--narrow" {{ block.shopify_attributes }}>
-          <div class="valor-page__inner">
-            <h1 class="valor-article__title valor-heading valor-heading--{{ block.settings.heading_size | default: 'large' }}">
+          <div
+            class="valor-page__inner"
+            style="{% render 'text-size', name: 'article-meta', desktop: block.settings.meta_px, mobile: block.settings.meta_px_mobile %}"
+          >
+            <h1
+              class="valor-article__title valor-heading valor-page-heading valor-align-{{ block.settings.heading_alignment | default: 'left' }}"
+              style="{% render 'text-size', name: 'page-heading', desktop: block.settings.heading_px, mobile: block.settings.heading_px_mobile %}"
+            >
               {{ article.title | escape_once }}
             </h1>
 
-            {%- if block.settings.show_date or block.settings.show_author -%}
-              <p class="valor-article__meta">
-                {%- if block.settings.show_date -%}
-                  <time datetime="{{ article.published_at | date: '%Y-%m-%d' }}">
-                    {{ article.published_at | date: format: 'date' }}
-                  </time>
-                {%- endif -%}
-                {%- if block.settings.show_date and block.settings.show_author and article.author != blank %}
-                  ·
-                {% endif -%}
-                {%- if block.settings.show_author and article.author != blank -%}
-                  <span class="valor-article__author">{{ article.author | escape }}</span>
-                {%- endif -%}
-              </p>
-            {%- endif -%}
+            {%- assign meta_alignment = block.settings.meta_alignment | default: 'left' -%}
+            {%- render 'article-meta',
+              post: article,
+              show_date: block.settings.show_date,
+              show_author: block.settings.show_author,
+              alignment: meta_alignment,
+              meta_class: 'valor-article__meta'
+            -%}
           </div>
         </header>
 
       {%- when 'content' -%}
-        <div class="valor-article__content valor-page valor-page--narrow" {{ block.shopify_attributes }}>
+        {%- liquid
+          assign copy_class = 'valor-page__content'
+          assign body_px = block.settings.text_px | default: 16
+          if body_px == 16
+            assign copy_class = copy_class | append: ' valor-fluid-headings'
+          endif
+          assign alignment = block.settings.text_alignment | default: 'left'
+        -%}
+        <div
+          class="valor-page valor-page--narrow"
+          style="{% render 'text-size', name: 'page-text', desktop: body_px, mobile: block.settings.text_px_mobile %}"
+          {{ block.shopify_attributes }}
+        >
           <div class="valor-page__inner">
-            <div class="rte valor-align-left">
-              {{ article.content }}
-            </div>
+            {%- render 'section-prose', copy: article.content, copy_class: copy_class, alignment: alignment -%}
           </div>
         </div>
 
       {%- when 'share' -%}
-        <div class="valor-article__share-wrap valor-page valor-page--narrow" {{ block.shopify_attributes }}>
-          <div class="valor-page__inner">
-            <div class="valor-article__share">
-              {%- if block.settings.share_label != blank -%}
-                <span class="valor-article__share-label">{{ block.settings.share_label }}</span>
-              {%- endif -%}
-              <a
-                href="https://www.facebook.com/sharer.php?u={{ shop.url | append: article.url }}"
-                class="valor-article__share-link"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="{{ 'blog.share_on' | t: network: 'Facebook' }}"
-                >Facebook</a
-              >
-              <a
-                href="https://twitter.com/share?text={{ article.title | url_encode }}&url={{ shop.url | append: article.url }}"
-                class="valor-article__share-link"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="{{ 'blog.share_on' | t: network: 'Twitter' }}"
-                >Twitter</a
-              >
-              <a
-                href="https://pinterest.com/pin/create/button/?url={{ shop.url | append: article.url }}{% if article.image %}&media={{ article.image | image_url: width: 800 }}&description={{ article.title | url_encode }}{% endif %}"
-                class="valor-article__share-link"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="{{ 'blog.share_on' | t: network: 'Pinterest' }}"
-                >Pinterest</a
-              >
+        {%- capture share -%}
+          {%- render 'product-share', block: block, post: article -%}
+        {%- endcapture -%}
+        {%- if share != blank -%}
+          <div
+            class="valor-article__share-wrap valor-page valor-page--narrow"
+            style="
+              {% render 'text-size', name: 'article-share', desktop: block.settings.share_px, mobile: block.settings.share_px_mobile %}
+              {% render 'divider-line', name: 'article-share', width: block.settings.share_line_width, color: block.settings.share_line_color, length: block.settings.share_line_length %}
+            "
+            {{ block.shopify_attributes }}
+          >
+            <div class="valor-page__inner">
+              <div class="valor-divider" aria-hidden="true"></div>
+              <div class="valor-article__share valor-align-{{ block.settings.share_alignment | default: 'left' }}">
+                {{- share -}}
+              </div>
+              <div class="valor-divider" aria-hidden="true"></div>
             </div>
           </div>
-        </div>
+        {%- endif -%}
 
       {%- when 'custom_liquid' -%}
         {%- if block.settings.custom_liquid != blank -%}
-          <div class="valor-article__custom-liquid valor-page valor-page--narrow" {{ block.shopify_attributes }}>
-            <div class="valor-page__inner">
+          <div class="valor-page valor-page--narrow" {{ block.shopify_attributes }}>
+            <div
+              class="valor-page__inner valor-page__content valor-align-{{ block.settings.text_alignment | default: 'left' }}"
+              style="{% render 'text-size', name: 'page-text', desktop: block.settings.text_px, mobile: block.settings.text_px_mobile %}"
+            >
               {{ block.settings.custom_liquid }}
             </div>
           </div>
@@ -135,28 +120,41 @@
   {%- endfor -%}
 
   {%- if blog.comments_enabled? -%}
-    <section class="valor-article__comments valor-page valor-page--narrow" id="comments">
+    <section
+      class="valor-article__comments valor-page valor-page--narrow"
+      id="comments"
+      style="
+        {% render 'text-size', name: 'comments-heading', desktop: section.settings.comments_heading_px, mobile: section.settings.comments_heading_px_mobile %}
+        {% render 'text-size', name: 'comment-meta', desktop: section.settings.comment_meta_px, mobile: section.settings.comment_meta_px_mobile %}
+        {% render 'text-size', name: 'page-text', desktop: section.settings.comment_text_px, mobile: section.settings.comment_text_px_mobile %}
+        {% render 'divider-line', name: 'article-comment', width: section.settings.comment_line_width, color: section.settings.comment_line_color %}
+        {% render 'text-size', name: 'form-heading', desktop: section.settings.form_heading_px, mobile: section.settings.form_heading_px_mobile %}
+        {% render 'text-size', name: 'form-field', desktop: section.settings.field_px, mobile: section.settings.field_px_mobile %}
+        {% render 'text-size', name: 'form-button', desktop: section.settings.button_px, mobile: section.settings.button_px_mobile %}
+      "
+    >
       <div class="valor-page__inner">
-        <h2 class="valor-article__comments-title valor-heading valor-heading--medium">
+        <h2 class="valor-article__comments-title valor-heading valor-align-{{ section.settings.comments_heading_alignment | default: 'left' }}">
           {%- if article.comments_count > 0 -%}
-            {{ 'blog.comments_count' | t: count: article.comments_count | default: article.comments_count }}
+            {{ 'blog.comments_count' | t: count: article.comments_count }}
           {%- else -%}
             {{ 'blog.comments' | t }}
           {%- endif -%}
         </h2>
 
         {%- if article.comments_count > 0 -%}
+          {%- assign comment_alignment = section.settings.comment_text_alignment | default: 'left' -%}
           {%- paginate article.comments by 10 -%}
             <ul class="valor-article__comment-list" role="list">
               {%- for comment in article.comments -%}
                 <li class="valor-article__comment" id="{{ comment.id }}">
-                  <p class="valor-article__comment-meta">
-                    <strong class="valor-article__comment-author">{{ comment.author }}</strong>
+                  <p class="valor-article__comment-meta valor-align-{{ comment_alignment }}">
+                    <strong class="valor-article__comment-author">{{ comment.author | escape_once }}</strong>
                     <time class="valor-article__comment-date" datetime="{{ comment.created_at | date: '%Y-%m-%d' }}">
                       {{ comment.created_at | date: format: 'date' }}
                     </time>
                   </p>
-                  <div class="valor-article__comment-body rte">{{ comment.content }}</div>
+                  <div class="valor-article__comment-body valor-page__content rte valor-align-{{ comment_alignment }}">{{ comment.content }}</div>
                 </li>
               {%- endfor -%}
             </ul>
@@ -167,87 +165,90 @@
           {%- endpaginate -%}
         {%- endif -%}
 
-        {%- form 'new_comment', article, class: 'valor-form' -%}
-          <h3 class="valor-article__comment-form-title valor-heading valor-heading--small">
-            {{ 'blog.comment_form_title' | t }}
-          </h3>
+        <div class="valor-align-{{ section.settings.form_alignment | default: 'left' }}">
+          {%- form 'new_comment', article, class: 'valor-form' -%}
+            <h3 class="valor-article__comment-form-title valor-heading valor-align-{{ section.settings.form_heading_alignment | default: 'left' }}">
+              {{ 'blog.comment_form_title' | t }}
+            </h3>
 
-          {%- if form.posted_successfully? -%}
-            <p class="valor-form__message valor-form__message--success" role="status">
-              {%- if blog.moderated? -%}
-                {{ 'blog.comment_pending' | t }}
-              {%- else -%}
-                {{ 'blog.comment_added' | t }}
-              {%- endif -%}
-            </p>
-          {%- endif -%}
+            {%- if form.posted_successfully? -%}
+              <p class="valor-form__message valor-form__message--success" role="status">
+                {%- if blog.moderated? -%}
+                  {{ 'blog.comment_pending' | t }}
+                {%- else -%}
+                  {{ 'blog.comment_added' | t }}
+                {%- endif -%}
+              </p>
+            {%- endif -%}
 
-          {%- if form.errors -%}
-            <div class="valor-form__message valor-form__message--error" id="CommentErrors" role="alert">
-              {{ form.errors | default_errors }}
+            {%- if form.errors -%}
+              <div class="valor-form__message valor-form__message--error" id="CommentErrors" role="alert">
+                {{ form.errors | default_errors }}
+              </div>
+            {%- endif -%}
+
+            <div class="valor-article__comment-fields">
+              {%- assign label = 'blog.comment_name' | t -%}
+              {%- render 'contact-field',
+                form: form,
+                control_id: 'CommentAuthor',
+                error_summary: 'CommentErrors',
+                field: 'author',
+                label: label,
+                name: 'comment[author]',
+                value: form.author,
+                autocomplete: 'name',
+                required: true
+              -%}
+              {%- assign label = 'blog.comment_email' | t -%}
+              {%- render 'contact-field',
+                form: form,
+                control_id: 'CommentEmail',
+                error_summary: 'CommentErrors',
+                field: 'email',
+                label: label,
+                name: 'comment[email]',
+                value: form.email,
+                type: 'email',
+                autocomplete: 'email',
+                required: true
+              -%}
+              {%- assign label = 'blog.comment_body' | t -%}
+              {%- render 'contact-field',
+                form: form,
+                control_id: 'CommentBody',
+                error_summary: 'CommentErrors',
+                field: 'body',
+                label: label,
+                name: 'comment[body]',
+                value: form.body,
+                type: 'textarea',
+                rows: 5,
+                required: true
+              -%}
             </div>
-          {%- endif -%}
 
-          <div class="valor-article__comment-fields">
-            {%- assign label = 'blog.comment_name' | t -%}
-            {%- render 'contact-field',
-              form: form,
-              control_id: 'CommentAuthor',
-              error_summary: 'CommentErrors',
-              field: 'author',
-              label: label,
-              name: 'comment[author]',
-              value: form.author,
-              autocomplete: 'name',
-              required: true
-            -%}
-            {%- assign label = 'blog.comment_email' | t -%}
-            {%- render 'contact-field',
-              form: form,
-              control_id: 'CommentEmail',
-              error_summary: 'CommentErrors',
-              field: 'email',
-              label: label,
-              name: 'comment[email]',
-              value: form.email,
-              type: 'email',
-              autocomplete: 'email',
-              required: true
-            -%}
-            {%- assign label = 'blog.comment_body' | t -%}
-            {%- render 'contact-field',
-              form: form,
-              control_id: 'CommentBody',
-              error_summary: 'CommentErrors',
-              field: 'body',
-              label: label,
-              name: 'comment[body]',
-              value: form.body,
-              type: 'textarea',
-              rows: 5,
-              required: true
-            -%}
-          </div>
+            {%- if blog.moderated? -%}
+              <p class="valor-article__comment-moderation">
+                {{ 'blog.comment_moderated_html' | t }}
+              </p>
+            {%- endif -%}
 
-          {%- if blog.moderated? -%}
-            <p class="valor-article__comment-moderation">
-              {{ 'blog.comment_moderated_html' | t }}
-            </p>
-          {%- endif -%}
-
-          <button type="submit" class="valor-button valor-button--primary valor-article__comment-submit">
-            {{ 'blog.comment_post' | t }}
-          </button>
-        {%- endform -%}
+            {%- assign post_label = section.settings.post_text | strip -%}
+            {%- if post_label == blank -%}
+              {%- assign post_label = 'blog.comment_post' | t -%}
+            {%- endif -%}
+            <button type="submit" class="valor-button valor-button--primary">
+              {%- render 'action-label', text: post_label, arrow: section.settings.show_arrow -%}
+            </button>
+          {%- endform -%}
+        </div>
       </div>
     </section>
   {%- endif -%}
 </article>
 
 {% stylesheet %}
-  /* Article wrapper handles only top/bottom section padding;
-     internal blocks use the shared .valor-page* layout for width and
-     gutters so the title, content, and comments stay aligned. */
   .valor-article {
     padding-top: var(--valor-section-padding-top, 0);
     padding-bottom: var(--valor-section-padding-bottom, 56px);
@@ -255,7 +256,6 @@
     color: var(--color-foreground);
   }
 
-  /* === Hero image === */
   .valor-article__hero {
     width: 100%;
     margin: 0 0 clamp(2rem, 5vw, 3.5rem);
@@ -274,10 +274,6 @@
     aspect-ratio: 16 / 9;
     max-height: 44rem;
   }
-  .valor-article__hero--adapt {
-    /* Use natural image aspect ratio */
-  }
-
   .valor-article__hero-image {
     width: 100%;
     height: 100%;
@@ -288,38 +284,46 @@
     height: auto;
   }
 
-  /* === Header === */
+  .valor-article__app {
+    overflow-wrap: anywhere;
+  }
+
   .valor-article__header {
     margin-bottom: clamp(1.5rem, 4vw, 2.5rem);
   }
   .valor-article__title {
     margin: 0 0 1rem;
-    line-height: 1.15;
-    letter-spacing: 0;
   }
   .valor-article__meta {
-    margin: 0;
-    font-size: var(--font-size-body-sm);
-    color: color-mix(in srgb, var(--color-foreground) 80%, transparent);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    font-size: var(--valor-article-meta-size-mobile, 0.875rem);
   }
 
-  /* === Share === */
   .valor-article__share-wrap {
+    --valor-line-content: calc(min(var(--page-narrow), var(--content-width)) - 2 * var(--page-gutter));
+    --valor-line-height: var(--valor-article-share-width, 1px);
+    --valor-line-length: var(--valor-article-share-length, var(--valor-line-content));
+    --valor-line-color: var(--valor-article-share-color, var(--valor-border-default));
     margin-top: clamp(2rem, 4vw, 3rem);
   }
-  .valor-article__share {
+  .valor-article__share,
+  .valor-article__comment-meta {
     display: flex;
     flex-wrap: wrap;
+    overflow-wrap: anywhere;
+  }
+  :is(.valor-article__share, .valor-article__comment-meta).valor-align-center {
+    justify-content: center;
+  }
+  :is(.valor-article__share, .valor-article__comment-meta).valor-align-right {
+    justify-content: end;
+  }
+  .valor-article__share {
+    font-size: var(--valor-article-share-size-mobile, 0.875rem);
     gap: 1rem;
     align-items: center;
     padding: 1.25rem 0;
-    border-top: 1px solid var(--valor-border-default);
-    border-bottom: 1px solid var(--valor-border-default);
   }
   .valor-article__share-label {
-    font-size: var(--font-size-body-sm);
     text-transform: uppercase;
     letter-spacing: 0.05em;
     margin-inline-end: 0.5rem;
@@ -328,7 +332,6 @@
   .valor-article__share-link {
     color: inherit;
     text-decoration: none;
-    font-size: var(--font-size-body-sm);
     border-bottom: 1px solid currentColor;
     padding-bottom: 0.125rem;
     transition: opacity 0.15s ease;
@@ -337,12 +340,14 @@
     opacity: 0.7;
   }
 
-  /* === Comments === */
   .valor-article__comments {
+    --comment-border: var(--valor-article-comment-width, 1px) solid var(--valor-article-comment-color, var(--valor-border-subtle));
     margin-top: clamp(3rem, 6vw, 4.5rem);
+    overflow-wrap: anywhere;
   }
   .valor-article__comments-title {
     margin: 0 0 1.5rem;
+    font-size: var(--valor-comments-heading-size-mobile, 1.5625rem);
   }
   .valor-article__comment-list {
     list-style: none;
@@ -351,17 +356,16 @@
   }
   .valor-article__comment {
     padding: 1.25rem 0;
-    border-top: 1px solid var(--valor-border-subtle);
+    border-top: var(--comment-border);
   }
   .valor-article__comment:last-child {
-    border-bottom: 1px solid var(--valor-border-subtle);
+    border-bottom: var(--comment-border);
   }
   .valor-article__comment-meta {
-    display: flex;
     gap: 0.75rem;
     align-items: baseline;
     margin: 0 0 0.5rem;
-    font-size: var(--font-size-body-sm);
+    font-size: var(--valor-comment-meta-size-mobile, 0.875rem);
   }
   .valor-article__comment-author {
     font-weight: 500;
@@ -371,17 +375,35 @@
   }
   .valor-article__comment-body {
     margin: 0;
-    font-size: var(--font-size-body-base);
   }
 
   .valor-article__comment-form-title {
     margin: 0 0 1.25rem;
+    font-size: var(--valor-form-heading-size-mobile, 1.125rem);
   }
   .valor-article__comment-fields {
     display: flex;
     flex-direction: column;
     gap: 1rem;
     margin-bottom: 1.25rem;
+  }
+
+  @media (min-width: 750px) {
+    .valor-article__meta {
+      font-size: var(--valor-article-meta-size, 0.875rem);
+    }
+    .valor-article__share {
+      font-size: var(--valor-article-share-size, 0.875rem);
+    }
+    .valor-article__comments-title {
+      font-size: var(--valor-comments-heading-size, 2rem);
+    }
+    .valor-article__comment-meta {
+      font-size: var(--valor-comment-meta-size, 0.875rem);
+    }
+    .valor-article__comment-form-title {
+      font-size: var(--valor-form-heading-size, 1.5rem);
+    }
   }
 {% endstylesheet %}
 
@@ -417,15 +439,35 @@
       "limit": 1,
       "settings": [
         {
+          "type": "range",
+          "id": "heading_px",
+          "label": "t:labels.heading_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 44
+        },
+        {
+          "type": "range",
+          "id": "heading_px_mobile",
+          "label": "t:labels.heading_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 33
+        },
+        {
           "type": "select",
-          "id": "heading_size",
-          "label": "Heading size",
+          "id": "heading_alignment",
+          "label": "t:labels.heading_alignment",
           "options": [
-            { "value": "small", "label": "Small" },
-            { "value": "medium", "label": "Medium" },
-            { "value": "large", "label": "Large" }
+            { "value": "left", "label": "t:options.alignment.left" },
+            { "value": "center", "label": "t:options.alignment.center" },
+            { "value": "right", "label": "t:options.alignment.right" }
           ],
-          "default": "large"
+          "default": "left"
         },
         {
           "type": "checkbox",
@@ -438,6 +480,40 @@
           "id": "show_author",
           "label": "Show author",
           "default": false
+        },
+        {
+          "type": "range",
+          "id": "meta_px",
+          "label": "t:labels.meta_px",
+          "visible_if": "{{ block.settings.show_date or block.settings.show_author }}",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14
+        },
+        {
+          "type": "range",
+          "id": "meta_px_mobile",
+          "label": "t:labels.meta_px_mobile",
+          "visible_if": "{{ block.settings.show_date or block.settings.show_author }}",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14
+        },
+        {
+          "type": "select",
+          "id": "meta_alignment",
+          "label": "t:labels.meta_alignment",
+          "visible_if": "{{ block.settings.show_date or block.settings.show_author }}",
+          "options": [
+            { "value": "left", "label": "t:options.alignment.left" },
+            { "value": "center", "label": "t:options.alignment.center" },
+            { "value": "right", "label": "t:options.alignment.right" }
+          ],
+          "default": "left"
         }
       ]
     },
@@ -445,7 +521,39 @@
       "type": "content",
       "name": "Content",
       "limit": 1,
-      "settings": []
+      "settings": [
+        {
+          "type": "range",
+          "id": "text_px",
+          "label": "t:labels.text_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 16
+        },
+        {
+          "type": "range",
+          "id": "text_px_mobile",
+          "label": "t:labels.text_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 16
+        },
+        {
+          "type": "select",
+          "id": "text_alignment",
+          "label": "t:labels.text_alignment",
+          "options": [
+            { "value": "left", "label": "t:options.alignment.left" },
+            { "value": "center", "label": "t:options.alignment.center" },
+            { "value": "right", "label": "t:options.alignment.right" }
+          ],
+          "default": "left"
+        }
+      ]
     },
     {
       "type": "share",
@@ -455,8 +563,113 @@
         {
           "type": "text",
           "id": "share_label",
-          "label": "Share label",
-          "default": "Share"
+          "label": "t:labels.share_label",
+          "default": "Share",
+          "info": "t:labels.share_label_info"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_facebook",
+          "label": "t:labels.show_facebook",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "facebook_text",
+          "label": "t:labels.facebook_text",
+          "visible_if": "{{ block.settings.show_facebook }}",
+          "info": "t:labels.translated_text_info"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_twitter",
+          "label": "t:labels.show_twitter",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "twitter_text",
+          "label": "t:labels.twitter_text",
+          "visible_if": "{{ block.settings.show_twitter }}",
+          "info": "t:labels.translated_text_info"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_pinterest",
+          "label": "t:labels.show_pinterest",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "pinterest_text",
+          "label": "t:labels.pinterest_text",
+          "visible_if": "{{ block.settings.show_pinterest }}",
+          "info": "t:labels.translated_text_info"
+        },
+        {
+          "type": "range",
+          "id": "share_px",
+          "label": "t:labels.share_row_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14
+        },
+        {
+          "type": "range",
+          "id": "share_px_mobile",
+          "label": "t:labels.share_row_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 14
+        },
+        {
+          "type": "select",
+          "id": "share_alignment",
+          "label": "t:labels.share_alignment",
+          "options": [
+            { "value": "left", "label": "t:options.alignment.left" },
+            { "value": "center", "label": "t:options.alignment.center" },
+            { "value": "right", "label": "t:options.alignment.right" }
+          ],
+          "default": "left"
+        },
+        {
+          "type": "header",
+          "content": "t:labels.share_lines"
+        },
+        {
+          "type": "range",
+          "id": "share_line_width",
+          "label": "t:labels.line_width",
+          "min": 0,
+          "max": 10,
+          "step": 1,
+          "unit": "px",
+          "default": 1,
+          "info": "t:labels.line_width_info"
+        },
+        {
+          "type": "color",
+          "id": "share_line_color",
+          "label": "t:labels.color",
+          "info": "t:labels.line_color_info",
+          "visible_if": "{{ block.settings.share_line_width > 0 }}"
+        },
+        {
+          "type": "select",
+          "id": "share_line_length",
+          "label": "t:labels.width",
+          "options": [
+            { "value": "content", "label": "t:general.content" },
+            { "value": "page", "label": "t:general.page" },
+            { "value": "full", "label": "t:labels.line_full" }
+          ],
+          "default": "content",
+          "visible_if": "{{ block.settings.share_line_width > 0 }}"
         }
       ]
     },
@@ -469,6 +682,37 @@
           "id": "custom_liquid",
           "label": "Custom Liquid",
           "info": "Add app snippets or other Liquid code to create advanced customizations."
+        },
+        {
+          "type": "range",
+          "id": "text_px",
+          "label": "t:labels.text_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 16
+        },
+        {
+          "type": "range",
+          "id": "text_px_mobile",
+          "label": "t:labels.text_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 16
+        },
+        {
+          "type": "select",
+          "id": "text_alignment",
+          "label": "t:labels.text_alignment",
+          "options": [
+            { "value": "left", "label": "t:options.alignment.left" },
+            { "value": "center", "label": "t:options.alignment.center" },
+            { "value": "right", "label": "t:options.alignment.right" }
+          ],
+          "default": "left"
         }
       ]
     }
@@ -498,6 +742,260 @@
       "type": "color",
       "id": "button_border_color",
       "label": "t:labels.button_border"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.text"
+    },
+    {
+      "type": "paragraph",
+      "content": "t:labels.block_text_sizes_info"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.comments"
+    },
+    {
+      "type": "range",
+      "id": "comments_heading_px",
+      "label": "t:labels.comments_heading_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "comments_heading_px_mobile",
+      "label": "t:labels.comments_heading_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 25
+    },
+    {
+      "type": "select",
+      "id": "comments_heading_alignment",
+      "label": "t:labels.comments_heading_alignment",
+      "options": [
+        { "value": "left", "label": "t:options.alignment.left" },
+        { "value": "center", "label": "t:options.alignment.center" },
+        { "value": "right", "label": "t:options.alignment.right" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "range",
+      "id": "comment_meta_px",
+      "label": "t:labels.comment_meta_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "comment_meta_px_mobile",
+      "label": "t:labels.comment_meta_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "comment_text_px",
+      "label": "t:labels.comment_text_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "comment_text_px_mobile",
+      "label": "t:labels.comment_text_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "select",
+      "id": "comment_text_alignment",
+      "label": "t:labels.comment_text_alignment",
+      "options": [
+        { "value": "left", "label": "t:options.alignment.left" },
+        { "value": "center", "label": "t:options.alignment.center" },
+        { "value": "right", "label": "t:options.alignment.right" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.comment_lines"
+    },
+    {
+      "type": "range",
+      "id": "comment_line_width",
+      "label": "t:labels.line_width",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "default": 1,
+      "info": "t:labels.line_width_info"
+    },
+    {
+      "type": "color",
+      "id": "comment_line_color",
+      "label": "t:labels.color",
+      "info": "t:labels.line_color_info",
+      "visible_if": "{{ section.settings.comment_line_width > 0 }}"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.pagination"
+    },
+    {
+      "type": "text",
+      "id": "pagination_previous_text",
+      "label": "t:labels.pagination_previous_text",
+      "info": "t:labels.translated_text_info"
+    },
+    {
+      "type": "text",
+      "id": "pagination_next_text",
+      "label": "t:labels.pagination_next_text",
+      "info": "t:labels.translated_text_info"
+    },
+    {
+      "type": "range",
+      "id": "pagination_px",
+      "label": "t:labels.pagination_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "pagination_px_mobile",
+      "label": "t:labels.pagination_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "t:labels.form"
+    },
+    {
+      "type": "range",
+      "id": "form_heading_px",
+      "label": "t:labels.form_heading_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "form_heading_px_mobile",
+      "label": "t:labels.form_heading_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "select",
+      "id": "form_heading_alignment",
+      "label": "t:labels.form_heading_alignment",
+      "options": [
+        { "value": "left", "label": "t:options.alignment.left" },
+        { "value": "center", "label": "t:options.alignment.center" },
+        { "value": "right", "label": "t:options.alignment.right" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "range",
+      "id": "field_px",
+      "label": "t:labels.field_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "field_px_mobile",
+      "label": "t:labels.field_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "select",
+      "id": "form_alignment",
+      "label": "t:labels.form_alignment",
+      "options": [
+        { "value": "left", "label": "t:options.alignment.left" },
+        { "value": "center", "label": "t:options.alignment.center" },
+        { "value": "right", "label": "t:options.alignment.right" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.button"
+    },
+    {
+      "type": "text",
+      "id": "post_text",
+      "label": "t:labels.post_text",
+      "info": "t:labels.translated_text_info"
+    },
+    {
+      "type": "range",
+      "id": "button_px",
+      "label": "t:labels.button_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "button_px_mobile",
+      "label": "t:labels.button_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrow",
+      "label": "t:labels.show_arrow",
+      "default": false
     },
     {
       "type": "header",

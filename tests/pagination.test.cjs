@@ -8,9 +8,8 @@ const { sectionPages, schemaLabel, settings, defaults, render, renderString, mar
 const { host, goods } = require("./card-fixture.cjs");
 
 const open = sectionPages(5000, false);
-const owners = ["collection", "search", "collections", "blog"];
-const configurable = [...owners, "fallback"];
-const paths = [...configurable, "article"];
+const owners = ["collection", "search", "collections", "blog", "article"];
+const paths = [...owners, "fallback"];
 const sectionName = (path) => path === "fallback" ? "search" : path;
 const nav = ".valor-pagination";
 const gap = "&hellip;";
@@ -96,7 +95,7 @@ test("the renderer keeps numeric titles, entity gaps and absent links distinct",
 test("pagination controls follow the page length and are independent of card sizing", () => {
   for (const name of owners) {
     const { settings } = schemaOf("sections/" + name + ".liquid");
-    const start = settings.findIndex((f) => f.id?.endsWith("_per_page")) + 1;
+    const start = settings.findIndex((f) => name === "article" ? f.content === "t:labels.pagination" : f.id?.endsWith("_per_page")) + 1;
     const fields = settings.slice(start, start + 4);
     assert.deepEqual(fields.map((f) => f.id), ["pagination_previous_text", "pagination_next_text", "pagination_px", "pagination_px_mobile"]);
     assert.deepEqual(fields.map((f) => schemaLabel(f.label)),
@@ -233,7 +232,7 @@ test("one page needs no navigation even if its own number is supplied", () => {
 
 test("each direction handles custom, cleared and blank wording, with or without a link", async (t) => {
   const page = await open(t);
-  for (const path of configurable) {
+  for (const path of paths) {
     for (const p of [states[0], states[2]]) {
       const local = { pagination_previous_text: "  ", pagination_next_text: "" };
       const content = body(path, p, overrides, text) + body(path, p, local, text, "other");
@@ -255,8 +254,8 @@ test("each direction handles custom, cleared and blank wording, with or without 
 
 test("each size changes only that instance at its breakpoint and the chevrons track it", async (t) => {
   const page = await open(t);
-  for (const path of configurable) {
-    const normal = ["collections", "blog"].includes(path) ? 16 : 14;
+  for (const path of paths) {
+    const normal = ["collections", "blog", "article"].includes(path) ? 16 : 14;
     const local = { pagination_px: 40, pagination_px_mobile: 8 };
     const content = body(path, states[1], local) + body(path, states[1], {}, {}, "other");
     await page.setContent(html(path, content));
@@ -267,7 +266,7 @@ test("each size changes only that instance at its breakpoint and the chevrons tr
         const elements = row.querySelectorAll(".valor-pagination__page, .valor-pagination__link, .valor-pagination__link span");
         return [[...new Set([...elements].map((el) => parseFloat(getComputedStyle(el).fontSize)))],
           ...[...row.querySelectorAll("svg")].map((svg) => svg.getBoundingClientRect().width),
-          [...row.previousElementSibling.querySelectorAll("a,span,h2")].map((el) => getComputedStyle(el).fontSize)];
+          [...row.previousElementSibling.querySelectorAll("a,span,h2,strong,time")].map((el) => getComputedStyle(el).fontSize)];
       }));
       const px = width < 750 ? 8 : 40;
       assert.deepEqual(sizes[0].slice(0, 3), [[px], px, px], path + width);

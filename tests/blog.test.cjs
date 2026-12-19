@@ -29,7 +29,7 @@ const resize = (page, width) => page.setViewportSize({ width, height: 900 });
 const shared = "snippets/editorial-copy.liquid";
 const styles = [read("assets/critical.css"), stylesheetOf("sections/blog.liquid"),
   stylesheetOf("snippets/action-label.liquid"), stylesheetOf("snippets/pagination.liquid"),
-  stylesheetOf(shared), read("assets/page-layout.css")].join("\n");
+  stylesheetOf(shared), stylesheetOf("snippets/article-meta.liquid"), read("assets/page-layout.css")].join("\n");
 function draw(page, content, dir = "ltr") {
   return page.setContent('<!doctype html><html dir="' + dir + '"><head>' + render("snippets/css-variables.liquid", { settings }) +
     "<style>" + styles + "</style></head><body><main>" + content + "</main></body></html>");
@@ -278,10 +278,12 @@ test("Blog and Search share just the editorial copy and the list declares its re
   assert.match(blog, /sizes: image_sizes/);
   assert.match(blog, /section\.location == 'template' and section\.index == 1 and forloop\.first/);
   assert.match(blog, /loading: article_image_loading,[\s\S]*fetchpriority: article_image_fetchpriority/);
-  assert.match(blog, /published_at \| date: format: 'date'/);
+  for (const section of [blog, read("sections/article.liquid")])
+    assert.equal(section.match(/render 'article-meta'/g)?.length, 1);
+  assert.match(read("snippets/article-meta.liquid"), /published_at \| date: format: 'date'/);
 });
 
-test("the second slice retains the blog path and Article forwards options before it has controls", () => {
+test("the second slice retains the blog path and Article forwards its own pagination options", () => {
   const next = book(posts(7), { posts_per_page: 4 }, { current_page: 2 });
   assert.match(next, /post-4/);
   assert.doesNotMatch(next, /post-3/);

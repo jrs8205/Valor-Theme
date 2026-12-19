@@ -88,6 +88,10 @@
       if (!fresh.hasAttribute("style")) this.removeAttribute("style");
       const active = document.activeElement;
       const note = this.querySelector(NOTE);
+      // A shipping pill may return only when the JSON supplements the new section.
+      const buttons = Array.from(this.querySelectorAll(REMOVE_CODE));
+      const keys = buttons.map(buttonKey);
+      this._codesBeforeRender = new Set(keys);
       const state = {
         noteOpen: note?.closest("details")?.open,
         note: selection(note),
@@ -104,9 +108,8 @@
           state.quantity = active.value;
       }
       if (active.matches(REMOVE_CODE)) {
-        const buttons = Array.from(this.querySelectorAll(REMOVE_CODE));
         const i = buttons.indexOf(active);
-        state.codes = [active, buttons[i + 1], buttons[i - 1]].filter(Boolean).map(buttonKey);
+        state.codes = [keys[i], keys[i + 1], keys[i - 1]].filter(Boolean);
       }
       state.selector = controls.find((selector) => active.matches(selector));
       if (row && !state.selector && active.matches("a[href]"))
@@ -120,6 +123,12 @@
       return this.api.matchRow(rows, target);
     }
 
+    clearNewCode(key) {
+      if (this._codesBeforeRender?.has(key)) return;
+      const field = this.querySelector(CODE);
+      if (field?.value && ValorCartSurface.discountKey(field.value) === key) field.value = "";
+    }
+
     afterRender(state) {
       this._rendering = false;
       this.setBusy(this._busy);
@@ -131,6 +140,8 @@
       else if (note && state.note && state.selector === NOTE)
         note.setSelectionRange(state.note[1], state.note[2], state.note[3]);
       restore(this.querySelector(CODE), state.code);
+      const buttons = Array.from(this.querySelectorAll(REMOVE_CODE));
+      for (const button of buttons) this.clearNewCode(buttonKey(button));
       if (!state.selector && !state.codes) return;
       const active = document.activeElement;
       if (active !== document.body && active !== this.dialog && active !== this) return;
@@ -146,7 +157,6 @@
           next = neighbor?.querySelector("[data-line-remove]");
         }
       } else if (state.codes) {
-        const buttons = Array.from(this.querySelectorAll(REMOVE_CODE));
         next = state.codes.map((key) => buttons.find((button) => buttonKey(button) === key)).find(Boolean)
           || this.querySelector(CODE);
       } else {

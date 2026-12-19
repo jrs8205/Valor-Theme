@@ -88,35 +88,14 @@
                 {%- endif -%}
 
                 <div class="valor-blog-card__body valor-editorial-copy">
-                  {%- liquid
-                    assign has_date = false
-                    if show_date and article.published_at != blank
-                      assign has_date = true
-                    endif
-                    assign has_author = false
-                    if show_author and article.author != blank
-                      assign has_author = true
-                    endif
-                    assign show_comment_count = false
-                    if blog.comments_enabled? and article.comments_count > 0
-                      assign show_comment_count = true
-                    endif
+                  {%- render 'article-meta',
+                    post: article,
+                    show_date: show_date,
+                    show_author: show_author,
+                    comments_enabled: blog.comments_enabled?,
+                    alignment: text_align,
+                    meta_class: 'valor-blog-card__meta'
                   -%}
-                  {%- if has_date or has_author or show_comment_count -%}
-                    <p class="valor-blog-card__meta valor-align-{{ text_align }}">
-                      {%- if has_date -%}
-                        <time datetime="{{ article.published_at | date: '%Y-%m-%d' }}">{{ article.published_at | date: format: 'date' }}</time>
-                      {%- endif -%}
-                      {%- if has_author -%}
-                        {%- if has_date %} · {% endif -%}
-                        {{- article.author | escape -}}
-                      {%- endif -%}
-                      {%- if show_comment_count -%}
-                        {%- if has_date or has_author %} · {% endif -%}
-                        {{- 'blog.comments_count' | t: count: article.comments_count -}}
-                      {%- endif -%}
-                    </p>
-                  {%- endif -%}
 
                   {%- render 'editorial-copy',
                     item: article,
@@ -246,11 +225,7 @@
   }
 
   .valor-blog-card__meta {
-    overflow-wrap: anywhere;
     font-size: var(--valor-blog-meta-size-mobile, 0.8125rem);
-    color: color-mix(in srgb, var(--color-foreground) 80%, transparent);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
   }
 
   .valor-blog-card__title {

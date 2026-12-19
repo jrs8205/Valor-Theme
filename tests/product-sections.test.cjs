@@ -404,13 +404,15 @@ test("vendor, SKU, merchant share text and translated fallback render as text on
   product.variants[0].sku = "S<&>";
   const fields = { vendor: { show_as_link: true }, share: { share_label: "John's &amp; <coats>" } };
   const types = ["vendor", "title", "sku", "share"];
+  const extra = { translations: { "product.share": "Jaa & lue" } };
   await page.setContent(pageHtml(names.map((name) => section(name, { fields, product, types })).join("") +
-    section(featured, { types: ["share"], id: "fallback", fields: { share: { share_label: " " } } })));
+    section(featured, { types: ["share"], id: "fallback", fields: { share: { share_label: " " } }, extra }) +
+    section(main, { types: ["share"], id: "sample", fields: { share: { share_label: "Share" } }, extra })));
   assert.equal(await page.locator("product-info h1").count(), 1);
   assert.equal(await page.locator("product-info h2 a").count(), 1);
   assert.deepEqual(await page.locator("[data-test=vendor] a").allTextContents(), [product.vendor, product.vendor]);
   for (const sku of await page.locator("[data-test=sku]").allTextContents()) assert.match(sku, /S<&>/);
-  assert.deepEqual(await page.locator(".valor-mp__share-label").allTextContents(), ["John's & <coats>", "John's & <coats>", "Share"]);
+  assert.deepEqual(await page.locator(".valor-mp__share-label").allTextContents(), ["John's & <coats>", "John's & <coats>", "Jaa & lue", "Jaa & lue"]);
 });
 
 test("feedback, threshold, numeric rating and author styles use the real blocks", async (t) => {

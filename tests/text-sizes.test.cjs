@@ -277,9 +277,9 @@ for (const block of schemaOf("sections/main-cart.liquid").blocks) {
   inventory[owner] = block.type === "discount_code" ? cartFields : { note: [14] };
 }
 Object.assign(inventory["cart-drawer"], cartFields, { discount_field: [15], note: [15] });
-for (const name of ["collection", "search", "collections", "blog"]) {
+for (const name of ["collection", "search", "collections", "blog", "article"]) {
   owners[name] = schemaOf("sections/" + name + ".liquid").settings;
-  inventory[name] = { pagination: [["collections", "blog"].includes(name) ? 16 : 14, ".valor-pagination"] };
+  inventory[name] = { pagination: [["collections", "blog", "article"].includes(name) ? 16 : 14, ".valor-pagination"] };
 }
 Object.assign(inventory.blog, {
   heading: [44, "h1", 33],
@@ -289,6 +289,25 @@ Object.assign(inventory.blog, {
   read_more: [14, ".valor-blog-card__cta"],
   empty_text: [16, ".valor-blog__empty"],
 });
+Object.assign(inventory.article, {
+  comments_heading: [32, "#comments h2", 25],
+  comment_meta: [14, ".valor-article__comment-meta"],
+  comment_text: [16, ".valor-article__comment-body"],
+  form_heading: [24, "form h3", 18],
+  field: [16, "form input"],
+  button: [15, "form button"],
+});
+for (const block of schemaOf("sections/article.liquid").blocks) {
+  const roles = {
+    title: { heading: [44, "h1", 33], meta: [14, ".valor-article__meta"] },
+    content: { text: [16, ".valor-page__content.valor-prose"] },
+    share: { share: [14, ".valor-article__share"] },
+    custom_liquid: { text: [16, ".valor-page__inner.valor-page__content"] },
+  }[block.type];
+  if (!roles) continue;
+  owners["article." + block.type] = block.settings;
+  inventory["article." + block.type] = roles;
+}
 for (const name of ["collection", "search"]) Object.assign(inventory[name], filterRoles);
 Object.assign(inventory.search, {
   heading: [44, ".valor-search__title", 33],
@@ -397,7 +416,7 @@ test("each finished owner has precisely the sized roles and partners, including 
     }
   }
   for (const owner of Object.keys(inventory)) assert.ok(all[owner], owner);
-  assert.equal(total, 852);
+  assert.equal(total, 876);
 });
 
 test("no old scales, checkbox or size reads and release metadata moves together", () => {
@@ -414,7 +433,7 @@ test("no old scales, checkbox or size reads and release metadata moves together"
     }
   }
   const retired = /\b(?:heading_size|body_size|text_size|font_size)\b/;
-  const finished = [...sections, "collection", "collections", "search", "page", "404", "contact-form", "password", "blog"];
+  const finished = [...sections, "collection", "collections", "search", "page", "404", "contact-form", "password", "blog", "article"];
   for (const file of [...finished.map((name) => "sections/" + name), ...themeBlocks, ...productSections.map((name) => "sections/" + name), "snippets/product-block", "snippets/lookbook-card"]) {
     assert.doesNotMatch(read(file + ".liquid"), retired, file);
   }
@@ -473,6 +492,8 @@ test("every font-size in finished components is bound or explicitly accounted fo
     "sections/contact-form.liquid",
     "sections/password.liquid",
     "sections/blog.liquid",
+    "sections/article.liquid",
+    "snippets/article-meta.liquid",
     "snippets/editorial-copy.liquid",
   ];
   const exceptions = [];

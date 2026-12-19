@@ -599,8 +599,6 @@ test("the test page's size tokens are the theme's own", () => {
   assert.deepEqual(
     tokens.map(([, name]) => name),
     [
-      "--font-size-heading-md",
-      "--font-size-heading-lg",
       "--font-size-heading-xl",
       "--font-size-body-2xs",
       "--font-size-body-xs",

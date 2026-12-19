@@ -39,6 +39,7 @@
   overflow-wrap: anywhere;
   font-size: var(--valor-form-field-size-mobile, 1rem);
 }
+.valor-form .valor-button,
 .valor-contact-form__form .valor-button,
 .valor-password__form-row .valor-button {
   max-width: 100%;
@@ -179,6 +180,7 @@ textarea.valor-form__control {
   .valor-form {
     font-size: var(--valor-form-field-size, 1rem);
   }
+  .valor-form .valor-button,
   .valor-contact-form__form .valor-button,
   .valor-password__form-row .valor-button {
     font-size: var(--valor-form-button-size, 0.9375rem);

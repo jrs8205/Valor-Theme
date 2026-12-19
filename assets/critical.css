@@ -731,9 +731,6 @@ a:hover .valor-action-label--hover .valor-action-label__text {
      is still loaded for use inside <strong> within headings. */
   font-weight: var(--font-heading--weight);
   line-height: 1.15;
-  /* Neutral tracking: -0.02em combined with a heavy weight made
-     headings feel cramped on the search/collection toolbars. 0
-     reads comfortably across the small/medium/large size tokens. */
   letter-spacing: 0;
 }
 .valor-page-heading {
@@ -745,15 +742,6 @@ a:hover .valor-action-label--hover .valor-action-label__text {
   .valor-page-heading {
     font-size: var(--valor-page-heading-size, 2.75rem);
   }
-}
-.valor-heading--small {
-  font-size: var(--font-size-heading-md);
-}
-.valor-heading--medium {
-  font-size: var(--font-size-heading-lg);
-}
-.valor-heading--large {
-  font-size: var(--font-size-heading-xl);
 }
 
 /* =====================================================================

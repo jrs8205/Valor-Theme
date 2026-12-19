@@ -1,4 +1,6 @@
 .valor-page {
+  --page-gutter: clamp(1rem, 4vw, 3rem);
+  --page-narrow: 44rem;
   padding-top: var(--valor-section-padding-top, 56px);
   padding-bottom: var(--valor-section-padding-bottom, 56px);
   background-color: var(--color-background);
@@ -8,7 +10,7 @@
 .valor-page__inner {
   width: 100%;
   margin: 0 auto;
-  padding: 0 clamp(1rem, 4vw, 3rem);
+  padding: 0 var(--page-gutter);
   box-sizing: border-box;
 }
 
@@ -16,7 +18,7 @@
    (~65 characters per line). Medium suits typical pages with images
    and headings. Wide gives long visual content room to breathe. */
 .valor-page--narrow .valor-page__inner {
-  max-width: 44rem;
+  max-width: var(--page-narrow);
 }
 .valor-page--medium .valor-page__inner {
   max-width: 56rem;
