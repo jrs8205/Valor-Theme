@@ -42,11 +42,9 @@
     assign continue_url = routes.all_products_collection_url
   endif
 
-  assign cart_total = cart.total_price | money_with_currency
-  assign cart_subtotal = cart_total
-  if cart.cart_level_discount_applications.size > 0
-    assign cart_subtotal = cart.items_subtotal_price | money_with_currency
-  endif
+  capture cart_subtotal
+    render 'cart-subtotal'
+  endcapture
 
   assign summary_align = section.settings.summary_text_alignment | default: 'center'
 -%}
@@ -169,38 +167,7 @@
           </h2>
 
           <div class="valor-cart__summary-inner">
-            {%- comment -%}
-              Totals: itemized subtotal + per-discount lines + final total
-              when at least one cart-level discount is applied. Otherwise
-              a single subtotal row equal to cart.total_price.
-            {%- endcomment -%}
-            <div class="valor-cart__totals valor-cart-amounts valor-cart-amounts--{{ section.settings.totals_alignment | default: 'layout' }}">
-              <div class="valor-cart-amounts__row valor-cart__totals-row">
-                <span class="valor-cart__totals-label">{{ 'cart.subtotal' | t }}</span>
-                <span class="valor-cart__totals-value">{{ cart_subtotal }}</span>
-              </div>
-
-              {%- if cart.cart_level_discount_applications.size > 0 -%}
-                <ul class="valor-cart__discounts-list" aria-label="{{ 'cart.discounts' | t }}">
-                  {%- for discount in cart.cart_level_discount_applications -%}
-                    <li
-                      class="valor-cart-amounts__row valor-cart__discount-row"
-                    >
-                      <span class="valor-cart__discount-label">
-                        <span class="valor-cart-discount__icon" aria-hidden="true">−</span>
-                        <span class="valor-cart__discount-title">{{ discount.title | escape }}</span>
-                      </span>
-                      <span class="valor-cart__discount-amount">−{{ discount.total_allocated_amount | money }}</span>
-                    </li>
-                  {%- endfor -%}
-                </ul>
-
-                <div class="valor-cart-amounts__row valor-cart__totals-row valor-cart__totals-row--total">
-                  <span class="valor-cart__totals-label">{{ 'cart.total' | t }}</span>
-                  <span class="valor-cart__totals-value">{{ cart_total }}</span>
-                </div>
-              {%- endif -%}
-            </div>
+            {%- render 'cart-totals', subtotal: cart_subtotal, alignment: section.settings.totals_alignment -%}
 
             {%- comment -%}
               Merchant-configurable blocks. Order is whatever the

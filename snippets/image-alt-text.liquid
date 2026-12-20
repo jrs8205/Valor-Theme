@@ -1,0 +1,12 @@
+{%- comment -%}
+  image_tag escapes its alt argument. Convert one layer of escaped text
+  back to plain text for that argument only. Decode the ampersand last.
+{%- endcomment -%}
+{{- text
+  | default: fallback
+  | replace: '&#39;', "'"
+  | replace: '&quot;', '"'
+  | replace: '&lt;', '<'
+  | replace: '&gt;', '>'
+  | replace: '&amp;', '&'
+-}}

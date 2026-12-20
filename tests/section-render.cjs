@@ -5,7 +5,7 @@ const assert = require("node:assert/strict");
 const path = require("node:path");
 const fs = require("node:fs");
 const { Liquid, Drop, Tag, evalToken } = require("liquidjs");
-const { registerStorefrontFilters, escapeOnce } = require("./storefront-filters.cjs");
+const { registerStorefrontFilters, escape, escapeOnce } = require("./storefront-filters.cjs");
 const { engine, read, stylesheetOf, schemaOf } = require("./footer-fixture.cjs");
 
 const sections = [
@@ -313,7 +313,7 @@ liquid.registerFilter(
 liquid.registerFilter("image_url", (image) => image?.src ?? image);
 liquid.registerFilter("image_tag", (src, ...args) => {
   const { class: cls, alt, style } = Object.fromEntries(args);
-  return `<img class="${cls}" src="${src}" alt="${escapeOnce(alt)}"${style ? ' style="' + style + '"' : ""}>`;
+  return `<img class="${cls}" src="${src}" alt="${escape(alt)}"${style ? ' style="' + style + '"' : ""}>`;
 });
 liquid.registerFilter("default_errors", (errors) =>
   '<div class="errors"><ul>' + errors.map((key) => "<li>" + escapeOnce(errors.messages[key]) + "</li>").join("") + "</ul></div>");

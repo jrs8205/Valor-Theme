@@ -22,7 +22,9 @@
             class="valor-article__hero valor-article__hero--{{ block.settings.image_height }}"
             {{ block.shopify_attributes }}
           >
-            {%- assign hero_alt = article.image.alt | default: article.title | escape_once -%}
+            {%- capture hero_alt -%}
+              {%- render 'image-alt-text', text: article.image.alt, fallback: article.title -%}
+            {%- endcapture -%}
             {{
               article.image
               | image_url: width: 2200

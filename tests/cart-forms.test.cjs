@@ -73,8 +73,8 @@ test("codes keep punctuation, order, case-insensitive identity and eligibility s
       el.dataset.discountCode, el.querySelector("button").getAttribute("aria-label"),
     ])), ["Save", "UN~|~IT", "SH$&IP"].map((code) => [code, (i ? "Remove discount" : words) + ": " + code]));
     assert.equal(await host.locator("[data-shipping-discount-notice]").count(), 1);
+    assert.deepEqual(await host.locator(".valor-cart__discount-title").allTextContents(), ["Save", "Save"]);
   }
-  assert.deepEqual(await page.locator(".valor-cart__discount-title").allTextContents(), ["Save", "Save"]);
   await display(page, 990, sections(cart({ line: [codeOf("Winter")], codes: [accepted("WINTER"), refused("NO")] })));
   assert.equal(await page.locator("[data-shipping-discount-notice]").count(), 0);
   assert.equal(await page.locator("[data-discount-remove]").count(), 2);
@@ -332,7 +332,7 @@ for (const [side, standalone] of [[0, false], [1, false], [0, true]]) {
     await remove.click();
     await remove.waitFor({ state: "detached" });
     assert.equal((await posts()).at(-1).discount, "");
-    if (!side) assert.equal(await root.locator(".valor-cart__discount-title").count(), 1);
+    assert.deepEqual(await root.locator(".valor-cart__discount-title").allTextContents(), [code]);
   });
 }
 

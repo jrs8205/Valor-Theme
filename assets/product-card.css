@@ -24,7 +24,9 @@
   color: inherit;
   text-decoration: none;
 }
-.valor-card__media-link {
+.valor-card__media-link,
+.valor-card__title-link,
+.valor-card-title:not(.valor-clamp) {
   display: block;
 }
 
@@ -131,9 +133,20 @@ valor-product-card {
   font-size: var(--valor-card-title-size, 0.9375rem);
   font-weight: var(--font-heading--weight);
   line-height: 1.4;
-  /* Keep the usual two lines even when every title in a row is short. */
-  min-height: 2.8em;
   overflow-wrap: anywhere;
+}
+.valor-card__title .valor-card-title {
+  min-height: calc(min(2, var(--lines, 2)) * 1lh);
+}
+/* A fitting title keeps the whole line for alignment. Reserve the ellipsis
+   only when text continues past the visible rows. */
+.valor-card-title.valor-clamp {
+  container-type: scroll-state;
+}
+@container scroll-state(scrollable: block-end) and (not style(--card-align: start)) {
+  .valor-card-title > span {
+    --clamp-space: "";
+  }
 }
 .valor-card__title-link:focus-visible,
 .valor-card__media-link:focus-visible {
@@ -345,6 +358,7 @@ valor-product-card {
   gap: 0.25rem;
 }
 .valor-card-horizontal__title {
+  --card-align: var(--valor-info-justify, start);
   font-weight: 500;
   line-height: 1.3;
   color: var(--color-foreground);

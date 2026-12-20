@@ -47,7 +47,7 @@
   </div>
 
   <div class="valor-card-horizontal__info">
-    <div class="valor-card-horizontal__title">{{ product.title | escape }}</div>
+    <div class="valor-card-horizontal__title">{% render 'product-card-title', title: product.title %}</div>
     <div class="valor-card-horizontal__price">
       {%- if product.compare_at_price > product.price -%}
         <span class="valor-card-horizontal__price-current">

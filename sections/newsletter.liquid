@@ -11,10 +11,12 @@
       {%- for block in section.blocks -%}
         {%- case block.type -%}
           {%- when 'heading' -%}
-            {%- capture heading -%}
-              {%- render 'default-text', text: block.settings.heading, original: 'Subscribe to our emails', key: 'defaults.subscribe', raw: true -%}
-            {%- endcapture -%}
-            {%- render 'section-copy', block: block, heading: heading, alignment: content_alignment -%}
+            {%- if block.settings.heading != blank -%}
+              {%- capture heading -%}
+                {%- render 'default-text', text: block.settings.heading, original: 'Subscribe to our emails', key: 'defaults.subscribe', raw: true -%}
+              {%- endcapture -%}
+              {%- render 'section-copy', block: block, heading: heading, alignment: content_alignment -%}
+            {%- endif -%}
           {%- when 'paragraph' -%}
             {%- render 'section-copy', block: block, alignment: content_alignment -%}
           {%- when 'email_form' -%}

@@ -71,9 +71,8 @@
           if cover_alt == blank
             assign cover_alt = section.settings.heading
           endif
-          assign cover_alt = cover_alt | escape
           if device == 'mobile'
-            assign frame_title = cover_alt
+            assign frame_title = cover_alt | escape
           else
             assign frame_title = section.settings.video_alt | default: section.settings.heading | escape
           endif
@@ -284,7 +283,8 @@
               {%- render 'section-buttons',
                 options: block.settings,
                 row_class: 'valor-video__buttons',
-                shop_now: true,
+                original: 'Shop now',
+                key: 'sections.collection_list.shop_now',
                 attributes: block.shopify_attributes,
                 alignment: content_alignment,
                 mobile_alignment: mobile_alignment

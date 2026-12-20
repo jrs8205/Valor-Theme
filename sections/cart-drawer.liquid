@@ -7,7 +7,9 @@
   assign checkout_label = section.settings.checkout_text | strip | default: checkout_default
   assign view_default = 'cart.view_cart' | t
   assign view_label = section.settings.view_cart_text | strip | default: view_default
-  assign cart_subtotal = cart.total_price | money_with_currency
+  capture cart_subtotal
+    render 'cart-subtotal'
+  endcapture
 -%}
 
 <valor-cart-drawer
@@ -77,12 +79,7 @@
             {% render 'cart-discount', options: section.settings, drawer: true %}
           {%- endif -%}
 
-          <div class="valor-cart-amounts valor-cart-amounts--{{ section.settings.totals_alignment | default: 'layout' }}">
-            <div class="valor-cart-drawer__totals valor-cart-amounts__row">
-              <span>{{ 'cart.subtotal' | t }}</span>
-              <span class="valor-cart-drawer__totals-value">{{ cart_subtotal }}</span>
-            </div>
-          </div>
+          {%- render 'cart-totals', subtotal: cart_subtotal, alignment: section.settings.totals_alignment, drawer: true -%}
 
           {%- render 'cart-tax-note',
             discounts_in_cart: show_discount,
@@ -250,12 +247,11 @@
   }
 
   /* Totals */
-  .valor-cart-drawer__totals {
-    font-size: var(--cart-subtotal);
+  .valor-cart-drawer__footer .valor-cart__totals-row:first-child {
     font-weight: var(--font-body--weight-bold);
     padding-top: 0.5rem;
   }
-  .valor-cart-drawer__totals-value {
+  .valor-cart-drawer__footer .valor-cart__totals-row:first-child .valor-cart__totals-value {
     font-size: var(--cart-subtotal-value);
   }
   .valor-cart-drawer__taxes {
@@ -744,6 +740,46 @@
     },
     {
       "type": "range",
+      "id": "summary_discount_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 14,
+      "label": "t:labels.cart_summary_discount_px"
+    },
+    {
+      "type": "range",
+      "id": "summary_discount_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 14,
+      "label": "t:labels.cart_summary_discount_px_mobile"
+    },
+    {
+      "type": "range",
+      "id": "total_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 18,
+      "label": "t:labels.cart_total_px"
+    },
+    {
+      "type": "range",
+      "id": "total_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 18,
+      "label": "t:labels.cart_total_px_mobile"
+    },
+    {
+      "type": "range",
       "id": "tax_note_px",
       "min": 8,
       "max": 108,
@@ -761,6 +797,28 @@
       "unit": "px",
       "default": 13,
       "label": "t:labels.cart_tax_note_px_mobile"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.cart_total_line"
+    },
+    {
+      "type": "range",
+      "id": "total_line_width",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "default": 1,
+      "label": "t:labels.line_width",
+      "info": "t:labels.line_width_info"
+    },
+    {
+      "type": "color",
+      "id": "total_line_color",
+      "label": "t:labels.color",
+      "info": "t:labels.line_color_info",
+      "visible_if": "{{ section.settings.total_line_width > 0 }}"
     },
     {
       "type": "header",

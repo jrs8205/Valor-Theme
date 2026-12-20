@@ -7,6 +7,9 @@
   render 'text-size', name: 'cart-subtotal', desktop: options.subtotal_px, mobile: options.subtotal_px_mobile
   render 'text-size', name: 'cart-tax-note', desktop: options.tax_note_px, mobile: options.tax_note_px_mobile
   render 'text-size', name: 'cart-checkout', desktop: options.checkout_px, mobile: options.checkout_px_mobile
+  render 'text-size', name: 'cart-summary-discount', desktop: options.summary_discount_px, mobile: options.summary_discount_px_mobile
+  render 'text-size', name: 'cart-total', desktop: options.total_px, mobile: options.total_px_mobile
+  render 'divider-line', name: 'cart-total', width: options.total_line_width, color: options.total_line_color
   if drawer
     render 'text-size', name: 'cart-view-cart', desktop: options.view_cart_px, mobile: options.view_cart_px_mobile
     render 'text-size', name: 'cart-subtotal-value', desktop: options.subtotal_value_px, mobile: options.subtotal_value_px_mobile
@@ -14,11 +17,8 @@
     render 'divider-line', name: 'cart-header', width: options.header_line_width, color: options.header_line_color
     render 'divider-line', name: 'cart-footer', width: options.footer_line_width, color: options.footer_line_color
   else
-    render 'text-size', name: 'cart-summary-discount', desktop: options.summary_discount_px, mobile: options.summary_discount_px_mobile
-    render 'text-size', name: 'cart-total', desktop: options.total_px, mobile: options.total_px_mobile
     render 'text-size', name: 'cart-continue-link', desktop: options.continue_link_px, mobile: options.continue_link_px_mobile
     render 'divider-line', name: 'cart-totals', width: options.totals_line_width, color: options.totals_line_color
-    render 'divider-line', name: 'cart-total', width: options.total_line_width, color: options.total_line_color
   endif
 -%}
 
@@ -27,6 +27,8 @@
   .valor-cart-drawer__inner {
     --cart-empty-button: var(--valor-cart-empty-button-size-mobile, 0.9375rem);
     --cart-login-heading: var(--valor-cart-login-heading-size-mobile, 1rem);
+    --cart-summary-discount: var(--valor-cart-summary-discount-size-mobile, 0.875rem);
+    --cart-total: var(--valor-cart-total-size-mobile, 1.125rem);
   }
   .valor-cart__container {
     --cart-heading: var(--valor-cart-heading-size-mobile, 1.5625rem);
@@ -35,8 +37,6 @@
     --cart-subtotal: var(--valor-cart-subtotal-size-mobile, 0.9375rem);
     --cart-tax-note: var(--valor-cart-tax-note-size-mobile, 0.75rem);
     --cart-checkout: var(--valor-cart-checkout-size-mobile, 1rem);
-    --cart-summary-discount: var(--valor-cart-summary-discount-size-mobile, 0.875rem);
-    --cart-total: var(--valor-cart-total-size-mobile, 1.125rem);
     --cart-continue-link: var(--valor-cart-continue-link-size-mobile, 0.875rem);
   }
   .valor-cart-drawer__inner {
@@ -55,6 +55,8 @@
     .valor-cart-drawer__inner {
       --cart-empty-button: var(--valor-cart-empty-button-size, 0.9375rem);
       --cart-login-heading: var(--valor-cart-login-heading-size, 1rem);
+      --cart-summary-discount: var(--valor-cart-summary-discount-size, 0.875rem);
+      --cart-total: var(--valor-cart-total-size, 1.125rem);
     }
     .valor-cart__container {
       --cart-heading: var(--valor-cart-heading-size, 2rem);
@@ -63,8 +65,6 @@
       --cart-subtotal: var(--valor-cart-subtotal-size, 0.9375rem);
       --cart-tax-note: var(--valor-cart-tax-note-size, 0.75rem);
       --cart-checkout: var(--valor-cart-checkout-size, 1rem);
-      --cart-summary-discount: var(--valor-cart-summary-discount-size, 0.875rem);
-      --cart-total: var(--valor-cart-total-size, 1.125rem);
       --cart-continue-link: var(--valor-cart-continue-link-size, 0.875rem);
     }
     .valor-cart-drawer__inner {
@@ -139,7 +139,49 @@
     text-decoration: underline;
     text-underline-offset: 0.15em;
   }
+  .valor-cart__totals-row {
+    font-size: var(--cart-subtotal);
+  }
+  .valor-cart__totals-row--total {
+    padding-top: 0.5rem;
+    border-top: var(--valor-cart-total-width, 1px) solid var(--valor-cart-total-color, var(--valor-border-default));
+    font-size: var(--cart-total);
+    font-weight: var(--font-body--weight-bold);
+  }
+  .valor-cart__totals-label {
+    color: var(--color-foreground);
+  }
+  .valor-cart__totals-value,
+  .valor-cart__discount-amount {
+    font-weight: var(--font-body--weight-bold);
+  }
+  .valor-cart__discounts-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+  }
+  .valor-cart__discount-row {
+    --amount-gap: 0.75rem;
+    --amount-align: center;
+    font-size: var(--cart-summary-discount);
+    color: var(--valor-color-success);
+  }
+  .valor-cart__discount-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+  .valor-cart__discount-title {
+    min-width: 0;
+  }
   .valor-cart-amounts {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
     overflow-wrap: anywhere;
   }
   .valor-cart-amounts__row {

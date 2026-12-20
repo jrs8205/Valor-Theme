@@ -113,15 +113,25 @@ test("a list without pictures gives the whole card to copy, including at the tab
 test("the meta line has exactly the available parts even with author enabled but blank", async (t) => {
   const page = await open(t);
   const cases = [], expected = [];
-  for (const show_date of [false, true]) for (const author of ["", "Lee & Pat"]) for (const enabled of [false, true])
-    for (const count of [0, 1, 2]) {
+  const switchIndex = fields.findIndex((f) => f.id === "show_comment_count");
+  assert.equal(switchIndex, fields.findIndex((f) => f.id === "show_author") + 1);
+  assert.equal(fields[switchIndex].default, true);
+  for (const id of ["card_meta_px", "card_meta_px_mobile"])
+    assert.equal(fields.find((f) => f.id === id).visible_if,
+      "{{ section.settings.show_date or section.settings.show_author or section.settings.show_comment_count }}");
+  for (const show_comment_count of [false, true]) for (const show_date of [false, true])
+    for (const author of ["", "Lee & Pat"]) for (const enabled of [false, true]) for (const count of [0, 1, 2]) {
       const article = { ...post(0), author, comments_count: count };
-      cases.push(book([], { show_date, show_author: true }, {
+      cases.push(book([], { show_date, show_author: true, show_comment_count, layout: show_date ? "list" : "grid" }, {
         blog: { title: "News", articles: [article], articles_count: 1, "comments_enabled?": enabled },
       }, String(cases.length)));
-      expected.push([show_date ? "date" : "", author, enabled && count ? count + (count === 1 ? " comment" : " comments") : ""]
+      expected.push([show_date ? "date" : "", author, enabled && show_comment_count && count ? count + (count === 1 ? " comment" : " comments") : ""]
         .filter(Boolean).join(" · ") || null);
     }
+  const saved = JSON.parse(read("templates/blog.json").replace(/^\/\*[\s\S]*?\*\//, "")).sections.main.settings;
+  assert.ok(!Object.hasOwn(saved, "show_comment_count"));
+  cases.push(book([post(2)], saved, {}, String(cases.length)));
+  expected.push("date · 2 comments");
   for (const published_at of [null, "", "2026-12-19"]) {
     cases.push(book([{ ...post(1), author: "Hide this", published_at }], { show_author: false }, {}, String(cases.length)));
     expected.push(published_at ? "date · 1 comment" : "1 comment");

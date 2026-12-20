@@ -24,12 +24,13 @@ const first = (page, role) => page.locator(".valor-card__" + role).first();
 const size = (page, role) => first(page, role).evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
 
 for (const own of [false, true]) {
-  const theme = { ...rich, ...controls(12, 14), card_choose_options_text: label };
+  const theme = { ...rich, card_title_lines: "3", ...controls(12, 14), card_choose_options_text: label };
   const local = { ...controls(22, 24), use_own_text_sizes: own };
   const base = own ? 22 : 12;
   const mode = own ? "section" : "theme";
   async function check(page) {
     await first(page, "title").waitFor();
+    assert.equal(await first(page, "title").locator(".valor-clamp").evaluate((el) => getComputedStyle(el).webkitLineClamp), "3");
     for (const width of [390, 1280]) {
       await page.setViewportSize({ width, height: 900 });
       const start = width < 750 ? base + 2 : base;

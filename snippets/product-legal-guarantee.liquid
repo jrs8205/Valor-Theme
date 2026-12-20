@@ -50,7 +50,9 @@
   if garan_text == blank
     assign garan_text = garan_title
   endif
-  assign garan_alt = garan_label.alt | default: garan_text
+  capture garan_alt
+    render 'image-alt-text', text: garan_label.alt, fallback: garan_text
+  endcapture
 
   comment
     Destination of the GARAN label's QR code (one page for all languages,

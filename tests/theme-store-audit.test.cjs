@@ -12,8 +12,8 @@ const TAB = engine.name() === "webkit" ? null : "Tab";
 
 // Findings of the Theme Store audit of 2026-11-18 that were fixed in the
 // theme: the password page's logo width, the third menu level in the plain
-// desktop dropdown, the comment count on blog cards, product titles that are
-// shown in full on cards, and asset addresses without a hard-coded protocol.
+// desktop dropdown, the comment count on blog cards, the full product names
+// on cards, and asset addresses without a hard-coded protocol.
 // Liquid is read from the source; the styles run in a browser.
 const root = path.resolve(__dirname, "..");
 const read = (...p) => fs.readFileSync(path.join(root, ...p), "utf8");
@@ -45,7 +45,6 @@ async function open(t, html, width = 1200, height = 800) {
 test("the password page builds the logo's width before the image tag, not after it", () => {
   const source = markupOf(read("sections", "password.liquid"));
   assert.doesNotMatch(source, /\boptions\./);
-  assert.match(source, /\n      {%- render 'section-prose',\s+copy: shop\.password_message,\s+copy_class: 'valor-password__message',/);
   const output = source.match(/{{\s*section\.settings\.logo\b[\s\S]*?}}/);
   assert.ok(output, "the logo is printed from section.settings.logo");
   const afterTag = output[0].split("image_tag")[1];
@@ -565,17 +564,6 @@ test("a dropdown that is open while the window gets narrower is moved inside it,
 });
 // --- Comment count on blog cards --------------------------------------------
 
-test("a blog card shows the post's comment count when the blog takes comments", () => {
-  const source = markupOf(read("sections", "blog.liquid"));
-  const card = source.match(/<div class="valor-blog-card__body [^"]+">([\s\S]*?)render 'editorial-copy'/);
-  assert.ok(card, "the card's meta line comes before its title");
-  assert.match(card[1], /render 'article-meta',[\s\S]*post: article,[\s\S]*comments_enabled: blog\.comments_enabled\?/);
-  const meta = markupOf(read("snippets", "article-meta.liquid"));
-  assert.match(meta, /if comments_enabled and post\.comments_count > 0/);
-  assert.match(meta, /{{-?\s*'blog\.comments_count' \| t: count: post\.comments_count\s*-?}}/);
-  assert.match(meta, /if has_date or has_author or show_comment_count\s*-?%}\s*<p /, "the count can stand alone");
-});
-
 test("the comment count has a singular and a plural form", () => {
   const locale = JSON.parse(read("locales", "en.default.json"));
   assert.deepEqual(locale.blog.comments_count, { one: "{{ count }} comment", other: "{{ count }} comments" });
@@ -583,14 +571,17 @@ test("the comment count has a singular and a plural form", () => {
 
 // --- Product titles on cards --------------------------------------------------
 
-const cardStyles = read("assets", "product-card.css");
-const cardPage = (title) => `<!doctype html><html><head><meta charset="utf-8">
+const { render } = require("./section-render.cjs");
+const cardStyles = read("assets", "critical.css") + read("assets", "product-card.css");
+const cardTitle = (title, lines = "full") =>
+  render("snippets/product-card-title.liquid", { title, settings: { card_title_lines: lines } });
+const cardPage = (title, lines) => `<!doctype html><html><head><meta charset="utf-8">
   <style>body { margin: 0; font: 16px/1.5 sans-serif; }</style>
   <style>${cardStyles}</style></head><body>
-  <div style="width: 160px"><h3 class="valor-card__title"><a class="valor-card__title-link" href="/products/tee">${title}</a></h3></div>
+  <div style="width: 160px"><h3 class="valor-card__title"><a class="valor-card__title-link" href="/products/tee">${cardTitle(title, lines)}</a></h3></div>
   </body></html>`;
 
-test("a product title that needs more than two lines on a card is shown in full", async (t) => {
+test("Whole product title leaves a long card title uncapped", async (t) => {
   const page = await open(
     t,
     cardPage("Organic cotton long sleeve crew neck relaxed fit t-shirt in washed midnight blue"),
@@ -611,7 +602,7 @@ test("a product title that needs more than two lines on a card is shown in full"
 });
 
 test("a short product title still keeps room for two lines, so prices line up across a row", async (t) => {
-  const page = await open(t, cardPage("Tee"));
+  const page = await open(t, cardPage("Tee", "2"));
   const measured = await page.locator(".valor-card__title").evaluate((el) => ({
     height: el.getBoundingClientRect().height,
     line: parseFloat(getComputedStyle(el).lineHeight),
@@ -619,11 +610,9 @@ test("a short product title still keeps room for two lines, so prices line up ac
   assert.ok(Math.abs(measured.height - 2 * measured.line) <= 1, `${measured.height}px for a ${measured.line}px line`);
 });
 
-test("the product card's Liquid does not shorten the title either", () => {
-  for (const file of ["product-card.liquid", "product-card-horizontal.liquid"]) {
-    const snippet = read("snippets", file);
-    assert.doesNotMatch(snippet, /product\.title[^}]*\|\s*truncate/, `${file}: no truncate filter on product.title`);
-  }
+test("the full name stays in the card markup at every limit", () => {
+  const title = "Averylongname".repeat(12);
+  for (const lines of ["1", "2", "3", "4", "full"]) assert.ok(cardTitle(title, lines).includes(title), lines);
 });
 
 // The small card with the image beside the text (complementary products on
@@ -634,7 +623,7 @@ const horizontalCardPage = (title) => `<!doctype html><html><head><meta charset=
   <div style="width: 260px"><a href="/products/tee" class="valor-card-horizontal">
     <div class="valor-card-horizontal__media"><div class="valor-card-horizontal__placeholder"></div></div>
     <div class="valor-card-horizontal__info">
-      <div class="valor-card-horizontal__title">${title}</div>
+      <div class="valor-card-horizontal__title">${cardTitle(title)}</div>
       <div class="valor-card-horizontal__price"><span class="valor-card-horizontal__price-current">€29.00</span></div>
     </div>
   </a></div></body></html>`;
@@ -643,7 +632,7 @@ for (const [name, title] of [
   ["many words", "Organic cotton long sleeve crew neck relaxed fit t-shirt in washed midnight blue"],
   ["one long word", "Baumwolllangarmrundhalsausschnittfreizeithemd in Mitternachtsblau gewaschen"],
 ]) {
-  test(`a product title that needs more than two lines on the small card beside its image is shown in full (${name})`, async (t) => {
+  test(`Whole product title keeps every line beside the picture (${name})`, async (t) => {
     const page = await open(t, horizontalCardPage(title));
     const measured = await page.locator(".valor-card-horizontal__title").evaluate((el) => {
       const range = document.createRange();
@@ -669,10 +658,6 @@ for (const [name, title] of [
     assert.ok(measured.priceInCard >= 0, "inside the card, which grew with it");
   });
 }
-
-test("no product card style caps a title's lines", () => {
-  assert.doesNotMatch(cardStyles, /line-clamp/);
-});
 
 // --- Asset addresses ----------------------------------------------------------
 

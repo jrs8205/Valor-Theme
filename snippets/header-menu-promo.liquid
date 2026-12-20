@@ -66,7 +66,9 @@
         {%- endcomment -%}
         {%- assign promo_image_alt = block_settings.promo_image.alt | default: '' -%}
         {%- if promo_image_alt == blank and block_settings.promo_link != blank and show_label == false and block_settings.promo_heading == blank and block_settings.promo_badge == blank and block_settings.promo_text == blank -%}
-          {%- assign promo_image_alt = promo_label | default: block_settings.promo_link -%}
+          {%- capture promo_image_alt -%}
+            {%- render 'image-alt-text', text: promo_label, fallback: block_settings.promo_link -%}
+          {%- endcapture -%}
         {%- endif -%}
         {{
           block_settings.promo_image

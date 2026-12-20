@@ -1,0 +1,25 @@
+<div class="{% unless drawer %}valor-cart__totals {% endunless %}valor-cart-amounts valor-cart-amounts--{{ alignment | default: 'layout' }}">
+  <div class="valor-cart-amounts__row valor-cart__totals-row">
+    <span class="valor-cart__totals-label">{{ 'cart.subtotal' | t }}</span>
+    <span class="valor-cart__totals-value">{{ subtotal }}</span>
+  </div>
+
+  {%- if cart.cart_level_discount_applications.size > 0 -%}
+    <ul class="valor-cart__discounts-list" aria-label="{{ 'cart.discounts' | t }}">
+      {%- for discount in cart.cart_level_discount_applications -%}
+        <li class="valor-cart-amounts__row valor-cart__discount-row">
+          <span class="valor-cart__discount-label">
+            <span class="valor-cart-discount__icon" aria-hidden="true">−</span>
+            <span class="valor-cart__discount-title">{{ discount.title | escape }}</span>
+          </span>
+          <span class="valor-cart__discount-amount">−{{ discount.total_allocated_amount | money }}</span>
+        </li>
+      {%- endfor -%}
+    </ul>
+
+    <div class="valor-cart-amounts__row valor-cart__totals-row valor-cart__totals-row--total">
+      <span class="valor-cart__totals-label">{{ 'cart.total' | t }}</span>
+      <span class="valor-cart__totals-value">{{ cart.total_price | money_with_currency }}</span>
+    </div>
+  {%- endif -%}
+</div>

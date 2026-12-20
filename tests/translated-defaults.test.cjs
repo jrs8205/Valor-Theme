@@ -202,11 +202,70 @@ test("every fixed function resolves fresh and saved samples, custom text, store 
         const doc = new DOMParser().parseFromString(html, "text/html");
         return [...doc.querySelectorAll(selector)].map((el) => el.textContent.trim());
       }, { html, selector });
-      if ((expected && !texts.length) || texts.some((text) => text !== expected) || html.includes("Translation missing"))
+      if ((Boolean(expected) !== (texts.length > 0)) || texts.some((text) => text !== expected) || html.includes("Translation missing"))
         errors.push({ path, state, texts, expected });
     }
   }
   assert.deepEqual(errors, []);
+});
+
+test("a promotion with a hidden link label gives the image a name escaped once", async (t) => {
+  const page = await open(t);
+  const translated = 'L\'été & "soleil" <ici>';
+  const custom = "Tom's & <b>";
+  for (const [label, alt, expected] of [["Shop now", "", translated], [custom, "", custom],
+    ["Shop now", custom, custom], ["", "", "#promo"]]) {
+    const header = model("header");
+    Object.assign(header.blocks[0].settings, { promo_image: { ...sampleImage(1), alt }, promo_link_label: label,
+      show_promo_link: false, promo_heading: "", promo_badge: "", promo_text: "" });
+    await page.setContent(markup("header", header, { translations: { "sections.collection_list.shop_now": translated } }));
+    const images = page.locator("a.valor-header-promo__feature .valor-header-promo__image");
+    assert.ok(await images.count());
+    for (const image of await images.all()) assert.equal(await image.getAttribute("alt"), expected);
+    assert.equal(await page.locator(".valor-header-promo__feature .valor-header-promo__link-label").count(), 0);
+  }
+});
+
+test("image_tag receives plain names for logos, covers, cart items and the two guarantee pictures", async (t) => {
+  const page = await open(t);
+  const title = 'Tom\'s "shop" & <b>';
+  const image = { ...sampleImage(0), alt: "" };
+  const names = { "general.legal_guarantee.default_label": title, "general.legal_guarantee.garan_label_title": title };
+  const video = { show_play_button: true, video_url: "https://youtu.be/abcd", cover_image: image, video_alt: title };
+  const output = [
+    markup("password", { settings: { logo: image } }, { shop: { name: title } }),
+    markup("video", { settings: video, blocks: [] }),
+    render("snippets/cart-line-item.liquid", { item: { image, title, product: { title } } }),
+    render("snippets/legal-guarantee-notice.liquid", { mode: "dialog", settings: { legal_guarantee_notice: image }, translations: names }),
+    productSection("main-product", { types: ["legal_guarantee"], fields: { legal_guarantee: { garan_label: image } },
+      extra: { translations: names } }),
+  ];
+  const actual = await page.evaluate((html) => {
+    const parser = new DOMParser();
+    return html.map((source) => parser.parseFromString(source, "text/html")
+      .querySelector(".valor-password__logo, .valor-video__cover-img, .valor-cart-item__image, .valor-legal-popover__image")?.alt);
+  }, output);
+  assert.deepEqual(actual, output.map(() => title));
+});
+
+test("empty product examples use their own labels only in the editor", async (t) => {
+  const page = await open(t);
+  for (const [path, [sample, key]] of Object.entries(functions)) {
+    const [name, type, id] = path.split(".");
+    if (!["popup", "product_safety", "collapsible_tab"].includes(type)) continue;
+    const translated = "Détails & l'été <b>";
+    const translations = { [key]: translated, "general.heading": "Titre" };
+    const custom = 'Mon "titre" & <i>';
+    for (const [value, expected] of [[undefined, translated], [sample, translated], [custom, custom],
+      ["", translated]]) {
+      const fields = { [type]: { content: "", show_identifiers: false, ...(value === undefined ? {} : { [id]: value }) } };
+      const example = (design_mode) => productSection(name, { types: [type], fields, extra: { request: { design_mode }, translations } });
+      const selector = ".valor-mp__" + (type === "popup" ? "popup" : "collapsible") + "-empty-heading";
+      await page.setContent(example(true));
+      assert.deepEqual(await page.locator(selector).allTextContents(), [expected], path);
+      assert.ok(!example(false).includes(selector.slice(1)), path);
+    }
+  }
 });
 
 test("cleared product tabs keep the page's own title even when it matches the row sample", () => {

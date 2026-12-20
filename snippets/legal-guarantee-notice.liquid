@@ -41,7 +41,6 @@
   if notice_label == blank
     assign notice_label = 'general.legal_guarantee.default_label' | t
   endif
-  assign notice_alt = notice_image.alt | default: notice_label
 
   comment
     Destination of the notice's QR code: the Your Europe page on legal
@@ -62,6 +61,9 @@
 
 {%- if notice_image != blank -%}
   {%- if mode == 'dialog' -%}
+    {%- capture notice_alt -%}
+      {%- render 'image-alt-text', text: notice_image.alt, fallback: notice_label -%}
+    {%- endcapture -%}
     <div
       id="ValorLegalGuaranteeNotice"
       class="valor-legal-popover"

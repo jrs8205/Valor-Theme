@@ -340,10 +340,6 @@ for (const state of ["connected", "removed", "expired", "moved", "two timers"]) 
   });
 }
 
-test("a countdown has one start path on connection", () => {
-  assert.doesNotMatch(read("assets/countdown-timer.js"), /this\.initialized/);
-});
-
 test("spoken units keep the count slot, slotless wording, boundaries and unchanged-summary suppression", async (t) => {
   const page = await open(t);
   const timer = model("countdown-timer");

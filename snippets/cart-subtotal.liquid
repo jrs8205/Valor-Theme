@@ -1,0 +1,5 @@
+{%- if cart.cart_level_discount_applications.size > 0 -%}
+  {{- cart.items_subtotal_price | money_with_currency -}}
+{%- else -%}
+  {{- cart.total_price | money_with_currency -}}
+{%- endif -%}

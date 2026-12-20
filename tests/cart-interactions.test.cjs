@@ -91,10 +91,25 @@ async function setup(t, side = 0, initial = bundle(cart()), width = 990, { drawe
   const root = page.locator(sides[side]);
   const reply = (body, status = 200, flags = {}) => page.evaluate((r) => replies.push(r), { body, status, ...flags });
   const idle = () => page.evaluate(() => ValorCartDrawer.whenCartIdle());
+  await page.evaluate(() => {
+    window.announcements = [];
+    for (const host of [main, drawer]) {
+      if (!host) continue;
+      const live = host.querySelector("[data-cart-live-region]");
+      new MutationObserver((records) => {
+        for (const record of records) for (const node of record.addedNodes)
+          if (node.textContent) announcements.push([host.localName, node.textContent]);
+      }).observe(live, { childList: true });
+    }
+  });
   const status = async () => {
-    const live = root.locator("[data-cart-live-region]");
-    await live.filter({ hasText: /\S/ }).waitFor({ state: "attached" });
-    return live.allTextContents();
+    await page.waitForFunction(() => announcements.length);
+    const messages = await page.evaluate(() => announcements.splice(0));
+    const active = await root.locator("[data-cart-live-region]").allTextContents();
+    assert.deepEqual(messages, [[sides[side], active[0]]]);
+    if (drawer)
+      assert.deepEqual(await page.locator(sides[1 - side] + " [data-cart-live-region]").allTextContents(), [""]);
+    return active;
   };
   return { page, root, reply, idle, status };
 }
@@ -268,13 +283,6 @@ for (const [side, selector] of sides.entries()) {
   test(selector + " accepts a translated zero subtotal once, including after section recovery", async (t) => {
     const { page, root, reply, idle, status } = await setup(t, side);
     const fresh = bundle({ ...cart(), items_subtotal_price: 0, total_price: 0 });
-    await page.evaluate((side) => {
-      const host = side ? drawer : main;
-      window.live = host.querySelector("[data-cart-live-region]");
-      window.spoken = [];
-      if (live) new MutationObserver(() => { if (live.textContent) spoken.push(live.textContent); })
-        .observe(live, { childList: true, subtree: true });
-    }, side);
     await reply(fresh);
     await root.evaluate((el) => el.changeLine(1, 2));
     await idle();
@@ -287,7 +295,7 @@ for (const [side, selector] of sides.entries()) {
     await reply({ ...cart(), items_subtotal_price: 0 });
     await root.evaluate((el) => el.changeLine(1, 3));
     await idle();
-    assert.deepEqual(await page.evaluate(() => spoken), ["Summa 0", "Summa ¥0 & Ø"]);
+    assert.deepEqual(await status(), ["Summa ¥0 & Ø"]);
   });
 
   test(selector + " reports a declined line once, keeps its error after refresh and never calls a failed note saved", async (t) => {
@@ -565,22 +573,37 @@ for (const [side, selector] of sides.entries()) {
   for (const wrapped of [true, false]) {
     test(selector + " confirms an order code with " + (wrapped ? "wrapped" : "flat") + " allocations", async (t) => {
       const { page, root, reply, idle, status } = await setup(t, side);
-      const application = codeOf("WINTER");
-      const data = bundle(cart({ order: [application], codes: [{ code: "winter", applicable: true }] }));
-      if (wrapped) data.cart_level_discount_applications = [{ amount: 400, discount_application: application }];
+      const application = { ...codeOf("0JVCPJWKKX1K"), allocation_method: "across", target_selection: "all",
+        target_type: "line_item", total_allocated_amount: 500, value: "5.0", value_type: "fixed_amount" };
+      const data = bundle({ ...cart({ order: [application], codes: [{ code: "0jvcpjwkkx1k", applicable: true }] }),
+        items_subtotal_price: 8000, total_price: 7500 });
+      if (wrapped) data.cart_level_discount_applications = [{ amount: 500, discount_application: application }];
+      const totals = () => page.locator(".valor-cart-amounts").evaluateAll((hosts) => hosts.map((host) =>
+        [...host.querySelectorAll(".valor-cart-amounts__row")].map((row) => row.textContent.trim().replace(/\s+/g, " "))));
+      const expected = ["Subtotal 8000", "− 0JVCPJWKKX1K −EUR 5", "Total 7500"];
       await reply(data);
       const field = root.locator("[data-discount-input]");
-      await field.fill("WINTER");
+      await field.fill(application.title);
       await field.press("Enter");
       await idle();
       assert.deepEqual(await status(), ["Käytössä"]);
-      assert.equal(await root.locator("[data-discount-message]").textContent(), "WINTER applied");
+      assert.equal(await root.locator("[data-discount-message]").textContent(), "0JVCPJWKKX1K applied");
+      assert.deepEqual(await totals(), [expected, expected]);
       assert.equal(await field.inputValue(), "");
-      await reply(data);
+      const previous = await root.locator(".valor-cart-amounts").elementHandle();
+      await reply(wrapped ? data : { ...data, sections: undefined });
       await root.evaluate((el) => el.changeLine(1, 2));
       await idle();
       assert.equal(await page.locator("[data-shipping-discount-notice]").count(), 0);
       assert.equal(await root.locator("[data-discount-remove]").count(), 1);
+      assert.deepEqual(await totals(), [expected, expected]);
+      assert.equal(await previous.evaluate((node) => node.isConnected), false);
+      assert.deepEqual(await status(), ["Summa 8000"]);
+      await reply(bundle(cart()));
+      await root.locator("[data-discount-remove]").click();
+      await idle();
+      assert.deepEqual(await totals(), [["Subtotal 2000"], ["Subtotal 2000"]]);
+      assert.deepEqual(await status(), ["Pois"]);
     });
   }
 
@@ -598,7 +621,7 @@ for (const [side, selector] of sides.entries()) {
     assert.equal(await input.inputValue(), "BAD");
     assert.ok(await input.evaluate((e) => e === document.activeElement));
     assert.equal(await root.locator(".valor-cart-item__price").textContent(), "EUR 16");
-    assert.equal(await root.locator(".valor-cart__totals-value, .valor-cart-drawer__totals-value").first().textContent(), "1600");
+    assert.equal(await root.locator(".valor-cart__totals-value").first().textContent(), "1600");
     assert.equal(await root.locator("[data-discount-remove]").count(), 0);
   });
 
@@ -666,15 +689,17 @@ for (const [side, selector] of sides.entries()) {
 
   test(selector + " announces its displayed subtotal with and without a cart discount", async (t) => {
     const { root, reply, idle, status } = await setup(t, side);
-    for (const order of [[codeOf("SAVE")], []]) {
-      const data = cart({ order });
-      data.total_price = order.length ? 0 : 2100;
+    const discounted = cart({ order: [{ ...codeOf("SAVE"), total_allocated_amount: 500 }] });
+    for (const [data, expected] of [
+      [{ ...discounted, items_subtotal_price: 8000, total_price: 7500 }, "8000"],
+      [{ ...cart(), items_subtotal_price: 8000, total_price: 7500 }, "7500"],
+    ]) {
       await reply(bundle(data));
       await root.evaluate((el) => el.changeLine(1, 2));
       await idle();
-      const shown = await root.locator(".valor-cart__totals-value, .valor-cart-drawer__totals-value").first().textContent();
-      assert.equal(shown, String(order.length && !side ? data.items_subtotal_price : data.total_price));
-      assert.deepEqual(await status(), ["Summa " + shown]);
+      const shown = await root.locator(".valor-cart__totals-value").first().textContent();
+      assert.equal(shown, expected);
+      assert.deepEqual(await status(), ["Summa " + expected]);
     }
   });
 }

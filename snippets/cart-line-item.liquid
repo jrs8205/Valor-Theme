@@ -8,7 +8,7 @@
     assign quantity_name = 'updates[' | append: item.key | append: ']'
   endif
   assign source_width = image_width | times: 2
-  assign image_alt = item.image.alt | default: item.product.title | default: item.title | escape
+  assign image_alt = item.image.alt | default: item.product.title | default: item.title
   assign quantity_id = 'CartQuantity-' | append: section_id | append: '-' | append: line_index
   assign remove_default = 'cart.remove' | t
   assign remove_label = options.remove_text | strip | default: remove_default | escape_once

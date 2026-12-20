@@ -58,7 +58,9 @@
                   >
                     {%- if article.image -%}
                       {%- liquid
-                        assign card_alt = article.image.alt | default: article.title | escape_once
+                        capture card_alt
+                          render 'image-alt-text', text: article.image.alt, fallback: article.title
+                        endcapture
                         assign article_image_loading = 'lazy'
                         assign article_image_fetchpriority = 'auto'
                         if section.location == 'template' and section.index == 1 and forloop.first
@@ -93,6 +95,7 @@
                     show_date: show_date,
                     show_author: show_author,
                     comments_enabled: blog.comments_enabled?,
+                    show_comment_count: section.settings.show_comment_count,
                     alignment: text_align,
                     meta_class: 'valor-blog-card__meta'
                   -%}
@@ -425,6 +428,12 @@
       "default": false
     },
     {
+      "type": "checkbox",
+      "id": "show_comment_count",
+      "label": "t:labels.show_comment_count",
+      "default": true
+    },
+    {
       "type": "range",
       "id": "card_meta_px",
       "label": "t:labels.card_meta_px",
@@ -432,7 +441,8 @@
       "max": 108,
       "step": 1,
       "unit": "px",
-      "default": 13
+      "default": 13,
+      "visible_if": "{{ section.settings.show_date or section.settings.show_author or section.settings.show_comment_count }}"
     },
     {
       "type": "range",
@@ -442,7 +452,8 @@
       "max": 108,
       "step": 1,
       "unit": "px",
-      "default": 13
+      "default": 13,
+      "visible_if": "{{ section.settings.show_date or section.settings.show_author or section.settings.show_comment_count }}"
     },
     {
       "type": "checkbox",

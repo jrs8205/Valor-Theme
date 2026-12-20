@@ -241,8 +241,11 @@ p:empty {
 
 /* The inline float reserves one em only on the last line. Its margin
    clears earlier lines without narrowing them. */
-.valor-clamp:is(.valor-align-center, .valor-align-right) > span::before {
-  content: "";
+.valor-clamp:is(.valor-align-center, .valor-align-right) > span {
+  --clamp-space: "";
+}
+.valor-clamp > span::before {
+  content: var(--clamp-space, none);
   float: inline-end;
   width: 1em;
   height: 1px;
@@ -555,6 +558,11 @@ a:hover .valor-action-label--hover .valor-action-label__text {
     --prose-h1: calc(36em / var(--prose-base, 16));
     --prose-h2: calc(30em / var(--prose-base, 16));
     --prose-h3: calc(24em / var(--prose-base, 16));
+  }
+  .rte.valor-prose.valor-fluid-headings {
+    --prose-h1: initial;
+    --prose-h2: initial;
+    --prose-h3: initial;
   }
   .shopify-policy__title h1 {
     font-size: var(--valor-policy-heading-size, 2rem);

@@ -959,6 +959,8 @@ test("arrows and thumbnails turned off, images only: the image viewer is the way
 
 test("arrows, thumbnails and the image viewer all turned off, images only: the arrows stay, or the other images could not be seen at all", async (t) => {
   const page = await open(t, { items: IMAGES, arrows: false, thumbnails: false, lightbox: false }, { width: 1200 });
+  for (const direction of ["prev", "next"])
+    assert.equal(await page.locator("[data-gallery-" + direction + "]").isVisible(), true);
   await page.locator(mainItem(0)).focus();
   assert.equal(await tabTo(page, "[data-gallery-next]"), true);
   await page.keyboard.press("Enter");
@@ -966,6 +968,14 @@ test("arrows, thumbnails and the image viewer all turned off, images only: the a
   await page.keyboard.press("Enter");
   assert.equal((await state(page)).active, 2);
   await page.click("[data-gallery-prev]");
+  assert.equal((await state(page)).active, 1);
+  assert.equal((await state(page)).lightbox, 0);
+});
+
+test("a phone swipe changes images with arrows, thumbnails and the viewer all off", async (t) => {
+  const page = await open(t, { items: IMAGES, arrows: false, thumbnails: false, lightbox: false }, { width: 390 });
+  assert.equal((await state(page)).active, 0);
+  await swipe(page, mainItem(0), -120);
   assert.equal((await state(page)).active, 1);
   assert.equal((await state(page)).lightbox, 0);
 });

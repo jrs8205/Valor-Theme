@@ -192,13 +192,14 @@ test("button switches, labels and destinations work separately, without empty ro
     const s = model(name),
       b = opts(s, name === rich ? "buttons" : "button");
     const row = name === rich ? ".valor-rich-text__buttons" : ".valor-iwt__button-wrap";
+    const [label, expected] = name === image ? ["Fish &amp; chips", "Fish & chips"] : ['Shop & "save"', 'Shop & "save"'];
     for (const width of [390, 800])
       for (const missing of ["switch", "label", "url", "none"]) {
         const on = missing === "none";
         Object.assign(b, {
           show_button: on || missing !== "switch",
           show_button_1: missing !== "switch",
-          button_label: missing === "label" ? "" : 'Shop & "save"',
+          button_label: missing === "label" ? "" : label,
           button_link: missing === "url" ? "" : "#shop",
           button_style: "link",
           button_px: 8,
@@ -216,7 +217,7 @@ test("button switches, labels and destinations work separately, without empty ro
           ]);
           assert.equal(await page.locator(row).count(), Number(on || second));
           if (on && !second) {
-            assert.equal(await page.getByRole("link", { name: 'Shop & "save"', exact: true }).count(), 1);
+            assert.equal(await page.getByRole("link", { name: expected, exact: true }).count(), 1);
             const box = await page.locator(row).boundingBox();
             const a = await links.boundingBox();
             assert.equal(box.height, a.height);

@@ -7,12 +7,12 @@
   if show_author and post.author != blank
     assign has_author = true
   endif
-  assign show_comment_count = false
-  if comments_enabled and post.comments_count > 0
-    assign show_comment_count = true
+  assign has_comments = false
+  if show_comment_count != false and comments_enabled and post.comments_count > 0
+    assign has_comments = true
   endif
 -%}
-{%- if has_date or has_author or show_comment_count -%}
+{%- if has_date or has_author or has_comments -%}
   <p class="{{ meta_class }} valor-article-meta valor-align-{{ alignment }}">
     {%- if has_date -%}
       <time datetime="{{ post.published_at | date: '%Y-%m-%d' }}">{{ post.published_at | date: format: 'date' }}</time>
@@ -21,7 +21,7 @@
       {%- if has_date %} · {% endif -%}
       {{- post.author | escape -}}
     {%- endif -%}
-    {%- if show_comment_count -%}
+    {%- if has_comments -%}
       {%- if has_date or has_author %} · {% endif -%}
       {{- 'blog.comments_count' | t: count: post.comments_count -}}
     {%- endif -%}

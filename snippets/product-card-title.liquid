@@ -1,0 +1,13 @@
+{%- assign lines = settings.card_title_lines | default: '2' -%}
+<span
+  class="valor-card-title{% unless lines == 'full' %} valor-clamp{% endunless %}"
+  {% unless lines == 'full' %}style="--lines: {{ lines }}"{% endunless %}
+>
+  <span>
+    {%- if example -%}
+      {{- 'sections.featured_collection.example_product' | t -}}
+    {%- else -%}
+      {{- title | escape -}}
+    {%- endif -%}
+  </span>
+</span>

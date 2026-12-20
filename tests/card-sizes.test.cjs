@@ -26,6 +26,9 @@ test("the theme and exactly the six standard card hosts share one size contract"
   const title = themeFields.findIndex((s) => schemaLabel(s.content) === "Product cards");
   assert.match(schemaLabel(themeFields[title + 1].content), /throughout the store.*section can use its own text sizes/);
   const start = themeFields.findIndex((s) => schemaLabel(s.content) === "Product card text sizes");
+  const lines = themeFields.slice(title + 1, start).find((s) => s.id === "card_title_lines");
+  assert.deepEqual([lines.type, lines.default], ["select", "2"]);
+  assert.deepEqual(lines.options.map((o) => o.value), ["1", "2", "3", "4", "full"]);
   const global = themeFields.slice(start + 1, start + 19);
   assert.deepEqual(global.map((s) => s.id), ids);
   assert.equal(themeFields[start + 19].content, "Product gallery");
@@ -59,6 +62,7 @@ test("the theme and exactly the six standard card hosts share one size contract"
     }
     const keys = fields.filter((s) => s.id).map((s) => s.id);
     assert.equal(new Set(keys).size, keys.length, name);
+    assert.ok(!keys.includes("card_title_lines"), name);
     assert.ok(!keys.some((k) => /^card_.*(alignment|_text)/.test(k)));
     assert.equal(read("sections/" + name + ".liquid").match(/render 'product-card-sizes'/g)?.length, 1);
   }
@@ -81,7 +85,7 @@ test("theme and section sizes stay independent across all hosts, style orders an
   const page = await open(t);
   const items = goods(2);
   for (const reverse of [false, true]) {
-    const theme = { ...rich, ...controls(12, 14), card_alignment: "center", card_alignment_mobile: "right" };
+    const theme = { ...rich, ...controls(12, 14), card_title_lines: "4", card_alignment: "center", card_alignment_mobile: "right" };
     for (const own of [false, true, false]) {
       const local = {
         ...controls(20, 22), use_own_text_sizes: own, show_vendor: true, empty_recommendations_show_vendor: true,
@@ -104,12 +108,13 @@ test("theme and section sizes stay independent across all hosts, style orders an
           const css = (role) => getComputedStyle(card.querySelector(".valor-card__" + role));
           return [
             ...roles.map((r) => parseFloat(css(r).fontSize)),
+            getComputedStyle(card.querySelector(".valor-card-title")).webkitLineClamp,
             css("title").textAlign, css("price").justifyContent, css("rating").justifyContent, css("swatches").justifyContent,
             css("quick-add-button").textAlign, parseFloat(getComputedStyle(card.querySelector(".valor-price-compare-label")).fontSize),
           ];
         }), roles);
         for (const [i, result] of results.entries())
-          assert.deepEqual(result, [...roles.map((_, j) => base + j), align, align, align, align, "center", (base + 6) * 0.875],
+          assert.deepEqual(result, [...roles.map((_, j) => base + j), "4", align, align, align, align, "center", (base + 6) * 0.875],
             [hosts[i], width, reverse, own].join(" "));
       }
     }

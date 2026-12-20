@@ -144,7 +144,7 @@
           {{ 'product-' | append: idx | placeholder_svg_tag: 'valor-card__placeholder-svg' }}
         </div>
       </div>
-      <h3 class="valor-card__title">{{ 'sections.featured_collection.example_product' | t }}</h3>
+      <h3 class="valor-card__title">{% render 'product-card-title', example: true %}</h3>
     {%- else -%}
       {%- comment -%}
         The image link duplicates the title link, so it stays out of the tab
@@ -209,7 +209,7 @@
       {%- endif -%}
       {%- capture card_title_link -%}
         <a href="{{ product.url }}" class="valor-card__title-link">
-          {{- product.title | escape -}}
+          {%- render 'product-card-title', title: product.title -%}
           {%- if product.available == false -%}
             <span class="visually-hidden"> ({{ 'product.sold_out' | t }})</span>
           {%- endif -%}

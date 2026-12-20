@@ -179,7 +179,7 @@ test("every conditional field and sidebar entry uses a supported type and settin
     }
   }
   assert.deepEqual(invalid, []);
-  assert.equal(checked, 744);
+  assert.equal(checked, 747);
 });
 
 test("exactly the sections with sized blocks explain where to find their sizes", () => {
@@ -251,7 +251,7 @@ test("every storefront key has a translation call, including assembled sentences
     } else used.add(key);
   }
   for (const [, key] of templates.matchAll(/assign (?:lead_key|label_key) = '([\w.]+)'/g)) used.add(key);
-  for (const [, key] of templates.matchAll(/render '(?:product-button-text|default-text|collection-heading)',[^%]*?\bkey: '([\w.]+)'/g))
+  for (const [, key] of templates.matchAll(/render '(?:product-button-text|default-text|collection-heading|section-buttons?)',[^%]*?\bkey: '([\w.]+)'/g))
     used.add(key);
   for (const [, key] of templates.matchAll(/render 'count-forms', name: '\w+', key: '([\w.]+)'/g))
     for (const form of ["one", "other"]) used.add(key + "." + form);

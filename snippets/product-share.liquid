@@ -4,11 +4,13 @@
 {%- endcomment -%}
 {%- liquid
   assign label_key = 'product.share'
+  assign translate_blank = true
   if post
     assign label_key = 'blog.share'
+    assign translate_blank = false
   endif
   capture share_label
-    render 'default-text', text: block.settings.share_label, original: 'Share', key: label_key
+    render 'default-text', text: block.settings.share_label, original: 'Share', key: label_key, translate_blank: translate_blank
   endcapture
   assign share_label = share_label | strip
 -%}
@@ -73,9 +75,6 @@
     {{- links -}}
   {%- endif -%}
 {%- else -%}
-  {%- if share_label == blank -%}
-    {%- assign share_label = label_key | t -%}
-  {%- endif -%}
   <div
     class="valor-mp__share"
     style="{% render 'text-size', name: 'product-share', desktop: block.settings.share_px, mobile: block.settings.share_px_mobile %}{% render 'text-size', name: 'product-share-message', desktop: block.settings.share_message_px, mobile: block.settings.share_message_px_mobile %}"

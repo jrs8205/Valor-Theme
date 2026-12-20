@@ -49,4 +49,4 @@ function registerStorefrontFilters(liquid) {
   });
 }
 
-module.exports = { registerStorefrontFilters, translate, escapeOnce };
+module.exports = { registerStorefrontFilters, translate, escape, escapeOnce };

@@ -3,7 +3,8 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const os = require("node:os");
-const { sectionPages } = require("./section-render.cjs");
+const { sectionPages, settings } = require("./section-render.cjs");
+const { section: productSection } = require("./product-fixture.cjs");
 const { hosts, host, goods, rich, html, sizes } = require("./card-fixture.cjs");
 
 const open = sectionPages(6000, false);
@@ -138,6 +139,97 @@ test("embedded style order preserves the grid, compact results and merchant swip
       else first[width] = result.layout;
     }
   }
+});
+
+function complementary(items, theme, alignment = "left") {
+  return productSection("main-product", {
+    types: ["complementary"], local: { info_alignment: alignment },
+    extra: { settings: { ...settings, ...theme },
+      recommendations: { performed: true, products_count: items.length, products: items } },
+  });
+}
+
+test("product card title limits preserve the full link name, focus outline and price alignment", async (t) => {
+  const page = await open(t);
+  const items = goods(2, false);
+  const title = "Red & blue winter coat with detachable lining ".repeat(9).trim();
+  items[1].title = title;
+  for (const limit of [undefined, "1", "2", "3", "4", "full"]) {
+    const theme = limit ? { card_title_lines: limit } : {};
+    const lines = Number(limit || 2);
+    const horizontal = complementary([items[1]], theme);
+    const grid = host("featured-collection", { items, theme, local: { columns_desktop: 2, columns_mobile: "2" } });
+    await page.setContent(html(grid + horizontal, theme));
+    const link = page.getByRole("link", { name: title + " (Sold out)", exact: true });
+    assert.equal(await link.count(), 1);
+    assert.equal(await page.locator(".valor-card-horizontal").and(page.getByRole("link", { name: /Red & blue winter coat/ })).count(), 1);
+    await page.keyboard.press("Tab");
+    await link.focus();
+    assert.deepEqual(await link.evaluate((a) => [getComputedStyle(a).outlineWidth, getComputedStyle(a).overflow,
+      a.querySelector(".visually-hidden").parentElement === a]), ["2px", "visible", true]);
+    for (const width of [390, 749, 750, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      const result = await page.evaluate((dir) => {
+        document.documentElement.dir = dir;
+        const count = (e) => Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight));
+        const prices = [...document.querySelectorAll(".valor-card__price")].map((e) => e.getBoundingClientRect().y);
+        return { counts: [...document.querySelectorAll(".valor-card__title,.valor-card-horizontal__title")].map(count), prices };
+      }, width === 749 || width === 1280 ? "rtl" : "ltr");
+      assert.equal(result.counts[0], lines === 1 ? 1 : 2);
+      assert.equal(result.counts.length, 3);
+      for (const count of result.counts.slice(1))
+        assert.ok(limit === "full" ? count > 4 : count === lines, JSON.stringify({ width, limit, result }));
+      assert.equal(result.prices.length, 2);
+      assert.equal(result.prices[0], result.prices[1]);
+    }
+  }
+});
+
+test("clamped card titles keep the whole ellipsis and fitting titles stay in place", async (t) => {
+  const page = await open(t);
+  const items = goods(2, false);
+  items[1].title = "Valor Hoodie - Halo Stamp Limited Edition Heavyweight Organic Cotton ".repeat(6).trim();
+  const problems = [];
+  for (const alignment of ["left", "center", "right"]) for (const lines of [1, 2, 3, 4]) {
+    const theme = { card_title_lines: String(lines), card_alignment: alignment, card_alignment_mobile: alignment };
+    const grid = host("collection", { items, theme, local: { columns_desktop: 2, columns_mobile: "2" } });
+    const horizontal = complementary(items, theme, alignment);
+    await page.setContent(html(grid + horizontal, theme));
+    for (const width of [390, 749, 750, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const dir of ["ltr", "rtl"]) {
+        const results = await page.evaluate(async (dir) => {
+          document.documentElement.dir = dir;
+          await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+          return [...document.querySelectorAll(".valor-card-title")].map((el) => {
+            const position = () => {
+              const range = document.createRange();
+              range.selectNodeContents(el);
+              const box = range.getBoundingClientRect();
+              return [box.x - el.getBoundingClientRect().x, box.width, el.getBoundingClientRect().height];
+            };
+            const { scrollWidth, clientWidth, clientHeight } = el;
+            const style = getComputedStyle(el);
+            const measured = { alignment: style.textAlign, rows: Math.round(clientHeight / parseFloat(style.lineHeight)),
+              clipped: scrollWidth - clientWidth, position: position() };
+            el.classList.remove("valor-clamp");
+            measured.whole = position();
+            el.classList.add("valor-clamp");
+            return measured;
+          });
+        }, dir);
+        assert.equal(results.length, 4);
+        for (const [i, result] of results.entries()) {
+          const fits = i % 2 === 0;
+          const bad = fits ? result.position.some((value, j) => value !== result.whole[j]) :
+            result.clipped !== 0 || result.rows !== lines || result.whole[2] <= result.position[2];
+          if (bad || result.alignment !== ({ left: "start", center: "center", right: "end" })[alignment])
+            problems.push({ expected: alignment, lines, width, dir, i, ...result });
+        }
+      }
+    }
+  }
+  assert.equal(problems.length, 0, JSON.stringify(problems.slice(0, 4)));
 });
 
 test("long titles and missing metadata align prices in grids and swipe strips", async (t) => {

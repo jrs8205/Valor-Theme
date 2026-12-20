@@ -297,7 +297,7 @@
 
       <div class="valor-gift-card__hero">
         {%- if settings.logo != blank -%}
-          {%- assign logo_alt = settings.logo.alt | default: shop.name | escape -%}
+          {%- assign logo_alt = settings.logo.alt | default: shop.name -%}
           {{
             settings.logo
             | image_url: width: 600

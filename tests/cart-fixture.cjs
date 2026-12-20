@@ -59,6 +59,8 @@ const common = {
   empty_button: [15, ".valor-cart-empty .valor-button"],
   login_heading: [16, ".valor-cart-login__heading"],
   login_text: [16, ".valor-cart-login__text"],
+  summary_discount: [14, ".valor-cart__discount-title"],
+  total: [18, ".valor-cart__totals-row--total .valor-cart__totals-value"],
   subtotal: [15, ".valor-cart__totals-label"],
   tax_note: [12, ".valor-cart__taxes-note"],
   checkout: [16, "[name=checkout]"],
@@ -66,8 +68,6 @@ const common = {
 const summary = {
   "main-cart": {
     ...common,
-    summary_discount: [14, ".valor-cart__discount-title"],
-    total: [18, ".valor-cart__totals-row--total .valor-cart__totals-value"],
     continue_link: [14, ".valor-cart__continue-shopping"],
     empty_recommendations_heading: [32, ".valor-collection-heading__title", 25],
     empty_recommendations_view_all: [15, ".valor-collection-heading__action"],
@@ -83,8 +83,8 @@ const summary = {
     heading: [18, "#ValorCartDrawerTitle"],
     empty_text: [18, ".valor-cart-empty__text"],
     login_text: [15, ".valor-cart-login__text"],
-    subtotal: [16, ".valor-cart-drawer__totals > span:first-child"],
-    subtotal_value: [18, ".valor-cart-drawer__totals-value"],
+    subtotal: [16, ".valor-cart__totals-label"],
+    subtotal_value: [18, ".valor-cart__totals-value"],
     tax_note: [13, ".valor-cart-drawer__taxes"],
     view_cart: [15, ".valor-cart-drawer__ctas a"],
     checkout: [15, "[name=checkout]"],

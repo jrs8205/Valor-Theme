@@ -1018,6 +1018,19 @@
         "default": "center"
       },
       {
+        "type": "select",
+        "id": "card_title_lines",
+        "label": "t:labels.card_title_lines",
+        "options": [
+          { "value": "1", "label": "1" },
+          { "value": "2", "label": "2" },
+          { "value": "3", "label": "3" },
+          { "value": "4", "label": "4" },
+          { "value": "full", "label": "t:labels.whole_title" }
+        ],
+        "default": "2"
+      },
+      {
         "type": "text",
         "id": "card_add_to_cart_text",
         "label": "t:labels.card_add_to_cart_text",

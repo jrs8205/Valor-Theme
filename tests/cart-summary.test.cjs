@@ -29,12 +29,57 @@ function renderCarts({ empty = false, long = false, signed = false, accounts = t
   });
 }
 
-test("cart summary, empty state and recommendation geometry with both account states", async (t) => {
+// Drawer at 5d62f3d in a 900 px high window. Box coordinates are in viewport pixels.
+// All tested widths from 749 up share the same 448 px panel at the end edge.
+function drawerAtBase(width, empty, long, signed) {
+  const narrow = width === 390;
+  const panel = narrow ? 390 : 448;
+  const left = width - panel;
+  const inner = narrow ? 350 : 408;
+  const webkit = process.env.VALOR_BROWSER === "webkit";
+  const ink = "rgb(51, 51, 51)";
+  const muted = "color(srgb 0.2 0.2 0.2 / 0.85)";
+  const boxes = {};
+  function box(name, x, y, w, h, font, line, color = ink) {
+    boxes["drawer-" + name] = [left + x, y, w, h, font + "px", line ? line + "px" : "normal", color];
+  }
+  const close = long ? (narrow ? 25.1875 : 29.25) : 44;
+  box("title0", 20, long ? 20 : 29, long ? (narrow ? 334.8125 : 388.75) : 36.015625, long ? 36 : 18, 18, 18);
+  box("close0", panel - 10 - close, 16, close, 44, webkit ? 13 : 13.3333, null);
+  if (empty) {
+    box("empty0", narrow ? 121.46875 : 150.46875, 145, 147.0625, 27, 18, 27, muted);
+    box("action0", narrow ? 100.890625 : 129.890625, 196, 188.203125, 48, 15, 18, "rgb(255, 255, 255)");
+    if (!signed) {
+      box("invitation0", 20, 325, inner, 24, 16, 24);
+      box("invitation1", 20, 357, inner, 22.5, 15, 22.5, muted);
+    }
+  } else {
+    const rowHeight = (narrow ? 170 : 150.5) + (webkit ? 0.5 : 0);
+    const value = long ? 120.140625 : 40.046875;
+    const button = narrow ? 170 : 199;
+    const offset = signed ? 35 : 0;
+    box("row0", 20, 97, inner, long ? rowHeight : 94, 16, 24);
+    box("footer0", 0, 580.5 + offset, panel, 319.5 - offset, 16, 24);
+    box("amounts0", 20, 726.5 + offset, inner, 35, 16, 24);
+    box("totals-label0", 20, 736.5 + offset, 58.71875, 24, 16, 24);
+    box("totals-value0", panel - 20 - value, 734.5 + offset, value, 27, 18, 27);
+    box("taxes0", 20, 767.5 + offset, inner, 19.5, 13, 19.5, "color(srgb 0.2 0.2 0.2 / 0.8)");
+    box("action0", 20, 801 + offset, button, 48, 15, 18);
+    box("action1", 30 + button, 801 + offset, button, 48, 15, 18, "rgb(255, 255, 255)");
+    if (!signed) box("login-inline0", 20, 863, inner, 21, 14, 21, muted);
+  }
+  return boxes;
+}
+
+test("the cart fits and the drawer without order discounts keeps its empty and filled geometry", async (t) => {
   const page = await open(t);
   const snapshots = {};
   const failures = [];
-  for (const empty of [true, false]) for (const long of [false, true]) for (const signed of [false, true]) {
-    const parts = renderCarts({ empty, long, signed, translations: long ? { "cart.title": heading } : {}, page: { empty_recommendations_show_view_all: long } });
+  for (const empty of [true, false]) for (const variant of ["short", "long", "discounts"]) for (const signed of [false, true]) {
+    if (empty && variant === "discounts") continue;
+    const long = variant !== "short";
+    const data = !empty && variant === "long" ? cart({ long: true }) : undefined;
+    const parts = renderCarts({ empty, data, long, signed, translations: long ? { "cart.title": heading } : {}, page: { empty_recommendations_show_view_all: long } });
     await display(page, 390, parts, false);
     await page.addStyleTag({ content: "* { transition: none !important }" });
     await page.locator("valor-cart-drawer dialog").evaluate((dialog) => dialog.showModal());
@@ -54,7 +99,10 @@ test("cart summary, empty state and recommendation geometry with both account st
           for (const id of ["heading", "title", "close", "totals-label", "totals-value", "discount-title", "discount-amount",
             "taxes", "taxes-note", "block--shipping-note", "trust-badges-heading", "trust-badges-content", "continue-shopping",
             "login-inline", "block--custom-liquid"]) measure(host, prefix + id,
-              i && id === "totals-label" ? ".valor-cart-drawer__totals > span:first-child" : stem + id);
+              id === "totals-label" ? ".valor-cart-amounts__row:first-child > span:first-child" :
+              id === "totals-value" ? ".valor-cart-amounts__row:first-child > span:last-child" : stem + id);
+          measure(host, prefix + "footer", stem + "footer");
+          measure(host, prefix + "amounts", ".valor-cart-amounts");
           measure(host, prefix + "action", ".valor-button");
           measure(host, prefix + "empty", ".valor-cart-empty__text," + stem + "empty-text");
           measure(host, prefix + "invitation", ".valor-cart-login > *," + stem + "empty-login > *," + stem + "login > *");
@@ -65,7 +113,11 @@ test("cart summary, empty state and recommendation geometry with both account st
         measure(document, "view", ".valor-cart__recommendations a[href='/en-fi/all']");
         return { boxes, wide: document.documentElement.scrollWidth > innerWidth + 1 };
       });
-      const key = [empty ? "empty" : "filled", long ? "long" : "short", signed ? "in" : "out", width].join("-");
+      const key = [empty ? "empty" : "filled", variant, signed ? "in" : "out", width].join("-");
+      if (variant !== "discounts") {
+        const drawer = Object.fromEntries(Object.entries(boxes).filter(([id]) => id.startsWith("drawer-")));
+        assert.deepEqual(drawer, drawerAtBase(width, empty, long, signed), key);
+      }
       snapshots[key] = boxes;
       if (wide) failures.push(key);
     }
@@ -75,6 +127,38 @@ test("cart summary, empty state and recommendation geometry with both account st
     fs.writeFileSync(path.join(require("node:os").tmpdir(), name), JSON.stringify(snapshots));
   }
   assert.deepEqual(failures, []);
+});
+
+test("only order allocations add rows and the total line is independent of the drawer footer", async (t) => {
+  const page = await open(t);
+  const label = "Remise & <vente>";
+  for (const order of [[], [codeOf(label, "automatic"), codeOf(longCode)]]) {
+    const data = cart({ order, line: [codeOf("Line")], codes: [{ code: "SHIP", applicable: true }] });
+    data.total_price = order.length ? 0 : 800;
+    data.items_subtotal_price = 800;
+    const drawer = { total_line_width: 5, total_line_color: "#123456", footer_line_width: 2,
+      total_px: 25, total_px_mobile: 20, summary_discount_px: 17, summary_discount_px_mobile: 12, totals_alignment: "right" };
+    await display(page, 390, renderCarts({ data, drawer }));
+    for (const surface of ["valor-cart-page", "valor-cart-drawer"]) {
+      const rows = page.locator(surface + " .valor-cart-amounts__row");
+      const expected = ["Subtotal 800"];
+      if (order.length) expected.push("− " + label + " −EUR 4", "− " + longCode + " −EUR 4", "Total 0");
+      assert.deepEqual((await rows.allTextContents()).map((s) => s.trim().replace(/\s+/g, " ")), expected, surface);
+      assert.equal(await page.locator(surface + " .valor-cart-amounts").getByRole("list", { name: "Discounts" }).count(), order.length ? 1 : 0);
+    }
+    if (!order.length) continue;
+    const footer = page.locator(".valor-cart-drawer__footer");
+    assert.equal(await footer.evaluate((e) => getComputedStyle(e).borderTopWidth), "2px");
+    for (const width of [749, 750]) {
+      await page.setViewportSize({ width, height: 900 });
+      const total = footer.locator(".valor-cart__totals-row--total");
+      assert.deepEqual(await total.evaluate((e) => [getComputedStyle(e).borderTopWidth, getComputedStyle(e).borderTopColor]),
+        ["5px", "rgb(18, 52, 86)"]);
+      const sizes = await footer.locator(".valor-cart__discount-title,.valor-cart__discount-amount,.valor-cart__totals-row--total span")
+        .evaluateAll((els) => els.map((el) => parseFloat(getComputedStyle(el).fontSize)));
+      assert.deepEqual(sizes, width < 750 ? [12, 12, 12, 12, 20, 20] : [17, 17, 17, 17, 25, 25]);
+    }
+  }
 });
 
 test("a 30-character cart allocation and long amounts fit the 390 px cart column without truncation", async (t) => {
@@ -192,7 +276,7 @@ test("summary settings and conditional cart lines", async (t) => {
     }
     assert.equal(owner.settings.find((s) => s.id === "totals_alignment").default, "layout");
   }
-  for (const [all, lines] of [[owners[0].settings, ["login", "total", "totals"]], [owners[1].settings, ["login", "header", "footer"]],
+  for (const [all, lines] of [[owners[0].settings, ["login", "total", "totals"]], [owners[1].settings, ["login", "header", "footer", "total"]],
     [fields("trust_badges"), ["trust"]]]) {
     for (const stem of lines) {
       const field = all.find((s) => s.id === stem + "_line_width");
@@ -212,7 +296,7 @@ test("summary settings and conditional cart lines", async (t) => {
       const s = getComputedStyle(el);
       return [s["border" + side + "Width"], s["border" + side + "Color"]];
     }));
-    assert.deepEqual(lines, Array(empty ? 3 : 5).fill([width + "px", "rgb(18, 52, 86)"]));
+    assert.deepEqual(lines, Array(empty ? 3 : 6).fill([width + "px", "rgb(18, 52, 86)"]));
   }
 });
 
@@ -251,7 +335,7 @@ test("alignments follow reading direction, totals start split and the invitation
                 errors.push("invitation");
             }
           } else {
-            check(".valor-cart__totals-label, .valor-cart-drawer__totals-value, .valor-cart__taxes-note, .valor-cart-drawer__taxes, " +
+            check(".valor-cart__totals-label, .valor-cart__totals-value, .valor-cart__taxes-note, .valor-cart-drawer__taxes, " +
               "[name=checkout], .valor-cart__continue-shopping, .valor-cart-drawer__ctas a, .valor-cart-drawer__login-inline, " +
               ".valor-cart__block--shipping-note, .valor-cart__trust-badges-content, .valor-cart__block--custom-liquid", logical);
             check(".valor-cart__trust-badges-heading", "end");
@@ -286,9 +370,9 @@ test("summary roles wrap at their limits, including a long currency, translated 
           document.documentElement.style.fontSize = dir === "rtl" ? "20px" : "";
           const failures = [];
           if (document.documentElement.scrollWidth > innerWidth + 1) failures.push("page");
-          for (const el of document.querySelectorAll(".valor-cart__summary-inner, .valor-cart__totals *, .valor-cart-empty *, " +
+          for (const el of document.querySelectorAll(".valor-cart__summary-inner, .valor-cart-amounts *, .valor-cart-empty *, " +
             ".valor-cart__checkout-flow *, .valor-cart-drawer__topbar, .valor-cart-drawer__footer, .valor-cart-drawer__ctas *, " +
-            ".valor-cart-drawer__totals, .valor-collection-heading, .valor-cart__blocks > *")) {
+            ".valor-collection-heading, .valor-cart__blocks > *")) {
             // The collection action may borrow the outer gutters for a wide letter and its arrow.
             if (el.matches(".valor-collection-heading")) {
               const action = el.querySelector("a");
