@@ -45,7 +45,7 @@
 
 {% schema %}
 {
-  "name": "t:sections.custom_liquid.name",
+  "name": "t:labels.custom_liquid",
   "tag": "section",
   "class": "valor-section-custom-liquid",
   "settings": [
@@ -66,8 +66,8 @@
     {
       "type": "liquid",
       "id": "custom_liquid",
-      "label": "t:sections.custom_liquid.settings.custom_liquid.label",
-      "info": "t:sections.custom_liquid.settings.custom_liquid.info"
+      "label": "t:labels.custom_liquid",
+      "info": "t:labels.custom_liquid_info"
     },
     {
       "type": "range",
@@ -120,15 +120,15 @@
     {
       "type": "select",
       "id": "container_width",
-      "label": "t:sections.custom_liquid.settings.container_width.label",
+      "label": "t:labels.content_width",
       "options": [
         {
           "value": "narrow",
-          "label": "t:sections.custom_liquid.settings.container_width.options.narrow"
+          "label": "t:options.content_width.narrow"
         },
         {
           "value": "page",
-          "label": "t:labels.page_width"
+          "label": "t:options.page_width.page"
         },
         {
           "value": "full",
@@ -164,7 +164,7 @@
   ],
   "presets": [
     {
-      "name": "t:sections.custom_liquid.name"
+      "name": "t:labels.custom_liquid"
     }
   ],
   "disabled_on": {

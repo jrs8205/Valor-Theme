@@ -385,7 +385,20 @@ test("actions and rejection messages use their own sizes, including pending and 
   }
 });
 
-test("the editor shows only the live buy action and its real error on both product sections", async (t) => {
+test("the buy action uses the sold-out size and only the disabled state dims it", async (t) => {
+  const page = await open(t);
+  await page.setContent(documentWith(buy(layouts[0], { index: 2, buy: style })));
+  const action = page.locator("[data-add-button]");
+  const state = await action.evaluate((el) => {
+    el.style.transition = "none";
+    const dimmed = getComputedStyle(el).opacity;
+    el.disabled = false;
+    return [dimmed, getComputedStyle(el).opacity, getComputedStyle(el).fontSize];
+  });
+  assert.deepEqual(state, ["0.5", "1", "31px"]);
+});
+
+test("the editor shows one live buy action and keeps its alert hidden while switching variants", async (t) => {
   const page = await open(t);
   await page.setContent(documentWith(layouts.map((layout, i) => buy(layout, {
     index: i === 1 ? 2 : 0, buy: { ...style, ...actions }, extra: { request: { design_mode: true } },

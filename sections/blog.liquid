@@ -296,7 +296,7 @@
 
 {% schema %}
 {
-  "name": "Blog",
+  "name": "t:sections.blog.name",
   "tag": "section",
   "class": "valor-section-blog",
   "settings": [
@@ -343,33 +343,33 @@
     },
     {
       "type": "header",
-      "content": "Article cards"
+      "content": "t:sections.blog.article_cards"
     },
     {
       "type": "select",
       "id": "layout",
-      "label": "Layout",
+      "label": "t:general.layout",
       "options": [
-        { "value": "grid", "label": "Grid (3 columns desktop)" },
-        { "value": "list", "label": "List (single column with side media)" }
+        { "value": "grid", "label": "t:sections.blog.grid" },
+        { "value": "list", "label": "t:sections.blog.list" }
       ],
       "default": "grid"
     },
     {
       "type": "checkbox",
       "id": "show_image",
-      "label": "Show featured image",
+      "label": "t:sections.blog.show_image",
       "default": true
     },
     {
       "type": "select",
       "id": "image_ratio",
-      "label": "Image ratio",
+      "label": "t:labels.image_ratio",
       "visible_if": "{{ section.settings.show_image }}",
       "options": [
-        { "value": "landscape", "label": "Landscape (4:3)" },
-        { "value": "square", "label": "Square (1:1)" },
-        { "value": "portrait", "label": "Portrait (3:4)" }
+        { "value": "landscape", "label": "t:options.ratio.landscape_4_3" },
+        { "value": "square", "label": "t:options.ratio.square" },
+        { "value": "portrait", "label": "t:options.ratio.portrait_3_4" }
       ],
       "default": "landscape"
     },
@@ -418,13 +418,13 @@
     {
       "type": "checkbox",
       "id": "show_date",
-      "label": "Show publish date",
+      "label": "t:labels.show_date",
       "default": true
     },
     {
       "type": "checkbox",
       "id": "show_author",
-      "label": "Show author",
+      "label": "t:labels.show_author",
       "default": false
     },
     {
@@ -458,7 +458,7 @@
     {
       "type": "checkbox",
       "id": "show_excerpt",
-      "label": "Show excerpt",
+      "label": "t:sections.blog.show_excerpt",
       "default": true
     },
     {
@@ -571,7 +571,7 @@
     {
       "type": "range",
       "id": "posts_per_page",
-      "label": "Posts per page",
+      "label": "t:sections.blog.posts_per_page",
       "min": 3,
       "max": 24,
       "step": 1,
@@ -611,12 +611,12 @@
     },
     {
       "type": "header",
-      "content": "Section padding"
+      "content": "t:labels.section_padding"
     },
     {
       "type": "range",
       "id": "padding_top",
-      "label": "Top padding",
+      "label": "t:labels.padding_top",
       "min": 0,
       "max": 120,
       "step": 4,
@@ -626,7 +626,7 @@
     {
       "type": "range",
       "id": "padding_bottom",
-      "label": "Bottom padding",
+      "label": "t:labels.padding_bottom",
       "min": 0,
       "max": 120,
       "step": 4,

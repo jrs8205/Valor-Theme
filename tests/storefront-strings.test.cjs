@@ -11,9 +11,7 @@ const path = require("node:path");
 // aria-label, placeholder, alt and title attributes.
 const root = path.resolve(__dirname, "..");
 
-// Names that stay the same in every language, and notes that only the theme
-// editor shows (request.design_mode), which are for the merchant like the
-// settings themselves.
+// Only brand names stay the same in every language, including in editor previews.
 const ALLOWED = new Set([
   "Facebook",
   "Twitter",
@@ -25,7 +23,6 @@ const ALLOWED = new Set([
   "Threads",
   "Snapchat",
   "WhatsApp",
-  "Set an end date to start the countdown.",
 ]);
 
 // Removed before scanning, in this order: comments first (their prose may

@@ -341,6 +341,7 @@
   },
   "sections": {
     "countdown_timer": {
+      "editor_info": "Set an end date to start the countdown.",
       "summary": "Promotion ends in {{ time }}.",
       "under_minute": "under 1 minute",
       "day": {

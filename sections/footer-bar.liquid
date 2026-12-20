@@ -327,7 +327,7 @@
   "settings": [
     {
       "type": "paragraph",
-      "content": "t:sections.footer_bar.settings.layout_info.content"
+      "content": "t:sections.footer_bar.layout_info"
     },
     {
       "type": "paragraph",
@@ -344,7 +344,7 @@
       "id": "width",
       "label": "t:labels.width",
       "options": [
-        { "value": "page", "label": "t:labels.page_width" },
+        { "value": "page", "label": "t:options.page_width.page" },
         { "value": "full", "label": "t:options.page_width.full" }
       ],
       "default": "page"
@@ -352,7 +352,7 @@
     {
       "type": "select",
       "id": "phone_alignment",
-      "label": "t:sections.footer_bar.settings.phone_alignment.label",
+      "label": "t:sections.footer_bar.phone_alignment",
       "options": [
         { "value": "center", "label": "t:options.alignment.center" },
         { "value": "left", "label": "t:options.alignment.left" },
@@ -461,7 +461,7 @@
       "max": 40,
       "step": 4,
       "unit": "px",
-      "label": "t:sections.footer_bar.settings.row_gap.label",
+      "label": "t:sections.footer_bar.row_gap",
       "default": 12
     },
     {
@@ -492,16 +492,16 @@
       "settings": [
         {
           "type": "paragraph",
-          "content": "t:sections.footer_bar.blocks.logo.settings.info.content"
+          "content": "t:sections.footer_bar.logo_info"
         },
         {
           "type": "select",
           "id": "size",
-          "label": "t:sections.footer_bar.blocks.logo.settings.size.label",
-          "info": "t:sections.footer_bar.blocks.logo.settings.size.info",
+          "label": "t:sections.footer_bar.logo_size",
+          "info": "t:sections.footer_bar.logo_size_info",
           "options": [
-            { "value": "theme", "label": "t:sections.footer_bar.blocks.logo.settings.size.options.theme" },
-            { "value": "custom", "label": "t:labels.custom_width" }
+            { "value": "theme", "label": "t:sections.footer_bar.logo_size_theme" },
+            { "value": "custom", "label": "t:sections.footer_bar.logo_custom_width" }
           ],
           "default": "theme"
         },
@@ -518,8 +518,8 @@
         {
           "type": "image_picker",
           "id": "image",
-          "label": "t:sections.footer_bar.blocks.logo.settings.image.label",
-          "info": "t:sections.footer_bar.blocks.logo.settings.image.info"
+          "label": "t:sections.footer_bar.logo_image",
+          "info": "t:sections.footer_bar.logo_image_info"
         },
         {
           "type": "header",
@@ -555,33 +555,33 @@
         {
           "type": "select",
           "id": "position",
-          "label": "t:sections.footer_bar.placement.position.label",
+          "label": "t:sections.footer_bar.position",
           "options": [
-            { "value": "left", "label": "t:options.alignment.left" },
-            { "value": "center", "label": "t:options.alignment.center" },
-            { "value": "right", "label": "t:options.alignment.right" }
+            { "value": "left", "label": "t:options.position.left" },
+            { "value": "center", "label": "t:options.position.center" },
+            { "value": "right", "label": "t:options.position.right" }
           ],
           "default": "center"
         },
         {
           "type": "select",
           "id": "row",
-          "label": "t:sections.footer_bar.placement.row.label",
+          "label": "t:sections.footer_bar.row",
           "options": [
-            { "value": "1", "label": "t:labels.columns_1" },
-            { "value": "2", "label": "t:labels.columns_2" },
-            { "value": "3", "label": "t:labels.columns_3" }
+            { "value": "1", "label": "t:sections.footer_bar.row_one" },
+            { "value": "2", "label": "t:sections.footer_bar.row_two" },
+            { "value": "3", "label": "t:sections.footer_bar.row_three" }
           ],
           "default": "1"
         },
         {
           "type": "select",
           "id": "visibility",
-          "label": "t:sections.footer_bar.placement.visibility.label",
+          "label": "t:sections.footer_bar.visibility",
           "options": [
-            { "value": "all", "label": "t:sections.footer_bar.placement.visibility.options.all" },
-            { "value": "desktop", "label": "t:sections.footer_bar.placement.visibility.options.desktop" },
-            { "value": "phone", "label": "t:sections.footer_bar.placement.visibility.options.phone" }
+            { "value": "all", "label": "t:sections.footer_bar.visibility_all" },
+            { "value": "desktop", "label": "t:sections.footer_bar.visibility_desktop" },
+            { "value": "phone", "label": "t:sections.footer_bar.visibility_phone" }
           ],
           "default": "all"
         }
@@ -595,7 +595,7 @@
           "type": "inline_richtext",
           "id": "text",
           "label": "t:labels.text",
-          "info": "t:sections.footer_bar.blocks.text.settings.text.info",
+          "info": "t:sections.footer_bar.text_info",
           "default": "© [year] [shop_name]"
         },
         {
@@ -627,33 +627,33 @@
         {
           "type": "select",
           "id": "position",
-          "label": "t:sections.footer_bar.placement.position.label",
+          "label": "t:sections.footer_bar.position",
           "options": [
-            { "value": "left", "label": "t:options.alignment.left" },
-            { "value": "center", "label": "t:options.alignment.center" },
-            { "value": "right", "label": "t:options.alignment.right" }
+            { "value": "left", "label": "t:options.position.left" },
+            { "value": "center", "label": "t:options.position.center" },
+            { "value": "right", "label": "t:options.position.right" }
           ],
           "default": "center"
         },
         {
           "type": "select",
           "id": "row",
-          "label": "t:sections.footer_bar.placement.row.label",
+          "label": "t:sections.footer_bar.row",
           "options": [
-            { "value": "1", "label": "t:labels.columns_1" },
-            { "value": "2", "label": "t:labels.columns_2" },
-            { "value": "3", "label": "t:labels.columns_3" }
+            { "value": "1", "label": "t:sections.footer_bar.row_one" },
+            { "value": "2", "label": "t:sections.footer_bar.row_two" },
+            { "value": "3", "label": "t:sections.footer_bar.row_three" }
           ],
           "default": "1"
         },
         {
           "type": "select",
           "id": "visibility",
-          "label": "t:sections.footer_bar.placement.visibility.label",
+          "label": "t:sections.footer_bar.visibility",
           "options": [
-            { "value": "all", "label": "t:sections.footer_bar.placement.visibility.options.all" },
-            { "value": "desktop", "label": "t:sections.footer_bar.placement.visibility.options.desktop" },
-            { "value": "phone", "label": "t:sections.footer_bar.placement.visibility.options.phone" }
+            { "value": "all", "label": "t:sections.footer_bar.visibility_all" },
+            { "value": "desktop", "label": "t:sections.footer_bar.visibility_desktop" },
+            { "value": "phone", "label": "t:sections.footer_bar.visibility_phone" }
           ],
           "default": "all"
         }
@@ -703,33 +703,33 @@
         {
           "type": "select",
           "id": "position",
-          "label": "t:sections.footer_bar.placement.position.label",
+          "label": "t:sections.footer_bar.position",
           "options": [
-            { "value": "left", "label": "t:options.alignment.left" },
-            { "value": "center", "label": "t:options.alignment.center" },
-            { "value": "right", "label": "t:options.alignment.right" }
+            { "value": "left", "label": "t:options.position.left" },
+            { "value": "center", "label": "t:options.position.center" },
+            { "value": "right", "label": "t:options.position.right" }
           ],
           "default": "center"
         },
         {
           "type": "select",
           "id": "row",
-          "label": "t:sections.footer_bar.placement.row.label",
+          "label": "t:sections.footer_bar.row",
           "options": [
-            { "value": "1", "label": "t:labels.columns_1" },
-            { "value": "2", "label": "t:labels.columns_2" },
-            { "value": "3", "label": "t:labels.columns_3" }
+            { "value": "1", "label": "t:sections.footer_bar.row_one" },
+            { "value": "2", "label": "t:sections.footer_bar.row_two" },
+            { "value": "3", "label": "t:sections.footer_bar.row_three" }
           ],
           "default": "1"
         },
         {
           "type": "select",
           "id": "visibility",
-          "label": "t:sections.footer_bar.placement.visibility.label",
+          "label": "t:sections.footer_bar.visibility",
           "options": [
-            { "value": "all", "label": "t:sections.footer_bar.placement.visibility.options.all" },
-            { "value": "desktop", "label": "t:sections.footer_bar.placement.visibility.options.desktop" },
-            { "value": "phone", "label": "t:sections.footer_bar.placement.visibility.options.phone" }
+            { "value": "all", "label": "t:sections.footer_bar.visibility_all" },
+            { "value": "desktop", "label": "t:sections.footer_bar.visibility_desktop" },
+            { "value": "phone", "label": "t:sections.footer_bar.visibility_phone" }
           ],
           "default": "all"
         }
@@ -737,7 +737,7 @@
     },
     {
       "type": "policies",
-      "name": "t:sections.footer_bar.blocks.policies.name",
+      "name": "t:sections.footer_bar.policies",
       "settings": [
         {
           "type": "header",
@@ -772,33 +772,33 @@
         {
           "type": "select",
           "id": "position",
-          "label": "t:sections.footer_bar.placement.position.label",
+          "label": "t:sections.footer_bar.position",
           "options": [
-            { "value": "left", "label": "t:options.alignment.left" },
-            { "value": "center", "label": "t:options.alignment.center" },
-            { "value": "right", "label": "t:options.alignment.right" }
+            { "value": "left", "label": "t:options.position.left" },
+            { "value": "center", "label": "t:options.position.center" },
+            { "value": "right", "label": "t:options.position.right" }
           ],
           "default": "center"
         },
         {
           "type": "select",
           "id": "row",
-          "label": "t:sections.footer_bar.placement.row.label",
+          "label": "t:sections.footer_bar.row",
           "options": [
-            { "value": "1", "label": "t:labels.columns_1" },
-            { "value": "2", "label": "t:labels.columns_2" },
-            { "value": "3", "label": "t:labels.columns_3" }
+            { "value": "1", "label": "t:sections.footer_bar.row_one" },
+            { "value": "2", "label": "t:sections.footer_bar.row_two" },
+            { "value": "3", "label": "t:sections.footer_bar.row_three" }
           ],
           "default": "1"
         },
         {
           "type": "select",
           "id": "visibility",
-          "label": "t:sections.footer_bar.placement.visibility.label",
+          "label": "t:sections.footer_bar.visibility",
           "options": [
-            { "value": "all", "label": "t:sections.footer_bar.placement.visibility.options.all" },
-            { "value": "desktop", "label": "t:sections.footer_bar.placement.visibility.options.desktop" },
-            { "value": "phone", "label": "t:sections.footer_bar.placement.visibility.options.phone" }
+            { "value": "all", "label": "t:sections.footer_bar.visibility_all" },
+            { "value": "desktop", "label": "t:sections.footer_bar.visibility_desktop" },
+            { "value": "phone", "label": "t:sections.footer_bar.visibility_phone" }
           ],
           "default": "all"
         }
@@ -806,29 +806,29 @@
     },
     {
       "type": "country",
-      "name": "t:sections.footer_bar.blocks.country.name",
+      "name": "t:sections.footer_bar.country",
       "limit": 1,
       "settings": [
         {
           "type": "paragraph",
-          "content": "t:sections.footer_bar.blocks.country.settings.info.content"
+          "content": "t:sections.footer_bar.country_info"
         },
         {
           "type": "text",
           "id": "label",
           "label": "t:labels.button_label",
-          "info": "t:sections.footer_bar.blocks.country.settings.label.info"
+          "info": "t:sections.footer_bar.country_label_info"
         },
         {
           "type": "checkbox",
           "id": "show_flag",
-          "label": "t:sections.footer_bar.blocks.country.settings.show_flag.label",
+          "label": "t:sections.footer_bar.show_flag",
           "default": false
         },
         {
           "type": "checkbox",
           "id": "show_currency",
-          "label": "t:sections.footer_bar.blocks.country.settings.show_currency.label",
+          "label": "t:sections.footer_bar.show_currency",
           "default": true
         },
         {
@@ -892,33 +892,33 @@
         {
           "type": "select",
           "id": "position",
-          "label": "t:sections.footer_bar.placement.position.label",
+          "label": "t:sections.footer_bar.position",
           "options": [
-            { "value": "left", "label": "t:options.alignment.left" },
-            { "value": "center", "label": "t:options.alignment.center" },
-            { "value": "right", "label": "t:options.alignment.right" }
+            { "value": "left", "label": "t:options.position.left" },
+            { "value": "center", "label": "t:options.position.center" },
+            { "value": "right", "label": "t:options.position.right" }
           ],
           "default": "center"
         },
         {
           "type": "select",
           "id": "row",
-          "label": "t:sections.footer_bar.placement.row.label",
+          "label": "t:sections.footer_bar.row",
           "options": [
-            { "value": "1", "label": "t:labels.columns_1" },
-            { "value": "2", "label": "t:labels.columns_2" },
-            { "value": "3", "label": "t:labels.columns_3" }
+            { "value": "1", "label": "t:sections.footer_bar.row_one" },
+            { "value": "2", "label": "t:sections.footer_bar.row_two" },
+            { "value": "3", "label": "t:sections.footer_bar.row_three" }
           ],
           "default": "1"
         },
         {
           "type": "select",
           "id": "visibility",
-          "label": "t:sections.footer_bar.placement.visibility.label",
+          "label": "t:sections.footer_bar.visibility",
           "options": [
-            { "value": "all", "label": "t:sections.footer_bar.placement.visibility.options.all" },
-            { "value": "desktop", "label": "t:sections.footer_bar.placement.visibility.options.desktop" },
-            { "value": "phone", "label": "t:sections.footer_bar.placement.visibility.options.phone" }
+            { "value": "all", "label": "t:sections.footer_bar.visibility_all" },
+            { "value": "desktop", "label": "t:sections.footer_bar.visibility_desktop" },
+            { "value": "phone", "label": "t:sections.footer_bar.visibility_phone" }
           ],
           "default": "all"
         }
@@ -926,12 +926,12 @@
     },
     {
       "type": "language",
-      "name": "t:sections.footer_bar.blocks.language.name",
+      "name": "t:sections.footer_bar.language",
       "limit": 1,
       "settings": [
         {
           "type": "paragraph",
-          "content": "t:sections.footer_bar.blocks.language.settings.info.content"
+          "content": "t:sections.footer_bar.language_info"
         },
         {
           "type": "checkbox",
@@ -994,33 +994,33 @@
         {
           "type": "select",
           "id": "position",
-          "label": "t:sections.footer_bar.placement.position.label",
+          "label": "t:sections.footer_bar.position",
           "options": [
-            { "value": "left", "label": "t:options.alignment.left" },
-            { "value": "center", "label": "t:options.alignment.center" },
-            { "value": "right", "label": "t:options.alignment.right" }
+            { "value": "left", "label": "t:options.position.left" },
+            { "value": "center", "label": "t:options.position.center" },
+            { "value": "right", "label": "t:options.position.right" }
           ],
           "default": "center"
         },
         {
           "type": "select",
           "id": "row",
-          "label": "t:sections.footer_bar.placement.row.label",
+          "label": "t:sections.footer_bar.row",
           "options": [
-            { "value": "1", "label": "t:labels.columns_1" },
-            { "value": "2", "label": "t:labels.columns_2" },
-            { "value": "3", "label": "t:labels.columns_3" }
+            { "value": "1", "label": "t:sections.footer_bar.row_one" },
+            { "value": "2", "label": "t:sections.footer_bar.row_two" },
+            { "value": "3", "label": "t:sections.footer_bar.row_three" }
           ],
           "default": "1"
         },
         {
           "type": "select",
           "id": "visibility",
-          "label": "t:sections.footer_bar.placement.visibility.label",
+          "label": "t:sections.footer_bar.visibility",
           "options": [
-            { "value": "all", "label": "t:sections.footer_bar.placement.visibility.options.all" },
-            { "value": "desktop", "label": "t:sections.footer_bar.placement.visibility.options.desktop" },
-            { "value": "phone", "label": "t:sections.footer_bar.placement.visibility.options.phone" }
+            { "value": "all", "label": "t:sections.footer_bar.visibility_all" },
+            { "value": "desktop", "label": "t:sections.footer_bar.visibility_desktop" },
+            { "value": "phone", "label": "t:sections.footer_bar.visibility_phone" }
           ],
           "default": "all"
         }
@@ -1028,7 +1028,7 @@
     },
     {
       "type": "payment",
-      "name": "t:sections.footer_bar.blocks.payment.name",
+      "name": "t:sections.footer_bar.payment",
       "settings": [
         {
           "type": "header",
@@ -1037,33 +1037,33 @@
         {
           "type": "select",
           "id": "position",
-          "label": "t:sections.footer_bar.placement.position.label",
+          "label": "t:sections.footer_bar.position",
           "options": [
-            { "value": "left", "label": "t:options.alignment.left" },
-            { "value": "center", "label": "t:options.alignment.center" },
-            { "value": "right", "label": "t:options.alignment.right" }
+            { "value": "left", "label": "t:options.position.left" },
+            { "value": "center", "label": "t:options.position.center" },
+            { "value": "right", "label": "t:options.position.right" }
           ],
           "default": "center"
         },
         {
           "type": "select",
           "id": "row",
-          "label": "t:sections.footer_bar.placement.row.label",
+          "label": "t:sections.footer_bar.row",
           "options": [
-            { "value": "1", "label": "t:labels.columns_1" },
-            { "value": "2", "label": "t:labels.columns_2" },
-            { "value": "3", "label": "t:labels.columns_3" }
+            { "value": "1", "label": "t:sections.footer_bar.row_one" },
+            { "value": "2", "label": "t:sections.footer_bar.row_two" },
+            { "value": "3", "label": "t:sections.footer_bar.row_three" }
           ],
           "default": "1"
         },
         {
           "type": "select",
           "id": "visibility",
-          "label": "t:sections.footer_bar.placement.visibility.label",
+          "label": "t:sections.footer_bar.visibility",
           "options": [
-            { "value": "all", "label": "t:sections.footer_bar.placement.visibility.options.all" },
-            { "value": "desktop", "label": "t:sections.footer_bar.placement.visibility.options.desktop" },
-            { "value": "phone", "label": "t:sections.footer_bar.placement.visibility.options.phone" }
+            { "value": "all", "label": "t:sections.footer_bar.visibility_all" },
+            { "value": "desktop", "label": "t:sections.footer_bar.visibility_desktop" },
+            { "value": "phone", "label": "t:sections.footer_bar.visibility_phone" }
           ],
           "default": "all"
         }
@@ -1082,9 +1082,9 @@
           "id": "size",
           "label": "t:labels.icon_size",
           "options": [
-            { "value": "small", "label": "t:options.size.small" },
-            { "value": "medium", "label": "t:options.size.medium" },
-            { "value": "large", "label": "t:options.size.large" }
+            { "value": "small", "label": "t:options.icon_size.small" },
+            { "value": "medium", "label": "t:options.icon_size.medium" },
+            { "value": "large", "label": "t:options.icon_size.large" }
           ],
           "default": "medium"
         },
@@ -1095,33 +1095,33 @@
         {
           "type": "select",
           "id": "position",
-          "label": "t:sections.footer_bar.placement.position.label",
+          "label": "t:sections.footer_bar.position",
           "options": [
-            { "value": "left", "label": "t:options.alignment.left" },
-            { "value": "center", "label": "t:options.alignment.center" },
-            { "value": "right", "label": "t:options.alignment.right" }
+            { "value": "left", "label": "t:options.position.left" },
+            { "value": "center", "label": "t:options.position.center" },
+            { "value": "right", "label": "t:options.position.right" }
           ],
           "default": "center"
         },
         {
           "type": "select",
           "id": "row",
-          "label": "t:sections.footer_bar.placement.row.label",
+          "label": "t:sections.footer_bar.row",
           "options": [
-            { "value": "1", "label": "t:labels.columns_1" },
-            { "value": "2", "label": "t:labels.columns_2" },
-            { "value": "3", "label": "t:labels.columns_3" }
+            { "value": "1", "label": "t:sections.footer_bar.row_one" },
+            { "value": "2", "label": "t:sections.footer_bar.row_two" },
+            { "value": "3", "label": "t:sections.footer_bar.row_three" }
           ],
           "default": "1"
         },
         {
           "type": "select",
           "id": "visibility",
-          "label": "t:sections.footer_bar.placement.visibility.label",
+          "label": "t:sections.footer_bar.visibility",
           "options": [
-            { "value": "all", "label": "t:sections.footer_bar.placement.visibility.options.all" },
-            { "value": "desktop", "label": "t:sections.footer_bar.placement.visibility.options.desktop" },
-            { "value": "phone", "label": "t:sections.footer_bar.placement.visibility.options.phone" }
+            { "value": "all", "label": "t:sections.footer_bar.visibility_all" },
+            { "value": "desktop", "label": "t:sections.footer_bar.visibility_desktop" },
+            { "value": "phone", "label": "t:sections.footer_bar.visibility_phone" }
           ],
           "default": "all"
         }
@@ -1129,11 +1129,11 @@
     },
     {
       "type": "legal_guarantee",
-      "name": "t:sections.footer_bar.blocks.legal_guarantee.name",
+      "name": "t:sections.footer_bar.legal_guarantee",
       "settings": [
         {
           "type": "paragraph",
-          "content": "t:sections.footer_bar.blocks.legal_guarantee.settings.info.content"
+          "content": "t:sections.footer_bar.legal_guarantee_info"
         },
         {
           "type": "header",
@@ -1168,33 +1168,33 @@
         {
           "type": "select",
           "id": "position",
-          "label": "t:sections.footer_bar.placement.position.label",
+          "label": "t:sections.footer_bar.position",
           "options": [
-            { "value": "left", "label": "t:options.alignment.left" },
-            { "value": "center", "label": "t:options.alignment.center" },
-            { "value": "right", "label": "t:options.alignment.right" }
+            { "value": "left", "label": "t:options.position.left" },
+            { "value": "center", "label": "t:options.position.center" },
+            { "value": "right", "label": "t:options.position.right" }
           ],
           "default": "center"
         },
         {
           "type": "select",
           "id": "row",
-          "label": "t:sections.footer_bar.placement.row.label",
+          "label": "t:sections.footer_bar.row",
           "options": [
-            { "value": "1", "label": "t:labels.columns_1" },
-            { "value": "2", "label": "t:labels.columns_2" },
-            { "value": "3", "label": "t:labels.columns_3" }
+            { "value": "1", "label": "t:sections.footer_bar.row_one" },
+            { "value": "2", "label": "t:sections.footer_bar.row_two" },
+            { "value": "3", "label": "t:sections.footer_bar.row_three" }
           ],
           "default": "1"
         },
         {
           "type": "select",
           "id": "visibility",
-          "label": "t:sections.footer_bar.placement.visibility.label",
+          "label": "t:sections.footer_bar.visibility",
           "options": [
-            { "value": "all", "label": "t:sections.footer_bar.placement.visibility.options.all" },
-            { "value": "desktop", "label": "t:sections.footer_bar.placement.visibility.options.desktop" },
-            { "value": "phone", "label": "t:sections.footer_bar.placement.visibility.options.phone" }
+            { "value": "all", "label": "t:sections.footer_bar.visibility_all" },
+            { "value": "desktop", "label": "t:sections.footer_bar.visibility_desktop" },
+            { "value": "phone", "label": "t:sections.footer_bar.visibility_phone" }
           ],
           "default": "all"
         }
@@ -1203,7 +1203,7 @@
   ],
   "presets": [
     {
-      "name": "t:sections.footer_bar.presets.name",
+      "name": "t:sections.footer_bar.name",
       "blocks": [
         {
           "type": "text",

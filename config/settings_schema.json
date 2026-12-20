@@ -767,7 +767,7 @@
       {
         "type": "text",
         "id": "suggestion_action_text",
-        "label": "t:labels.suggestion_action_text",
+        "label": "t:labels.view_all_text",
         "info": "t:labels.translated_text_info",
         "visible_if": "{{ settings.enable_predictive_search and settings.show_suggestion_action }}"
       },
@@ -1391,7 +1391,7 @@
           { "value": "default", "label": "t:options.default" },
           { "value": "underline", "label": "t:options.quantity.underline" },
           { "value": "pill", "label": "t:options.quantity.pill" },
-          { "value": "fullwidth", "label": "t:options.page_width.full" }
+          { "value": "fullwidth", "label": "t:options.quantity.full" }
         ],
         "default": "default"
       }
@@ -1478,7 +1478,7 @@
           { "value": "bold", "label": "t:labels.bold" },
           { "value": "long", "label": "t:labels.long" },
           { "value": "chevron", "label": "t:labels.chevron" },
-          { "value": "solid", "label": "t:labels.solid" },
+          { "value": "solid", "label": "t:options.arrow_style.solid" },
           { "value": "circle", "label": "t:labels.circle" }
         ],
         "default": "regular"
@@ -1664,7 +1664,7 @@
     ]
   },
   {
-    "name": "t:settings_schema.guarantee.name",
+    "name": "t:labels.eu_legal_guarantee",
     "settings": [
       {
         "type": "paragraph",

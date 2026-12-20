@@ -52,7 +52,7 @@
 
 {% schema %}
 {
-  "name": "t:general.group",
+  "name": "t:blocks.group.name",
   "blocks": [
     {
       "type": "@theme"
@@ -66,16 +66,16 @@
     {
       "type": "select",
       "id": "layout_direction",
-      "label": "t:labels.layout_direction",
+      "label": "t:blocks.group.layout_direction",
       "default": "valor-group--vertical",
       "options": [
         {
           "value": "valor-group--horizontal",
-          "label": "t:options.direction.horizontal"
+          "label": "t:blocks.group.horizontal"
         },
         {
           "value": "valor-group--vertical",
-          "label": "t:options.direction.vertical"
+          "label": "t:blocks.group.vertical"
         }
       ]
     },
@@ -122,7 +122,7 @@
       }
     },
     {
-      "name": "t:general.row",
+      "name": "t:blocks.group.row",
       "category": "t:general.layout",
       "settings": {
         "layout_direction": "valor-group--horizontal",

@@ -251,7 +251,7 @@
 
 {% schema %}
 {
-  "name": "t:sections.featured_product.name",
+  "name": "t:labels.featured_product",
   "tag": "section",
   "class": "valor-section-featured-product",
   "settings": [
@@ -328,8 +328,8 @@
       "id": "media_position",
       "label": "t:labels.media_position",
       "options": [
-        { "value": "left", "label": "t:options.media_position.left" },
-        { "value": "right", "label": "t:options.media_position.right" }
+        { "value": "left", "label": "t:options.position.left" },
+        { "value": "right", "label": "t:options.position.right" }
       ],
       "default": "left"
     },
@@ -373,7 +373,7 @@
       "label": "t:labels.image_size_mobile",
       "options": [
         { "value": "default", "label": "t:options.default" },
-        { "value": "full", "label": "t:options.page_width.full" }
+        { "value": "full", "label": "t:options.mobile_image_size.full" }
       ],
       "default": "default",
       "info": "t:labels.image_size_mobile_info"
@@ -420,10 +420,10 @@
     {
       "type": "select",
       "id": "desktop_gallery_layout",
-      "label": "t:sections.main_product.settings.desktop_gallery_layout.label",
+      "label": "t:labels.desktop_gallery_layout",
       "options": [
         { "value": "single", "label": "t:options.gallery.single" },
-        { "value": "stacked", "label": "t:sections.main_product.settings.desktop_gallery_layout.options.stacked" },
+        { "value": "stacked", "label": "t:options.gallery.stacked" },
         { "value": "column", "label": "t:options.gallery.single_column" },
         { "value": "two_columns", "label": "t:options.gallery.two_columns" }
       ],
@@ -841,7 +841,7 @@
     },
     {
       "type": "payment_terms",
-      "name": "t:sections.main_product.blocks.payment_terms.name",
+      "name": "t:labels.payment_terms",
       "limit": 1,
       "settings": [
         {
@@ -1195,8 +1195,8 @@
           "type": "checkbox",
           "id": "show_gift_card_recipient",
           "default": true,
-          "label": "t:sections.main_product.blocks.buy_buttons.settings.show_gift_card_recipient.label",
-          "info": "t:sections.main_product.blocks.buy_buttons.settings.show_gift_card_recipient.info"
+          "label": "t:labels.show_gift_card_recipient",
+          "info": "t:labels.show_gift_card_recipient_info"
         },
         {
           "type": "range",
@@ -1224,7 +1224,7 @@
     },
     {
       "type": "pickup_availability",
-      "name": "t:sections.main_product.blocks.pickup_availability.name",
+      "name": "t:labels.pickup_availability",
       "limit": 1,
       "settings": [
         {
@@ -1499,7 +1499,7 @@
           "label": "t:labels.display_style",
           "options": [
             { "value": "text", "label": "t:options.always_visible" },
-            { "value": "collapsible", "label": "t:labels.collapsible_row" }
+            { "value": "collapsible", "label": "t:options.display.collapsible_row" }
           ],
           "default": "text"
         },
@@ -1828,7 +1828,7 @@
           "type": "select",
           "id": "icon",
           "options": [
-            { "value": "none", "label": "t:labels.none" },
+            { "value": "none", "label": "t:options.icon.none" },
             { "value": "ruler", "label": "t:options.icon.ruler" },
             { "value": "info", "label": "t:options.icon.info" },
             { "value": "question", "label": "t:options.icon.question_mark" },
@@ -1905,13 +1905,13 @@
     },
     {
       "type": "custom_liquid",
-      "name": "t:sections.featured_product.blocks.custom_liquid.name",
+      "name": "t:labels.custom_liquid",
       "settings": [
         {
           "type": "liquid",
           "id": "custom_liquid",
-          "label": "t:sections.featured_product.blocks.custom_liquid.settings.custom_liquid.label",
-          "info": "t:sections.featured_product.blocks.custom_liquid.settings.custom_liquid.info"
+          "label": "t:labels.custom_liquid",
+          "info": "t:labels.custom_liquid_info"
         },
         {
           "type": "range",
@@ -1971,7 +1971,7 @@
   ],
   "presets": [
     {
-      "name": "t:sections.featured_product.name",
+      "name": "t:labels.featured_product",
       "blocks": [
         { "type": "title" },
         { "type": "price" },

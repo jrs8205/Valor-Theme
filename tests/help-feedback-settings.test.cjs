@@ -19,9 +19,8 @@ function linksIn(text) {
   return [...String(text || "").matchAll(/\]\(([^)]+)\)/g)].map((m) => m[1]);
 }
 
-// Links live in paragraph settings. The theme editor shows no `info` text
-// under a header in Theme settings (found in the 2.2.2 hands-on check), so a
-// link there never reaches the merchant.
+// Theme settings shows header help as well. This group keeps its links in
+// paragraphs so the version and each destination can be read separately.
 function paragraphLinks() {
   return group.settings.filter((s) => s.type === "paragraph").flatMap((s) => linksIn(s.content));
 }
@@ -57,12 +56,6 @@ test("every help link goes straight to a valortheme.com page without a redirect"
     assert.equal(url.protocol, "https:", link);
     assert.equal(url.hostname, "valortheme.com", link);
     assert.ok(!url.pathname.endsWith(".html"), `${link} redirects to the clean URL`);
-  }
-});
-
-test("no header carries an info text, which the editor would not show", () => {
-  for (const setting of group.settings.filter((s) => s.type === "header")) {
-    assert.equal(setting.info, undefined, JSON.stringify(setting));
   }
 });
 

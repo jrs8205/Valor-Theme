@@ -77,7 +77,7 @@ test("editor groups stay populated, preserve saved alignment values and put both
     ["valor-text--title", "valor-text--normal"],
   );
   assert.equal(font.default, "valor-text--title");
-  assert.equal(schemaLabel("t:labels.text_style"), "Font");
+  assert.equal(schemaLabel("t:blocks.text.font"), "Font");
   assert.equal(schemaLabel("t:options.text_style.normal"), "Body");
 });
 

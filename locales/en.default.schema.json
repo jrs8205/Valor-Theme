@@ -6,15 +6,12 @@
     "content": "Content",
     "footer": "Footer",
     "gift_card": "Gift card",
-    "group": "Group",
     "header": "Header",
     "layout": "Layout",
     "page": "Page",
     "policy": "Policy",
-    "row": "Row",
     "search": "Search",
     "typography": "Typography",
-    "product": "Product",
     "cart": "Cart"
   },
   "labels": {
@@ -137,7 +134,6 @@
     "suggestion_empty_alignment": "No results alignment",
     "suggestion_action": "View all results",
     "show_suggestion_action": "Show \"View all results\"",
-    "suggestion_action_text": "View all text",
     "suggestion_terms_info": "Include [terms] to show what the customer typed. Leave it out to show the same text for every search.",
     "suggestions_top_line": "Line above search page suggestions",
     "suggestions_group_line": "Line between groups",
@@ -186,7 +182,6 @@
     "recipient_px_mobile": "Recipient form text size (mobile)",
     "sticky_variant_px": "Variant name size (desktop)",
     "sticky_variant_px_mobile": "Variant name size (mobile)",
-    "sticky_price_px": "Price size (desktop)",
     "sticky_bar_text_sizes": "Sticky bar text sizes",
     "sticky_bar_top_line": "Line above sticky bar",
     "divider_below_heading": "Line below heading",
@@ -293,7 +288,6 @@
     "button_corner_radius": "Button corner radius",
     "grid_gap": "Grid spacing",
     "input_corner_radius": "Input corner radius",
-    "layout_direction": "Layout direction",
     "menu": "Menu",
     "customer_account_menu": "Customer account menu",
     "padding": "Padding",
@@ -364,7 +358,6 @@
     "pagination_px": "Pagination size (desktop)",
     "pagination_px_mobile": "Pagination size (mobile)",
     "show_payment_icons": "Show payment icons",
-    "text_style": "Font",
     "text": "Text",
     "localization_header": "Localization",
     "enable_country_selector": "Show country/region selector",
@@ -431,7 +424,6 @@
     "cart_header_line": "Line below the heading",
     "cart_empty_recommendations_heading_alignment": "Recommendation heading alignment",
     "cart_empty_recommendations_view_all_text": "View all label",
-    "cart_empty_recommendations_view_all_alignment": "View all alignment",
     "cart_trust_line": "Line above trust badges",
     "cart_discount": "Discount code",
     "cart_note": "Order note",
@@ -471,8 +463,6 @@
     "cart_remove_px_mobile": "Remove button size (mobile)",
     "cart_disclosure_summary_px": "Safety information button size (desktop)",
     "cart_disclosure_summary_px_mobile": "Safety information button size (mobile)",
-    "cart_disclosure_title_px": "Warning heading size (desktop)",
-    "cart_disclosure_title_px_mobile": "Warning heading size (mobile)",
     "cart_disclosure_text_px": "Warning text size (desktop)",
     "cart_disclosure_text_px_mobile": "Warning text size (mobile)",
     "cart_drawer": "Cart drawer",
@@ -564,8 +554,6 @@
     "description_px_mobile": "Description size (mobile)",
     "summary_px": "Summary size (desktop)",
     "summary_px_mobile": "Summary size (mobile)",
-    "item_heading_px": "Warning heading size (desktop)",
-    "item_heading_px_mobile": "Warning heading size (mobile)",
     "safety_label_px": "Group label size (desktop)",
     "safety_label_px_mobile": "Group label size (mobile)",
     "manufacturer_px": "Manufacturer details size (desktop)",
@@ -602,7 +590,6 @@
     "subheading_px_mobile": "Subheading size (mobile)",
     "columns_1": "1",
     "columns_2": "2",
-    "columns_3": "3",
     "color": "Color",
     "width": "Width",
     "none": "None",
@@ -758,7 +745,21 @@
     "mobile_card_width_info": "Only applies when swipe on mobile is enabled.",
     "column_gap": "Column gap (desktop)",
     "column_gap_mobile": "Column gap (mobile)",
-    "text_style_info": "Changing the font keeps both text sizes."
+    "warning_heading_px": "Warning heading size (desktop)",
+    "warning_heading_px_mobile": "Warning heading size (mobile)",
+    "payment_terms": "Shop Pay Installments",
+    "show_gift_card_recipient": "Show recipient form for gift cards",
+    "show_gift_card_recipient_info": "Lets customers send gift card products to a recipient. Dynamic checkout is hidden when the recipient form is active.",
+    "pickup_availability": "Pickup availability",
+    "desktop_gallery_layout": "Desktop gallery layout",
+    "eu_legal_guarantee": "EU legal guarantee",
+    "custom_liquid": "Custom Liquid",
+    "custom_liquid_info": "Add app snippets or other Liquid code to create advanced customizations.",
+    "featured_product": "Featured product",
+    "content_width": "Content width",
+    "image_height": "Image height",
+    "show_date": "Show publish date",
+    "show_author": "Show author"
   },
   "options": {
     "alignment": {
@@ -766,20 +767,12 @@
       "center": "Center",
       "right": "Right"
     },
-    "direction": {
-      "horizontal": "Horizontal",
-      "vertical": "Vertical"
-    },
     "page_width": {
       "narrow": "Standard",
       "wide": "Wide",
       "compact": "Compact",
-      "full": "Full width"
-    },
-    "size": {
-      "large": "Large",
-      "small": "Small",
-      "medium": "Medium"
+      "full": "Full width",
+      "page": "Page width"
     },
     "text_style": {
       "title": "Heading",
@@ -796,7 +789,10 @@
       "middle_right": "Middle right",
       "bottom_left": "Bottom left",
       "bottom_center": "Bottom center",
-      "bottom_right": "Bottom right"
+      "bottom_right": "Bottom right",
+      "left": "Left",
+      "right": "Right",
+      "center": "Center"
     },
     "icon": {
       "truck": "Truck",
@@ -831,17 +827,14 @@
       "target": "Target",
       "info": "Info",
       "question_mark": "Question mark",
-      "shirt": "Shirt"
+      "shirt": "Shirt",
+      "none": "None"
     },
     "ratio": {
       "portrait_3_4": "Portrait (3:4)",
       "square": "Square (1:1)",
       "landscape_4_3": "Landscape (4:3)",
       "portrait_4_5": "Portrait (4:5)"
-    },
-    "media_position": {
-      "left": "Left",
-      "right": "Right"
     },
     "image_width": {
       "small": "Small (1/3)",
@@ -860,7 +853,8 @@
       "single": "Single (main image + thumbnails)",
       "single_column": "Single column (full width)",
       "two_columns": "Two columns",
-      "counter": "Counter"
+      "counter": "Counter",
+      "stacked": "Stacked grid"
     },
     "picker": {
       "buttons": "Buttons (pills)",
@@ -895,51 +889,52 @@
     },
     "quantity": {
       "underline": "Minimal underline",
-      "pill": "Soft pill"
+      "pill": "Soft pill",
+      "full": "Full width"
+    },
+    "content_width": {
+      "narrow": "Narrow",
+      "medium": "Medium",
+      "wide": "Wide"
+    },
+    "height": {
+      "small": "Small",
+      "medium": "Medium",
+      "large": "Large"
+    },
+    "mobile_image_size": {
+      "full": "Full width"
+    },
+    "display": {
+      "collapsible_row": "Collapsible row"
+    },
+    "icon_size": {
+      "small": "Small",
+      "medium": "Medium",
+      "large": "Large"
+    },
+    "arrow_style": {
+      "solid": "Solid"
+    }
+  },
+  "blocks": {
+    "group": {
+      "name": "Group",
+      "row": "Row",
+      "layout_direction": "Layout direction",
+      "horizontal": "Horizontal",
+      "vertical": "Vertical"
+    },
+    "text": {
+      "font": "Font",
+      "text_style_info": "Changing the font keeps both text sizes."
     }
   },
   "sections": {
+    "404": {
+      "name": "404 page"
+    },
     "main_product": {
-      "blocks": {
-        "payment_terms": {
-          "name": "Shop Pay Installments"
-        },
-        "buy_buttons": {
-          "settings": {
-            "show_gift_card_recipient": {
-              "label": "Show recipient form for gift cards",
-              "info": "Lets customers send gift card products to a recipient. Dynamic checkout is hidden when the recipient form is active."
-            }
-          }
-        },
-        "pickup_availability": {
-          "name": "Pickup availability"
-        },
-        "complementary": {
-          "settings": {
-            "mobile_layout": {
-              "label": "Mobile layout",
-              "options": {
-                "list": "Stacked list",
-                "two_up_swipe": "Two cards with swipe"
-              }
-            }
-          }
-        }
-      },
-      "settings": {
-        "show_arrows": {
-          "info": "Arrow size is set globally in Theme settings → Products. When off, the arrows still appear where nothing else leads to a photo, video, or 3D model, such as when thumbnails are off too."
-        },
-        "desktop_gallery_layout": {
-          "label": "Desktop gallery layout",
-          "info": "Stacked grid shows one large image followed by two smaller images side by side on desktop. Two columns shows every image two per row. Mobile keeps the swipe gallery.",
-          "options": {
-            "single": "Single image with thumbnails",
-            "stacked": "Stacked grid"
-          }
-        }
-      },
       "name": "Product information",
       "picker_style_info": "Swatches use the native color or image swatches set in Shopify (Products > Options > Swatches). Falls back to pills automatically if any value is missing swatch data.",
       "size_option_style_info": "Minimal text and Boxed apply only to options named Size, Koko, Storlek, Taille, Taglia, Talla and similar size labels. Boxed shows a full-width segmented row that matches the Add to cart width.",
@@ -958,7 +953,6 @@
       "show_identifiers": "Show product identifiers",
       "show_identifiers_info": "Brand (vendor), SKU, and barcode of the selected variant.",
       "warnings": "Warnings and safety information",
-      "legal_guarantee": "EU legal guarantee",
       "legal_guarantee_info": "Links to the EU legal guarantee notice uploaded in Theme settings > EU legal guarantee, and can show a producer's commercial guarantee of durability label (GARAN) for this product.",
       "show_notice": "Show legal guarantee notice link",
       "notice_link_info": "Leave blank to use the text from Theme settings > EU legal guarantee.",
@@ -984,151 +978,52 @@
       "media_position_info": "Position is automatically set to top on mobile.",
       "image_size_mobile": "Mobile image size",
       "enable_lightbox": "Lightbox zoom",
-      "enable_lightbox_info": "Theme defaults are managed in Theme settings → Products."
+      "enable_lightbox_info": "Theme defaults are managed in Theme settings → Products.",
+      "mobile_layout": "Mobile layout",
+      "mobile_layout_list": "Stacked list",
+      "mobile_layout_two_up_swipe": "Two cards with swipe",
+      "show_arrows_info": "Arrow size is set globally in Theme settings → Products. When off, the arrows still appear where nothing else leads to a photo, video, or 3D model, such as when thumbnails are off too.",
+      "desktop_gallery_layout_info": "Stacked grid shows one large image followed by two smaller images side by side on desktop. Two columns shows every image two per row. Mobile keeps the swipe gallery.",
+      "desktop_gallery_single": "Single image with thumbnails"
     },
     "featured_product": {
-      "blocks": {
-        "custom_liquid": {
-          "name": "Custom Liquid",
-          "settings": {
-            "custom_liquid": {
-              "label": "Custom Liquid",
-              "info": "Add app snippets or other Liquid code to create advanced customizations."
-            }
-          }
-        }
-      },
-      "name": "Featured product",
       "show_arrows_info": "When off, the arrows still appear where nothing else leads to a photo, video, or 3D model, such as when thumbnails are off too.",
       "show_full_details": "Show \"View full details\" link",
       "show_full_details_info": "Links to the full product page. Available in both display styles."
     },
     "custom_liquid": {
-      "name": "Custom Liquid",
-      "settings": {
-        "custom_liquid": {
-          "label": "Custom Liquid",
-          "info": "Add app snippets or other Liquid code to create advanced customizations."
-        },
-        "container_width": {
-          "label": "Content width",
-          "options": {
-            "narrow": "Narrow"
-          }
-        }
-      },
       "inheritance_info": "Text size and alignment apply to content that inherits them. Styles in your code take precedence."
     },
     "slideshow": {
-      "settings": {
-        "enable_transparent_header": {
-          "label": "Use transparent header over this slideshow",
-          "info": "The header floats over the slideshow with white text. Only takes effect when this slideshow is the first section on the home page. Falls back gracefully on older browsers."
-        },
-        "transparent_header_behavior": {
-          "info": "Overrides the normal sticky header setting for this home page slideshow."
-        },
-        "height_desktop": {
-          "label": "Desktop height"
-        },
-        "height_mobile": {
-          "label": "Mobile height"
-        },
-        "content_gap_desktop": {
-          "label": "Desktop text spacing from image"
-        },
-        "content_gap_mobile": {
-          "label": "Mobile text spacing from image"
-        },
-        "autoplay": {
-          "label": "Auto-rotate slides"
-        },
-        "pause_on_hover": {
-          "label": "Pause on hover"
-        },
-        "autoplay_interval": {
-          "label": "Change slides every"
-        }
-      },
-      "blocks": {
-        "slide": {
-          "name": "Slide",
-          "settings": {
-            "image": {
-              "label": "Desktop image"
-            }
-          }
-        }
-      }
+      "enable_transparent_header": "Use transparent header over this slideshow",
+      "enable_transparent_header_info": "The header floats over the slideshow with white text. Only takes effect when this slideshow is the first section on the home page. Falls back gracefully on older browsers.",
+      "transparent_header_behavior_info": "Overrides the normal sticky header setting for this home page slideshow.",
+      "height_desktop": "Desktop height",
+      "height_mobile": "Mobile height",
+      "content_gap_desktop": "Desktop text spacing from image",
+      "content_gap_mobile": "Mobile text spacing from image",
+      "autoplay": "Auto-rotate slides",
+      "pause_on_hover": "Pause on hover",
+      "autoplay_interval": "Change slides every",
+      "slide": "Slide",
+      "desktop_image": "Desktop image"
     },
     "promo_grid": {
       "name": "Promo grid",
-      "blocks": {
-        "promo": {
-          "settings": {
-            "card_size": {
-              "label": "Card size",
-              "options": {
-                "standard": "Standard",
-                "wide": "Wide",
-                "tall": "Tall"
-              }
-            },
-            "text_color": {
-              "options": {
-                "light": "Light",
-                "dark": "Dark"
-              }
-            }
-          }
-        }
-      },
-      "presets": {
-        "name": "Promo grid"
-      },
-      "link_info": "Links the whole card. Add a link to show the button."
+      "link_info": "Links the whole card. Add a link to show the button.",
+      "card_size": "Card size",
+      "card_size_standard": "Standard",
+      "card_size_wide": "Wide",
+      "card_size_tall": "Tall",
+      "text_light": "Light",
+      "text_dark": "Dark",
+      "gap_small": "Small",
+      "gap_medium": "Medium",
+      "gap_large": "Large",
+      "card_size_large": "Large"
     },
     "shop_the_look": {
       "name": "Shop the look",
-      "settings": {
-        "mobile_image": {
-          "info": "Optional. Falls back to desktop image if empty."
-        },
-        "layout": {
-          "label": "Desktop layout",
-          "options": {
-            "stacked": "Stacked",
-            "side_by_side": "Side by side"
-          }
-        },
-        "image_width": {
-          "label": "Image width",
-          "options": {
-            "narrow": "Narrow",
-            "wide": "Wide",
-            "left": "Image left in side-by-side layout"
-          }
-        }
-      },
-      "blocks": {
-        "hotspot": {
-          "name": "Hotspot",
-          "settings": {
-            "label": {
-              "label": "Accessible label"
-            },
-            "x_position": {
-              "label": "Horizontal position"
-            },
-            "y_position": {
-              "label": "Vertical position"
-            }
-          }
-        }
-      },
-      "presets": {
-        "name": "Shop the look"
-      },
       "popover_title_px": "Pop-over product title size (desktop)",
       "list_title_px": "List product title size (desktop)",
       "list_title_px_mobile": "List product title size (mobile)",
@@ -1137,146 +1032,71 @@
       "list_price_px": "List price size (desktop)",
       "list_price_px_mobile": "List price size (mobile)",
       "price_alignment": "Price and link alignment",
-      "view_product": "View product"
+      "view_product": "View product",
+      "mobile_image_info": "Optional. Falls back to desktop image if empty.",
+      "desktop_layout": "Desktop layout",
+      "layout_stacked": "Stacked",
+      "layout_side_by_side": "Side by side",
+      "image_width": "Image width",
+      "image_width_narrow": "Narrow",
+      "image_width_wide": "Wide",
+      "image_left": "Image left in side-by-side layout",
+      "hotspot": "Hotspot",
+      "accessible_label": "Accessible label",
+      "horizontal_position": "Horizontal position",
+      "vertical_position": "Vertical position"
     },
     "lookbook": {
       "name": "Lookbook",
-      "settings": {
-        "desktop_layout": {
-          "label": "Desktop layout",
-          "info": "How many images show side by side on screens 990px and wider. This is not the number of looks: add one block for each look, and the row scrolls through them all. Phones and tablets always show the centered row.",
-          "options": {
-            "centered": "Centered: 3 images and the edges of the next two",
-            "four": "4 images side by side",
-            "five": "5 images side by side",
-            "six": "6 images side by side"
-          }
-        },
-        "show_product_card": {
-          "label": "Show product card",
-          "info": "Shows each look's product with its price and a buy button. Turn off to show the images only."
-        }
-      },
-      "blocks": {
-        "look": {
-          "name": "Look",
-          "settings": {
-            "image": {
-              "info": "Portrait images work best. Images are cropped to 4:5 around the focal point."
-            },
-            "variant": {
-              "label": "Variant",
-              "info": "Optional. Paste a variant ID, or a product link that contains ?variant=. The card then shows and adds that exact variant."
-            }
-          }
-        }
-      },
-      "presets": {
-        "name": "Lookbook"
-      },
       "compare_label_px": "Compare-at label size (desktop)",
       "compare_label_px_mobile": "Compare-at label size (mobile)",
       "sold_out_px": "Sold out size (desktop)",
-      "sold_out_px_mobile": "Sold out size (mobile)"
+      "sold_out_px_mobile": "Sold out size (mobile)",
+      "desktop_layout": "Desktop layout",
+      "desktop_layout_info": "How many images show side by side on screens 990px and wider. This is not the number of looks: add one block for each look, and the row scrolls through them all. Phones and tablets always show the centered row.",
+      "layout_centered": "Centered: 3 images and the edges of the next two",
+      "layout_four": "4 images side by side",
+      "layout_five": "5 images side by side",
+      "layout_six": "6 images side by side",
+      "show_product_card": "Show product card",
+      "show_product_card_info": "Shows each look's product with its price and a buy button. Turn off to show the images only.",
+      "look": "Look",
+      "image_info": "Portrait images work best. Images are cropped to 4:5 around the focal point.",
+      "variant_info": "Optional. Paste a variant ID, or a product link that contains ?variant=. The card then shows and adds that exact variant."
     },
     "footer_bar": {
       "name": "Footer bar",
-      "settings": {
-        "layout_info": {
-          "content": "On a desktop each block sits on the left, in the center or on the right of its row. On phones the blocks stack in the order they have here."
-        },
-        "phone_alignment": {
-          "label": "Alignment on phones"
-        },
-        "row_gap": {
-          "label": "Gap between rows"
-        }
-      },
-      "placement": {
-        "position": {
-          "label": "Position on desktop"
-        },
-        "row": {
-          "label": "Row on desktop"
-        },
-        "visibility": {
-          "label": "Show on",
-          "options": {
-            "all": "All devices",
-            "desktop": "Desktop only",
-            "phone": "Phones only"
-          }
-        }
-      },
-      "blocks": {
-        "text": {
-          "settings": {
-            "text": {
-              "info": "[year] shows the current year and [shop_name] the name of the store."
-            }
-          }
-        },
-        "policies": {
-          "name": "Policy links"
-        },
-        "payment": {
-          "name": "Payment icons"
-        },
-        "logo": {
-          "settings": {
-            "info": {
-              "content": "Shows the logo from Theme settings > Brand, or the name of the store when there is none."
-            },
-            "image": {
-              "label": "Own image",
-              "info": "Optional. For example a light logo for a dark color scheme."
-            },
-            "size": {
-              "label": "Size",
-              "options": {
-                "theme": "Theme logo height"
-              },
-              "info": "Theme logo height follows Theme settings > Brand, on desktop and on phones."
-            }
-          }
-        },
-        "legal_guarantee": {
-          "name": "Legal guarantee link",
-          "settings": {
-            "info": {
-              "content": "Opens the EU legal guarantee notice. Shows when a notice image is uploaded in Theme settings > EU legal guarantee."
-            }
-          }
-        },
-        "country": {
-          "name": "Country selector",
-          "settings": {
-            "info": {
-              "content": "Shows when the store sells to more than one country or region. Manage them in Markets settings."
-            },
-            "label": {
-              "info": "Optional text before the country, for example Ship to:"
-            },
-            "show_flag": {
-              "label": "Show flag"
-            },
-            "show_currency": {
-              "label": "Show currency"
-            }
-          }
-        },
-        "language": {
-          "name": "Language selector",
-          "settings": {
-            "info": {
-              "content": "Shows when the store has more than one language. Manage them in Languages settings."
-            }
-          }
-        }
-      },
-      "presets": {
-        "name": "Footer bar"
-      }
+      "row_three": "3",
+      "layout_info": "On a desktop each block sits on the left, in the center or on the right of its row. On phones the blocks stack in the order they have here.",
+      "phone_alignment": "Alignment on phones",
+      "row_gap": "Gap between rows",
+      "position": "Position on desktop",
+      "row": "Row on desktop",
+      "visibility": "Show on",
+      "visibility_all": "All devices",
+      "visibility_desktop": "Desktop only",
+      "visibility_phone": "Phones only",
+      "text_info": "[year] shows the current year and [shop_name] the name of the store.",
+      "policies": "Policy links",
+      "payment": "Payment icons",
+      "logo_info": "Shows the logo from Theme settings > Brand, or the name of the store when there is none.",
+      "logo_image": "Own image",
+      "logo_image_info": "Optional. For example a light logo for a dark color scheme.",
+      "logo_size": "Size",
+      "logo_size_theme": "Theme logo height",
+      "logo_size_info": "Theme logo height follows Theme settings > Brand, on desktop and on phones.",
+      "legal_guarantee": "Legal guarantee link",
+      "legal_guarantee_info": "Opens the EU legal guarantee notice. Shows when a notice image is uploaded in Theme settings > EU legal guarantee.",
+      "country": "Country selector",
+      "country_info": "Shows when the store sells to more than one country or region. Manage them in Markets settings.",
+      "country_label_info": "Optional text before the country, for example Ship to:",
+      "show_flag": "Show flag",
+      "show_currency": "Show currency",
+      "language": "Language selector",
+      "language_info": "Shows when the store has more than one language. Manage them in Languages settings.",
+      "logo_custom_width": "Custom width",
+      "row_one": "1",
+      "row_two": "2"
     },
     "announcement_bar": {
       "name": "Announcement bar",
@@ -1389,7 +1209,8 @@
       "copyright_text_info": "Optional. Replaces the default line. [year] shows the current year and [shop_name] the name of the store.",
       "bottom_alignment": "Bottom area alignment",
       "top_line_info": "Set to 0 to remove the line. A footer bar’s bottom line replaces it when the two meet.",
-      "top_margin": "Top margin"
+      "top_margin": "Top margin",
+      "newsletter_button_text": "Button text"
     },
     "header": {
       "logo_position": "Logo position on desktop",
@@ -1418,7 +1239,6 @@
       "show_link_label": "Show link label",
       "promo_alignment": "Promo alignment",
       "featured_content": "Featured content",
-      "featured_product": "Featured product",
       "show_product_label": "Show product label",
       "product_label": "Product label",
       "show_collection_label": "Show collection label",
@@ -1448,7 +1268,6 @@
     },
     "image_with_text": {
       "name": "Image with text",
-      "image_height": "Image height",
       "desktop_width": "Desktop image width",
       "image_first": "Image first",
       "text_first": "Text first",
@@ -1507,7 +1326,8 @@
       "thickness": "Line thickness",
       "thickness_info": "0 leaves the padding only. Double uses at least 3 px when visible.",
       "custom": "Custom",
-      "length_info": "Percentage of the page column."
+      "length_info": "Percentage of the page column.",
+      "solid": "Solid"
     },
     "testimonials": {
       "name": "Testimonials",
@@ -1552,7 +1372,10 @@
       "width_desktop": "Width (desktop)",
       "width_desktop_info": "Transparent header always uses full width.",
       "width_mobile_info": "Stretches the video edge to edge on mobile devices. Transparent header always uses full width.",
-      "hero": "Video hero"
+      "hero": "Video hero",
+      "width_small": "Small",
+      "width_medium": "Medium",
+      "width_large": "Large"
     },
     "collections": {
       "name": "Collections list",
@@ -1562,19 +1385,14 @@
     "lookbook_variant": {
       "name": "Lookbook variant card"
     },
-    "pickup_availability": {
-      "name": "Pickup availability"
-    },
     "predictive_search": {
       "name": "Predictive search"
     },
     "recently_viewed_products": {
-      "name": "Recently viewed products",
-      "preset": "Recently viewed products"
+      "name": "Recently viewed products"
     },
     "related_products": {
-      "name": "Related products",
-      "preset": "Related products"
+      "name": "Related products"
     },
     "search": {
       "name": "Search results",
@@ -1588,6 +1406,42 @@
       "resource_cards": "Page and article cards",
       "resource_text_alignment": "Badge and excerpt alignment",
       "results_per_page": "Results per page"
+    },
+    "article": {
+      "name": "Article",
+      "featured_image": "Featured image",
+      "content": "Content"
+    },
+    "blog": {
+      "name": "Blog",
+      "article_cards": "Article cards",
+      "grid": "Grid (3 columns desktop)",
+      "list": "List (single column with side media)",
+      "show_image": "Show featured image",
+      "show_excerpt": "Show excerpt",
+      "posts_per_page": "Posts per page"
+    },
+    "cart_drawer": {
+      "drawer_info": "The cart drawer slides in from the side when a shopper adds a product or opens the cart. It is part of every page, which is why it is listed here and not in a template. The color scheme and button colors below apply to the drawer only.",
+      "settings_info": "To turn the drawer on or off, or to show the discount code and order note in it, go to Theme settings > Cart."
+    },
+    "contact_form": {
+      "name": "Contact form",
+      "heading_info": "Leave blank to hide. A visually hidden label is added for screen readers."
+    },
+    "page": {
+      "show_title": "Show page title",
+      "show_title_info": "Hide if you want to design your own header inside the page content.",
+      "content_width_info": "How wide the page content sits within the page. Independent of the theme's overall page width — narrow widths keep long-form text easier to read.",
+      "narrow": "Narrow — best for long-form text",
+      "body_alignment_info": "Centered body works well for short pages like About or Contact. Left alignment is best for long-form text."
+    },
+    "password": {
+      "name": "Password page",
+      "logo_info": "Shown above the heading. If empty, the shop name is shown instead.",
+      "logo_width": "Logo max width",
+      "show_message": "Show password message",
+      "show_message_info": "Set the message under Online Store → Preferences → Password protection."
     }
   },
   "settings_schema": {
@@ -1674,7 +1528,6 @@
       "label_size_info": "The label size also sets the size of the center button."
     },
     "guarantee": {
-      "name": "EU legal guarantee",
       "info": "From 27 September 2026, stores selling goods to consumers in the EU must show the EU harmonized notice on the legal guarantee of conformity prominently, in color, before purchase. Download the official notice in your store's language from the European Commission and upload it here without changes. Valor shows it whole in a pop-up opened from the footer and from the product page \"EU legal guarantee\" block, together with a link to the page its QR code points to and a text version of the notice. The text version is in English; translate it under Online Store > Themes > Edit default theme content to match your notice.",
       "notice": "Legal guarantee notice",
       "notice_info": "Use the official color version (RGB) of the notice, unmodified. [Get the official files](https://commission.europa.eu/publications/practical-guidelines-and-high-resolution-vector-files-eu-notice-and-label-product-guarantees_en)",

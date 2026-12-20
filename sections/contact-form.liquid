@@ -141,7 +141,7 @@
 
 {% schema %}
 {
-  "name": "Contact form",
+  "name": "t:sections.contact_form.name",
   "tag": "section",
   "class": "valor-section-contact-form",
   "disabled_on": {
@@ -176,8 +176,8 @@
     {
       "type": "inline_richtext",
       "id": "heading",
-      "label": "Heading",
-      "info": "Leave blank to hide. A visually hidden label is added for screen readers.",
+      "label": "t:labels.heading",
+      "info": "t:sections.contact_form.heading_info",
       "default": "Contact us"
     },
     {
@@ -287,12 +287,12 @@
     },
     {
       "type": "header",
-      "content": "Section padding"
+      "content": "t:labels.section_padding"
     },
     {
       "type": "range",
       "id": "padding_top",
-      "label": "Top padding",
+      "label": "t:labels.padding_top",
       "min": 0,
       "max": 120,
       "step": 4,
@@ -302,7 +302,7 @@
     {
       "type": "range",
       "id": "padding_bottom",
-      "label": "Bottom padding",
+      "label": "t:labels.padding_bottom",
       "min": 0,
       "max": 120,
       "step": 4,
@@ -312,7 +312,7 @@
   ],
   "presets": [
     {
-      "name": "Contact form"
+      "name": "t:sections.contact_form.name"
     }
   ]
 }

@@ -20,19 +20,19 @@
     {
       "type": "checkbox",
       "id": "show_title",
-      "label": "Show page title",
+      "label": "t:sections.page.show_title",
       "default": true,
-      "info": "Hide if you want to design your own header inside the page content."
+      "info": "t:sections.page.show_title_info"
     },
     {
       "type": "select",
       "id": "container_width",
-      "label": "Content width",
-      "info": "How wide the page content sits within the page. Independent of the theme's overall page width — narrow widths keep long-form text easier to read.",
+      "label": "t:labels.content_width",
+      "info": "t:sections.page.content_width_info",
       "options": [
-        { "value": "narrow", "label": "Narrow — best for long-form text" },
-        { "value": "medium", "label": "Medium" },
-        { "value": "wide", "label": "Wide" }
+        { "value": "narrow", "label": "t:sections.page.narrow" },
+        { "value": "medium", "label": "t:options.content_width.medium" },
+        { "value": "wide", "label": "t:options.content_width.wide" }
       ],
       "default": "narrow"
     },
@@ -104,7 +104,7 @@
         { "value": "right", "label": "t:options.alignment.right" }
       ],
       "default": "left",
-      "info": "Centered body works well for short pages like About or Contact. Left alignment is best for long-form text."
+      "info": "t:sections.page.body_alignment_info"
     },
     {
       "type": "header",

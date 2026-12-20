@@ -9,6 +9,20 @@ const open = sectionPages(5000, false);
 const results = "general.search.results_with_count";
 const counts = [0, 1, 2, 3, 4, 5, 11, 12, 14, 21, 22, 25, 101, 102, 1000000, 1.5];
 
+test("the countdown setup instruction is translated once and only drawn in the editor", async (t) => {
+  const page = await open(t);
+  const key = "sections.countdown_timer.editor_info";
+  const custom = "Set Tom's <end> & start";
+  for (const [design_mode, translations, expected] of [
+    [false, {}, []],
+    [true, {}, ["Set an end date to start the countdown."]],
+    [true, { [key]: custom }, [custom]],
+  ]) {
+    await page.setContent(markup("countdown-timer", model("countdown-timer"), { request: { design_mode }, translations }));
+    assert.deepEqual(await page.locator("[data-countdown-instruction]").allTextContents(), expected);
+  }
+});
+
 test("group and child calls follow the observed store results, including the missing argument", () => {
   for (const n of [...counts, "1"]) {
     assert.equal(translate(results, { count: n }), n + (Number(n) === 1 ? " result available" : " results available"));

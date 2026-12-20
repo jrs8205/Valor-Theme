@@ -560,19 +560,19 @@
     {
       "type": "select",
       "id": "height_desktop",
-      "label": "t:sections.slideshow.settings.height_desktop.label",
+      "label": "t:sections.slideshow.height_desktop",
       "options": [
         {
           "value": "small",
-          "label": "t:options.size.small"
+          "label": "t:options.height.small"
         },
         {
           "value": "medium",
-          "label": "t:options.size.medium"
+          "label": "t:options.height.medium"
         },
         {
           "value": "large",
-          "label": "t:options.size.large"
+          "label": "t:options.height.large"
         },
         {
           "value": "adapt",
@@ -584,7 +584,7 @@
     {
       "type": "range",
       "id": "content_gap_desktop",
-      "label": "t:sections.slideshow.settings.content_gap_desktop.label",
+      "label": "t:sections.slideshow.content_gap_desktop",
       "min": 0,
       "max": 160,
       "step": 4,
@@ -595,19 +595,19 @@
     {
       "type": "select",
       "id": "height_mobile",
-      "label": "t:sections.slideshow.settings.height_mobile.label",
+      "label": "t:sections.slideshow.height_mobile",
       "options": [
         {
           "value": "small",
-          "label": "t:options.size.small"
+          "label": "t:options.height.small"
         },
         {
           "value": "medium",
-          "label": "t:options.size.medium"
+          "label": "t:options.height.medium"
         },
         {
           "value": "large",
-          "label": "t:options.size.large"
+          "label": "t:options.height.large"
         },
         {
           "value": "adapt",
@@ -619,7 +619,7 @@
     {
       "type": "range",
       "id": "content_gap_mobile",
-      "label": "t:sections.slideshow.settings.content_gap_mobile.label",
+      "label": "t:sections.slideshow.content_gap_mobile",
       "min": 0,
       "max": 160,
       "step": 4,
@@ -630,15 +630,15 @@
     {
       "type": "checkbox",
       "id": "enable_transparent_header",
-      "label": "t:sections.slideshow.settings.enable_transparent_header.label",
-      "info": "t:sections.slideshow.settings.enable_transparent_header.info",
+      "label": "t:sections.slideshow.enable_transparent_header",
+      "info": "t:sections.slideshow.enable_transparent_header_info",
       "default": false
     },
     {
       "type": "select",
       "id": "transparent_header_behavior",
       "label": "t:labels.transparent_header_behavior",
-      "info": "t:sections.slideshow.settings.transparent_header_behavior.info",
+      "info": "t:sections.slideshow.transparent_header_behavior_info",
       "options": [
         {
           "value": "none",
@@ -662,20 +662,20 @@
     {
       "type": "checkbox",
       "id": "autoplay",
-      "label": "t:sections.slideshow.settings.autoplay.label",
+      "label": "t:sections.slideshow.autoplay",
       "default": false
     },
     {
       "type": "checkbox",
       "id": "pause_on_hover",
-      "label": "t:sections.slideshow.settings.pause_on_hover.label",
+      "label": "t:sections.slideshow.pause_on_hover",
       "default": true,
       "visible_if": "{{ section.settings.autoplay }}"
     },
     {
       "type": "range",
       "id": "autoplay_interval",
-      "label": "t:sections.slideshow.settings.autoplay_interval.label",
+      "label": "t:sections.slideshow.autoplay_interval",
       "min": 3,
       "max": 10,
       "step": 1,
@@ -712,7 +712,7 @@
   "blocks": [
     {
       "type": "slide",
-      "name": "t:sections.slideshow.blocks.slide.name",
+      "name": "t:sections.slideshow.slide",
       "settings": [
         {
           "type": "header",
@@ -741,7 +741,7 @@
         {
           "type": "image_picker",
           "id": "image",
-          "label": "t:sections.slideshow.blocks.slide.settings.image.label"
+          "label": "t:sections.slideshow.desktop_image"
         },
         {
           "type": "image_picker",

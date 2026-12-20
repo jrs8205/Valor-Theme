@@ -189,7 +189,7 @@ test("exactly the sections with sized blocks explain where to find their sizes",
     notes = [];
   const isSize = (s) => s.type === "range" && /(_px|^price_font_size)(_mobile)?$/.test(s.id);
   const after = {
-    "sections/footer-bar.liquid": "t:sections.footer_bar.settings.layout_info.content",
+    "sections/footer-bar.liquid": "t:sections.footer_bar.layout_info",
     "sections/footer.liquid": "Columns",
     "sections/slideshow.liquid": "t:general.layout",
     "sections/featured-product.liquid": "Layout",

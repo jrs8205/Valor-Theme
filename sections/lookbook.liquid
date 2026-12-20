@@ -370,8 +370,8 @@
     {
       "type": "checkbox",
       "id": "show_product_card",
-      "label": "t:sections.lookbook.settings.show_product_card.label",
-      "info": "t:sections.lookbook.settings.show_product_card.info",
+      "label": "t:sections.lookbook.show_product_card",
+      "info": "t:sections.lookbook.show_product_card_info",
       "default": true
     },
     {
@@ -639,24 +639,24 @@
     {
       "type": "select",
       "id": "desktop_layout",
-      "label": "t:sections.lookbook.settings.desktop_layout.label",
-      "info": "t:sections.lookbook.settings.desktop_layout.info",
+      "label": "t:sections.lookbook.desktop_layout",
+      "info": "t:sections.lookbook.desktop_layout_info",
       "options": [
         {
           "value": "centered",
-          "label": "t:sections.lookbook.settings.desktop_layout.options.centered"
+          "label": "t:sections.lookbook.layout_centered"
         },
         {
           "value": "4",
-          "label": "t:sections.lookbook.settings.desktop_layout.options.four"
+          "label": "t:sections.lookbook.layout_four"
         },
         {
           "value": "5",
-          "label": "t:sections.lookbook.settings.desktop_layout.options.five"
+          "label": "t:sections.lookbook.layout_five"
         },
         {
           "value": "6",
-          "label": "t:sections.lookbook.settings.desktop_layout.options.six"
+          "label": "t:sections.lookbook.layout_six"
         }
       ],
       "default": "centered"
@@ -689,7 +689,7 @@
   "blocks": [
     {
       "type": "look",
-      "name": "t:sections.lookbook.blocks.look.name",
+      "name": "t:sections.lookbook.look",
       "settings": [
         {
           "type": "header",
@@ -699,11 +699,11 @@
           "type": "image_picker",
           "id": "image",
           "label": "t:labels.image",
-          "info": "t:sections.lookbook.blocks.look.settings.image.info"
+          "info": "t:sections.lookbook.image_info"
         },
         {
           "type": "header",
-          "content": "t:general.product"
+          "content": "t:labels.product"
         },
         {
           "type": "product",
@@ -713,8 +713,8 @@
         {
           "type": "text",
           "id": "variant",
-          "label": "t:sections.lookbook.blocks.look.settings.variant.label",
-          "info": "t:sections.lookbook.blocks.look.settings.variant.info",
+          "label": "t:labels.variant",
+          "info": "t:sections.lookbook.variant_info",
           "visible_if": "{{ section.settings.show_product_card and block.settings.product != blank }}"
         }
       ]
@@ -722,7 +722,7 @@
   ],
   "presets": [
     {
-      "name": "t:sections.lookbook.presets.name",
+      "name": "t:sections.lookbook.name",
       "blocks": [
         {
           "type": "look"

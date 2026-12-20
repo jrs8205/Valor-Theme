@@ -131,23 +131,44 @@ test("both sections keep their block types and saved controls and share the new 
 test("matching product controls use the same editor keys for the same English", () => {
   const controls = (name) => {
     const schema = schemas[name];
-    const fields = [...schema.settings];
-    for (const block of schema.blocks.filter((b) => ["variant_picker", "quantity", "quantity_selector"].includes(b.type))) {
-      fields.push(...block.settings);
-    }
-    return new Map(fields.filter((f) => f.id).map((f) => [f.id === "variant_style" ? "picker_style" : f.id, f]));
+    const fields = new Map();
+    const add = (items) => {
+      for (const field of items) {
+        if (field.id) fields.set(field.id === "variant_style" ? "picker_style" : field.id, field);
+      }
+    };
+    add(schema.settings);
+    const notes = (settings) => settings.filter((f) => !f.id).map((f) => [f.type, f.content]);
+    const sections = notes(schema.settings).filter(([, key]) => ![
+      "t:labels.sticky_bar_text_sizes", "t:labels.sticky_bar_top_line", "t:sections.main_product.media", "t:labels.variant_picker",
+    ].includes(key));
+    const blocks = schema.blocks.filter((b) => ["variant_picker", "quantity", "quantity_selector"].includes(b.type));
+    for (const block of blocks) add(block.settings);
+    return { fields, sections, blocks: blocks.map((b) => [b.name, notes(b.settings)]) };
   };
-  const other = controls(featured);
-  const check = (id, left, right) => {
-    if (left && right && schemaLabel(left) === schemaLabel(right)) assert.equal(left, right, id);
+  const left = controls(main);
+  const right = controls(featured);
+  assert.equal(left.sections.length, 5);
+  assert.deepEqual(left.sections.slice(0, 4), right.sections.slice(0, 4));
+  assert.deepEqual([left.sections[4], right.sections[4]], [
+    ["header", "t:labels.section_padding"], ["header", "t:labels.spacing"],
+  ]);
+  assert.equal(right.sections.length, 5);
+  assert.equal(left.blocks.length, 2);
+  assert.deepEqual(left.blocks, right.blocks);
+  const shared = [...left.fields.keys()].filter((id) => right.fields.has(id));
+  assert.equal(shared.length, 44);
+  const check = (id, a, b) => {
+    if (a && b && schemaLabel(a) === schemaLabel(b)) assert.equal(a, b, id);
   };
-  for (const [id, field] of controls(main)) {
-    const match = other.get(id);
-    if (!match) continue;
+  for (const id of shared) {
+    const field = left.fields.get(id);
+    const match = right.fields.get(id);
     for (const key of ["label", "info"]) check(id + "." + key, field[key], match[key]);
     for (const option of field.options || []) {
       const peer = match.options.find((item) => item.value === option.value);
-      check(id + "." + option.value, option.label, peer?.label);
+      assert.ok(peer, id + "." + option.value);
+      check(id + "." + option.value, option.label, peer.label);
     }
   }
 });
