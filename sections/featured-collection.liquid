@@ -47,7 +47,7 @@
 
 {% schema %}
 {
-  "name": "t:labels.featured_collection",
+  "name": "t:sections.featured_collection.name",
   "tag": "section",
   "class": "valor-section-featured-collection",
   "settings": [
@@ -134,12 +134,12 @@
     },
     {
       "type": "header",
-      "content": "t:general.collection"
+      "content": "t:labels.collection"
     },
     {
       "type": "collection",
       "id": "collection",
-      "label": "t:general.collection"
+      "label": "t:labels.collection"
     },
     {
       "type": "range",
@@ -196,15 +196,15 @@
       "options": [
         {
           "value": "primary",
-          "label": "t:labels.solid"
+          "label": "t:options.button_style.solid"
         },
         {
           "value": "secondary",
-          "label": "t:labels.outline"
+          "label": "t:options.button_style.outline"
         },
         {
           "value": "link",
-          "label": "t:labels.text_link"
+          "label": "t:options.button_style.text_link"
         }
       ],
       "default": "secondary",
@@ -224,7 +224,7 @@
       "options": [
         {
           "value": "layout",
-          "label": "t:labels.follow_layout"
+          "label": "t:options.alignment.follow_layout"
         },
         {
           "value": "left",
@@ -463,19 +463,19 @@
       "options": [
         {
           "value": "adapt",
-          "label": "t:labels.adapt_image"
+          "label": "t:options.ratio.adapt"
         },
         {
           "value": "portrait",
-          "label": "t:labels.portrait"
+          "label": "t:options.ratio.portrait"
         },
         {
           "value": "square",
-          "label": "t:labels.square"
+          "label": "t:options.ratio.square_plain"
         },
         {
           "value": "landscape",
-          "label": "t:labels.landscape"
+          "label": "t:options.ratio.landscape"
         }
       ],
       "default": "portrait"
@@ -518,11 +518,11 @@
       "options": [
         {
           "value": "1",
-          "label": "t:labels.one_column"
+          "label": "t:options.columns.one_column"
         },
         {
           "value": "2",
-          "label": "t:labels.two_columns"
+          "label": "t:options.columns.two_columns"
         }
       ],
       "default": "2"
@@ -594,7 +594,7 @@
   ],
   "presets": [
     {
-      "name": "t:labels.featured_collection"
+      "name": "t:sections.featured_collection.name"
     }
   ]
 }

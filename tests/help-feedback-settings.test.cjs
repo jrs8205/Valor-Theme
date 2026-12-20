@@ -15,15 +15,17 @@ const info = schema[0];
 const version = info.theme_version;
 const group = schema[1];
 
-function linksIn(text) {
-  return [...String(text || "").matchAll(/\]\(([^)]+)\)/g)].map((m) => m[1]);
+function linksIn(settings) {
+  return settings.flatMap(({ content, info }) =>
+    [content, info].flatMap((text) => [...(text || "").matchAll(/\]\(([^)]+)\)/g)].map((match) => match[1])));
 }
 
-// Theme settings shows header help as well. This group keeps its links in
-// paragraphs so the version and each destination can be read separately.
-function paragraphLinks() {
-  return group.settings.filter((s) => s.type === "paragraph").flatMap((s) => linksIn(s.content));
-}
+test("help destinations include heading content, heading help and paragraph links", () => {
+  assert.deepEqual(linksIn([
+    { type: "header", content: "[First](one)", info: "[Second](two) and [Third](three)" },
+    { type: "paragraph", content: "[Fourth](four)" },
+  ]), ["one", "two", "three", "four"]);
+});
 
 test("theme info points to the documentation and the feedback board", () => {
   assert.equal(info.name, "theme_info");
@@ -41,15 +43,13 @@ test("Help and feedback is the first settings group and names the installed vers
 });
 
 test("the feedback board link fills in the installed version", () => {
-  const links = paragraphLinks();
-  assert.ok(
-    links.includes(`https://valortheme.com/feedback/new?v=${version}`),
-    `expected a feedback link with v=${version}, got ${JSON.stringify(links)}`,
-  );
+  const board = linksIn(group.settings).filter((link) => new URL(link).pathname === "/feedback/new");
+  assert.ok(board.length > 0);
+  for (const link of board) assert.equal(link, `https://valortheme.com/feedback/new?v=${version}`);
 });
 
 test("every help link goes straight to a valortheme.com page without a redirect", () => {
-  const links = paragraphLinks();
+  const links = linksIn(group.settings);
   assert.ok(links.length >= 4, `expected at least 4 links, got ${links.length}`);
   for (const link of links) {
     const url = new URL(link);

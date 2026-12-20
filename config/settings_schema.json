@@ -16,7 +16,7 @@
       },
       {
         "type": "paragraph",
-        "content": "t:settings_schema.help.changelog"
+        "content": "t:settings_schema.help.changelog_info"
       },
       {
         "type": "header",
@@ -24,7 +24,7 @@
       },
       {
         "type": "paragraph",
-        "content": "t:settings_schema.help.feedback_link"
+        "content": "t:settings_schema.help.feedback_link_info"
       },
       {
         "type": "header",
@@ -32,7 +32,7 @@
       },
       {
         "type": "paragraph",
-        "content": "t:settings_schema.help.documentation_link"
+        "content": "t:settings_schema.help.documentation_link_info"
       },
       {
         "type": "header",
@@ -40,7 +40,7 @@
       },
       {
         "type": "paragraph",
-        "content": "t:settings_schema.help.contact_link"
+        "content": "t:settings_schema.help.contact_link_info"
       }
     ]
   },
@@ -84,7 +84,7 @@
           },
           {
             "value": "90rem",
-            "label": "t:options.page_width.narrow"
+            "label": "t:options.page_width.standard"
           },
           {
             "value": "110rem",
@@ -1026,7 +1026,7 @@
           { "value": "2", "label": "t:options.lines.two" },
           { "value": "3", "label": "t:options.lines.three" },
           { "value": "4", "label": "t:options.lines.four" },
-          { "value": "full", "label": "t:labels.whole_title" }
+          { "value": "full", "label": "t:options.lines.whole" }
         ],
         "default": "2"
       },
@@ -1296,7 +1296,7 @@
         "label": "t:labels.mobile_gallery_indicator",
         "options": [
           { "value": "counter", "label": "t:options.gallery.counter" },
-          { "value": "progress", "label": "t:labels.progress_line" }
+          { "value": "progress", "label": "t:options.gallery.progress_line" }
         ],
         "default": "counter",
         "info": "t:labels.mobile_gallery_indicator_info"
@@ -1474,12 +1474,12 @@
         "id": "arrow_style",
         "label": "t:labels.arrow_style",
         "options": [
-          { "value": "regular", "label": "t:labels.regular" },
-          { "value": "bold", "label": "t:labels.bold" },
-          { "value": "long", "label": "t:labels.long" },
-          { "value": "chevron", "label": "t:labels.chevron" },
+          { "value": "regular", "label": "t:options.arrow_style.regular" },
+          { "value": "bold", "label": "t:options.arrow_style.bold" },
+          { "value": "long", "label": "t:options.arrow_style.long" },
+          { "value": "chevron", "label": "t:options.arrow_style.chevron" },
           { "value": "solid", "label": "t:options.arrow_style.solid" },
-          { "value": "circle", "label": "t:labels.circle" }
+          { "value": "circle", "label": "t:options.arrow_style.circle" }
         ],
         "default": "regular"
       },
@@ -1525,7 +1525,7 @@
           },
           {
             "value": "center",
-            "label": "t:settings_schema.buttons.bottom_center"
+            "label": "t:options.position.bottom_center_pill"
           }
         ],
         "default": "right",
@@ -1619,7 +1619,7 @@
           {
             "type": "color",
             "id": "text",
-            "label": "t:labels.text",
+            "label": "t:settings_schema.colors.text",
             "default": "#333333"
           },
           {
@@ -1668,7 +1668,7 @@
     "settings": [
       {
         "type": "paragraph",
-        "content": "t:settings_schema.guarantee.info"
+        "content": "t:settings_schema.guarantee.overview_info"
       },
       {
         "type": "image_picker",
@@ -1787,7 +1787,7 @@
       {
         "type": "header",
         "content": "t:settings_schema.social.accounts",
-        "info": "t:settings_schema.social.info"
+        "info": "t:settings_schema.social.accounts_info"
       },
       {
         "type": "url",

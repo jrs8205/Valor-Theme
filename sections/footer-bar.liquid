@@ -387,9 +387,9 @@
       "id": "top_line_length",
       "label": "t:labels.width",
       "options": [
-        { "value": "content", "label": "t:general.content" },
+        { "value": "content", "label": "t:options.line_length.content" },
         { "value": "page", "label": "t:options.line_length.page" },
-        { "value": "full", "label": "t:labels.line_full" }
+        { "value": "full", "label": "t:options.line_length.full" }
       ],
       "default": "page",
       "visible_if": "{{ section.settings.top_line_width > 0 }}"
@@ -421,9 +421,9 @@
       "id": "bottom_line_length",
       "label": "t:labels.width",
       "options": [
-        { "value": "content", "label": "t:general.content" },
+        { "value": "content", "label": "t:options.line_length.content" },
         { "value": "page", "label": "t:options.line_length.page" },
-        { "value": "full", "label": "t:labels.line_full" }
+        { "value": "full", "label": "t:options.line_length.full" }
       ],
       "default": "page",
       "visible_if": "{{ section.settings.bottom_line_width > 0 }}"
@@ -488,7 +488,7 @@
   "blocks": [
     {
       "type": "logo",
-      "name": "t:labels.logo",
+      "name": "t:general.logo",
       "settings": [
         {
           "type": "paragraph",
@@ -661,7 +661,7 @@
     },
     {
       "type": "menu",
-      "name": "t:labels.menu",
+      "name": "t:general.menu",
       "settings": [
         {
           "type": "link_list",
@@ -816,7 +816,7 @@
         {
           "type": "text",
           "id": "label",
-          "label": "t:labels.button_label",
+          "label": "t:sections.footer_bar.country_label",
           "info": "t:sections.footer_bar.country_label_info"
         },
         {

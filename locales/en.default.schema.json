@@ -3,7 +3,6 @@
     "collection": "Collection",
     "colors": "Colors",
     "column": "Column",
-    "content": "Content",
     "footer": "Footer",
     "gift_card": "Gift card",
     "header": "Header",
@@ -12,7 +11,10 @@
     "policy": "Policy",
     "search": "Search",
     "typography": "Typography",
-    "cart": "Cart"
+    "cart": "Cart",
+    "menu": "Menu",
+    "logo": "Logo",
+    "image": "Image"
   },
   "labels": {
     "back_to_top_px_mobile": "Back to top label size (mobile)",
@@ -20,8 +22,6 @@
     "sheet_heading_px": "Product name size (desktop)",
     "sheet_heading_px_mobile": "Product name size (mobile)",
     "sheet_heading_alignment": "Product name alignment",
-    "sheet_variant_px": "Variant size (desktop)",
-    "sheet_variant_px_mobile": "Variant size (mobile)",
     "sheet_location_px": "Location name size (desktop)",
     "sheet_location_px_mobile": "Location name size (mobile)",
     "sheet_location_alignment": "Location name alignment",
@@ -107,22 +107,15 @@
     "line_width_info": "Set to 0 to remove the line.",
     "divider_bottom_divider_line_below": "Divider line below",
     "line_color_info": "Leave empty to use the color scheme.",
-    "line_full": "Full screen",
     "view_all_px": "View all size (desktop)",
     "view_all_px_mobile": "View all size (mobile)",
     "view_all": "View all",
     "view_all_text": "View all text",
     "view_all_style": "View all button style",
     "view_all_alignment": "View all alignment",
-    "follow_layout": "Follow layout",
     "show_arrow": "Show arrow",
     "buttons_and_links": "Buttons and links",
     "arrow_style": "Arrow style",
-    "regular": "Regular",
-    "bold": "Bold",
-    "long": "Long",
-    "chevron": "Chevron",
-    "circle": "Circle",
     "translated_text_info": "Leave empty to use the translated theme text.",
     "suggestions": "Suggestions",
     "suggestions_info": "Change the suggestions in Theme settings > Search > Suggestions.",
@@ -221,7 +214,6 @@
     "sale_badge_px": "Sale badge size (desktop)",
     "sale_badge_px_mobile": "Sale badge size (mobile)",
     "card_title_lines": "Product title lines",
-    "whole_title": "Whole product title",
     "product_title_px": "Product title size (desktop)",
     "product_title_px_mobile": "Product title size (mobile)",
     "product_price_px": "Product price size (desktop)",
@@ -369,7 +361,6 @@
     "enable_customer_avatar_info": "Logged-in customers see their avatar instead of the account icon.",
     "sticky_header": "Sticky header",
     "sticky_header_type": "Sticky header behavior",
-    "sticky_always": "Always pinned",
     "cart_empty_group": "Empty cart",
     "cart_empty_alignment": "Empty cart alignment",
     "cart_empty_text_px": "Empty cart text size (desktop)",
@@ -516,7 +507,6 @@
     "refresh_text": "Refresh text",
     "mobile_gallery_indicator": "Mobile gallery indicator",
     "mobile_gallery_indicator_info": "Choose between the current image counter or a swipe progress line below product images on mobile.",
-    "progress_line": "Progress line",
     "arrow_size": "Arrow size",
     "caption": "Caption",
     "caption_px": "Caption size (desktop)",
@@ -524,7 +514,6 @@
     "heading_alignment": "Heading alignment",
     "desktop_heading_alignment": "Heading alignment (desktop)",
     "mobile_heading_alignment": "Heading alignment (mobile)",
-    "same_as_text": "Same as text",
     "text_alignment": "Text alignment",
     "desktop_text_alignment": "Text alignment (desktop)",
     "mobile_text_alignment": "Text alignment (mobile)",
@@ -537,7 +526,6 @@
     "button_label": "Label",
     "button_style": "Style",
     "email_field": "Email field",
-    "same_as_heading": "Same as heading",
     "caption_alignment": "Caption alignment",
     "column_heading": "Column heading",
     "column_text": "Column text",
@@ -588,11 +576,8 @@
     "subheading": "Subheading",
     "subheading_px": "Subheading size (desktop)",
     "subheading_px_mobile": "Subheading size (mobile)",
-    "columns_1": "1",
-    "columns_2": "2",
     "color": "Color",
     "width": "Width",
-    "none": "None",
     "link_label": "Link label",
     "featured_collection": "Featured collection",
     "spacing": "Spacing",
@@ -606,14 +591,9 @@
     "icon_size": "Icon size",
     "image": "Image",
     "signup_field_info": "The placeholder follows this size. Form messages scale with the field at 13/15 of its size.",
-    "solid": "Solid",
     "slideshow": "Slideshow",
-    "adapt_first_image": "Adapt to first image",
-    "adapt_image": "Adapt to image",
     "transparent_header_behavior": "Transparent header behavior",
     "overlay_opacity": "Overlay opacity",
-    "outline": "Outline",
-    "text_link": "Text link",
     "content_position": "Content position",
     "show_text_box": "Show content in a box",
     "show_text_box_info": "Adds a translucent backdrop behind the heading and buttons.",
@@ -625,16 +605,11 @@
     "columns_desktop": "Columns on desktop",
     "enable_swipe_on_mobile": "Enable swipe on mobile",
     "columns_on_mobile": "Columns on mobile",
-    "one_column": "1 column",
-    "two_columns": "2 columns",
     "icon": "Icon",
     "block_text_sizes_info": "Text sizes are in this section's blocks. Select a block to change them.",
     "copy_alignment_info": "Aligns the caption, text and buttons. Headings follow this alignment unless you choose another in the heading block.",
     "vertical_position": "Vertical position",
     "image_ratio": "Image ratio",
-    "square": "Square",
-    "portrait": "Portrait",
-    "landscape": "Landscape",
     "mobile_swipe_card_width": "Mobile swipe card width",
     "swipe_width_info": "Controls the card width when swipe on mobile is enabled.",
     "gap_between_cards": "Gap between cards",
@@ -759,23 +734,28 @@
     "content_width": "Content width",
     "image_height": "Image height",
     "show_date": "Show publish date",
-    "show_author": "Show author"
+    "show_author": "Show author",
+    "collection": "Collection",
+    "page_header": "Header",
+    "desktop_layout": "Desktop layout"
   },
   "options": {
     "alignment": {
       "left": "Left",
       "center": "Center",
-      "right": "Right"
+      "right": "Right",
+      "follow_layout": "Follow layout",
+      "same_as_text": "Same as text",
+      "same_as_heading": "Same as heading"
     },
     "page_width": {
-      "narrow": "Standard",
+      "standard": "Standard",
       "wide": "Wide",
       "compact": "Compact",
       "full": "Full width",
       "page": "Page width"
     },
     "text_style": {
-      "title": "Heading",
       "normal": "Body",
       "subtitle": "Subtitle",
       "uppercase": "Uppercase"
@@ -792,7 +772,8 @@
       "bottom_right": "Bottom right",
       "left": "Left",
       "right": "Right",
-      "center": "Center"
+      "center": "Center",
+      "bottom_center_pill": "Bottom center (pill)"
     },
     "icon": {
       "truck": "Truck",
@@ -834,7 +815,16 @@
       "portrait_3_4": "Portrait (3:4)",
       "square": "Square (1:1)",
       "landscape_4_3": "Landscape (4:3)",
-      "portrait_4_5": "Portrait (4:5)"
+      "portrait_4_5": "Portrait (4:5)",
+      "adapt": "Adapt to image",
+      "square_plain": "Square",
+      "portrait": "Portrait",
+      "landscape": "Landscape",
+      "small_4_3": "Small (4:3)",
+      "large_4_5": "Large (4:5)",
+      "medium_1_1": "Medium (1:1)",
+      "vertical_9_16": "Vertical (9:16)",
+      "landscape_16_9": "Landscape (16:9)"
     },
     "image_width": {
       "small": "Small (1/3)",
@@ -854,7 +844,9 @@
       "single_column": "Single column (full width)",
       "two_columns": "Two columns",
       "counter": "Counter",
-      "stacked": "Stacked grid"
+      "stacked": "Stacked grid",
+      "progress_line": "Progress line",
+      "single_with_thumbnails": "Single image with thumbnails"
     },
     "picker": {
       "buttons": "Buttons (pills)",
@@ -868,7 +860,6 @@
       "circle": "Circle",
       "square": "Square"
     },
-    "always_visible": "Always visible",
     "popup": {
       "separate": "Separate block",
       "inline": "Inline with size option"
@@ -877,15 +868,14 @@
       "one": "1",
       "two": "2",
       "three": "3",
-      "four": "4"
+      "four": "4",
+      "whole": "Whole product title"
     },
     "line_length": {
-      "page": "Page"
-    },
-    "image_height": {
-      "small_4_3": "Small (4:3)",
-      "large_4_5": "Large (4:5)",
-      "medium_1_1": "Medium (1:1)"
+      "page": "Page",
+      "content": "Content",
+      "full": "Full screen",
+      "custom": "Custom"
     },
     "quantity": {
       "underline": "Minimal underline",
@@ -895,18 +885,21 @@
     "content_width": {
       "narrow": "Narrow",
       "medium": "Medium",
-      "wide": "Wide"
+      "wide": "Wide",
+      "narrow_long_form": "Narrow — best for long-form text"
     },
     "height": {
       "small": "Small",
       "medium": "Medium",
-      "large": "Large"
+      "large": "Large",
+      "adapt_first": "Adapt to first image"
     },
     "mobile_image_size": {
       "full": "Full width"
     },
     "display": {
-      "collapsible_row": "Collapsible row"
+      "collapsible_row": "Collapsible row",
+      "always_visible": "Always visible"
     },
     "icon_size": {
       "small": "Small",
@@ -914,7 +907,27 @@
       "large": "Large"
     },
     "arrow_style": {
-      "solid": "Solid"
+      "solid": "Solid",
+      "regular": "Regular",
+      "bold": "Bold",
+      "long": "Long",
+      "chevron": "Chevron",
+      "circle": "Circle"
+    },
+    "header": {
+      "always_pinned": "Always pinned",
+      "none": "None"
+    },
+    "columns": {
+      "one": "1",
+      "two": "2",
+      "one_column": "1 column",
+      "two_columns": "2 columns"
+    },
+    "button_style": {
+      "solid": "Solid",
+      "outline": "Outline",
+      "text_link": "Text link"
     }
   },
   "blocks": {
@@ -923,11 +936,13 @@
       "row": "Row",
       "layout_direction": "Layout direction",
       "horizontal": "Horizontal",
-      "vertical": "Vertical"
+      "vertical": "Vertical",
+      "column": "Column"
     },
     "text": {
+      "heading": "Heading",
       "font": "Font",
-      "text_style_info": "Changing the font keeps both text sizes."
+      "font_info": "Changing the font keeps both text sizes."
     }
   },
   "sections": {
@@ -979,25 +994,25 @@
       "image_size_mobile": "Mobile image size",
       "enable_lightbox": "Lightbox zoom",
       "enable_lightbox_info": "Theme defaults are managed in Theme settings → Products.",
-      "mobile_layout": "Mobile layout",
-      "mobile_layout_list": "Stacked list",
-      "mobile_layout_two_up_swipe": "Two cards with swipe",
+      "complementary_mobile_layout": "Mobile layout",
+      "complementary_mobile_layout_list": "Stacked list",
+      "complementary_mobile_layout_two_up_swipe": "Two cards with swipe",
       "show_arrows_info": "Arrow size is set globally in Theme settings → Products. When off, the arrows still appear where nothing else leads to a photo, video, or 3D model, such as when thumbnails are off too.",
-      "desktop_gallery_layout_info": "Stacked grid shows one large image followed by two smaller images side by side on desktop. Two columns shows every image two per row. Mobile keeps the swipe gallery.",
-      "desktop_gallery_single": "Single image with thumbnails"
+      "desktop_gallery_layout_info": "Stacked grid shows one large image followed by two smaller images side by side on desktop. Two columns shows every image two per row. Mobile keeps the swipe gallery."
     },
     "featured_product": {
       "show_arrows_info": "When off, the arrows still appear where nothing else leads to a photo, video, or 3D model, such as when thumbnails are off too.",
       "show_full_details": "Show \"View full details\" link",
-      "show_full_details_info": "Links to the full product page. Available in both display styles."
+      "show_full_details_info": "Links to the full product page. Available in both display styles.",
+      "name": "Featured product"
     },
     "custom_liquid": {
       "inheritance_info": "Text size and alignment apply to content that inherits them. Styles in your code take precedence."
     },
     "slideshow": {
-      "enable_transparent_header": "Use transparent header over this slideshow",
-      "enable_transparent_header_info": "The header floats over the slideshow with white text. Only takes effect when this slideshow is the first section on the home page. Falls back gracefully on older browsers.",
-      "transparent_header_behavior_info": "Overrides the normal sticky header setting for this home page slideshow.",
+      "transparent_header": "Use transparent header over this slideshow",
+      "transparent_header_info": "The header floats over the slideshow with white text. Only takes effect when this slideshow is the first section on the home page. Falls back gracefully on older browsers.",
+      "transparent_behavior_info": "Overrides the normal sticky header setting for this home page slideshow.",
       "height_desktop": "Desktop height",
       "height_mobile": "Mobile height",
       "content_gap_desktop": "Desktop text spacing from image",
@@ -1034,13 +1049,12 @@
       "price_alignment": "Price and link alignment",
       "view_product": "View product",
       "mobile_image_info": "Optional. Falls back to desktop image if empty.",
-      "desktop_layout": "Desktop layout",
       "layout_stacked": "Stacked",
       "layout_side_by_side": "Side by side",
       "image_width": "Image width",
       "image_width_narrow": "Narrow",
       "image_width_wide": "Wide",
-      "image_left": "Image left in side-by-side layout",
+      "image_width_left": "Image left in side-by-side layout",
       "hotspot": "Hotspot",
       "accessible_label": "Accessible label",
       "horizontal_position": "Horizontal position",
@@ -1052,7 +1066,6 @@
       "compare_label_px_mobile": "Compare-at label size (mobile)",
       "sold_out_px": "Sold out size (desktop)",
       "sold_out_px_mobile": "Sold out size (mobile)",
-      "desktop_layout": "Desktop layout",
       "desktop_layout_info": "How many images show side by side on screens 990px and wider. This is not the number of looks: add one block for each look, and the row scrolls through them all. Phones and tablets always show the centered row.",
       "layout_centered": "Centered: 3 images and the edges of the next two",
       "layout_four": "4 images side by side",
@@ -1096,7 +1109,8 @@
       "language_info": "Shows when the store has more than one language. Manage them in Languages settings.",
       "logo_custom_width": "Custom width",
       "row_one": "1",
-      "row_two": "2"
+      "row_two": "2",
+      "country_label": "Label"
     },
     "announcement_bar": {
       "name": "Announcement bar",
@@ -1296,14 +1310,16 @@
       "note": "Note",
       "collapsed": "Collapsed by default",
       "trust_badges": "Trust badges",
-      "trust_badges_content": "Content"
+      "trust_badges_content": "Content",
+      "preset": "Cart"
     },
     "marquee": {
       "name": "Marquee",
       "separator": "Separator between items",
       "duration": "Scroll duration",
       "duration_info": "Higher = slower. Pauses on hover.",
-      "item": "Item"
+      "item": "Item",
+      "separator_heading": "Separator"
     },
     "newsletter": {
       "name": "Newsletter",
@@ -1325,7 +1341,6 @@
       "color_info": "Leave empty to use the theme's foreground color.",
       "thickness": "Line thickness",
       "thickness_info": "0 leaves the padding only. Double uses at least 3 px when visible.",
-      "custom": "Custom",
       "length_info": "Percentage of the page column.",
       "solid": "Solid"
     },
@@ -1356,8 +1371,6 @@
       "mobile_url_info": "Used when no Shopify-hosted mobile video is selected.",
       "mobile_cover_image": "Mobile cover image",
       "mobile_ratio": "Mobile aspect ratio",
-      "vertical": "Vertical (9:16)",
-      "landscape": "Landscape (16:9)",
       "playback": "Playback",
       "play_button": "Show play button",
       "play_button_info": "When off, the video plays automatically (muted) on page load. When on, viewers click the play button to start. Note: browsers always require autoplay videos to be muted.",
@@ -1433,7 +1446,6 @@
       "show_title": "Show page title",
       "show_title_info": "Hide if you want to design your own header inside the page content.",
       "content_width_info": "How wide the page content sits within the page. Independent of the theme's overall page width — narrow widths keep long-form text easier to read.",
-      "narrow": "Narrow — best for long-form text",
       "body_alignment_info": "Centered body works well for short pages like About or Contact. Left alignment is best for long-form text."
     },
     "password": {
@@ -1441,19 +1453,23 @@
       "logo_info": "Shown above the heading. If empty, the shop name is shown instead.",
       "logo_width": "Logo max width",
       "show_message": "Show password message",
-      "show_message_info": "Set the message under Online Store → Preferences → Password protection."
+      "show_message_info": "Set the message under Online Store → Preferences → Password protection.",
+      "footer": "Footer"
+    },
+    "featured_collection": {
+      "name": "Featured collection"
     }
   },
   "settings_schema": {
     "help": {
       "name": "Help and feedback",
-      "changelog": "See what's new in each version on the [changelog](https://valortheme.com/changelog).",
+      "changelog_info": "See what's new in each version on the [changelog](https://valortheme.com/changelog).",
       "feedback": "Bug reports and ideas",
-      "feedback_link": "[Tell us on the feedback board](https://valortheme.com/feedback/new?v=3.0.0). No account needed, and others can add to it and vote.",
+      "feedback_link_info": "[Tell us on the feedback board](https://valortheme.com/feedback/new?v=3.0.0). No account needed, and others can add to it and vote.",
       "documentation": "Documentation",
-      "documentation_link": "Setup guides and common questions: [valortheme.com/docs](https://valortheme.com/docs)",
+      "documentation_link_info": "Setup guides and common questions: [valortheme.com/docs](https://valortheme.com/docs)",
       "contact": "Private questions",
-      "contact_link": "Use the [contact form](https://valortheme.com/#contact)."
+      "contact_link_info": "Use the [contact form](https://valortheme.com/#contact)."
     },
     "typography": {
       "font": "Font",
@@ -1519,7 +1535,6 @@
       "show_back_to_top_info": "Appears after the visitor has scrolled down.",
       "desktop_position": "Desktop position",
       "mobile_position": "Mobile position",
-      "bottom_center": "Bottom center (pill)",
       "mobile_position_info": "Center renders a pill-shaped button instead of a circle.",
       "arrow_text_color": "Arrow and text color",
       "border_color": "Border color",
@@ -1528,18 +1543,17 @@
       "label_size_info": "The label size also sets the size of the center button."
     },
     "guarantee": {
-      "info": "From 27 September 2026, stores selling goods to consumers in the EU must show the EU harmonized notice on the legal guarantee of conformity prominently, in color, before purchase. Download the official notice in your store's language from the European Commission and upload it here without changes. Valor shows it whole in a pop-up opened from the footer and from the product page \"EU legal guarantee\" block, together with a link to the page its QR code points to and a text version of the notice. The text version is in English; translate it under Online Store > Themes > Edit default theme content to match your notice.",
       "notice": "Legal guarantee notice",
       "notice_info": "Use the official color version (RGB) of the notice, unmodified. [Get the official files](https://commission.europa.eu/publications/practical-guidelines-and-high-resolution-vector-files-eu-notice-and-label-product-guarantees_en)",
       "link": "Information link",
       "link_info": "Where the notice's QR code points to. Leave blank to link to the Your Europe page on legal guarantees in the shopper's language.",
       "show_footer": "Show link in footer",
-      "show_footer_info": "Shows the link in the Footer section. A Footer bar section has a Legal guarantee link block of its own."
+      "show_footer_info": "Shows the link in the Footer section. A Footer bar section has a Legal guarantee link block of its own.",
+      "overview_info": "From 27 September 2026, stores selling goods to consumers in the EU must show the EU harmonized notice on the legal guarantee of conformity prominently, in color, before purchase. Download the official notice in your store's language from the European Commission and upload it here without changes. Valor shows it whole in a pop-up opened from the footer and from the product page \"EU legal guarantee\" block, together with a link to the page its QR code points to and a text version of the notice. The text version is in English; translate it under Online Store > Themes > Edit default theme content to match your notice."
     },
     "social": {
       "name": "Social media",
       "accounts": "Social media accounts",
-      "info": "Add the URLs to your social media profiles. Empty fields are hidden.",
       "instagram": "Instagram",
       "facebook": "Facebook",
       "x": "X (Twitter)",
@@ -1549,7 +1563,11 @@
       "linkedin": "LinkedIn",
       "threads": "Threads",
       "snapchat": "Snapchat",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "accounts_info": "Add the URLs to your social media profiles. Empty fields are hidden."
+    },
+    "colors": {
+      "text": "Text"
     }
   }
 }

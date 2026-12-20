@@ -1150,7 +1150,7 @@
         {
           "type": "range",
           "id": "sheet_variant_px",
-          "label": "t:labels.sheet_variant_px",
+          "label": "t:labels.variant_px",
           "min": 8,
           "max": 108,
           "step": 1,
@@ -1160,7 +1160,7 @@
         {
           "type": "range",
           "id": "sheet_variant_px_mobile",
-          "label": "t:labels.sheet_variant_px_mobile",
+          "label": "t:labels.variant_px_mobile",
           "min": 8,
           "max": 108,
           "step": 1,
@@ -1344,15 +1344,15 @@
         {
           "type": "select",
           "id": "mobile_layout",
-          "label": "t:sections.main_product.mobile_layout",
+          "label": "t:sections.main_product.complementary_mobile_layout",
           "options": [
             {
               "value": "list",
-              "label": "t:sections.main_product.mobile_layout_list"
+              "label": "t:sections.main_product.complementary_mobile_layout_list"
             },
             {
               "value": "two-up-swipe",
-              "label": "t:sections.main_product.mobile_layout_two_up_swipe"
+              "label": "t:sections.main_product.complementary_mobile_layout_two_up_swipe"
             }
           ],
           "default": "list"
@@ -1475,7 +1475,7 @@
           "id": "display_style",
           "label": "t:labels.display_style",
           "options": [
-            { "value": "text", "label": "t:options.always_visible" },
+            { "value": "text", "label": "t:options.display.always_visible" },
             { "value": "collapsible", "label": "t:options.display.collapsible_row" }
           ],
           "default": "text"
@@ -2430,7 +2430,7 @@
       "options": [
         {
           "value": "content",
-          "label": "t:general.content"
+          "label": "t:options.line_length.content"
         },
         {
           "value": "page",
@@ -2438,7 +2438,7 @@
         },
         {
           "value": "full",
-          "label": "t:labels.line_full"
+          "label": "t:options.line_length.full"
         }
       ],
       "default": "full",
@@ -2477,7 +2477,7 @@
       "options": [
         { "value": "square", "label": "t:options.ratio.square" },
         { "value": "portrait", "label": "t:options.ratio.portrait_4_5" },
-        { "value": "adapt", "label": "t:labels.adapt_image" }
+        { "value": "adapt", "label": "t:options.ratio.adapt" }
       ],
       "default": "square",
       "label": "t:labels.media_aspect_ratio",
@@ -2547,7 +2547,7 @@
       "type": "select",
       "id": "desktop_gallery_layout",
       "options": [
-        { "value": "single", "label": "t:sections.main_product.desktop_gallery_single" },
+        { "value": "single", "label": "t:options.gallery.single_with_thumbnails" },
         { "value": "stacked", "label": "t:options.gallery.stacked" },
         { "value": "column", "label": "t:options.gallery.single_column" },
         { "value": "two_columns", "label": "t:options.gallery.two_columns" }
@@ -2563,7 +2563,7 @@
       "options": [
         { "value": "default", "label": "t:options.theme_default" },
         { "value": "counter", "label": "t:options.gallery.counter" },
-        { "value": "progress", "label": "t:labels.progress_line" }
+        { "value": "progress", "label": "t:options.gallery.progress_line" }
       ],
       "default": "default",
       "info": "t:labels.mobile_gallery_indicator_info"

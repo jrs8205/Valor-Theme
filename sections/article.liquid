@@ -426,7 +426,7 @@
           "id": "image_height",
           "label": "t:labels.image_height",
           "options": [
-            { "value": "adapt", "label": "t:labels.adapt_image" },
+            { "value": "adapt", "label": "t:options.ratio.adapt" },
             { "value": "small", "label": "t:options.height.small" },
             { "value": "medium", "label": "t:options.height.medium" },
             { "value": "large", "label": "t:options.height.large" }
@@ -666,9 +666,9 @@
           "id": "share_line_length",
           "label": "t:labels.width",
           "options": [
-            { "value": "content", "label": "t:general.content" },
+            { "value": "content", "label": "t:options.line_length.content" },
             { "value": "page", "label": "t:options.line_length.page" },
-            { "value": "full", "label": "t:labels.line_full" }
+            { "value": "full", "label": "t:options.line_length.full" }
           ],
           "default": "content",
           "visible_if": "{{ block.settings.share_line_width > 0 }}"

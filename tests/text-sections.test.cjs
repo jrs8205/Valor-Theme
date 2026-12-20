@@ -77,8 +77,8 @@ test("editor groups stay populated, preserve saved alignment values and put both
     ["valor-text--title", "valor-text--normal"],
   );
   assert.equal(font.default, "valor-text--title");
-  assert.equal(schemaLabel("t:blocks.text.font"), "Font");
-  assert.equal(schemaLabel("t:options.text_style.normal"), "Body");
+  assert.equal(schemaLabel(font.label), "Font");
+  assert.deepEqual(font.options.map((o) => schemaLabel(o.label)), ["Heading", "Body"]);
 });
 
 test("saved alignments move the heading until overridden, including both phone choices and RTL", async (t) => {

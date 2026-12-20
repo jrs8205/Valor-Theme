@@ -20,7 +20,7 @@ test("the same picker, checkbox or width choice shares one key, distinct from ot
   assert.equal(schemas.page.name, "t:general.page");
   same(labels("richtext", "Content"), "sections.main_cart.trust_badges_content", 1);
   same(choices("Square", swatch), "options.swatch_shape.square", 3);
-  same(choices("Square", (f) => !swatch(f)), "labels.square", 4);
+  same(choices("Square", (f) => !swatch(f)), "options.ratio.square_plain", 4);
   same(labels("range", "Number of products"), "labels.number_of_products", 2);
   same(labels("range", "Products to show"), "labels.products_to_show", 2);
   same(labels("text", "Collapsible heading"), "labels.collapsible_heading", 2);
@@ -38,12 +38,13 @@ function* fields(tree, path) {
     else if (editorFields.has(key) && typeof value === "string") {
       const kind = path.includes(".options.") ? "choice" :
         key === "info" || (key === "content" && tree.type === "paragraph") ? "help" : "text";
-      yield { location, key, kind, value };
+      yield { location, key, kind, value, type: tree.type };
     }
   }
 }
 
-const entries = Object.entries(files).flatMap(([file, tree]) => [...fields(tree, file)]);
+const entries = Object.entries(files).flatMap(([file, tree]) =>
+  [...fields(tree, file)].map((field) => ({ ...field, file })));
 
 test("every editor text has a key except the reserved name, version and literal input examples", () => {
   const literals = {};
@@ -74,20 +75,37 @@ test("a choice or help key belongs only to its own kind of field", () => {
   for (const { location, value, kind } of entries) {
     if (!value.startsWith("t:")) continue;
     if (kinds.has(value)) assert.equal(kind, kinds.get(value), value + " at " + location);
+    if (kind === "choice") assert.doesNotMatch(value, /^t:(labels|general)\./, location);
+    if (kind === "help") assert.match(value, /_info$/, location);
     kinds.set(value, kind);
   }
 });
 
-test("names fit 25 characters and presets with the section name use its key", () => {
+test("a picker label has its own key apart from section and block names", () => {
+  const names = new Set(entries.filter((e) => e.key === "name").map((e) => e.value));
+  const pickers = new Set(["article", "blog", "collection", "image_picker", "link_list", "page", "product", "video"]);
+  for (const { key, type, value, location } of entries) {
+    if (key === "label" && pickers.has(type)) assert.ok(!names.has(value), location + " " + value);
+  }
+});
+
+test("names fit 25 characters and only the four named presets differ from their owners", () => {
   for (const { location, key, value } of entries) {
     if (key === "name" && value.startsWith("t:") && !location.startsWith(config))
       assert.ok([...schemaLabel(value)].length <= 25, location + " " + value);
   }
-  for (const schema of Object.values(schemas)) {
-    for (const preset of schema.presets || []) {
-      if (schemaLabel(preset.name) === schemaLabel(schema.name)) assert.equal(preset.name, schema.name);
+  const different = {};
+  for (const [owner, schema] of Object.entries(schemas)) {
+    for (const [index, preset] of (schema.presets || []).entries()) {
+      if (preset.name !== schema.name) different[owner + "." + index] = preset.name;
     }
   }
+  assert.deepEqual(different, {
+    "main-cart.0": "t:sections.main_cart.preset",
+    "video.1": "t:sections.video.hero",
+    "blocks/group.0": "t:blocks.group.column",
+    "blocks/group.1": "t:blocks.group.row",
+  });
 });
 
 const dictionary = require("../locales/en.default.schema.json");
@@ -98,6 +116,20 @@ test("section and theme block text is flat under its owner", () => {
       assert.equal(typeof leaves, "object", owner);
       for (const [name, text] of Object.entries(leaves)) assert.equal(typeof text, "string", kind + "." + owner + "." + name);
     }
+  }
+});
+
+test("a key used only in one theme block belongs to that block", () => {
+  const readers = new Map();
+  for (const { file, value } of entries) {
+    if (!value.startsWith("t:")) continue;
+    if (!readers.has(value)) readers.set(value, new Set());
+    readers.get(value).add(file);
+  }
+  for (const [key, files] of readers) {
+    if (files.size !== 1) continue;
+    const block = [...files][0].match(/^blocks\/([^.]+)\.liquid$/);
+    if (block) assert.ok(key.startsWith("t:blocks." + block[1].replaceAll("-", "_") + "."), key);
   }
 });
 
@@ -118,9 +150,9 @@ test("repeated English belongs only to the listed distinct uses", () => {
   for (const [text, keys] of byText) if (keys.length > 1) duplicates[text] = keys.sort();
   assert.deepEqual(duplicates, {
     // Footer row number, mobile column count and title line limit.
-    "1": ["labels.columns_1", "options.lines.one", "sections.footer_bar.row_one"],
+    "1": ["options.columns.one", "options.lines.one", "sections.footer_bar.row_one"],
     // Footer row number, mobile column count and title line limit.
-    "2": ["labels.columns_2", "options.lines.two", "sections.footer_bar.row_two"],
+    "2": ["options.columns.two", "options.lines.two", "sections.footer_bar.row_two"],
     // Footer row number and title line limit.
     "3": ["options.lines.three", "sections.footer_bar.row_three"],
     // Button text color and actual newsletter button wording.
@@ -149,8 +181,8 @@ test("repeated English belongs only to the listed distinct uses", () => {
     "Center": ["options.alignment.center", "options.position.center"],
     // Alignment within a box and placement of the box.
     "Right": ["options.alignment.right", "options.position.right"],
-    // Action wording and the official guarantee label artwork.
-    "Label": ["labels.button_label", "sections.main_product.garan_label"],
+    // Button wording, country selector prefix and official guarantee artwork.
+    "Label": ["labels.button_label", "sections.footer_bar.country_label", "sections.main_product.garan_label"],
     // Image height, icon size, media column, card gap and video width.
     "Small": [
       "options.height.small",
@@ -169,57 +201,107 @@ test("repeated English belongs only to the listed distinct uses", () => {
       "sections.video.width_large",
     ],
     // Article body, line length option and trust badge copy.
-    "Content": ["general.content", "sections.article.content", "sections.main_cart.trust_badges_content"],
+    "Content": ["options.line_length.content", "sections.article.content", "sections.main_cart.trust_badges_content"],
     // Line length option, page picker and Page section.
     "Page": ["general.page", "labels.page", "options.line_length.page"],
     // Heading content and the heading font choice.
-    "Heading": ["labels.heading", "options.text_style.title"],
+    "Heading": ["blocks.text.heading", "labels.heading"],
     // Block name and a display mode.
     "Collapsible row": ["labels.collapsible_row", "options.display.collapsible_row"],
     // Omit an icon or disable sticky header behavior.
-    "None": ["labels.none", "options.icon.none"],
+    "None": ["options.header.none", "options.icon.none"],
     // Filled button, continuous line and filled arrow.
-    "Solid": ["labels.solid", "options.arrow_style.solid", "sections.separator.solid"],
+    "Solid": ["options.arrow_style.solid", "options.button_style.solid", "sections.separator.solid"],
     // Image ratio and swatch shape.
-    "Square": ["labels.square", "options.swatch_shape.square"],
+    "Square": ["options.ratio.square_plain", "options.swatch_shape.square"],
     // Width choice and label of the global width control.
     "Page width": ["labels.page_width", "options.page_width.page"],
     // Section checkbox, page width option, mobile image size and quantity style.
     "Full width": ["labels.full_width", "options.mobile_image_size.full", "options.page_width.full", "options.quantity.full"],
     // Arrow style and swatch shape.
-    "Circle": ["labels.circle", "options.swatch_shape.circle"],
+    "Circle": ["options.arrow_style.circle", "options.swatch_shape.circle"],
     // Body font choice and typography heading.
     "Body": ["options.text_style.normal", "settings_schema.typography.body"],
-    // Pickup sheet variant line and Lookbook card variant text.
-    "Variant size (desktop)": ["labels.sheet_variant_px", "labels.variant_px"],
-    // Pickup sheet variant line and Lookbook card variant text.
-    "Variant size (mobile)": ["labels.sheet_variant_px_mobile", "labels.variant_px_mobile"],
     // Logo size option and a numeric width label.
     "Custom width": ["labels.custom_width", "sections.footer_bar.logo_custom_width"],
     // Image copy placement and a hotspot coordinate.
     "Vertical position": ["labels.vertical_position", "sections.shop_the_look.vertical_position"],
-    // Lookbook column count and Shop the look arrangement.
-    "Desktop layout": ["sections.lookbook.desktop_layout", "sections.shop_the_look.desktop_layout"],
     // Promo card span and page width.
-    "Standard": ["options.page_width.narrow", "sections.promo_grid.card_size_standard"],
+    "Standard": ["options.page_width.standard", "sections.promo_grid.card_size_standard"],
     // Choice of heading or body style and the font family picker.
     "Font": ["blocks.text.font", "settings_schema.typography.font"],
+    // Theme settings group and the cart page preset.
+    "Cart": ["general.cart", "sections.main_cart.preset"],
+    // Collection section or block name and collection picker.
+    "Collection": ["general.collection", "labels.collection"],
+    // Icon columns block and the vertical Group preset.
+    "Column": ["blocks.group.column", "general.column"],
+    // Section name and the Header collection picker.
+    "Featured collection": ["labels.featured_collection", "sections.featured_collection.name"],
+    // Section name and the Header product picker.
+    "Featured product": ["labels.featured_product", "sections.featured_product.name"],
+    // Site footer and Password footer settings.
+    "Footer": ["general.footer", "sections.password.footer"],
+    // Site header and the caption above a page heading.
+    "Header": ["general.header", "labels.page_header"],
+    // Image block and image picker.
+    "Image": ["general.image", "labels.image"],
+    // Logo block and image picker.
+    "Logo": ["general.logo", "labels.logo"],
+    // Navigation block and menu picker.
+    "Menu": ["general.menu", "labels.menu"],
+    // Section name and the caption for the sign between Marquee items.
+    "Separator": ["labels.separator", "sections.marquee.separator_heading"],
+    // Text content and the scheme's text color.
+    "Text": ["labels.text", "settings_schema.colors.text"],
+  });
+});
+
+test("select choices share a namespace except for defaults and the listed shared options", () => {
+  const mixed = {};
+  for (const [owner, settings] of owners()) {
+    for (const { id, options = [] } of settings) {
+      const namespaces = new Set();
+      for (const { label } of options) {
+        if (label === "t:options.theme_default" || label === "t:options.default") continue;
+        namespaces.add(label.slice(2, label.lastIndexOf(".")));
+      }
+      if (namespaces.size > 1) mixed[owner + "." + id] = [...namespaces].sort();
+    }
+  }
+  assert.deepEqual(mixed, {
+    // The automatic height follows the same picture ratio as Adapt to image elsewhere.
+    "article.featured_image.image_height": ["options.height", "options.ratio"],
+    "slideshow.height_mobile": ["options.height", "options.ratio"],
+    // Reading or video widths alongside the shared page widths.
+    "custom-liquid.container_width": ["options.content_width", "options.page_width"],
+    "video.width": ["options.page_width", "sections.video"],
+    // The Text block owns Heading and shares Body with product text.
+    "blocks/text.text_style": ["blocks.text", "options.text_style"],
   });
 });
 
 test("positions, widths, quantity styles and image sizes use their own choices", () => {
   const sizes = {
-    size: "options.icon_size.",
-    social_icon_size: "options.icon_size.",
-    gap: "sections.promo_grid.gap_",
-    card_size: "sections.promo_grid.card_size_",
-    width: "sections.video.width_",
-    container_width: "options.content_width.",
-    media_width: "sections.main_product.media_width_",
+    "404.container_width": "options.content_width.",
+    "article.featured_image.image_height": "options.height.",
+    "collection.banner_height": "options.height.",
+    "footer-bar.social.size": "options.icon_size.",
+    "footer.social_icon_size": "options.icon_size.",
+    "image-banner.image_height": "options.height.",
+    "main-product.media_width": "sections.main_product.media_width_",
+    "page.container_width": "options.content_width.",
+    "promo-grid.gap": "sections.promo_grid.gap_",
+    "promo-grid.promo.card_size": "sections.promo_grid.card_size_",
+    "slideshow.height_desktop": "options.height.",
+    "slideshow.height_mobile": "options.height.",
+    "video.width": "sections.video.width_",
   };
-  for (const [, settings] of owners()) {
+  const seen = new Set();
+  for (const [owner, settings] of owners()) {
     for (const { id, options = [] } of settings) {
       for (const { label, value } of options) {
+        const field = owner + "." + id;
         const word = schemaLabel(label);
         if (["Left", "Center", "Right"].includes(word)) {
           const group = id.endsWith("position") ? "position" : "alignment";
@@ -230,16 +312,12 @@ test("positions, widths, quantity styles and image sizes use their own choices",
           assert.equal(label, "t:options." + group + ".full", id);
         }
         if (["Small", "Medium", "Large"].includes(word)) {
-          assert.equal(label, "t:" + (sizes[id] || "options.height.") + value, id);
+          assert.ok(Object.hasOwn(sizes, field), "Unclassified size choices at " + field);
+          assert.equal(label, "t:" + sizes[field] + value, field);
+          seen.add(field);
         }
       }
     }
   }
-});
-
-test("Collection and Search offer the product card's 4:5 portrait crop", () => {
-  for (const name of ["collection", "search"]) {
-    const ratio = schemas[name].settings.find((s) => s.id === "image_ratio");
-    assert.equal(ratio.options.find((o) => o.value === "portrait").label, "t:options.ratio.portrait_4_5");
-  }
+  assert.deepEqual(seen, new Set(Object.keys(sizes)));
 });

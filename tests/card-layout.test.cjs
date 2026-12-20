@@ -3,7 +3,8 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const os = require("node:os");
-const { sectionPages, settings } = require("./section-render.cjs");
+const { schemas } = require("./theme-sources.cjs");
+const { sectionPages, settings, schemaLabel } = require("./section-render.cjs");
 const { section: productSection } = require("./product-fixture.cjs");
 const { hosts, host, goods, rich, html, sizes } = require("./card-fixture.cjs");
 
@@ -19,6 +20,23 @@ function showRecentCards() {
     for (let i = 0; i < 6; i++) root.querySelector("[data-recently-viewed-grid]").append(template.content.cloneNode(true));
   }
 }
+
+test("Collection and Search crop product pictures to the ratio in each editor choice", async (t) => {
+  const page = await open(t);
+  for (const name of ["collection", "search"]) {
+    const field = schemas[name].settings.find((s) => s.id === "image_ratio");
+    for (const { value, label } of field.options) {
+      if (value === "adapt") continue;
+      const choice = schemaLabel(label);
+      const ratio = choice.match(/\((\d+):(\d+)\)/);
+      assert.ok(ratio, name + " " + choice);
+      await page.setContent(html(host(name, { items: goods(1), local: { image_ratio: value } })));
+      const { width, height } = await page.locator(".valor-card__media").boundingBox();
+      assert.ok(width > 0 && height > 0 && Math.abs(width / height - ratio[1] / ratio[2]) < 0.001,
+        name + " " + choice + " drew " + width + " × " + height);
+    }
+  }
+});
 
 test("all card hosts and examples keep their default type, pictures and swipe geometry", async (t) => {
   const page = await open(t);

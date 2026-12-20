@@ -251,7 +251,7 @@
 
 {% schema %}
 {
-  "name": "t:labels.featured_product",
+  "name": "t:sections.featured_product.name",
   "tag": "section",
   "class": "valor-section-featured-product",
   "settings": [
@@ -351,7 +351,7 @@
       "options": [
         { "value": "square", "label": "t:options.ratio.square" },
         { "value": "portrait", "label": "t:options.ratio.portrait_4_5" },
-        { "value": "adapt", "label": "t:labels.adapt_image" }
+        { "value": "adapt", "label": "t:options.ratio.adapt" }
       ],
       "default": "square",
       "info": "t:labels.media_aspect_ratio_info"
@@ -436,7 +436,7 @@
       "options": [
         { "value": "default", "label": "t:options.theme_default" },
         { "value": "counter", "label": "t:options.gallery.counter" },
-        { "value": "progress", "label": "t:labels.progress_line" }
+        { "value": "progress", "label": "t:options.gallery.progress_line" }
       ],
       "default": "default",
       "info": "t:labels.mobile_gallery_indicator_info"
@@ -1343,7 +1343,7 @@
         {
           "type": "range",
           "id": "sheet_variant_px",
-          "label": "t:labels.sheet_variant_px",
+          "label": "t:labels.variant_px",
           "min": 8,
           "max": 108,
           "step": 1,
@@ -1353,7 +1353,7 @@
         {
           "type": "range",
           "id": "sheet_variant_px_mobile",
-          "label": "t:labels.sheet_variant_px_mobile",
+          "label": "t:labels.variant_px_mobile",
           "min": 8,
           "max": 108,
           "step": 1,
@@ -1498,7 +1498,7 @@
           "id": "display_style",
           "label": "t:labels.display_style",
           "options": [
-            { "value": "text", "label": "t:options.always_visible" },
+            { "value": "text", "label": "t:options.display.always_visible" },
             { "value": "collapsible", "label": "t:options.display.collapsible_row" }
           ],
           "default": "text"
@@ -1971,7 +1971,7 @@
   ],
   "presets": [
     {
-      "name": "t:labels.featured_product",
+      "name": "t:sections.featured_product.name",
       "blocks": [
         { "type": "title" },
         { "type": "price" },
