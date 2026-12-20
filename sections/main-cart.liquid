@@ -65,7 +65,6 @@
   class="color-{{ section.settings.color_scheme }} valor-cart valor-cart--heading-align-{{ section.settings.heading_alignment }} valor-cart--summary-align-{{ summary_align }}"
   style="--valor-section-padding-top: {{ section.settings.padding_top }}px; --valor-section-padding-bottom: {{ section.settings.padding_bottom }}px;{% render 'button-colors', background: section.settings.button_background_color, text: section.settings.button_text_color, border: section.settings.button_border_color %}"
   data-section-id="{{ section.id }}"
-  data-section-type="main-cart"
   {% render 'cart-strings', subtotal: cart_subtotal %}
 >
   <div
@@ -136,7 +135,6 @@
           action="{{ routes.cart_url }}"
           method="post"
           id="cart"
-          data-cart-form
           novalidate
         >
       {%- endunless -%}
@@ -147,12 +145,10 @@
             method="post"
             id="cart"
             class="valor-cart__items-column"
-            data-cart-form
-            data-cart-items-wrapper
             novalidate
           >
         {%- else -%}
-          <div class="valor-cart__items-column" data-cart-items-wrapper>
+          <div class="valor-cart__items-column">
         {%- endif -%}
         {%- render 'cart-items', surface: 'page', options: section.settings, section_id: section.id -%}
         {%- if summary_has_form -%}
@@ -163,7 +159,6 @@
 
         <aside
           class="valor-cart__summary"
-          data-cart-summary
           aria-labelledby="CartSummaryHeading-{{ section.id }}"
         >
           <h2
@@ -179,7 +174,7 @@
               when at least one cart-level discount is applied. Otherwise
               a single subtotal row equal to cart.total_price.
             {%- endcomment -%}
-            <div class="valor-cart__totals valor-cart-amounts valor-cart-amounts--{{ section.settings.totals_alignment | default: 'layout' }}" data-cart-totals>
+            <div class="valor-cart__totals valor-cart-amounts valor-cart-amounts--{{ section.settings.totals_alignment | default: 'layout' }}">
               <div class="valor-cart-amounts__row valor-cart__totals-row">
                 <span class="valor-cart__totals-label">{{ 'cart.subtotal' | t }}</span>
                 <span class="valor-cart__totals-value">{{ cart_subtotal }}</span>
@@ -190,7 +185,6 @@
                   {%- for discount in cart.cart_level_discount_applications -%}
                     <li
                       class="valor-cart-amounts__row valor-cart__discount-row"
-                      data-discount-title="{{ discount.title | escape }}"
                     >
                       <span class="valor-cart__discount-label">
                         <span class="valor-cart-discount__icon" aria-hidden="true">−</span>

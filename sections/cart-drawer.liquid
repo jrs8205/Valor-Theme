@@ -63,9 +63,7 @@
           {%- assign continue_url = settings.continue_shopping_collection.url | default: routes.all_products_collection_url -%}
           {%- render 'cart-empty', options: section.settings, url: continue_url, drawer: true -%}
         {%- else -%}
-          <div>
-            {%- render 'cart-items', surface: 'drawer', options: section.settings, section_id: section.id -%}
-          </div>
+          {%- render 'cart-items', surface: 'drawer', options: section.settings, section_id: section.id -%}
         {%- endif -%}
       </div>
 

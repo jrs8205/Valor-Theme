@@ -1,6 +1,7 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { render, sectionPages } = require("./section-render.cjs");
+const { render, sectionPages, settings } = require("./section-render.cjs");
+const { Liquid } = require("liquidjs");
 const { read } = require("./footer-fixture.cjs");
 const { main, featured, names, sample, schemas, section, pageHtml } = require("./product-fixture.cjs");
 const { rowRoles } = require("./product-sizes.cjs");
@@ -109,7 +110,7 @@ function sizes(n, m = n, step = 0) {
   return fields;
 }
 
-test("each role scales on its own, including prose, tables and uniform warnings, without reaching the label or the cart", async (t) => {
+test("each role scales on its own, including prose, tables and uniform warnings, without reaching the cart", async (t) => {
   const page = await open(t);
   const cart = render("snippets/product-disclosures.liquid", { product: warnings(), surface: "cart" });
   const html = names.flatMap((name) => [false, true].map((custom) => example(name, name + custom, {
@@ -144,14 +145,13 @@ test("each role scales on its own, including prose, tables and uniform warnings,
               check(node.querySelector("td"), px, key + " table");
             }
             if (type === "disclosures" && role === "content") check(root.querySelector(".valor-disclosures__text h2"), px, key);
+            if (role === "garan_text") check(node.querySelector("a"), px, key);
             if (role === "identifiers") check(root.querySelector(".valor-product-safety__id dt"), px, key);
           });
           if (main) {
             const dot = root.querySelectorAll(".valor-disclosures__summary-title")[1];
             const summary = root.querySelector(".valor-disclosures__summary-label");
             if (getComputedStyle(dot, "::before").fontSize !== getComputedStyle(summary).fontSize) errors.push("dot");
-            check(root.querySelector(".valor-mp__garan-text"), 13, id);
-            check(root.querySelector(".valor-mp__garan-text a"), 13, id);
             if (root.innerText.includes("Cart only")) errors.push(id);
           }
         }
@@ -161,6 +161,194 @@ test("each role scales on its own, including prose, tables and uniform warnings,
         return errors;
       }, rowRoles);
       assert.deepEqual(bad.slice(0, 5), [], String(width));
+    }
+  }
+});
+
+function guaranteeScripts(content, notice) {
+  const layout = read("layout/theme.liquid");
+  const tags = layout.slice(layout.indexOf("%}", layout.indexOf("render 'legal-guarantee-notice'")) + 2,
+    layout.indexOf("{%- render 'lightbox'"));
+  const html = new Liquid().parseAndRenderSync(tags, {
+    content_for_layout: content, settings: { legal_guarantee_notice: notice },
+  });
+  return [...html.matchAll(/<script src="([^"]+)" defer>/g)].map((match) => match[1]);
+}
+
+test("the layout loads the fit check for a product label alone or a notice alone", () => {
+  const product = example(main, "label");
+  const script = ["legal-guarantee.js"];
+  assert.deepEqual(guaranteeScripts("", null), []);
+  assert.deepEqual(guaranteeScripts(product, null), script);
+  assert.deepEqual(guaranteeScripts("", settings.legal_guarantee_notice), script);
+  assert.deepEqual(guaranteeScripts(product, settings.legal_guarantee_notice), script);
+});
+
+async function showGuarantees(page, id, theme) {
+  const product = example(main, id);
+  const notice = render("snippets/legal-guarantee-notice.liquid", { settings: theme, mode: "dialog" });
+  await page.setContent(pageHtml(product + notice + render("snippets/css-variables.liquid", { settings: theme })));
+  for (const asset of guaranteeScripts(product, theme.legal_guarantee_notice))
+    await page.addScriptTag({ content: read("assets/" + asset) });
+}
+
+test("both pop-ups keep the bars sticky exactly while a line still fits below them", async (t) => {
+  const page = await open(t);
+  const theme = { ...settings, legal_title_px: 30, legal_body_px: 20 };
+  await page.setViewportSize({ width: 750, height: 900 });
+  await showGuarantees(page, "boundary", theme);
+  const dialogs = page.locator(".valor-legal-popover");
+  assert.equal(await dialogs.count(), 2);
+  for (const dialog of await dialogs.all()) {
+    await dialog.evaluate((el) => {
+      const set = el.style.setProperty.bind(el.style);
+      el.barWrites = 0;
+      el.style.setProperty = (name, value) => {
+        if (name === "--valor-legal-bar-position") el.barWrites++;
+        set(name, value);
+      };
+      el.showPopover();
+    });
+    const bars = dialog.locator(".valor-legal-popover__header, [data-legal-zoom]");
+    const positions = () => bars.evaluateAll((els) => els.map((el) => getComputedStyle(el).position));
+    const label = await dialog.evaluate((el) => el.classList.contains("valor-legal-popover--label"));
+    const sticky = label ? ["sticky"] : ["sticky", "sticky"];
+    await page.waitForFunction((node) => node.style.getPropertyValue("--valor-legal-bar-position") === "sticky", await dialog.elementHandle());
+    assert.deepEqual(await positions(), sticky);
+    assert.equal(await dialog.evaluate(async (el) => {
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      return el.barWrites;
+    }), 1);
+    // At 750 px the notice has a 70 px header and 61 px zoom bar.
+    // The label has a 115 px header. Both need a 30 px line below.
+    const threshold = label ? 145 : 161;
+    for (const height of [threshold - 1, threshold, threshold + 1]) {
+      await dialog.evaluate(async (el, h) => {
+        el.style.height = el.style.maxHeight = (h + 2) + "px";
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      }, height);
+      assert.equal(await dialog.evaluate((el) => el.clientHeight), height);
+      assert.deepEqual(await positions(), height < threshold ? sticky.map(() => "static") : sticky);
+    }
+    await dialog.evaluate((el) => el.hidePopover());
+  }
+});
+
+test("large headings and zoom controls leave the end of each guarantee popup reachable", async (t) => {
+  const page = await open(t);
+  const theme = { ...settings, legal_title_px_mobile: 108, legal_body_px_mobile: 108 };
+  await page.setViewportSize({ width: 320, height: 360 });
+  await showGuarantees(page, "tall", theme);
+  for (const dialog of await page.locator(".valor-legal-popover").all()) {
+    await dialog.evaluate((el) => el.showPopover());
+    await page.waitForFunction((el) => el.style.getPropertyValue("--valor-legal-bar-position") === "static", await dialog.elementHandle());
+    const clear = await dialog.evaluate((el) => {
+      el.scrollTop = el.scrollHeight;
+      const bottom = el.getBoundingClientRect().bottom;
+      const bars = el.querySelectorAll(".valor-legal-popover__header, [data-legal-zoom]");
+      return [...bars].every((bar) => bar.getBoundingClientRect().bottom <= bottom - 100);
+    });
+    assert.ok(clear);
+    await dialog.evaluate((el) => el.hidePopover());
+  }
+});
+
+test("long guarantee text wraps without displacing the artwork or controls", async (t) => {
+  const page = await open(t);
+  const theme = { ...settings, legal_title_px_mobile: 108, legal_body_px_mobile: 108 };
+  const notice = render("snippets/legal-guarantee-notice.liquid", { settings: theme, mode: "dialog" });
+  await page.setViewportSize({ width: 320, height: 360 });
+  await page.setContent(pageHtml(example(main, "narrow") + notice + render("snippets/css-variables.liquid", { settings: theme })));
+  const widths = await page.evaluate(async () => {
+    const word = "Guarantee".repeat(12);
+    const label = document.querySelector(".valor-mp__garan-text");
+    label.querySelector("span").textContent = word;
+    const block = label.closest(".valor-mp__legal-guarantee");
+    if (label.getBoundingClientRect().right > block.getBoundingClientRect().right + 1) throw Error("description overflow");
+    const sizes = [];
+    for (const popup of document.querySelectorAll(".valor-legal-popover")) {
+      popup.showPopover();
+      const zoom = popup.querySelector("[data-legal-zoom]");
+      if (zoom) zoom.hidden = false;
+      for (const node of popup.querySelectorAll(".valor-legal-popover__title, [data-legal-fit], .valor-legal-popover__links a")) {
+        node.hidden = false;
+        node.textContent = word;
+      }
+      const art = popup.querySelector(".valor-legal-popover__artwork");
+      const image = art.querySelector("img");
+      image.src = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="150"/>');
+      await image.decode();
+      const box = image.getBoundingClientRect();
+      sizes.push([art.clientWidth, box.width, box.height]);
+      if (popup.scrollWidth > popup.clientWidth + 1) throw Error("overflow " + popup.id + " " + popup.scrollWidth);
+      popup.hidePopover();
+    }
+    return sizes;
+  });
+  assert.deepEqual(widths, [[254, 320, 160], [254, 576, 288]]);
+});
+
+test("the product label and both popup types keep independent sizes, defaults and artwork", async (t) => {
+  const page = await open(t);
+  const snapshots = [];
+  for (const [desktop, phone] of [[null, null], [22, 10], [108, 108], [8, 8]]) {
+    const theme = { ...settings };
+    for (const [i, role] of ["title", "body", "hint", "text"].entries()) {
+      const field = "legal_" + role + "_px";
+      theme[field] = desktop === 22 ? desktop + i : desktop;
+      theme[field + "_mobile"] = phone === 10 ? phone + i : phone;
+    }
+    const card = example(main, "label", { fields: { legal_guarantee: {
+      garan_text_px: desktop, garan_text_px_mobile: phone, garan_description: "Guarantee".repeat(4),
+    } } });
+    const vars = render("snippets/css-variables.liquid", { settings: theme });
+    const notice = render("snippets/legal-guarantee-notice.liquid", { mode: "dialog", settings: theme });
+    await page.setContent(pageHtml(card + notice + vars));
+    for (const width of [320, 390, 749, 750, 990, 1280]) {
+      await page.setViewportSize({ width, height: 500 });
+      const result = await page.evaluate(() => {
+        const size = (node) => parseFloat(getComputedStyle(node).fontSize);
+        const label = document.querySelector(".valor-mp__garan-text");
+        const values = [size(label), size(label.querySelector("a"))];
+        const boxes = [];
+        for (const popup of document.querySelectorAll(".valor-legal-popover")) {
+          popup.showPopover();
+          const get = (s) => popup.querySelector(".valor-legal-popover__" + s);
+          const title = get("title"), body = get("body"), hint = get("hint");
+          values.push(size(title), size(body), size(get("links").querySelector("a")));
+          if (hint) {
+            body.setAttribute("data-needs-fit", "");
+            values.push(size(hint), size(get("zoom-button")));
+            get("text-version").open = true;
+            values.push(size(get("text").querySelector("p")));
+          }
+          if (popup.scrollWidth > popup.clientWidth + 1) throw Error("popup overflow " + popup.id + " " + popup.scrollWidth + " at " + innerWidth + " and " + size(title));
+          boxes.push([title, body, get("artwork"), get("close")].map((node) => {
+            const rect = node.getBoundingClientRect();
+            return [rect.width, rect.height, size(node)];
+          }));
+          popup.hidePopover();
+        }
+        return { values, boxes };
+      });
+      if (desktop === null && process.env.VALOR_ROWS_SNAPSHOT) {
+        snapshots.push(result);
+        const file = "valor-notice-" + process.env.VALOR_BROWSER + "-" + process.env.VALOR_ROWS_SNAPSHOT + ".json";
+        require("node:fs").writeFileSync(require("node:path").join(require("node:os").tmpdir(), file), JSON.stringify(snapshots));
+      }
+      const n = width < 750 ? phone : desktop;
+      const title = n || 16, body = n ? n + Number(desktop === 22) : 14, hint = n ? n + 2 * Number(desktop === 22) : 13;
+      const label = n || 13;
+      assert.deepEqual(result.values.slice(0, 10), [label, label, title, body, body, title, body, body, hint, 22], width + " " + n);
+      assert.equal(result.values[10], n ? n + 3 * Number(desktop === 22) : 16);
+      for (const [i, [heading, content, art, close]] of result.boxes.entries()) {
+        const inner = Math.min(width - 32, i ? 768 : 512) - 2;
+        assert.equal(content[0], inner);
+        assert.equal(art[0], inner - 32);
+        assert.ok(art[1] > 0 && content[1] >= art[1] + 32);
+        assert.ok(heading[0] <= inner - 84 && heading[1] > 0);
+        assert.deepEqual(close.slice(0, 2), [44, 44]);
+      }
     }
   }
 });

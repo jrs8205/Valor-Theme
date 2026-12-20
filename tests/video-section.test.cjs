@@ -53,7 +53,7 @@ function frame({ kind = "hosted", cover = true, playButton = true, mute = false 
         toggleIcons +
         "</button>"
       : "";
-  return `<valor-video class="valor-video__frame valor-video__frame--desktop" data-show-play-button="${playButton}" data-loop="false" data-mute="${mute}" data-provider="${kind}">
+  return `<valor-video class="valor-video__frame valor-video__frame--desktop" data-show-play-button="${playButton}" data-loop="false" data-mute="${mute}">
     ${coverMarkup}
     <div class="valor-video__media" data-video-media${useCover ? " hidden" : ""}>${media}</div>
     ${toggle}

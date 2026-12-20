@@ -1681,6 +1681,90 @@
         "label": "Show link in footer",
         "info": "Shows the link in the Footer section. A Footer bar section has a Legal guarantee link block of its own.",
         "default": true
+      },
+      {
+        "type": "range",
+        "id": "legal_title_px",
+        "min": 8,
+        "max": 108,
+        "step": 1,
+        "unit": "px",
+        "default": 16,
+        "label": "t:labels.legal_title_px"
+      },
+      {
+        "type": "range",
+        "id": "legal_title_px_mobile",
+        "min": 8,
+        "max": 108,
+        "step": 1,
+        "unit": "px",
+        "default": 16,
+        "label": "t:labels.legal_title_px_mobile"
+      },
+      {
+        "type": "range",
+        "id": "legal_body_px",
+        "min": 8,
+        "max": 108,
+        "step": 1,
+        "unit": "px",
+        "default": 14,
+        "label": "t:labels.legal_body_px"
+      },
+      {
+        "type": "range",
+        "id": "legal_body_px_mobile",
+        "min": 8,
+        "max": 108,
+        "step": 1,
+        "unit": "px",
+        "default": 14,
+        "label": "t:labels.legal_body_px_mobile"
+      },
+      {
+        "type": "range",
+        "id": "legal_hint_px",
+        "min": 8,
+        "max": 108,
+        "step": 1,
+        "unit": "px",
+        "default": 13,
+        "label": "t:labels.legal_hint_px",
+        "visible_if": "{{ settings.legal_guarantee_notice != blank }}"
+      },
+      {
+        "type": "range",
+        "id": "legal_hint_px_mobile",
+        "min": 8,
+        "max": 108,
+        "step": 1,
+        "unit": "px",
+        "default": 13,
+        "label": "t:labels.legal_hint_px_mobile",
+        "visible_if": "{{ settings.legal_guarantee_notice != blank }}"
+      },
+      {
+        "type": "range",
+        "id": "legal_text_px",
+        "min": 8,
+        "max": 108,
+        "step": 1,
+        "unit": "px",
+        "default": 16,
+        "label": "t:labels.legal_text_px",
+        "visible_if": "{{ settings.legal_guarantee_notice != blank }}"
+      },
+      {
+        "type": "range",
+        "id": "legal_text_px_mobile",
+        "min": 8,
+        "max": 108,
+        "step": 1,
+        "unit": "px",
+        "default": 16,
+        "label": "t:labels.legal_text_px_mobile",
+        "visible_if": "{{ settings.legal_guarantee_notice != blank }}"
       }
     ]
   },

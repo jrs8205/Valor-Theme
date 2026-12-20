@@ -50,7 +50,7 @@ test("the gallery renders non-image media as activatable items in the carousel a
   assert.equal(renders.length, 2, "once in the main loop, once in the desktop grid");
   assert.match(
     gallery,
-    /class="valor-product-media__main-item valor-product-media__main-item--rich[^"]*"\s+data-media-rich\s+data-media-id="{{ media\.id }}"\s+data-media-index="{{ forloop\.index0 }}"\s+data-media-type="{{ media\.media_type }}"/,
+    /class="valor-product-media__main-item valor-product-media__main-item--rich[^"]*"\s+data-media-rich\s+data-media-id="{{ media\.id }}"\s+data-media-type="{{ media\.media_type }}"/,
   );
   assert.match(
     gallery,

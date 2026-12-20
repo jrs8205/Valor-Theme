@@ -68,7 +68,10 @@
 {%- if show_notice or garan_label != blank -%}
   <div
     class="valor-mp__legal-guarantee"
-    style="{% render 'text-size', name: 'notice-link', desktop: block.settings.link_px, mobile: block.settings.link_px_mobile %}"
+    style="
+      {% render 'text-size', name: 'notice-link', desktop: block.settings.link_px, mobile: block.settings.link_px_mobile %}
+      {% render 'text-size', name: 'garan-text', desktop: block.settings.garan_text_px, mobile: block.settings.garan_text_px_mobile %}
+    "
     {{ block.shopify_attributes }}
   >
     {%- if show_notice -%}

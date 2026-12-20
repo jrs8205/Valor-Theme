@@ -65,7 +65,7 @@ function markup({ dir = "ltr", script = true, scale = 1, srcset = false } = {}) 
           <button type="button" class="valor-legal-popover__fit" aria-controls="ValorLegalGuaranteeArtwork" data-legal-fit
             data-label-whole="Show the whole notice" data-label-readable="Show at readable size" hidden>Show the whole notice</button>
         </div>
-        <p class="valor-legal-popover__hint" data-legal-hint>Scroll sideways to read the whole notice.</p>
+        <p class="valor-legal-popover__hint">Scroll sideways to read the whole notice.</p>
         <div class="valor-legal-popover__frame" data-legal-frame>
           <div id="ValorLegalGuaranteeArtwork" class="valor-legal-popover__artwork valor-legal-popover__artwork--notice"
             role="region" aria-label="Your legal guarantee rights" tabindex="0" data-legal-artwork>
@@ -112,7 +112,7 @@ function state(page) {
     const artwork = document.getElementById("ValorLegalGuaranteeArtwork");
     const img = artwork.querySelector("img");
     const button = document.querySelector("[data-legal-fit]");
-    const hint = document.querySelector("[data-legal-hint]");
+    const hint = document.querySelector(".valor-legal-popover__hint");
     const frame = document.querySelector("[data-legal-frame]");
     const visible = (el) => !!el && el.offsetParent !== null && getComputedStyle(el).display !== "none";
     return {

@@ -87,14 +87,9 @@ module.exports = [
   // Panel baseline. Summary, item headings and content each have their own sizes.
   ["assets/critical.css", "", ".valor-disclosures__panel", "font-size", "0.875rem"],
 
-  // Official notice, zoom controls and GARAN artwork. The product link has its own pair.
-  ["assets/critical.css", "", ".valor-legal-popover__title", "font-size", "1rem"],
-  ["assets/critical.css", "", ".valor-legal-popover__body", "font-size", "0.875rem"],
-  ["assets/critical.css", "", ".valor-legal-popover__hint", "font-size", "0.8125rem"],
+  // Zoom symbols stay fixed. The text version's elements inherit its own size.
   ["assets/critical.css", "", ".valor-legal-popover__zoom-button", "font-size", "1.375rem"],
   ["assets/critical.css", "", ".valor-legal-popover__text :is(h3,p,ul,ol)", "font-size", "inherit"],
-  ["assets/critical.css", "", ".valor-mp__legal-guarantee", "font-size", "0.875rem"],
-  ["assets/critical.css", "", ".valor-mp__garan-text", "font-size", "0.8125rem"],
 
   // Editor-only guidance for missing content.
   ["assets/lookbook.css", "", ".valor-lookbook__card-note", "font-size", "0.8125rem"],

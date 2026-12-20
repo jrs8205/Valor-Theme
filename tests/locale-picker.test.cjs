@@ -58,7 +58,7 @@ function picker(kind, position, { filter = true } = {}) {
                 <input class="valor-localization__filter-input" id="${position}-filter" type="search" placeholder="Search" autocomplete="off">
                 <button type="button" class="valor-localization__filter-reset hidden" data-locale-filter-reset aria-label="Clear search term">x</button>
               </div>
-              <div class="visually-hidden" role="status" data-locale-filter-status data-one="[count] result available" data-other="[count] results available"></div>`
+              <div class="visually-hidden" role="status" data-locale-filter-status data-results-language="en" data-results-one="[count] result available" data-results-other="[count] results available"></div>`
             : ""
         }
         <div class="valor-localization__list-wrapper"><ul class="valor-localization__list valor-localization__list--countries">${COUNTRIES.map(
@@ -97,11 +97,12 @@ async function open(t, { script = true, width = 1200, filter = true } = {}) {
     }
     return route.fulfill({
       contentType: "text/html; charset=utf-8",
-      body: `<!doctype html><html><head><meta charset="utf-8"><style>:root { --color-foreground: #111111; --color-background: #ffffff; --valor-border-default: #e5e5e5; --valor-border-strong: #111111; --font-body--weight-bold: 700; --style-border-radius-inputs: 4px; } ${css} body { margin: 0; padding: 6rem 2rem; }</style></head><body>
+      body: `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>:root { --color-foreground: #111111; --color-background: #ffffff; --valor-border-default: #e5e5e5; --valor-border-strong: #111111; --font-body--weight-bold: 700; --style-border-radius-inputs: 4px; } ${css} body { margin: 0; padding: 6rem 2rem; }</style></head><body>
         <a href="#" id="before">Before</a>
         <div style="display: flex; gap: 2rem; justify-content: flex-end">${picker("country", "C", { filter })}${picker("language", "L")}</div>
         <p id="elsewhere" style="margin-top: 30rem">Elsewhere on the page</p>
         <button type="button" id="after">After</button>
+        <script>${read("assets", "count-phrase.js")}</script>
         <script src="/assets/locale-picker.js"></script>
       </body></html>`,
     });

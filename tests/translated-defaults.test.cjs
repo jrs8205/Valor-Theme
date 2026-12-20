@@ -207,7 +207,7 @@ test("collection counts do not append an English word to the translation", async
   const collections = [0, 1, 2].map((all_products_count) => ({ all_products_count }));
   for (const language of ["es", "en"]) {
     const translations = language === "es" ?
-      { "collections.product_count_singular": "1 producto", "collections.product_count": "{{ count }} productos" } : {};
+      { "collections.product_count": { one: "{{ count }} producto", other: "{{ count }} productos" } } : {};
     await page.setContent(markup("collections", { settings: {} }, { translations, collections }));
     const counts = await page.locator(".valor-collection-card__count").allTextContents();
     assert.deepEqual(counts.map((s) => s.trim()), language === "es" ?

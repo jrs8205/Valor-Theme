@@ -157,8 +157,10 @@
   "collections": {
     "title": "Collections",
     "empty": "No collections yet.",
-    "product_count_singular": "1 product",
-    "product_count": "{{ count }} products"
+    "product_count": {
+      "one": "{{ count }} product",
+      "other": "{{ count }} products"
+    }
   },
   "general": {
     "heading": "Heading",
@@ -275,7 +277,6 @@
     "view_full_details": "View full details",
     "unit_price": "Unit price",
     "sku": "SKU",
-    "in_cart": "in cart",
     "variant": "Variant",
     "in_stock": "In stock",
     "low_stock": "Low stock",
@@ -287,7 +288,10 @@
     "in_cart_of": "{{ selected }} of {{ total }} in cart",
     "total_in_cart": "{{ total }} total in cart",
     "rating": "{{ rating }} out of {{ scale }} stars",
-    "review_count": "{{ count }} reviews",
+    "review_count": {
+      "one": "{{ count }} review",
+      "other": "{{ count }} reviews"
+    },
     "quantity_decrease": "Decrease quantity",
     "quantity_increase": "Increase quantity",
     "disclosures": {
@@ -331,16 +335,16 @@
       "summary": "Promotion ends in {{ time }}.",
       "under_minute": "under 1 minute",
       "day": {
-        "one": "day",
-        "other": "days"
+        "one": "{{ count }} day",
+        "other": "{{ count }} days"
       },
       "hour": {
-        "one": "hour",
-        "other": "hours"
+        "one": "{{ count }} hour",
+        "other": "{{ count }} hours"
       },
       "minute": {
-        "one": "minute",
-        "other": "minutes"
+        "one": "{{ count }} minute",
+        "other": "{{ count }} minutes"
       },
       "units": {
         "days": "Days",

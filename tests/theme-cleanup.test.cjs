@@ -101,6 +101,15 @@ test("no dead snippets, custom property definitions or repeated declarations", (
     .map((m) => m[1] || m[2]));
   const issues = [];
   const defined = new Set();
+  for (const [, name, args] of templates.matchAll(/render 'divider-line', name: '([\w-]+)'([^\n%]*)/g)) {
+    for (const property of ["width", "color", "length"]) {
+      if (!args.includes(property + ":")) continue;
+      const variable = "--valor-" + name + "-" + property;
+      assert.ok(template("snippets/divider-line.liquid").includes("--valor-{{ name }}-" + property + ":"), variable);
+      defined.add(variable);
+      if (!references.has(variable)) issues.push("unused " + variable);
+    }
+  }
   for (const [file, source] of Object.entries(sources)) {
     if (file.startsWith("snippets/") && !calls.has(file.slice(9, -7))) issues.push(file);
     const code = source.replace(/\/\*[\s\S]*?\*\//g, "");
@@ -120,7 +129,7 @@ test("no dead snippets, custom property definitions or repeated declarations", (
     }
   }
   for (const name of references) {
-    if (!defined.has(name) && !/^--valor-.*-(?:size(?:-mobile)?|width|length|color)$/.test(name))
+    if (!defined.has(name) && !/^--valor-.*-size(?:-mobile)?$/.test(name))
       issues.push("undefined " + name);
   }
   assert.deepEqual(issues, []);
@@ -170,7 +179,7 @@ test("every conditional field and sidebar entry uses a supported type and settin
     }
   }
   assert.deepEqual(invalid, []);
-  assert.equal(checked, 738);
+  assert.equal(checked, 744);
 });
 
 test("exactly the sections with sized blocks explain where to find their sizes", () => {
@@ -236,13 +245,16 @@ test("every storefront key has a translation call, including assembled sentences
   const actual = new Set(leaves(JSON.parse(read("locales/en.default.json"))));
   const used = new Set();
   for (const [, key, count] of templates.matchAll(/['"]([\w.-]+)['"]\s*\|\s*t\b(:\s*count:)?/g)) {
-    if (count && !actual.has(key)) {
+    if (!actual.has(key)) {
+      assert.ok(count, "missing count for " + key);
       for (const form of ["one", "other"]) used.add(key + "." + form);
     } else used.add(key);
   }
   for (const [, key] of templates.matchAll(/assign (?:lead_key|label_key) = '([\w.]+)'/g)) used.add(key);
   for (const [, key] of templates.matchAll(/render '(?:product-button-text|default-text)',[^%]*?\bkey: '([\w.]+)'/g))
     used.add(key);
+  for (const [, key] of templates.matchAll(/render 'count-forms', name: '\w+', key: '([\w.]+)'/g))
+    for (const form of ["one", "other"]) used.add(key + "." + form);
   const sentences = template("snippets/linked-sentence.liquid");
   const tax = template("snippets/cart-tax-note.liquid");
   const linked = (key, custom = key + "_link_html") => {
@@ -359,4 +371,46 @@ test("section classes connect markup and styles or scripts", () => {
     }
   }
   assert.deepEqual([...unused], []);
+});
+
+test("each data attribute in the markup has a storefront reader", () => {
+  const script = [
+    ...Object.entries(sources).filter(([f]) => f.endsWith(".js")).map(([, src]) => src),
+    ...[...templates.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]),
+  ].join("\n").replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, "");
+  const reads = script.replace(/\.(?:setAttribute|toggleAttribute|removeAttribute)\(["']data-[\w-]+["']/g, "");
+  const readers = new Set([...(reads + "\n" + Object.values(styles).join("\n"))
+    .matchAll(/\bdata-[\w-]+/g)].map((m) => m[0]));
+  const attribute = (name) => "data-" + name.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase());
+  // Product information aliases its dataset as i18n. Pickup selects a label
+  // with the opener's otherStores or storeInfo value.
+  for (const [, field] of script.matchAll(/\b(?:dataset|i18n)\.(\w+)\b(?!\s*=(?!=))/g)) readers.add(attribute(field));
+  if (script.includes("this.dataset[opener.dataset.pickupOpen]")) {
+    const opener = template("snippets/pickup-preview.liquid").match(/data-pickup-open="([^"]+)"/)[1];
+    for (const field of opener.replace(/{%.*?%}/g, " ").trim().split(/\s+/)) readers.add(attribute(field));
+  }
+  for (const [, name] of templates.matchAll(/render 'count-forms', name: '(\w+)'/g)) {
+    assert.ok(new RegExp('window\\.ValorCount\\([^,]+, "' + name + '"').test(script), name);
+  }
+  for (const [, name] of templates.matchAll(/(?:contains|split:|remove:|replace:)\s*['"](data-[\w-]+)/g)) readers.add(name);
+  // The Shopify XR integration reads the model title on the launch button.
+  readers.add("data-shopify-title");
+  // Public theme marker for external scripts and stylesheets.
+  readers.add("data-valor-theme");
+  assert.match(template("layout/theme.liquid"), /<html\b[^>]*data-valor-theme="valor"/);
+  const unused = [];
+  for (const file of scoped.filter((f) => f.endsWith(".liquid"))) {
+    const markup = template(file).replace(/<(script|style)\b([^>]*)>[\s\S]*?<\/\1>/gi, "<$1$2>");
+    for (const [, name] of markup.matchAll(/(?:^|[\s}])(data-[\w-]+)(?=[\s=>{])/gm)) {
+      if (!readers.has(name)) unused.push(file + " " + name);
+    }
+  }
+  assert.deepEqual(unused, []);
+});
+
+test("header search variables have one scope and the drawer renders its list directly", () => {
+  const header = sources["sections/header.liquid"];
+  assert.doesNotMatch(header, /--(?:valor-)?search-(?:field|icon)-size/);
+  assert.doesNotMatch(header.match(/\.valor-search-modal__input\s*{([^}]*)}/)[1], /min-width/);
+  assert.doesNotMatch(template("sections/cart-drawer.liquid"), /<div>\s*{%- render 'cart-items'/);
 });

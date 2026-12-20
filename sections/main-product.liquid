@@ -22,7 +22,7 @@
   data-section-id="{{ section.id }}"
 >
   <div class="valor-mp__inner">
-    <div class="valor-mp__media" data-mp-gallery="{{ section.id }}">
+    <div class="valor-mp__media">
       {%- render 'product-media-gallery',
         product: product,
         section_id: section.id,
@@ -116,7 +116,7 @@
         </div>
 
         <div class="valor-mp__sticky-atc-actions">
-          <div class="valor-mp__sticky-atc-price" id="StickyPrice-{{ section.id }}" data-sticky-price>
+          <div class="valor-mp__sticky-atc-price" id="StickyPrice-{{ section.id }}">
             <span class="valor-mp__sticky-atc-price-current">{{ current_variant.price | money }}</span>
             {%- if current_variant.compare_at_price > current_variant.price -%}
               {%- render 'price-compare-label', visually_hidden: true -%}
@@ -2204,6 +2204,28 @@
           "unit": "px",
           "default": 200,
           "label": "Label width on the page"
+        },
+        {
+          "type": "range",
+          "id": "garan_text_px",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 13,
+          "label": "t:labels.garan_text_px",
+          "visible_if": "{{ block.settings.garan_label != blank }}"
+        },
+        {
+          "type": "range",
+          "id": "garan_text_px_mobile",
+          "min": 8,
+          "max": 108,
+          "step": 1,
+          "unit": "px",
+          "default": 13,
+          "label": "t:labels.garan_text_px_mobile",
+          "visible_if": "{{ block.settings.garan_label != blank }}"
         }
       ]
     }

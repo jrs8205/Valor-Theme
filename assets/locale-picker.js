@@ -42,7 +42,11 @@
       this.disclosure.addEventListener("toggle", this.onToggle.bind(this), options);
       this.addEventListener("keydown", this.onKeydown.bind(this), options);
       this.addEventListener("focusout", this.onFocusOut.bind(this), options);
-      if (this.filterInput) this.filterInput.addEventListener("input", this.applyFilter.bind(this), options);
+      if (this.filterInput) {
+        const apply = this.applyFilter.bind(this);
+        this.filterInput.addEventListener("input", apply, options);
+        if (!window.ValorCount) window.addEventListener("valor:count-ready", apply, { ...options, once: true });
+      }
       if (this.filterReset) this.filterReset.addEventListener("click", this.clearFilter.bind(this), options);
     }
 
@@ -156,9 +160,8 @@
       });
 
       if (this.filterReset) this.filterReset.classList.toggle("hidden", needle === "");
-      if (this.filterStatus) {
-        const sentence = shown === 1 ? this.filterStatus.dataset.one : this.filterStatus.dataset.other;
-        this.filterStatus.textContent = needle === "" ? "" : (sentence || "").replace("[count]", String(shown));
+      if (this.filterStatus && window.ValorCount) {
+        this.filterStatus.textContent = needle === "" ? "" : window.ValorCount(this.filterStatus, "results", shown);
       }
       const list = this.querySelector(".valor-localization__list-wrapper");
       if (list) list.scrollTop = 0;

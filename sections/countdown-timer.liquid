@@ -1,4 +1,5 @@
-<script src="{{ 'countdown-timer.js' | asset_url }}" defer></script>
+{% render 'count-script' %}
+<script type="module" src="{{ 'countdown-timer.js' | asset_url }}"></script>
 
 <valor-countdown-timer
   class="color-{{ section.settings.color_scheme }} valor-countdown valor-align-{{ section.settings.alignment }}"
@@ -16,14 +17,11 @@
   data-end-time="{{ section.settings.end_time | escape }}"
   data-timezone-offset="{{ section.settings.timezone_offset | escape }}"
   data-expired-behavior="{{ section.settings.expired_behavior }}"
-  data-summary-template="{{ 'sections.countdown_timer.summary' | t: time: '__TIME__' }}"
+  data-summary-template="{{ 'sections.countdown_timer.summary' | t: time: '[time]' }}"
   data-summary-under-minute="{{ 'sections.countdown_timer.under_minute' | t }}"
-  data-day-one="{{ 'sections.countdown_timer.day.one' | t }}"
-  data-day-other="{{ 'sections.countdown_timer.day.other' | t }}"
-  data-hour-one="{{ 'sections.countdown_timer.hour.one' | t }}"
-  data-hour-other="{{ 'sections.countdown_timer.hour.other' | t }}"
-  data-minute-one="{{ 'sections.countdown_timer.minute.one' | t }}"
-  data-minute-other="{{ 'sections.countdown_timer.minute.other' | t }}"
+  {% render 'count-forms', name: 'day', key: 'sections.countdown_timer.day' %}
+  {% render 'count-forms', name: 'hour', key: 'sections.countdown_timer.hour' %}
+  {% render 'count-forms', name: 'minute', key: 'sections.countdown_timer.minute' %}
   {% if section.settings.end_date == blank
     and section.settings.expired_behavior == 'hide'
     and request.design_mode == false

@@ -67,7 +67,7 @@
     {% render 'text-size', name: 'active-code', desktop: options.active_code_px, mobile: options.active_code_px_mobile %}
   "
   data-discount-form
-  data-discount-applied="{{ 'cart.discount_applied' | t: code: '__VALOR_CODE__' }}"
+  data-discount-applied="{{ 'cart.discount_applied' | t: code: '[code]' }}"
   data-discount-error="{{ 'cart.error_generic' | t }}"
   data-discount-invalid="{{ 'cart.discount_invalid' | t }}"
   {{ block.shopify_attributes }}

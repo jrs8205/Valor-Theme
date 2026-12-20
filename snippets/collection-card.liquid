@@ -58,11 +58,7 @@
       {%- endif -%}
     {%- else %}
       <span class="valor-collection-card__count">
-        {%- if collection.all_products_count == 1 -%}
-          {{ 'collections.product_count_singular' | t }}
-        {%- else -%}
-          {{ 'collections.product_count' | t: count: collection.all_products_count }}
-        {%- endif -%}
+        {{ 'collections.product_count' | t: count: collection.all_products_count }}
       </span>
     {%- endif -%}
   </div>

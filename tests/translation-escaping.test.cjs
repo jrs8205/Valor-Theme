@@ -183,7 +183,7 @@ test("all rendered sections and snippets decode each text and attribute exactly 
     "blog blog.read_more", "details product.view_full_details",
     "collection collection.no_products", "collection collection.filters.clear_all",
     "collections collections.title", "collections collections.empty",
-    "collections collections.product_count_singular", "collections collections.product_count",
+    "collections collections.product_count.one", "collections collections.product_count.other",
     "cart cart.heading", "cart sections.featured_collection.view_all", "item cart.quantity_label",
     "quantity cart.quantity_decrease", "quantity cart.quantity_increase", "quantity cart.quantity_label",
     "country general.search.results_with_count.one", "country general.search.results_with_count.other",

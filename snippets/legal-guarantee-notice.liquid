@@ -91,10 +91,10 @@
           scrolls sideways on narrow screens / high zoom, so the scroll region
           is focusable and named for keyboard and screen-reader users. The hint
           shows on narrow screens only. legal-guarantee.js shades the edge with
-          more to read and reveals the zoom buttons: minus and plus step
+          more to read and reveals the zoom buttons. Minus and plus step
           through the sizes, and the third button goes to the whole notice or
-          back to the readable size. They sit above the notice and stay in
-          view while an enlarged notice scrolls.
+          back to the readable size. The controls scroll with the notice if
+          there is too little room to keep them in view.
         {%- endcomment -%}
         <div class="valor-legal-popover__zoom" data-legal-zoom hidden>
           <button
@@ -127,7 +127,7 @@
             {{- 'general.legal_guarantee.show_whole' | t -}}
           </button>
         </div>
-        <p class="valor-legal-popover__hint" data-legal-hint>
+        <p class="valor-legal-popover__hint">
           {{- 'general.legal_guarantee.scroll_hint' | t -}}
         </p>
         <div class="valor-legal-popover__frame" data-legal-frame>

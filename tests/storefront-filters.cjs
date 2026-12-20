@@ -11,10 +11,31 @@ const escapeOnce = (value) =>
 
 // The store escapes the whole translation after interpolation. HTML keys
 // keep both their markup and the values supplied by the caller.
-function translate(input, values = {}, translations = {}) {
+function translate(input, values = {}, translations = {}, language = "en") {
   const key = asText(input);
-  let text = translations[key] ?? key.split(".").reduce((n, k) => n?.[k], locale) ?? key;
-  if (typeof text === "object") text = Number(values.count) === 1 ? text.one : text.other;
+  if (!key) return "";
+  const dot = key.lastIndexOf(".");
+  const english = key.split(".").reduce((n, k) => n?.[k], locale);
+  let custom = translations[key] ?? translations[key.slice(0, dot)]?.[key.slice(dot + 1)];
+  if (custom == null && typeof english !== "string") {
+    const children = {};
+    for (const form of ["zero", "one", "two", "few", "many", "other"]) {
+      const child = translations[key + "." + form];
+      if (child != null) children[form] = child;
+    }
+    if (Object.keys(children).length) custom = children;
+  }
+  let text = custom ?? english;
+  if (text == null) return "Translation missing: " + language + "." + key;
+  if (typeof text === "object") {
+    if (!Object.hasOwn(values, "count")) {
+      return escape("{" + Object.entries(text).map(([k, v]) => JSON.stringify(k) + "=>" + JSON.stringify(v)).join(", ") + "}");
+    }
+    const n = Number(values.count);
+    const rules = new Intl.PluralRules(custom === undefined ? "en" : language);
+    const category = n === 0 && Object.hasOwn(text, "zero") ? "zero" : rules.select(Number.isFinite(n) ? n : 0);
+    text = text[category] ?? text.other;
+  }
   const result = text.replace(/\{\{\s*(\w+)\s*\}\}/g, (match, id) => asText(values[id] ?? match));
   return key.endsWith("_html") ? result : escape(result);
 }
@@ -23,7 +44,8 @@ function registerStorefrontFilters(liquid) {
   liquid.registerFilter("escape", escape);
   liquid.registerFilter("escape_once", escapeOnce);
   liquid.registerFilter("t", function (key, ...args) {
-    return translate(key, Object.fromEntries(args.filter(Array.isArray)), this.context.get(["translations"]));
+    return translate(key, Object.fromEntries(args.filter(Array.isArray)), this.context.get(["translations"]),
+      this.context.get(["request", "locale", "iso_code"]) || "en");
   });
 }
 

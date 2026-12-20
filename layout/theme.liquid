@@ -152,7 +152,7 @@
     {%- endif -%}
 
     {%- render 'legal-guarantee-notice', mode: 'dialog' -%}
-    {%- if settings.legal_guarantee_notice != blank -%}
+    {%- if settings.legal_guarantee_notice != blank or content_for_layout contains 'valor-legal-popover--label' -%}
       <script src="{{ 'legal-guarantee.js' | asset_url }}" defer></script>
     {%- endif -%}
 

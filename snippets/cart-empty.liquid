@@ -3,7 +3,7 @@
   assign label = options.empty_button_text | strip | default: fallback
   assign alignment = options.empty_alignment | default: 'center'
 -%}
-<div class="valor-cart-empty valor-stack-{{ alignment }}"{% unless drawer %} data-cart-empty{% endunless %}>
+<div class="valor-cart-empty valor-stack-{{ alignment }}">
   <p class="valor-cart-empty__text">{{ 'cart.empty' | t }}</p>
   <a
     href="{{ url | escape }}"

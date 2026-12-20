@@ -49,7 +49,6 @@
       {% render 'text-size', name: 'product-option-menu', desktop: block.settings.option_menu_px, mobile: block.settings.option_menu_px_mobile %}
     "
     {{ block.shopify_attributes }}
-    data-variant-picker
     data-product-url="{{ product.url }}"
   >
     {%- for option in product.options_with_values -%}

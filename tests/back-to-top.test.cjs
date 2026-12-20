@@ -265,7 +265,7 @@ for (const width of [390, 1280]) {
         const style = getComputedStyle(el);
         return [x, y, width, height, style.display, style.fontSize, style.color, style.backgroundColor, el.innerText];
       };
-      return [scrollY, ...["[data-add-button]", "[data-sticky-atc]", "[data-sticky-add-button]", "[data-sticky-price]",
+      return [scrollY, ...["[data-add-button]", "[data-sticky-atc]", "[data-sticky-add-button]", ".valor-mp__sticky-atc-price",
         ".valor-back-to-top"].map(box)];
     });
     assert.ok((await page.locator("[data-add-button]").boundingBox()).y > 700);

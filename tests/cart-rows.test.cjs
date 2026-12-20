@@ -266,7 +266,7 @@ test("one row implementation, two names and two line identities, including liter
       first.querySelector(".valor-cart-item__selling-plan")?.textContent.trim(),
       first.querySelector(".valor-cart-item__discount-title")?.textContent.trim(),
       !!first.querySelector(".valor-cart-item__vendor"), first.querySelector("a[target=_blank]").textContent.trim(),
-      !!second.querySelector(".valor-cart-item__meta, s, [data-unit-price-wrapper]:not([hidden]), a:empty:not([tabindex='-1'])"),
+      !!second.querySelector(".valor-cart-item__meta, s, .valor-cart-item__unit-price:not([hidden]), a:empty:not([tabindex='-1'])"),
       /Private|Blank|Empty/.test(list.innerText), first.querySelector(".valor-cart-item__meta-item")?.textContent.trim(),
     ];
   }));
@@ -356,7 +356,7 @@ test("large and small rows fit the available column in both directions, includin
               const r = el.getBoundingClientRect();
               if (r.left < box.left - 1 || r.right > box.right + 1 ||
                   (el !== field && el.clientWidth && el.scrollWidth > el.clientWidth + 1))
-                bad.push([list.closest("[data-section-type]") ? "page" : "drawer", el.className, r.left, r.width, el.scrollWidth, el.clientWidth]);
+                bad.push([list.closest(".valor-cart") ? "page" : "drawer", el.className, r.left, r.width, el.scrollWidth, el.clientWidth]);
             }
           }
           return bad.slice(0, 6);

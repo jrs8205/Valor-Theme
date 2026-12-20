@@ -76,7 +76,7 @@ function slide(prefix, n, look, cards) {
                    <span class="valor-lookbook__price-compare"><span class="visually-hidden">Regular price</span><s>€${150 + n},00</s></span>`
                 : `<span class="valor-lookbook__price-current">€${100 + n},00</span>`
             }</div>
-            <p class="valor-lookbook__unit-price" data-unit-price-wrapper hidden><span class="visually-hidden">Unit price</span><span data-unit-price></span></p>
+            <p class="valor-lookbook__unit-price" hidden><span class="visually-hidden">Unit price</span><span data-unit-price></span></p>
             ${kind === "soldout" ? `<p class="valor-lookbook__card-status">Sold out</p>` : ""}
             ${pending && pending.note ? `<p class="valor-lookbook__card-note" data-lookbook-variant-note hidden>Variant not found. Check the variant ID.</p>` : ""}
           </div>
@@ -117,7 +117,7 @@ function sectionMarkup({
   return `<div class="shopify-section valor-section-lookbook">
     <section class="color-scheme-1 valor-lookbook valor-full-width" style="--valor-section-padding-top: 56px; --valor-section-padding-bottom: 56px;">
       ${intro}
-      <valor-lookbook class="valor-lookbook__carousel" id="${prefix}lookbook" data-layout="${layout}" data-cards="${cards}" data-root-url="${rootUrl}">
+      <valor-lookbook class="valor-lookbook__carousel" id="${prefix}lookbook" data-layout="${layout}" data-root-url="${rootUrl}">
         <ul class="valor-lookbook__track" role="list" tabindex="0" aria-label="Lookbook">
           ${list.map((look, index) => slide(prefix, index + 1, look, cards)).join("\n")}
         </ul>

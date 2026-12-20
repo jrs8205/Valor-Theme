@@ -19,14 +19,20 @@ class ValorCountdownTimer extends HTMLElement {
       return;
     }
 
-    this.interval = window.setInterval(() => this.update(), 1000);
+    this.tick = () => this.update();
+    if (!window.ValorCount) window.addEventListener("valor:count-ready", this.tick, { once: true });
+    this.interval = window.setInterval(this.tick, 1000);
     this.update();
   }
 
   disconnectedCallback() {
-    if (this.interval) {
-      window.clearInterval(this.interval);
-    }
+    this.stop();
+    this.initialized = false;
+  }
+
+  stop() {
+    window.clearInterval(this.interval);
+    window.removeEventListener("valor:count-ready", this.tick);
   }
 
   parseTargetDate() {
@@ -74,32 +80,23 @@ class ValorCountdownTimer extends HTMLElement {
   }
 
   updateSummary(days, hours, minutes) {
-    if (!this.summaryEl) return;
+    if (!this.summaryEl || !window.ValorCount) return;
 
     const parts = [];
-    if (days > 0) parts.push(days + " " + this.pluralize(days, "day"));
-    if (hours > 0) parts.push(hours + " " + this.pluralize(hours, "hour"));
-    if (days === 0 && minutes > 0) parts.push(minutes + " " + this.pluralize(minutes, "minute"));
+    if (days > 0) parts.push(window.ValorCount(this, "day", days));
+    if (hours > 0) parts.push(window.ValorCount(this, "hour", hours));
+    if (days === 0 && minutes > 0) parts.push(window.ValorCount(this, "minute", minutes));
 
-    const timeText = parts.length ? parts.join(", ") : this.dataset.summaryUnderMinute || "under 1 minute";
-    const template = this.dataset.summaryTemplate || "Promotion ends in __TIME__.";
-    const text = template.replace("__TIME__", timeText);
+    const timeText = parts.length ? parts.join(", ") : this.dataset.summaryUnderMinute;
+    const text = this.dataset.summaryTemplate.replaceAll("[time]", () => timeText);
 
     if (text === this.lastSummaryText) return;
     this.lastSummaryText = text;
     this.summaryEl.textContent = text;
   }
 
-  pluralize(value, unit) {
-    const suffix = value === 1 ? "One" : "Other";
-    return this.dataset[unit + suffix] || unit;
-  }
-
   handleExpired() {
-    if (this.interval) {
-      window.clearInterval(this.interval);
-      this.interval = null;
-    }
+    this.stop();
 
     if (this.timerEl) this.timerEl.hidden = true;
     if (this.summaryEl) this.summaryEl.textContent = "";

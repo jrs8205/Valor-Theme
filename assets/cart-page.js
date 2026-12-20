@@ -212,7 +212,7 @@
     if (hiddenText) {
       var template = hiddenText.dataset.template;
       if (template) {
-        hiddenText.textContent = template.replace("%count%", count);
+        hiddenText.textContent = template.replaceAll("[count]", count);
       }
     }
   }

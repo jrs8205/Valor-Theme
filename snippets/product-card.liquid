@@ -358,7 +358,7 @@
               class="valor-card__swatch{% if selected_color == value %} is-active{% endif %}{% unless swatch_available %} is-unavailable{% endunless %}"
               aria-label="{{ color_option.name | escape }}: {{ value | escape }}"
               data-swatch-swap
-              {%- if swatch_variant and swatch_sibling == false %} data-price="{{ swatch_price_html | escape }}" data-unit-price="{{ swatch_unit_price | escape }}" data-available="{{ swatch_available }}"{%- endif -%}
+              {%- if swatch_variant and swatch_sibling == false %} data-price="{{ swatch_price_html | escape }}" data-unit-price="{{ swatch_unit_price | escape }}"{%- endif -%}
               {%- if swatch_media_image %} data-media-focal="{{ swatch_media_image.presentation.focal_point }}" data-media-src="{{ swatch_media_image | image_url: width: 600 }}" data-media-srcset="{{ swatch_media_image | image_url: width: 250 }} 250w, {{ swatch_media_image | image_url: width: 400 }} 400w, {{ swatch_media_image | image_url: width: 600 }} 600w, {{ swatch_media_image | image_url: width: 800 }} 800w, {{ swatch_media_image | image_url: width: 1100 }} 1100w" data-media-alt="{{ swatch_media_alt | escape }}" data-media-width="{{ swatch_media_image.width }}" data-media-height="{{ swatch_media_image.height }}"{%- endif -%}
               {% if selected_color == value %}
                 aria-current="true"

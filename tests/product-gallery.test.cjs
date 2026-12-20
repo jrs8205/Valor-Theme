@@ -44,7 +44,7 @@ test("both galleries inherit the theme indicator unless a store saved Counter or
       const theme = { ...settings, gallery_mobile_indicator: mode };
       for (const value of ["initial", undefined, "default", "counter", "progress"]) {
         const markup = gallery(name, value === "initial" ? {} : { mobile_indicator: value }, theme);
-        assert.equal(markup.match(/data-mobile-indicator="([^"]+)"/)?.[1],
+        assert.equal(markup.match(/valor-product-media--mobile-indicator-(\w+)/)?.[1],
           ["counter", "progress"].includes(value) ? value : mode, name + " " + value);
       }
     }

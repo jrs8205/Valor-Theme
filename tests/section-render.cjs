@@ -237,7 +237,7 @@ function source(s) {
       .replace(/{%-?\s*content_for 'blocks'\s*-?%}/g, "{{ children }}")
       .replace(/{%-?\s*endform\s*-?%}/g, "</form>")
       .replace(/{%-?\s*(end)?style\s*-?%}/g, (_, end) => (end ? "</style>" : "<style>"))
-      .replace(/<script\b(?! data-video-copy| type="application\/json" data-(?:section-variants|media-models))[^>]*>[\s\S]*?<\/script>/g, "")
+      .replace(/<script\b(?!>\s*if \(window\.ResizeObserver && !customElements\.get\('valor-video-copy'\)| type="application\/json" data-(?:section-variants|media-models))[^>]*>[\s\S]*?<\/script>/g, "")
   );
 }
 const root = path.resolve(__dirname, "../snippets");

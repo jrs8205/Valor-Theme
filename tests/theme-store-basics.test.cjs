@@ -109,7 +109,6 @@ test("with no form in a block the cart form wraps the lines and the summary; wit
   assert.equal((markup.match(/<\/form>/g) || []).length, 2, "and its closing tag");
   for (const tag of markup.match(/<form\s[^>]*>/g) || []) {
     assert.match(tag, /\bid="cart"/);
-    assert.match(tag, /data-cart-form/);
     assert.match(tag, /action="{{ routes\.cart_url }}"/);
     assert.match(tag, /method="post"/);
     assert.match(tag, /novalidate/);
@@ -135,7 +134,7 @@ test("with no form in a block the cart form wraps the lines and the summary; wit
   // Without the form around it, the lines' column is a plain element.
   assert.match(
     markup.slice(linesOnly, lines),
-    /{%-?\s*else\s*-?%}\s*<div class="valor-cart__items-column" data-cart-items-wrapper>/,
+    /{%-?\s*else\s*-?%}\s*<div class="valor-cart__items-column">/,
   );
   assert.match(markup.slice(lines, summary), /{%-?\s*else\s*-?%}\s*<\/div>\s*{%-?\s*endif\s*-?%}/);
   const inSummary = markup.slice(summary, summaryEnd);

@@ -321,7 +321,7 @@ test("long dialog headings and tables scroll, the line follows its block and foc
 
 test("initial and changed counts agree, and the same three-digit input submits in every style", async (t) => {
   const page = await open(t);
-  const items = [[0, 0, ""], [2, 0, "(2 in cart)"], [1, 2, "(1 of 3 in cart)"], [0, 2, "(2 total in cart)"]];
+  const items = [[0, 0, ""], [1, 0, "(1 in cart)"], [1, 1, "(1 of 2 in cart)"], [0, 1, "(1 total in cart)"]];
   const html = names.flatMap((name) => items.map(([a, b], i) => example(name, {
     id: name + i, choice: choices[i], fields: sizes(name, 40, 26, 1),
     types: [qtyType(name), "buy_buttons"], extra: { cart: cart(a, b) },
@@ -333,7 +333,7 @@ test("initial and changed counts agree, and the same three-digit input submits i
   const labels = () => counts.evaluateAll((els) => els.map((el) => el.hidden ? "" : el.textContent.trim()));
   const initial = items.map((item) => item[2]);
   assert.deepEqual(await labels(), [...initial, ...initial]);
-  for (const [a, b, text] of [...items, items[0]]) {
+  for (const [a, b, text] of [...items, [2, 3, "(2 of 5 in cart)"], [2, 0, "(2 in cart)"], [0, 2, "(2 total in cart)"], items[0]]) {
     await page.evaluate((cart) => document.dispatchEvent(new CustomEvent("valor:cart:updated", { detail: cart })), cart(a, b));
     assert.deepEqual(await labels(), Array(8).fill(text));
     if (text) assert.deepEqual(await counts.evaluateAll((els) => els.map((el) => getComputedStyle(el).fontSize)), Array(8).fill("46px"));

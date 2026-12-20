@@ -26,7 +26,6 @@
   {% if wrapper_id != blank %}id="{{ wrapper_id }}"{% endif %}
   class="{{ unit_price_class }}"
   {% if block %}style="{% render 'text-size', name: 'product-unit-price', desktop: block.settings.unit_price_px, mobile: block.settings.unit_price_px_mobile %}"{% endif %}
-  data-unit-price-wrapper
   {% unless has_unit_price %}
     hidden
   {% endunless %}

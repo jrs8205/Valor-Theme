@@ -152,3 +152,41 @@ test("suggestions use the store's group, status, action and spoken price keys", 
   assert.ok(section.includes("'product.sale_price' | t"));
   assert.ok(section.includes("render 'price-compare-label', visually_hidden: true"));
 });
+
+function messageLiterals(code) {
+  const plain = code.replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, "");
+  const values = [];
+  const literal = /(?:\.(?:textContent|innerText|placeholder|ariaLabel)\s*=|(?:showMessage|announce|alert)\(|\.setAttribute\(\s*["'`][\w-]+["'`]\s*,|\|\||\?\??|:)\s*(["'`])((?:(?!\1)[^\n\\]|\\.)+)\1/g;
+  for (const match of plain.matchAll(literal)) {
+    if (match[0].startsWith(":") && !/\?[^;{}]*$/.test(plain.slice(Math.max(0, match.index - 200), match.index))) continue;
+    const value = match[2];
+    if (/[a-z]\s+(?:\d+\s*)?(?:[a-z]|\$\{)/i.test(value) || /^[A-Z][a-z]+$/.test(value)) values.push(value);
+  }
+  return values;
+}
+
+test("message checks catch literal alternatives in both branches and attribute writes", () => {
+  for (const line of [
+    'label.textContent = ok ? value : "Try again";',
+    "const hint = ok ? 'Sold out' : other;",
+    "button.innerText = value ?? `Add ${name}`;",
+    'node.setAttribute("aria-label", "Try again");',
+    "node.setAttribute('placeholder', `Search`);",
+    "const hint = value ?? `Don't miss this`;",
+  ]) assert.equal(messageLiterals(line).length, 1, line);
+});
+
+test("external and inline scripts use translated shopper messages, including fallbacks", () => {
+  const { sources } = require("./theme-sources.cjs");
+  const issues = [];
+  for (const [file, text] of Object.entries(sources)) {
+    const code = file.endsWith(".js") ? text : [...text.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>|{% javascript %}([\s\S]*?){% endjavascript %}/g)]
+      .map((m) => m[1] || m[2] || "").join("\n");
+    for (const value of messageLiterals(code)) {
+      // Standard event errors are API diagnostics. ValorPickup is an id prefix.
+      if (file === "assets/storefront-events.js" && /^(?:Cart request failed|The cart could not be updated|Request failed)/.test(value)) continue;
+      if (value !== "ValorPickup") issues.push([file, value]);
+    }
+  }
+  assert.deepEqual(issues, []);
+});

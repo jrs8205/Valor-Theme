@@ -236,8 +236,7 @@ test("recipient visibility, properties, error links, reset and server rejection 
   assert.equal(await page.locator(".shopify-payment-button").count(), 1);
 });
 
-const keys = ["add_to_cart", "sold_out", "sale", "sku", "in_cart", "in_cart_count", "in_cart_of", "total_in_cart",
-  "in_stock", "low_stock", "low_stock_count", "out_of_stock", "share_link_copied"];
+const keys = ["add_to_cart", "sold_out", "in_cart_count", "in_cart_of", "total_in_cart", "share_link_copied"];
 const translations = Object.fromEntries(keys.map((key) => ["product." + key, key + " " + french]));
 translations["product.in_cart_of"] += " {{ selected }}/{{ total }}";
 translations["product.in_cart_count"] += " {{ count }}";
@@ -268,7 +267,7 @@ test("all product messages arrive decoded, including merchant actions, sold out,
     const messages = await info.evaluate((el) => ({ ...el.i18n }));
     for (const key of keys) {
       const field = key.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
-      assert.equal(messages[field], field === "addToCart" ? add : field === "soldOut" ? sold : translations["product." + key]);
+      assert.equal(messages[field], field === "addToCart" ? add : field === "soldOut" ? sold : translations["product." + key].replace(/{{ (\w+) }}/g, "[$1]"));
     }
     const check = async (available) => {
       const buttons = await root.locator("[data-add-button],[data-sticky-add-button]").evaluateAll((els) =>
@@ -343,7 +342,7 @@ test("a sticky action needs a buy form, follows its availability and keeps its o
       const line = getComputedStyle(el, "::before");
       return [px(".valor-mp__sticky-atc-title"), px("[data-sticky-variant-title]"), px("button"),
         px(".valor-mp__sticky-atc-price-current"), px(".valor-mp__sticky-atc-price-compare"),
-        !!el.querySelector("[data-sticky-price]").offsetWidth, line.height, line.backgroundColor, parseFloat(line.width)];
+        !!el.querySelector(".valor-mp__sticky-atc-price").offsetWidth, line.height, line.backgroundColor, parseFloat(line.width)];
     });
     assert.deepEqual(data, [...(width < 750 ? [20, 17, 24] : [26, 22, 30]), 28, 19, width >= 750, "5px", "rgb(19, 87, 144)", width]);
   }

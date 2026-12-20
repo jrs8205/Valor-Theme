@@ -54,7 +54,7 @@ function section(variant, locations) {
 }
 
 function host(id, variant, available) {
-  return `<valor-pickup-availability id="${id}" class="valor-pickup" data-root-url="/" data-variant-id="${variant}" data-pickup-id="${id}"${available ? " available" : ""}>
+  return `<valor-pickup-availability id="${id}" class="valor-pickup" data-root-url="/" data-variant-id="${variant}"${available ? " available" : ""}>
     <template>
       <div class="valor-pickup__preview" data-pickup-preview>
         <span class="valor-pickup__status-dot valor-pickup__status-dot--unavailable" aria-hidden="true"></span>

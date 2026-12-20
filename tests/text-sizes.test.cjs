@@ -322,6 +322,12 @@ Object.assign(inventory.collections, {
 const cardTargets = ["badge", "vendor", "title", "subtitle", "rating", "price-current", "price-compare", "unit-price", "quick-add-button"];
 const cards = Object.fromEntries(Object.entries(cardSizes).map(([role, size], i) =>
   ["card_" + role, [size, ".valor-card__" + cardTargets[i]]]));
+inventory["theme.EU legal guarantee"] = {
+  legal_title: [16, ".valor-legal-popover__title"],
+  legal_body: [14, ".valor-legal-popover__body"],
+  legal_hint: [13, ".valor-legal-popover__hint"],
+  legal_text: [16, ".valor-legal-popover__text"],
+};
 inventory["theme.Products"] = { ...cards, lightbox_counter: [13, "[data-lightbox-counter]"] };
 inventory["theme.t:general.policy"] = {
   policy_heading: [32, ".shopify-policy__title h1"],
@@ -419,7 +425,7 @@ test("all theme, section and block text ranges have exactly their expected owner
   }
   for (const key of new Set([...expected.keys(), ...found.keys()])) assert.deepEqual(found.get(key), expected.get(key), key);
   const single = [...found.keys()].filter((id) => !found.has(id.endsWith("_mobile") ? id.slice(0, -7) : id + "_mobile"));
-  assert.deepEqual([found.size, single.length], [916, 16]);
+  assert.deepEqual([found.size, single.length], [926, 16]);
 });
 
 test("percentages and size selects belong to layout, images, icons and option styles", () => {
@@ -508,7 +514,7 @@ test("every stylesheet text size has a producer and every output has a type cons
   }
   assert.deepEqual([...produced].filter((name) => !consumed.has(name)), []);
   assert.deepEqual(exceptions.sort(), require("./type-exceptions.cjs").slice().sort());
-  assert.equal(fonts.length, 601);
+  assert.equal(fonts.length, 606);
 });
 
 // Open the branches under test without changing typography. Use the actual

@@ -320,7 +320,7 @@
         <span
           class="visually-hidden"
           data-cart-count-text
-          data-template="{{ 'cart.title' | t }} (%count%)"
+          data-template="{{ 'cart.title' | t }} ([count])"
         >
           {{- 'cart.title' | t }} ({{ cart.item_count }})</span
         >
@@ -1338,10 +1338,10 @@
      height the field and the close button share; --valor-search-bleed is how far a result's
      highlight reaches past the text on either side. */
   .valor-search-modal__inner {
-    --search-field-size: var(--valor-header-search-field-size-mobile, 1.125rem);
-    --search-icon-size: clamp(1rem, 4 * var(--search-field-size) / 3, 2rem);
-    --valor-search-row: max(2.75rem, 1.5 * var(--search-field-size) + 1.8125rem);
-    --valor-search-close: calc(var(--search-icon-size) + 1.25rem);
+    --valor-search-field: var(--valor-header-search-field-size-mobile, 1.125rem);
+    --valor-search-icon: clamp(1rem, 4 * var(--valor-search-field) / 3, 2rem);
+    --valor-search-row: max(2.75rem, 1.5 * var(--valor-search-field) + 1.8125rem);
+    --valor-search-close: calc(var(--valor-search-icon) + 1.25rem);
     --valor-suggestions-height: max(4rem, 100vh - var(--valor-search-row) - 4.5rem);
     --valor-search-bleed: 0.75rem;
     --valor-suggestions-inset: 0px;
@@ -1382,20 +1382,19 @@
   }
   .valor-search-modal__search-icon svg,
   .valor-search-modal__close svg {
-    width: var(--search-icon-size);
-    height: var(--search-icon-size);
+    width: var(--valor-search-icon);
+    height: var(--valor-search-icon);
   }
   .valor-search-modal__input {
     width: 100%;
     height: var(--valor-search-row);
-    min-width: 0;
-    padding: 0 calc(var(--search-icon-size) + 1rem);
+    padding: 0 calc(var(--valor-search-icon) + 1rem);
     background: transparent;
     color: var(--color-foreground);
     border: 0;
     border-bottom: 1px solid var(--valor-border-strong);
     font: inherit;
-    font-size: var(--search-field-size);
+    font-size: var(--valor-search-field);
     border-radius: 0;
   }
   .valor-search-modal__input::-webkit-search-cancel-button,
@@ -1416,7 +1415,7 @@
     transform: translateY(-50%);
     background: transparent;
     border: 0;
-    min-width: calc(var(--search-icon-size) + 0.75rem);
+    min-width: calc(var(--valor-search-icon) + 0.75rem);
     padding: 0.5rem 0;
     cursor: pointer;
     color: var(--color-foreground);
@@ -1425,8 +1424,8 @@
     justify-content: flex-end;
   }
   .valor-search-modal__reset svg {
-    width: calc(var(--search-icon-size) - 0.25rem);
-    height: calc(var(--search-icon-size) - 0.25rem);
+    width: calc(var(--valor-search-icon) - 0.25rem);
+    height: calc(var(--valor-search-icon) - 0.25rem);
   }
   .valor-search-modal__form:has(input[name='q']:not(:placeholder-shown)) .valor-search-modal__reset {
     display: flex;
@@ -1569,7 +1568,7 @@
        search page (assets/search.css), and clear of the close button with the room a row's
        highlight takes. */
     .valor-search-modal__inner {
-      --search-field-size: var(--valor-header-search-field-size, 1.125rem);
+      --valor-search-field: var(--valor-header-search-field-size, 1.125rem);
     }
     .valor-search-modal__form {
       max-width: min(36rem, 100% - 2 * (var(--valor-search-close) + var(--valor-search-bleed)));

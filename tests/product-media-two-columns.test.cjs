@@ -33,7 +33,7 @@ const image = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w
 function markup({ count, layout = "two_columns", colorHidden = [] }) {
   const items = Array.from({ length: count }, (_, i) => {
     const cls = `valor-product-media__main-item${i === 0 ? " is-active" : ""}${colorHidden.includes(i) ? " is-color-hidden" : ""}`;
-    return `<button type="button" class="${cls}" data-media-index="${i}"${i === 0 ? "" : " hidden"}><img src="${image}" width="800" height="1000" alt=""></button>`;
+    return `<button type="button" class="${cls}" data-test-index="${i}"${i === 0 ? "" : " hidden"}><img src="${image}" width="800" height="1000" alt=""></button>`;
   }).join("");
   return `<!doctype html><html><head><meta charset="utf-8"><style>${css} body { margin: 0; }</style></head><body>
     <div style="width: 640px">
@@ -55,7 +55,7 @@ async function boxes(t, width, options) {
       .map((el) => {
         const r = el.getBoundingClientRect();
         return {
-          i: +el.dataset.mediaIndex,
+          i: +el.dataset.testIndex,
           left: Math.round(r.left),
           top: Math.round(r.top),
           width: Math.round(r.width),

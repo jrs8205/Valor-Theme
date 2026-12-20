@@ -332,7 +332,7 @@ for (const [side, standalone] of [[0, false], [1, false], [0, true]]) {
     await remove.click();
     await remove.waitFor({ state: "detached" });
     assert.equal((await posts()).at(-1).discount, "");
-    if (!side) assert.equal(await root.locator("[data-discount-title]").count(), 1);
+    if (!side) assert.equal(await root.locator(".valor-cart__discount-title").count(), 1);
   });
 }
 

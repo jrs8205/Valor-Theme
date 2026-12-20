@@ -24,15 +24,9 @@
   assign clear_text = clear_text | escape_once
   assign sort_by = results.sort_by | default: results.default_sort_by
   if is_search
-    if results_count == 1
-      assign count_text = 'general.search.results_with_count.one' | t: count: results_count
-    else
-      assign count_text = 'general.search.results_with_count.other' | t: count: results_count
-    endif
-  elsif results_count == 1
-    assign count_text = 'collection.product_count.one' | t: count: results_count
+    assign count_text = 'general.search.results_with_count' | t: count: results_count
   else
-    assign count_text = 'collection.product_count.other' | t: count: results_count
+    assign count_text = 'collection.product_count' | t: count: results_count
   endif
 -%}
 {%- capture bar_line -%}

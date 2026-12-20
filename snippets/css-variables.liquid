@@ -266,6 +266,13 @@
     }
   }
 
+  .valor-legal-popover {
+    {% render 'text-size', name: 'legal-title', desktop: settings.legal_title_px, mobile: settings.legal_title_px_mobile %}
+    {% render 'text-size', name: 'legal-body', desktop: settings.legal_body_px, mobile: settings.legal_body_px_mobile %}
+    {% render 'text-size', name: 'legal-hint', desktop: settings.legal_hint_px, mobile: settings.legal_hint_px_mobile %}
+    {% render 'text-size', name: 'legal-text', desktop: settings.legal_text_px, mobile: settings.legal_text_px_mobile %}
+  }
+
   .shopify-policy__title {
     {% render 'text-size', name: 'policy-heading', desktop: settings.policy_heading_px, mobile: settings.policy_heading_px_mobile %}
     --policy-heading-alignment: {{ settings.policy_heading_alignment | default: 'center' | replace: 'left', 'start' | replace: 'right', 'end' }};

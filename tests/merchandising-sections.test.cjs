@@ -74,7 +74,7 @@ test("expiry really hides the values or section, including a running clock and t
       }
   await screen(page, 390, timers.map((x) => x.html).join(""));
   await page.clock.install({ time: new Date("2030-06-30T23:59:57.500Z") });
-  await page.addScriptTag({ content: read("assets/countdown-timer.js") });
+  for (const file of ["count-phrase", "countdown-timer"]) await page.addScriptTag({ content: read("assets/" + file + ".js") });
   const readState = () =>
     page.locator("valor-countdown-timer").evaluateAll((all) =>
       all.map((e) => {
@@ -117,7 +117,7 @@ test("the clock keeps each label with its value and the spoken summary ignores v
     Object.assign(s.settings, { end_time: "00:00", days_text: "Winter days", minutes_text: word, button_label: word });
     await screen(page, 390, markup(names[0], s));
     await page.clock.setFixedTime(new Date("2030-03-02T23:59:01Z"));
-    await page.addScriptTag({ content: read("assets/countdown-timer.js") });
+    for (const file of ["count-phrase", "countdown-timer"]) await page.addScriptTag({ content: read("assets/" + file + ".js") });
     const timer = page.locator("valor-countdown-timer");
     assert.match(await timer.locator("[data-countdown-summary]").textContent(), /120 days/);
     for (const width of widths) {

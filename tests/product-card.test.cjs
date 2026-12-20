@@ -55,7 +55,7 @@ async function fixture(t, swatches, { unitPrice = "€2.00/100 g", focal = "" } 
             </a>
             <a class="valor-card__title-link" href="/products/tee">Tee</a>
             <div class="valor-card__price"><span class="valor-card__price-current">From €10.00</span></div>
-            <p class="valor-card__unit-price" data-unit-price-wrapper ${unitPrice ? "" : "hidden"}>
+            <p class="valor-card__unit-price" ${unitPrice ? "" : "hidden"}>
               <span class="visually-hidden">Unit price</span><span data-unit-price>${unitPrice || ""}</span>
             </p>
             <div class="valor-card__swatches">${swatches.map(swatch).join("")}</div>

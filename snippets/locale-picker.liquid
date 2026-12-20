@@ -91,6 +91,7 @@
       <div class="valor-localization__panel valor-localization__panel--{{ kind }}">
         {%- if kind == 'country' -%}
           {%- if long_list -%}
+            {%- render 'count-script' -%}
             {%- comment -%} Filtering needs the script, which unhides the field. {%- endcomment -%}
             <div class="valor-localization__filter" data-locale-filter hidden>
               <label class="visually-hidden" for="{{ position }}-filter">{{ 'localization.search' | t }}</label>
@@ -117,8 +118,7 @@
               class="visually-hidden"
               role="status"
               data-locale-filter-status
-              data-one="{{ 'general.search.results_with_count' | t: count: 1 | replace: '1', '[count]' }}"
-              data-other="{{ 'general.search.results_with_count' | t: count: 2 | replace: '2', '[count]' }}"
+              {% render 'count-forms', name: 'results', key: 'general.search.results_with_count' %}
             ></div>
           {%- endif -%}
 

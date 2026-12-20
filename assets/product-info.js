@@ -488,7 +488,7 @@ class ValorProductInfo extends HTMLElement {
     if (!button) return;
     if ("disabled" in button) button.disabled = !available;
     button.toggleAttribute("data-sold-out", !available);
-    if (label) label.textContent = available ? this.i18n.addToCart || "Add to cart" : this.i18n.soldOut || "Sold out";
+    if (label) label.textContent = available ? this.i18n.addToCart : this.i18n.soldOut;
   }
 
   updateAddButton(variant) {
@@ -620,29 +620,12 @@ class ValorProductInfo extends HTMLElement {
     }
   }
 
-  /* Pick the right localised cart-summary string for the customer's
-     current state. Three cases:
-       - Selected variant only          → "2 in cart"
-       - Selected variant + others      → "1 of 3 in cart"
-       - Other variants only (no select)→ "2 total in cart"
-       - Nothing in cart                → '' (caller hides the element)
-     Each string template comes from a data attribute as the raw
-     locale value with placeholders intact (e.g. "{{ count }} in cart").
-     We substitute at runtime here. The placeholder syntax is kept as
-     "{{ key }}" with spaces — that's how the locale file writes them,
-     and JS replace() matches the exact substring. */
   _formatCartText(selected, total) {
     if (selected > 0 && total > selected) {
-      return (this.i18n.inCartOf || "{{ selected }} of {{ total }} in cart")
-        .replace("{{ selected }}", selected)
-        .replace("{{ total }}", total);
+      return this.i18n.inCartOf.replaceAll("[selected]", selected).replaceAll("[total]", total);
     }
-    if (selected > 0) {
-      return (this.i18n.inCartCount || "{{ count }} in cart").replace("{{ count }}", selected);
-    }
-    if (total > 0) {
-      return (this.i18n.totalInCart || "{{ total }} total in cart").replace("{{ total }}", total);
-    }
+    if (selected > 0) return this.i18n.inCartCount.replaceAll("[count]", selected);
+    if (total > 0) return this.i18n.totalInCart.replaceAll("[total]", total);
     return "";
   }
 
@@ -854,7 +837,7 @@ class ValorProductInfo extends HTMLElement {
           navigator.clipboard
             .writeText(shareData.url)
             .then(function () {
-              showMessage(i18n.shareLinkCopied || "Link copied");
+              showMessage(i18n.shareLinkCopied);
             })
             .catch(function () {
               /* clipboard blocked */

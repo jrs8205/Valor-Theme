@@ -1,22 +1,8 @@
-/* EU legal guarantee notice pop-up (snippets/legal-guarantee-notice.liquid).
-
-   The notice always opens at a legible size: the Commission guidelines ask
-   for it to be "always legible at default display size", so where the pop-up
-   is narrower than that size the notice scrolls sideways inside it
-   (critical.css). This script, on top:
-   - measures whether the notice really overflows its pop-up at that size
-     (data-needs-fit on the pop-up body). The legible width is in rem, so it
-     grows with the theme's text scale; a viewport media query can't see that;
-   - shows the zoom buttons. Plus enlarges the notice in steps (150%, 200%,
-     300% of the size it opens at) and minus steps back. Where the notice
-     overflows at the readable size, one more step below it fits the whole
-     notice to the pop-up as an overview;
-   - labels the third button: "Show the whole notice" at the readable size
-     (only where the notice overflows; a tap on the notice does the same),
-     "Show at readable size" at every other size;
-   - shades the edge that still has more of the notice to scroll to.
-   The pop-up always opens again at the readable size. Without this script
-   the notice still opens legible, with the hint on narrow screens. */
+/* The guarantee notice and product label open as native popovers.
+   A ResizeObserver keeps their controls sticky while a full line fits
+   underneath. Both images open at their readable width and scroll inside
+   the popover when space is short. The notice also offers zoom steps,
+   a whole-image view and shading at the edges with more to read. */
 (function () {
   "use strict";
 
@@ -34,7 +20,7 @@
     return {
       popover: popover,
       header: popover.querySelector(".valor-legal-popover__header"),
-      body: artwork ? artwork.closest(".valor-legal-popover__body") : null,
+      body: popover.querySelector(".valor-legal-popover__body"),
       frame: popover.querySelector("[data-legal-frame]"),
       artwork: artwork,
       zoom: popover.querySelector("[data-legal-zoom]"),
@@ -156,6 +142,25 @@
     }
   }
 
+  // Keep the controls in reach while a full line still fits below them.
+  function positionBars(parts) {
+    var height = parts.header.offsetHeight;
+    var bars = height + (parts.zoom ? parts.zoom.offsetHeight : 0);
+    var line = Math.ceil(parseFloat(getComputedStyle(parts.body).lineHeight));
+    parts.popover.style.setProperty("--valor-legal-header-height", height + "px");
+    parts.popover.style.setProperty("--valor-legal-bar-position", bars + line <= parts.popover.clientHeight ? "sticky" : "static");
+  }
+
+  var observer = new ResizeObserver(function (entries) {
+    var popovers = new Set();
+    entries.forEach(function (entry) {
+      popovers.add(entry.target.closest(".valor-legal-popover"));
+    });
+    popovers.forEach(function (popover) {
+      if (popover && popover.clientHeight) positionBars(partsOf(popover));
+    });
+  });
+
   /* Does the notice overflow its pop-up at the legible size? The legible
      width is the image's min-width from the stylesheet, read (and kept) while
      the notice is at its readable size; in the overview it is 0 and at an
@@ -164,10 +169,6 @@
     if (!parts || !parts.artwork || !parts.body) return;
     var available = parts.artwork.clientWidth;
     if (!available) return; // pop-up closed: nothing to measure
-    // The zoom bar sticks right below the title bar, whatever its height.
-    if (parts.header) {
-      parts.popover.style.setProperty("--valor-legal-header-height", parts.header.offsetHeight + "px");
-    }
     var image = parts.artwork.querySelector("img");
     if (image && levelOf(parts) === 1) {
       parts.artwork.setAttribute("data-legible", String(parseFloat(getComputedStyle(image).minWidth) || 0));
@@ -249,12 +250,15 @@
       var target = event.target;
       if (!target || !target.hasAttribute || !target.hasAttribute("popover")) return;
       var parts = partsOf(target);
-      if (!parts || !parts.artwork) return;
-      if (event.newState === "closed") {
-        setLevel(parts, 1);
-      } else {
-        measure(parts);
-      }
+      if (!parts || !parts.header || !parts.body) return;
+      var closed = event.newState === "closed";
+      [parts.popover, parts.header, parts.zoom].forEach(function (el) {
+        if (!el) return;
+        if (closed) observer.unobserve(el);
+        else observer.observe(el);
+      });
+      if (closed) setLevel(parts, 1);
+      else measure(parts);
     },
     true,
   );

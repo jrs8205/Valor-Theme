@@ -132,7 +132,7 @@
           if (!remove && !result) return feedback(host, "error", form.dataset.discountInvalid);
           if (!remove && !result.shipping) {
             var applied = form.dataset.discountApplied || "";
-            feedback(host, "success", applied.split("__VALOR_CODE__").join(code));
+            feedback(host, "success", applied.split("[code]").join(code));
           }
           host.announce(remove ? host.dataset.stringsDiscountRemoved : host.dataset.stringsDiscountAdded);
         })

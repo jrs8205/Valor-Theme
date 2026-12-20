@@ -1,0 +1,30 @@
+{%- comment -%}
+  Live components read the children supplied by each shipped dictionary.
+  Other languages keep One and Other with the English rule.
+{%- endcomment -%}
+{%- liquid
+  assign shipped = 'en' | split: ','
+  assign language = request.locale.iso_code | downcase
+  unless shipped contains language
+    assign language = 'en'
+  endunless
+
+  case language
+    when 'cs', 'lt-lt', 'pl', 'ru', 'sk-sk'
+      assign forms = 'one,few,many,other'
+    when 'es', 'fr', 'it', 'pt-br', 'pt-pt'
+      assign forms = 'one,many,other'
+    when 'hr-hr', 'ro-ro'
+      assign forms = 'one,few,other'
+    when 'sl-si'
+      assign forms = 'one,two,few,other'
+    else
+      assign forms = 'one,other'
+  endcase
+  assign forms = forms | split: ','
+-%}
+{{- ' ' }}data-{{ name }}-language="{{ language }}"
+{%- for form in forms -%}
+  {%- assign child = key | append: '.' | append: form -%}
+  {{- ' ' }}data-{{ name }}-{{ form }}="{{ child | t: count: '[count]' }}"
+{%- endfor -%}

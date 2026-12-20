@@ -82,14 +82,14 @@ function markup(cart, surface, blocks) {
         : `<div class="valor-cart__block valor-cart__block--custom-liquid" data-cart-block="${block.id}" data-cart-block-version="${fingerprint(block.html)}">${block.html}</div>`,
     )
     .join("");
-  const summary = `<aside data-cart-summary><div class="valor-cart__summary-inner"><div class="valor-cart__blocks">${summaryBlocks}</div>${checkout}</div></aside>`;
+  const summary = `<aside class="valor-cart__summary"><div class="valor-cart__summary-inner"><div class="valor-cart__blocks">${summaryBlocks}</div>${checkout}</div></aside>`;
   const ownForm = blockList.some((block) => {
     const html = block.html.toLowerCase();
     return html.includes("<form") && blockLiquid.renderFileSync("block-has-form", { html }) === "true";
   });
   const pageBody = ownForm
-    ? `<div class="valor-cart__layout"><form id="cart" action="/cart" method="post" data-cart-form data-cart-items-wrapper>${items}</form>${summary}</div>`
-    : `<form id="cart" action="/cart" method="post" data-cart-form><div class="valor-cart__layout"><div data-cart-items-wrapper>${items}</div>${summary}</div></form>`;
+    ? `<div class="valor-cart__layout"><form id="cart" action="/cart" method="post">${items}</form>${summary}</div>`
+    : `<form id="cart" action="/cart" method="post"><div class="valor-cart__layout"><div>${items}</div>${summary}</div></form>`;
   const body =
     surface === "page" ? pageBody : `${items}<form id="ValorCartDrawerForm" action="/cart" method="post">${checkout}</form>`;
   const notice = surface === "page" ? "<div data-cart-notice><small></small></div>" : "";
@@ -170,7 +170,7 @@ async function fixture(t, options = {}) {
         contentType: "text/html",
         body: `<!doctype html><html><body>
         <a class="valor-header__cart"><span class="valor-cart-count">${snapshot().item_count}</span>
-          <span data-cart-count-text data-template="Cart (%count%)"></span></a>
+          <span data-cart-count-text data-template="Cart ([count])"></span></a>
         <output id="in-cart"></output>
         ${options.drawer === false ? "" : markup(snapshot(), "drawer")}
         ${options.page === false ? "" : markup(snapshot(), "page", options.blocks)}
@@ -1714,7 +1714,7 @@ test("when a cart update moves the summary out of the cart form (a block now has
       },
     ],
   });
-  const summaryInForm = () => f.page.evaluate(() => !!document.getElementById("cart").querySelector("[data-cart-summary]"));
+  const summaryInForm = () => f.page.evaluate(() => !!document.getElementById("cart").querySelector(".valor-cart__summary"));
   assert.equal(await summaryInForm(), true, "the cart form wraps the summary");
   await f.page.click("#Probe");
   await f.page.evaluate(() => {

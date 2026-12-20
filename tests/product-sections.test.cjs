@@ -47,7 +47,7 @@ test("product template, Featured preset and all blocks beside each gallery", asy
             };
             measure("section", root);
             measure("info", info);
-            measure("media", root.querySelector("[data-mp-gallery],[data-fp-gallery]"));
+            measure("media", root.querySelector(".valor-mp__media,.valor-fp__media"));
             for (const el of info.querySelectorAll("[data-test]")) measure(el.dataset.test, el);
             for (const role of ["price-current", "price-compare", "price-badge", "tax", "unit-price", "option-pill",
               "quantity-wrapper", "add", "share-btn", "rating-text", "rating-stars", "inventory", "description-link"]) {

@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const path = require("node:path");
 const { Liquid } = require("liquidjs");
 const { read } = require("./footer-fixture.cjs");
-const { sectionPages } = require("./section-render.cjs");
+const { sectionPages, markup, model } = require("./section-render.cjs");
 const { cart, codeOf, sections, display, sides, words, longCode } = require("./cart-fixture.cjs");
 const open = sectionPages(7000, false);
 const translations = {
@@ -52,7 +52,9 @@ async function setup(t, side = 0, initial = bundle(cart()), width = 990, { drawe
   const page = await open(t);
   const parts = [initial.sections["main-cart"]];
   if (drawer) parts.push(initial.sections["cart-drawer"]);
-  await display(page, width, ['<a href="/cart" class="valor-header__cart">Cart</a><button id="outside">Other</button>', ...parts], false);
+  const header = markup("header", model("header"), { cart: initial, routes: { cart_url: "/cart" } });
+  const link = header.match(/<a [^>]*class="valor-header__cart"[^>]*>[\s\S]*?<\/a>/)[0];
+  await display(page, width, [link, '<button id="outside">Other</button>', ...parts], false);
   await page.evaluate((initial) => {
     window.main = document.querySelector("valor-cart-page");
     window.drawer = document.querySelector("valor-cart-drawer");
@@ -95,6 +97,32 @@ async function setup(t, side = 0, initial = bundle(cart()), width = 990, { drawe
     return live.allTextContents();
   };
   return { page, root, reply, idle, status };
+}
+
+for (const [side, fallback] of [[0, false], [1, false], [0, true]]) {
+  const name = sides[side] + (fallback ? " without the shared bubble helper" : "");
+  test(name + " updates the header's spoken count and bubble after a step", async (t) => {
+    const data = cart();
+    data.item_count = data.items[0].quantity = 2;
+    const { page, root, idle, reply } = await setup(t, side, bundle(data), 990, { drawer: Boolean(side) });
+    const bubble = page.locator(".valor-header__cart .valor-cart-count");
+    const spoken = page.locator("[data-cart-count-text]");
+    assert.equal((await spoken.textContent()).trim(), "Cart (2)");
+    if (fallback) {
+      // Exercise the page's own bubble update without a second write from the shared publisher.
+      await page.evaluate(() => {
+        delete ValorCartDrawer.updateCartBubble;
+        delete ValorCartDrawer.publishCartState;
+      });
+    }
+    data.item_count = data.items[0].quantity = 3;
+    await reply(bundle(data));
+    await root.locator(side ? '[data-direction="1"]' : "[data-quantity-plus]").click();
+    await idle();
+    assert.deepEqual(await page.evaluate(() => posts.map((post) => post.quantity)), [3]);
+    assert.equal(await bubble.textContent(), "3");
+    assert.equal(await spoken.textContent(), "Cart (3)");
+  });
 }
 
 test("a later drawer step replaces the queued draft for its own line only", async (t) => {

@@ -331,7 +331,7 @@ test("both grids zoom the image on hover, with a pointer check on the page", asy
 test("long collection names and counts wrap within the page even with enlarged text", async (t) => {
   const page = await open(t);
   const word = "WWinterAccessoriesWW";
-  const translations = { "collections.product_count": "{{ count }} " + word, "collections.empty": word };
+  const translations = { "collections.product_count": { one: "{{ count }} " + word, other: "{{ count }} " + word }, "collections.empty": word };
   const data = items(5);
   data[0].title = word;
   const cases = [8, 40, 108].map((px) => {

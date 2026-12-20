@@ -74,7 +74,7 @@ function markup({
   const main = items
     .map((item, i) => {
       const state = `${i === 0 ? " is-active" : ""}`;
-      const common = `data-media-id="${100 + i}" data-media-index="${i}" data-media-type="${item.type}" data-media-alt="${item.alt || ""}"${i === 0 ? "" : " hidden"}`;
+      const common = `data-media-id="${100 + i}" data-test-index="${i}" data-media-type="${item.type}" data-media-alt="${item.alt || ""}"${i === 0 ? "" : " hidden"}`;
       if (item.type === "image") {
         return `<button type="button" class="valor-product-media__main-item${state}" ${common} data-media-src="${image}" data-media-srcset="${image} 800w" aria-label="Open image ${i + 1}"><img src="${image}" width="800" height="1000" alt="${item.alt || ""}"></button>`;
       }
@@ -85,7 +85,7 @@ function markup({
     layout === "stacked"
       ? `<div class="valor-product-media__desktop-grid">${items
           .map((item, i) => {
-            const common = `data-gallery-grid-item data-media-id="${100 + i}" data-media-index="${i}" data-media-type="${item.type}"`;
+            const common = `data-gallery-grid-item data-media-id="${100 + i}" data-test-index="${i}" data-media-type="${item.type}"`;
             if (item.type === "image") {
               return `<button type="button" class="valor-product-media__desktop-grid-item" ${common} aria-label="Open image ${i + 1}"><img src="${image}" width="800" height="1000" alt=""></button>`;
             }
@@ -122,7 +122,7 @@ function markup({
       ? `<fieldset class="valor-product-media__progress" data-gallery-progress style="--gallery-progress-width: ${100 / items.length}%; --gallery-progress-left: 0%;"><legend class="visually-hidden">Product media slides</legend><span class="valor-product-media__progress-indicator" aria-hidden="true"></span>${items
           .map(
             (item, i) =>
-              `<button type="button" class="valor-product-media__progress-button" data-gallery-progress-button data-media-id="${100 + i}" data-media-index="${i}" aria-current="${i === 0}" aria-label="Go to slide ${i + 1}"></button>`,
+              `<button type="button" class="valor-product-media__progress-button" data-gallery-progress-button data-media-id="${100 + i}" data-test-index="${i}" aria-current="${i === 0}" aria-label="Go to slide ${i + 1}"></button>`,
           )
           .join("")}</fieldset>`
       : "";
@@ -212,7 +212,7 @@ const state = (page) =>
     return {
       active: items.findIndex((el) => el.classList.contains("is-active")),
       live: [...document.querySelectorAll("[data-media-live]")].map(
-        (el) => `${el.closest(".valor-product-media__desktop-grid") ? "grid" : "main"}:${el.dataset.mediaIndex}`,
+        (el) => `${el.closest(".valor-product-media__desktop-grid") ? "grid" : "main"}:${el.dataset.testIndex}`,
       ),
       calls: window.__calls.slice(),
       lightbox: window.__lightbox.length,
@@ -221,7 +221,7 @@ const state = (page) =>
       modelViewers: document.querySelectorAll("valor-product-media model-viewer").length,
     };
   });
-const mainItem = (index) => `.valor-product-media__main .valor-product-media__main-item[data-media-index="${index}"]`;
+const mainItem = (index) => `.valor-product-media__main .valor-product-media__main-item[data-test-index="${index}"]`;
 const poster = (index) => `${mainItem(index)} [data-media-activate]`;
 const thumb = (index) => `.valor-product-media__thumb[data-thumb-for="${100 + index}"]`;
 
@@ -465,7 +465,7 @@ test("with colour grouping the image viewer lists the selected colour's images o
   assert.equal((await page.evaluate(() => window.__lightbox[0])).images.length, 2, "Black has two images and a video");
   await page.check('input[value="Red"]');
   await page.waitForFunction(
-    () => document.querySelector(".valor-product-media__main-item.is-active").dataset.mediaIndex === "3",
+    () => document.querySelector(".valor-product-media__main-item.is-active").dataset.testIndex === "3",
   );
   await page.click(mainItem(3));
   const detail = await page.evaluate(() => window.__lightbox[1]);
@@ -573,7 +573,7 @@ test("on a computer a variant change to a video does not start it", async (t) =>
 
 test("in the stacked desktop layout video and 3D media are players in the grid, one live at a time", async (t) => {
   const page = await open(t, { items: MIXED, layout: "stacked" }, { width: 1200 });
-  const gridItem = (index) => `.valor-product-media__desktop-grid [data-media-index="${index}"]`;
+  const gridItem = (index) => `.valor-product-media__desktop-grid [data-test-index="${index}"]`;
   await page.click(`${gridItem(1)} [data-media-activate]`);
   let s = await state(page);
   assert.deepEqual(s.live, ["grid:1"]);
@@ -661,7 +661,7 @@ for (const [from, to] of [
       await page.click(poster(1));
       assert.deepEqual((await state(page)).live, ["main:1"]);
     } else {
-      await page.click('.valor-product-media__desktop-grid [data-media-index="1"] [data-media-activate]');
+      await page.click('.valor-product-media__desktop-grid [data-test-index="1"] [data-media-activate]');
       assert.deepEqual((await state(page)).live, ["grid:1"]);
     }
     await page.setViewportSize({ width: to, height: 900 });
@@ -693,9 +693,9 @@ for (const layout of ["column", "two_columns", "stacked"]) {
     const scope = layout === "stacked" ? ".valor-product-media__desktop-grid" : ".valor-product-media__main";
     const target = () => page.locator("[data-shopify-xr]").getAttribute("data-shopify-model3d-id");
     assert.equal(await target(), "101");
-    await page.click(`${scope} [data-media-index="2"] [data-media-activate]`);
+    await page.click(`${scope} [data-test-index="2"] [data-media-activate]`);
     assert.equal(await target(), "102", "the model the shopper just opened");
-    await page.click(`${scope} [data-media-index="1"] [data-media-activate]`);
+    await page.click(`${scope} [data-test-index="1"] [data-media-activate]`);
     assert.equal(await target(), "101");
   });
 }
@@ -822,7 +822,7 @@ async function reachable(page, items) {
     page.evaluate(() =>
       [...document.querySelectorAll(".valor-product-media__main-item, .valor-product-media__desktop-grid-item")]
         .filter((el) => el.getClientRects().length > 0)
-        .map((el) => Number(el.dataset.mediaIndex)),
+        .map((el) => Number(el.dataset.testIndex)),
     );
   const note = async () => (await shown()).forEach((index) => found.add(index));
   await note();
@@ -1012,7 +1012,7 @@ test("arrows and thumbnails turned off with colour grouping: the arrows step thr
   assert.equal((await state(page)).active, 0, "and round to Black's image: Red's media are not in the round");
   await page.check('input[value="Red"]');
   await page.waitForFunction(
-    () => document.querySelector(".valor-product-media__main-item.is-active").dataset.mediaIndex === "2",
+    () => document.querySelector(".valor-product-media__main-item.is-active").dataset.testIndex === "2",
   );
   assert.equal(await next.isVisible(), true);
   await next.click();
@@ -1023,7 +1023,7 @@ test("arrows and thumbnails turned off with colour grouping: the arrows step thr
   // arrows are a matter of the product, and they still keep to the colour.
   await page.check('input[value="Blue"]');
   await page.waitForFunction(
-    () => document.querySelector(".valor-product-media__main-item.is-active").dataset.mediaIndex === "4",
+    () => document.querySelector(".valor-product-media__main-item.is-active").dataset.testIndex === "4",
   );
   s = await state(page);
   assert.deepEqual(s.live, [], "leaving Red stopped its model");
@@ -1040,7 +1040,7 @@ test("arrows and thumbnails turned off on a phone with the progress line: the ar
     { items: IMAGE_FIRST, arrows: false, thumbnails: false, indicator: "progress" },
     { width: 390 },
   );
-  const segment = (index) => `[data-gallery-progress-button][data-media-index="${index}"]`;
+  const segment = (index) => `[data-gallery-progress-button][data-test-index="${index}"]`;
   assert.equal(await page.locator("[data-gallery-next]").isVisible(), true);
   assert.equal(await page.locator("[data-gallery-counter]").isVisible(), false, "the line replaces the counter");
   const line = await page.locator("[data-gallery-progress]").boundingBox();
@@ -1157,7 +1157,7 @@ test("arrows and thumbnails turned off, stacked layout: the arrows come and go w
 // one-at-a-time view the shopper moves to it first.
 async function start(page, layout, width, index) {
   if (layout === "stacked" && width >= 990) {
-    await page.click(`.valor-product-media__desktop-grid [data-media-index="${index}"] [data-media-activate]`);
+    await page.click(`.valor-product-media__desktop-grid [data-test-index="${index}"] [data-media-activate]`);
   } else if (layout === "single" || width < 990) {
     await page.click(thumb(index));
     if (!(await state(page)).live.length) await page.click(poster(index));
@@ -1189,11 +1189,11 @@ for (const layout of ["column", "two_columns", "stacked"]) {
       await start(page, layout, 1200, index);
       assert.equal((await going(page)).live, 1, "it is live");
       assert.equal((await state(page)).active, 0, "and the active media is still the first image");
-      await page.click(`${scope} [data-media-index="2"]`);
+      await page.click(`${scope} [data-test-index="2"]`);
       assert.equal((await state(page)).lightbox, 1, "the image viewer opened");
       assert.deepEqual(await going(page), STOPPED, "nothing goes on playing under it");
       assert.equal(
-        await page.locator(`${scope} [data-media-index="${index}"] [data-media-activate]`).isVisible(),
+        await page.locator(`${scope} [data-test-index="${index}"] [data-media-activate]`).isVisible(),
         true,
         "its preview and control are back",
       );
@@ -1434,13 +1434,13 @@ test("a colour with one media has no arrows and no counter; a colour with more h
   assert.equal(await arrowsShown(page), 2, "Black has two images");
   await page.check('input[value="Red"]');
   await page.waitForFunction(
-    () => document.querySelector(".valor-product-media__main-item.is-active").dataset.mediaIndex === "2",
+    () => document.querySelector(".valor-product-media__main-item.is-active").dataset.testIndex === "2",
   );
   assert.equal(await arrowsShown(page), 0, "Red has one: nowhere to step");
   assert.equal(await counterShown(), false);
   await page.check('input[value="Black"]');
   await page.waitForFunction(
-    () => document.querySelector(".valor-product-media__main-item.is-active").dataset.mediaIndex === "0",
+    () => document.querySelector(".valor-product-media__main-item.is-active").dataset.testIndex === "0",
   );
   assert.equal(await arrowsShown(page), 2);
   assert.equal(await counterShown(), true);
@@ -1488,7 +1488,7 @@ for (const width of [390, 1200]) {
 
 const xrTarget = (page) => page.locator("[data-shopify-xr]").getAttribute("data-shopify-model3d-id");
 const IMAGE_AND_MODELS = [{ type: "image" }, { type: "model" }, { type: "model" }];
-const gridControl = (index) => `.valor-product-media__desktop-grid [data-media-index="${index}"] [data-media-activate]`;
+const gridControl = (index) => `.valor-product-media__desktop-grid [data-test-index="${index}"] [data-media-activate]`;
 const noneLive = (page) => page.waitForFunction(() => document.querySelectorAll("[data-media-live]").length === 0);
 
 test("stacked layout: the AR button lets go of a model that a narrower window takes out of sight", async (t) => {

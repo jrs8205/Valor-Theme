@@ -45,7 +45,6 @@
       data-store-info="{{ options.view_store_info_text | strip | escape_once }}"
       data-root-url="{{ routes.root_url }}"
       data-variant-id="{{ variant.id }}"
-      data-pickup-id="{{ pickup_id }}"
       {% if variant.available and pick_up_availabilities.size > 0 %}
         available
       {% endif %}

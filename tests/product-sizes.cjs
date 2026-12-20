@@ -49,6 +49,7 @@ const rowRoles = [
   ["product_safety", "responsible_person", ".valor-product-safety__group:nth-child(2) .rte", 16],
   ["product_safety", "identifiers", ".valor-product-safety__id dd", 15],
   ["product_safety", "warnings", ".valor-product-safety__group:last-child .rte", 16],
+  ["legal_guarantee", "garan_text", ".valor-mp__garan-text", 13],
   ["legal_guarantee", "link", ".valor-mp__legal-guarantee-link", 14],
 ];
 

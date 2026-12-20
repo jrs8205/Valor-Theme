@@ -495,7 +495,7 @@ const selectorScripts = () => `<script>
       event.preventDefault();
       window.sent.push(event.target.id + ":" + event.submitter.value);
     });
-  </script><script>${readFile("assets", "locale-picker.js")}</script>`;
+  </script><script>${readFile("assets", "count-phrase.js")}</script><script>${readFile("assets", "locale-picker.js")}</script>`;
 const selectorState = (page, id) =>
   page.evaluate((id) => {
     const item = document.getElementById(id);
