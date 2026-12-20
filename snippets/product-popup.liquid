@@ -20,8 +20,10 @@
   if content == blank
     assign content = block.settings.page.content
   endif
-  assign default_text = 'product.size_guide' | t
-  assign trigger_text = block.settings.text | strip | default: default_text
+  capture trigger_text
+    render 'default-text', text: block.settings.text, original: 'Size guide', key: 'product.size_guide', translate_blank: true
+  endcapture
+  assign trigger_text = trigger_text | strip
   assign dialog_id = 'ProductPopup-' | append: section_id | append: '-' | append: block.id
 -%}
 
@@ -120,7 +122,7 @@
         {%- endcase -%}
       {%- endunless -%}
       <span>
-        {{- trigger_text | escape_once -}}
+        {{- trigger_text -}}
       </span>
     </button>
 
@@ -132,7 +134,7 @@
       <div class="valor-mp__popup-dialog-inner">
         <header class="valor-mp__popup-dialog-header">
           <h2 id="{{ dialog_id }}-heading" class="valor-mp__popup-dialog-heading">
-            {{- trigger_text | escape_once -}}
+            {{- trigger_text -}}
           </h2>
           <button
             type="button"
@@ -164,7 +166,7 @@
 {%- elsif request.design_mode and inline != true -%}
   <div class="valor-mp__popup-empty" {{ block.shopify_attributes }}>
     <p class="valor-mp__popup-empty-heading">
-      {{- block.settings.text | default: 'Pop-up' | escape -}}
+      {{- trigger_text -}}
     </p>
     <p class="valor-mp__popup-empty-text">
       {{- 'sections.main_product.popup_empty_editor' | t -}}

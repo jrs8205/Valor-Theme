@@ -162,6 +162,16 @@
       "other": "{{ count }} products"
     }
   },
+  "defaults": {
+    "contact_us": "Contact us",
+    "featured_products": "Featured products",
+    "follow_us": "Follow us",
+    "pairs_well": "Pairs well with",
+    "quick_links": "Quick links",
+    "recently_viewed": "Recently viewed",
+    "related_products": "You may also like",
+    "subscribe": "Subscribe to our emails"
+  },
   "general": {
     "heading": "Heading",
     "collapsible_row": "Collapsible row",
@@ -252,7 +262,7 @@
     "description": "Description",
     "add_to_cart": "Add to cart",
     "space_example": "Example shown only in the theme editor. Customers need a supported device.",
-    "buy_examples": "Examples shown only in the theme editor — the other button text and an error message.",
+    "buy_examples": "Preview only. The red message below is an example. No error occurred. Customers won't see this preview.",
     "choose_options": "Choose options",
     "sale": "Sale",
     "save_percent": "Save {{ percent }}%",

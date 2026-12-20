@@ -53,7 +53,7 @@
     {% endif -%}
   >
     {%- if has_recommendations -%}
-      {%- render 'collection-heading', options: section.settings -%}
+      {%- render 'collection-heading', options: section.settings, original: 'You may also like', key: 'defaults.related_products' -%}
 
       <div
         class="valor-featured-collection__grid valor-featured-collection__grid--cols-{{ columns_desktop }} valor-featured-collection__grid--mobile-{{ columns_mobile }}{% if section.settings.swipe_on_mobile %} valor-featured-collection__grid--swipe-mobile{% endif %}"

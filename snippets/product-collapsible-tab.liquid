@@ -25,7 +25,9 @@
 {%- endcomment -%}
 
 {%- liquid
-  assign heading = block.settings.heading
+  capture heading
+    render 'default-text', text: block.settings.heading, original: 'Collapsible row', key: 'general.collapsible_row', raw: true
+  endcapture
   if heading == blank and block.settings.page != blank
     assign heading = block.settings.page.title
   endif

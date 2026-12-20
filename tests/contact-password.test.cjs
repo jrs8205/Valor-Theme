@@ -220,19 +220,23 @@ test("each contact and password size reaches only its own text at either breakpo
   }
 });
 
-test("the password message keeps fluid headings at 16 and scales authored copy with its own pair", async (t) => {
+test("the password message follows Page at every size and preserves author styles", async (t) => {
   const page = await open(t);
-  const contents = '<h2>News</h2><p><strong style="font-size:17px">Today</strong></p>';
-  for (const [px, expected] of [[16, [24, 24, 29.7, 30]], [20, [30, 37.5, 37.5, 37.5]]]) {
+  const contents = [1, 2, 3, 4, 5, 6].map((n) => "<h" + n + ">News</h" + n + ">").join("") +
+    '<p><strong style="font-size:17px">Today</strong></p>';
+  const errors = [];
+  for (const px of [16, 17, 20]) {
     await draw(page, "password", section("password", { text_px: px, text_px_mobile: px },
       { shop: { ...shop, password_message: contents } }));
-    for (const [i, width] of [390, 750, 990, 1440].entries()) {
+    for (const width of [390, 749, 750, 990, 1280]) {
       await resize(page, width);
-      const [heading, author] = await sizes(page, ".rte h2, .rte strong");
-      assert.ok(Math.abs(heading - expected[i]) < 0.001);
-      assert.equal(author, 17);
+      const actual = await sizes(page, ".rte :is(h1,h2,h3,h4,h5,h6,strong)");
+      const expected = width < 750 ? [28, 24, 20, 18, 16, 15] : [36, 30, 24, 18, 16, 15];
+      if (actual.some((size, i) => Math.abs(size - (i === 6 ? 17 : expected[i] * px / 16)) > 0.001) || actual.length !== 7)
+        errors.push({ px, width, actual });
     }
   }
+  assert.deepEqual(errors, []);
 });
 
 test("feedback, labels and prompt follow the field, including a general failure and success", async (t) => {
@@ -352,7 +356,8 @@ test("a View all arrow keeps the desktop action at the end of the heading row", 
   const source = "snippets/collection-heading.liquid";
   const options = { title: "Featured", show_view_all: true, view_all_text: "View all", show_view_all_arrow: true };
   for (const dir of ["ltr", "rtl"]) for (const style of ["primary", "secondary", "link"]) {
-    const html = render(source, { options: { ...options, view_all_style: style }, url: "/all" });
+    const html = render(source, { options: { ...options, view_all_style: style }, url: "/all",
+      original: "Featured products", key: "defaults.featured_products" });
     await draw(page, contact, "<style>" + stylesheetOf(source) + "</style>" + html, dir);
     const gap = await page.locator(".valor-button").evaluate((e) => {
       const row = e.parentElement.getBoundingClientRect(), link = e.getBoundingClientRect();

@@ -100,6 +100,16 @@
         <div class="valor-footer__blocks valor-footer__blocks--cols-{{ section.blocks.size | at_most: 4 }}">
           {%- for block in section.blocks -%}
             {%- liquid
+              capture heading
+                case block.type
+                  when 'link_list'
+                    render 'default-text', text: block.settings.heading, original: 'Quick links', key: 'defaults.quick_links', raw: true
+                  when 'social'
+                    render 'default-text', text: block.settings.heading, original: 'Follow us', key: 'defaults.follow_us', raw: true
+                  else
+                    echo block.settings.heading
+                endcase
+              endcapture
               # Does this column fold on phones? A menu folds unless nothing
               # does; any other column that has a heading folds when all do.
               assign column_folds = false
@@ -108,7 +118,7 @@
                   if block.settings.menu != blank
                     assign column_folds = true
                   endif
-                elsif section.settings.mobile_columns == 'all' and block.settings.heading != blank
+                elsif section.settings.mobile_columns == 'all' and heading != blank
                   assign column_folds = true
                 endif
               endif
@@ -126,8 +136,8 @@
             {%- capture column_heading -%}
               {%- if column_folds or block.type == 'link_list' -%}
                 <h3 class="valor-footer__heading">
-                  {%- if block.settings.heading != blank -%}
-                    <span class="valor-footer__heading-text">{{ block.settings.heading }}</span>
+                  {%- if heading != blank -%}
+                    <span class="valor-footer__heading-text">{{ heading }}</span>
                   {%- endif -%}
                   {%- if column_folds -%}
                     <button
@@ -135,7 +145,7 @@
                       class="valor-footer__heading-button"
                       aria-expanded="false"
                       aria-controls="{{ column_id }}"
-                      {% if block.settings.heading == blank and block.type == 'link_list' %}
+                      {% if heading == blank and block.type == 'link_list' %}
                         aria-label="{{ block.settings.menu.title | escape }}"
                       {% endif %}
                     >
@@ -143,15 +153,15 @@
                         The heading is rich text and may hold a link, which
                         cannot stand inside a button: the button has the text.
                       {%- endcomment -%}
-                      {%- if block.settings.heading != blank -%}
-                        <span>{{ block.settings.heading | strip_html }}</span>
+                      {%- if heading != blank -%}
+                        <span>{{ heading | strip_html }}</span>
                       {%- endif -%}
                       <span class="valor-footer__heading-toggle" aria-hidden="true"></span>
                     </button>
                   {%- endif -%}
                 </h3>
-              {%- elsif block.settings.heading != blank -%}
-                <h3 class="valor-footer__block-heading">{{- block.settings.heading -}}</h3>
+              {%- elsif heading != blank -%}
+                <h3 class="valor-footer__block-heading">{{- heading -}}</h3>
               {%- endif -%}
             {%- endcapture -%}
 
@@ -262,7 +272,9 @@
         <div class="valor-footer__newsletter-side{% if section.settings.newsletter_alignment != 'center' or section.settings.newsletter_heading_alignment != 'center' or section.settings.social_alignment != 'center' or section.settings.social_heading_alignment != 'center' %} valor-footer__newsletter-side--wide{% endif %}">
           {%- if section.settings.newsletter_enable -%}
             {%- if section.settings.newsletter_heading != blank -%}
-              <h3 class="valor-footer__block-heading">{{ section.settings.newsletter_heading }}</h3>
+              <h3 class="valor-footer__block-heading">
+                {%- render 'default-text', text: section.settings.newsletter_heading, original: 'Subscribe to our emails', key: 'defaults.subscribe', raw: true -%}
+              </h3>
             {%- endif -%}
 
             {%- form 'customer', id: 'ContactFooter', class: 'valor-footer__newsletter-form' -%}

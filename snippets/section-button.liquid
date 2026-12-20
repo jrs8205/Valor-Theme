@@ -7,7 +7,11 @@
       style="{% render 'text-size', name: size_name, desktop: desktop, mobile: mobile %}"
     {% endif %}
   >
-    {{- label | escape -}}
+    {%- if shop_now -%}
+      {%- render 'default-text', text: label, original: 'Shop now', key: 'sections.collection_list.shop_now' -%}
+    {%- else -%}
+      {{- label | escape -}}
+    {%- endif -%}
   </a>
 {%- endif -%}
 

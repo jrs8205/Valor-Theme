@@ -1,9 +1,9 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { readdirSync } = require("node:fs");
-const path = require("node:path");
+const { schemas, sources } = require("./theme-sources.cjs");
+const { section: productSection } = require("./product-fixture.cjs");
 const { read, schemaOf } = require("./footer-fixture.cjs");
-const { themeSettings, defaults, products, sampleImage, markup, render, sectionPages } = require("./section-render.cjs");
+const { themeSettings, defaults, products, sampleImage, markup, model, render, sectionPages } = require("./section-render.cjs");
 
 const open = sectionPages(5000, false);
 const json = (file) => JSON.parse(read(file).replace(/^\/\*[\s\S]*?\*\//, ""));
@@ -25,30 +25,195 @@ test("the renderer supplies the store's unsaved and cleared field values by type
   assert.deepEqual(defaults(fields, cleared), { ...cleared, liquid: null, url: null });
 });
 
-test("the shipped store saves every text default except the three translated cart texts and payment brands", () => {
-  const missing = {};
-  function visit(name, schema, values) {
-    for (const f of schema.settings || []) {
-      if (!["text", "textarea", "inline_richtext", "richtext", "html", "liquid"].includes(f.type) || !f.default) continue;
-      if (!Object.hasOwn(values.settings || {}, f.id)) missing[name + "." + f.id] = f.default;
+// Sample identity includes the owner. For instance, the Contact us preset row
+// is merchant content, while the contact form's heading names a fixed function.
+const functions = {
+  "article.share.share_label": ["Share", "blog.share", ".valor-article__share-label"],
+  "collapsible-content.collapsible_row.heading": ["Collapsible row", "general.collapsible_row", ".valor-collapsible-row__heading", "translated"],
+  "collection-list.title": ["Collections", "collections.title", ".valor-collection-heading__title"],
+  "contact-form.heading": ["Contact us", "defaults.contact_us", ".valor-contact-form__heading"],
+  "countdown-timer.button_label": ["Shop now", "sections.collection_list.shop_now", ".valor-countdown .valor-section-button"],
+  "featured-collection.title": ["Featured products", "defaults.featured_products", ".valor-collection-heading__title"],
+  "featured-product.share.share_label": ["Share", "product.share", ".valor-mp__share-btn > span:last-child", "translated"],
+  "featured-product.collapsible_tab.heading": ["Collapsible row", "general.collapsible_row", ".valor-mp__collapsible-heading", "general.heading"],
+  "featured-product.popup.text": ["Size guide", "product.size_guide", ".valor-mp__popup-trigger,.valor-mp__popup-dialog-heading", "translated"],
+  "footer.newsletter_heading": ["Subscribe to our emails", "defaults.subscribe", ".valor-footer__block-heading"],
+  "footer.link_list.heading": ["Quick links", "defaults.quick_links", ".valor-footer__heading-text,.valor-footer__heading-button span:not([aria-hidden])"],
+  "footer.social.heading": ["Follow us", "defaults.follow_us", ".valor-footer__heading-text,.valor-footer__heading-button span:not([aria-hidden])"],
+  "header.mega_menu.promo_link_label": ["Shop now", "sections.collection_list.shop_now", ".valor-header-promo__link-label"],
+  "main-product.complementary.heading": ["Pairs well with", "defaults.pairs_well", ".valor-mp__complementary-heading"],
+  "main-product.share.share_label": ["Share", "product.share", ".valor-mp__share-btn > span:last-child", "translated"],
+  "main-product.collapsible_tab.heading": ["Collapsible row", "general.collapsible_row", ".valor-mp__collapsible-heading", "general.heading"],
+  "main-product.popup.text": ["Size guide", "product.size_guide", ".valor-mp__popup-trigger,.valor-mp__popup-dialog-heading", "translated"],
+  "main-product.product_safety.heading": ["Product safety", "product.safety.heading", ".valor-mp__collapsible-heading", "translated"],
+  "newsletter.heading.heading": ["Subscribe to our emails", "defaults.subscribe", ".valor-copy-heading"],
+  "recently-viewed-products.title": ["Recently viewed", "defaults.recently_viewed", ".valor-collection-heading__title"],
+  "related-products.title": ["You may also like", "defaults.related_products", ".valor-collection-heading__title"],
+  "video.buttons.button_label_1": ["Shop now", "sections.collection_list.shop_now", ".valor-video__buttons a"],
+};
+
+const merchantContent = {
+  "blocks/text.text": ["Text"],
+  "announcement-bar.announcement.text": ["Welcome to our store"],
+  "collapsible-content.heading": ["Collapsible content"],
+  "collapsible-content.collapsible_row.heading": ["Shipping and delivery", "Returns and exchanges", "Materials and care", "Contact us"],
+  "countdown-timer.badge": ["Limited time"],
+  "countdown-timer.title": ["Promotion ends soon"],
+  "countdown-timer.text": ["<p>Add a short promo message for the campaign.</p>"],
+  "countdown-timer.end_time": ["23:59"],
+  "countdown-timer.timezone_offset": ["+00:00"],
+  "countdown-timer.expired_message": ["This promotion has ended."],
+  "featured-product.text.text": ["Text block"],
+  "featured-product.custom_text.text": ["<p>Free shipping on orders over €50.</p>"],
+  "footer-bar.text.text": ["© [year] [shop_name]"],
+  "footer.text.heading": ["Heading", "About us"],
+  "footer.text.subtext": ["<p>Share contact information, store details, and brand content with your customers.</p>"],
+  "icon-columns.column.title": ["Column title", "Free shipping", "Secure payment", "Easy returns", "Friendly support"],
+  "icon-columns.column.text": ["<p>Pair this column with an icon to highlight a feature.</p>", "<p>On orders over €50.</p>", "<p>Encrypted checkout.</p>", "<p>30-day return policy.</p>", "<p>We're here to help.</p>"],
+  "image-banner.heading.heading": ["Image banner", "Browse our latest products"],
+  "image-banner.subheading.subheading": ["<p>Tell your brand's story through images.</p>", "<p>Discover the new collection.</p>"],
+  "image-with-text.heading.heading": ["Image with text"],
+  "image-with-text.caption.caption": ["Add a tagline"],
+  "image-with-text.text.text": ["<p>Pair text with an image to focus on your chosen product, collection, or blog post.</p>"],
+  "logo-list.heading": ["As featured in"],
+  "lookbook.heading": ["Lookbook"],
+  "main-cart.trust_badges.content": ["<p>Visa · Mastercard · PayPal · Apple Pay</p>"],
+  "main-product.text.text": ["Text block"],
+  "marquee.separator": ["—"],
+  "marquee.item.text": ["Free shipping on orders over €50", "Free shipping over €50", "Secure checkout", "30-day returns", "Worldwide delivery", "Premium quality"],
+  "newsletter.paragraph.text": ["<p>Be the first to know about new collections and exclusive offers.</p>"],
+  "promo-grid.heading": ["Shop by story"],
+  "promo-grid.promo.heading": ["Promotion"],
+  "rich-text.heading.heading": ["Talk about your brand"],
+  "rich-text.caption.caption": ["Add a tagline"],
+  "rich-text.text.text": ["<p>Share information about your brand with your customers. Describe a product, make announcements, or welcome customers to your store.</p>"],
+  "shop-the-look.heading": ["Shop the look"],
+  "shop-the-look.text": ["<p>Connect lifestyle imagery with the products featured in it.</p>"],
+  "slideshow.slide.heading": ["Slideshow"],
+  "slideshow.slide.text": ["<p>Highlight a campaign, collection, or brand story.</p>"],
+  "testimonials.heading": ["What our customers say"],
+  "testimonials.testimonial.quote": ["<p>Add a customer review here. Share what people love about your product or service.</p>"],
+  "testimonials.testimonial.author": ["Customer name"],
+  "testimonials.testimonial.role": ["Verified buyer"],
+  "video.heading": ["Video"],
+  "video.heading.heading": ["Video hero"],
+  "video.subheading.subheading": ["<p>Tell your brand's story through video.</p>"],
+  "image-banner.buttons.button_label_1": ["Shop all"],
+  "collection-list.title": ["Shop by category"],
+  "main-product.collapsible_tab.heading": ["Shipping & Returns"],
+};
+
+function textSettings(owner) {
+  return (owner.settings || []).filter((item) =>
+    ["text", "textarea", "inline_richtext", "richtext", "html", "liquid"].includes(item.type));
+}
+
+test("classify all schema defaults, default blocks, presets, theme settings and shipped templates", () => {
+  const seen = new Set();
+  const functionsSeen = new Set();
+  const unclassified = [];
+  function record(name, value) {
+    if (!value) return;
+    if (value === cartDefaults[name] || value === functions[name]?.[0]) functionsSeen.add(name);
+    else if (merchantContent[name]?.includes(value)) seen.add(name + ":" + value);
+    else unclassified.push([name, value]);
+  }
+  function visit(name, schema, instance) {
+    for (const f of textSettings(schema)) {
+      const key = name + "." + f.id;
+      if (!instance && functions[key]?.[3] === "translated") {
+        assert.ok(!("default" in f), key);
+        assert.equal(f.info, "t:labels.translated_text_info", key);
+        functionsSeen.add(key);
+      }
+      record(key, instance ? instance.settings?.[f.id] : f.default);
     }
-    for (const block of Object.values(values.blocks || {})) {
-      const local = schema.blocks?.find((b) => b.type === block.type);
-      visit(name + "." + block.type, local || schemaOf("blocks/" + block.type + ".liquid"), block);
+    if (!instance) {
+      for (const block of schema.blocks || []) visit(name + "." + block.type, block);
+      if (schema.default) visit(name, schema, schema.default);
+      for (const preset of schema.presets || []) visit(name, schema, preset);
+      return;
+    }
+    for (const block of Object.values(instance.blocks || {})) {
+      const local = schema.blocks?.find((b) => b.type === block.type && b.settings);
+      const type = "blocks/" + block.type;
+      visit(local ? name + "." + block.type : type, local || schemas[type] || {}, block);
     }
   }
-  function checkSections(data) {
-    for (const s of Object.values(data.sections || {})) visit(s.type, schemaOf("sections/" + s.type + ".liquid"), s);
-  }
+  for (const [name, schema] of Object.entries(schemas)) visit(name, schema);
+  visit("theme", { settings: themeSettings });
   const { current } = json("config/settings_data.json");
   visit("theme", { settings: themeSettings }, { settings: current });
-  checkSections(current);
-  for (const dir of ["templates", "sections"]) {
-    for (const file of readdirSync(path.join(__dirname, "..", dir), { recursive: true })) {
-      if (file.endsWith(".json")) checkSections(json(path.join(dir, file)));
+  const shipped = [current];
+  for (const file of Object.keys(sources)) {
+    if (/^(sections|templates)\/.*\.json$/.test(file)) shipped.push(json(file));
+  }
+  for (const store of shipped) {
+    for (const section of Object.values(store.sections || {})) visit(section.type, schemas[section.type], section);
+  }
+  assert.deepEqual(unclassified, []);
+  assert.deepEqual(seen, new Set(Object.entries(merchantContent).flatMap(([name, values]) => values.map((v) => name + ":" + v))));
+  assert.deepEqual(functionsSeen, new Set([...Object.keys(functions), ...Object.keys(cartDefaults)]));
+});
+
+function sampleMarkup(path, value, translations) {
+  const parts = path.split(".");
+  const id = parts.pop();
+  const [name, type] = parts;
+  const schema = schemas[name];
+  const saved = value === undefined ? {} : { [id]: value };
+  if (name === "main-product" || name === "featured-product") {
+    return productSection(name, { types: [type], fields: { [type]: saved }, extra: { translations } });
+  }
+  const section = { id: name, settings: defaults(schema.settings, type ? {} : saved), blocks: [] };
+  if (type) {
+    const preset = name === "video" ? schema.presets[1].blocks.find((block) => block.type === type).settings : {};
+    const settings = defaults(blockFields(schema, type), { ...preset, ...saved });
+    if (name === "header") {
+      const header = model("header");
+      Object.assign(header.blocks[0].settings, { show_promo_link: true }, saved);
+      return markup(name, header, { translations });
+    }
+    if (type === "link_list") settings.menu = { title: "Menu", links: [{ title: "Shop", url: "/" }] };
+    if (type === "buttons") Object.assign(settings, { show_button_1: true, button_link_1: "#shop" });
+    section.blocks.push({ id: type, type, settings });
+  }
+  if (name === "footer") Object.assign(section.settings, { mobile_columns: "all", newsletter_enable: !type });
+  if (name === "countdown-timer") Object.assign(section.settings, { show_button: true, button_link: "#shop" });
+  return markup(name, section, { translations, article: { title: "Post", url: "/post" },
+    recommendations: { performed: true, products_count: 1, products: products.slice(0, 1) } });
+}
+
+test("every fixed function resolves fresh and saved samples, custom text, store translations and clears", async (t) => {
+  const page = await open(t);
+  const errors = [];
+  for (const [path, [sample, key, selector, clear]] of Object.entries(functions)) {
+    const translated = "Traduit " + key + ' & "ici" <b>';
+    const dictionary = { [key]: translated, "general.heading": "Titre" };
+    const custom = sample + " & O'Brien";
+    const store = "Kaupan käännös";
+    const blank = clear === "translated" ? translated : clear ? dictionary[clear] : "";
+    for (const [state, value, expected] of [
+      ["english", undefined, sample], ["fresh", undefined, translated], ["saved", sample, translated], ["own", custom, custom],
+      ["localized", store, store], ["clear", "", blank], ["spaces around", " " + sample + " ", sample],
+    ]) {
+      const html = sampleMarkup(path, value, state === "english" ? {} : dictionary);
+      const texts = await page.evaluate(({ html, selector }) => {
+        const doc = new DOMParser().parseFromString(html, "text/html");
+        return [...doc.querySelectorAll(selector)].map((el) => el.textContent.trim());
+      }, { html, selector });
+      if ((expected && !texts.length) || texts.some((text) => text !== expected) || html.includes("Translation missing"))
+        errors.push({ path, state, texts, expected });
     }
   }
-  assert.deepEqual(missing, { ...cartDefaults, "main-cart.trust_badges.content": "<p>Visa · Mastercard · PayPal · Apple Pay</p>" });
+  assert.deepEqual(errors, []);
+});
+
+test("cleared product tabs keep the page's own title even when it matches the row sample", () => {
+  const html = productSection("main-product", { types: ["collapsible_tab"],
+    fields: { collapsible_tab: { heading: "", page: { title: "Collapsible row" } } },
+    extra: { translations: { "general.collapsible_row": "Ligne" } } });
+  assert.match(html, /valor-mp__collapsible-heading">\s*Collapsible row\s*<\/span>/);
 });
 
 test("empty fields that use a translation tell the merchant so and have no schema text", () => {
@@ -118,15 +283,16 @@ test("cart defaults translate in both states, rich text stays rich and clearing 
   const optional = [
     ".valor-collection-heading__title", ".valor-cart__block--shipping-note", ".valor-cart__trust-badges-heading",
   ];
-  for (const state of ["english", "unsaved", "default", "own", "cleared"]) {
+  const localized = "Kaupan käännös";
+  for (const state of ["english", "unsaved", "default", "own", "localized", "cleared"]) {
     const locale = state === "english" ? {} : translations;
     const saved = {};
     if (state === "default") {
       const [recs, note, heading] = Object.values(cartDefaults);
       Object.assign(saved, { empty_recommendations_heading: recs, shipping_note: { note }, trust_badges: { heading } });
     }
-    if (state === "own" || state === "cleared") {
-      const value = state === "own" ? own : "";
+    const value = { own, localized, cleared: "" }[state];
+    if (value !== undefined) {
       saved.heading = value;
       saved.empty_recommendations_heading = value && "<em>" + value + "</em>";
       saved.shipping_note = { note: value && "<p><strong>" + value + "</strong></p>" };
@@ -134,16 +300,17 @@ test("cart defaults translate in both states, rich text stays rich and clearing 
     }
     await page.setContent(cartPage(true, locale, saved) + cartPage(false, locale, saved));
     const text = async (sel) => (await page.locator(sel).allTextContents()).map((s) => s.trim());
-    const title = state === "own" ? own : state === "english" ? "Shopping cart" : translations["cart.heading"];
+    const title = value || (state === "english" ? "Shopping cart" : translations["cart.heading"]);
     assert.deepEqual(await text(".valor-cart__heading"), [title, title], state);
     const expected = {
       english: ["You may also like", "Shipping and taxes calculated at checkout", "Secure checkout"],
       own: [own, own, own],
+      localized: [localized, localized, localized],
     }[state] || [translations["cart.recommendations_heading"], "Envíos & tasas", translations["cart.secure_checkout"]];
     for (const [i, sel] of optional.entries()) {
       assert.deepEqual(await text(sel), state === "cleared" ? [] : [expected[i]], state + " " + sel);
     }
-    if (state === "own") assert.equal(await page.locator(optional[0] + " em," + optional[1] + " strong").count(), 2);
+    if (value) assert.equal(await page.locator(optional[0] + " em," + optional[1] + " strong").count(), 2);
     assert.deepEqual(await text(".valor-cart__trust-badges-content"), ["Visa · Mastercard · PayPal · Apple Pay"]);
   }
 });

@@ -6,11 +6,15 @@
   assign heading_key = 'heading_alignment' | prepend: prefix
   assign align_key = 'view_all_alignment' | prepend: prefix
   assign show_key = 'show_view_all' | prepend: prefix
-  if mobile
-    assign heading = ''
-  elsif prefix == blank
-    assign heading = options.title
-  endif
+  unless mobile
+    assign title_key = 'title'
+    if prefix != blank
+      assign title_key = 'heading' | prepend: prefix
+    endif
+    capture heading
+      render 'default-text', text: options[title_key], original: original, key: key, raw: true
+    endcapture
+  endunless
   assign heading_align = options[heading_key] | default: 'left'
   assign action_align = options[align_key] | default: 'layout'
   if action_align == 'layout'

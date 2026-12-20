@@ -45,7 +45,7 @@ async function open(t, html, width = 1200, height = 800) {
 test("the password page builds the logo's width before the image tag, not after it", () => {
   const source = markupOf(read("sections", "password.liquid"));
   assert.doesNotMatch(source, /\boptions\./);
-  assert.match(source, /\n      {%- liquid\s+assign message_size = section\.settings\.text_px/);
+  assert.match(source, /\n      {%- render 'section-prose',\s+copy: shop\.password_message,\s+copy_class: 'valor-password__message',/);
   const output = source.match(/{{\s*section\.settings\.logo\b[\s\S]*?}}/);
   assert.ok(output, "the logo is printed from section.settings.logo");
   const afterTag = output[0].split("image_tag")[1];

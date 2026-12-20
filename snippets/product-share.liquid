@@ -3,14 +3,14 @@
   The product button uses the Web Share API or copies the address.
 {%- endcomment -%}
 {%- liquid
-  assign label = block.settings.share_label | strip
   assign label_key = 'product.share'
   if post
     assign label_key = 'blog.share'
   endif
   capture share_label
-    render 'default-text', text: label, original: 'Share', key: label_key
+    render 'default-text', text: block.settings.share_label, original: 'Share', key: label_key
   endcapture
+  assign share_label = share_label | strip
 -%}
 
 {%- if post -%}

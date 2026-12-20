@@ -1,8 +1,5 @@
 class ValorCountdownTimer extends HTMLElement {
   connectedCallback() {
-    if (this.initialized) return;
-    this.initialized = true;
-
     this.daysEl = this.querySelector("[data-countdown-days]");
     this.hoursEl = this.querySelector("[data-countdown-hours]");
     this.minutesEl = this.querySelector("[data-countdown-minutes]");
@@ -27,7 +24,6 @@ class ValorCountdownTimer extends HTMLElement {
 
   disconnectedCallback() {
     this.stop();
-    this.initialized = false;
   }
 
   stop() {

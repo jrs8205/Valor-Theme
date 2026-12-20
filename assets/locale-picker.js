@@ -43,9 +43,8 @@
       this.addEventListener("keydown", this.onKeydown.bind(this), options);
       this.addEventListener("focusout", this.onFocusOut.bind(this), options);
       if (this.filterInput) {
-        const apply = this.applyFilter.bind(this);
-        this.filterInput.addEventListener("input", apply, options);
-        if (!window.ValorCount) window.addEventListener("valor:count-ready", apply, { ...options, once: true });
+        this.filterInput.addEventListener("input", this.applyFilter.bind(this), options);
+        if (!window.ValorCount) window.addEventListener("valor:count-ready", this.updateStatus.bind(this), { ...options, once: true });
       }
       if (this.filterReset) this.filterReset.addEventListener("click", this.clearFilter.bind(this), options);
     }
@@ -160,11 +159,15 @@
       });
 
       if (this.filterReset) this.filterReset.classList.toggle("hidden", needle === "");
-      if (this.filterStatus && window.ValorCount) {
-        this.filterStatus.textContent = needle === "" ? "" : window.ValorCount(this.filterStatus, "results", shown);
-      }
+      this.matchCount = needle === "" ? null : shown;
+      this.updateStatus();
       const list = this.querySelector(".valor-localization__list-wrapper");
       if (list) list.scrollTop = 0;
+    }
+
+    updateStatus() {
+      if (!this.filterStatus || !window.ValorCount) return;
+      this.filterStatus.textContent = this.matchCount == null ? "" : window.ValorCount(this.filterStatus, "results", this.matchCount);
     }
 
     clearFilter() {

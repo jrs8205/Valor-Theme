@@ -46,7 +46,6 @@
         class="valor-collapsible__rows valor-collapsible__rows--{{ section.settings.row_heading_alignment }}"
         style="{% render 'text-size', name: 'collapsible-row-heading', desktop: section.settings.row_heading_px, mobile: section.settings.row_heading_px_mobile %}{% render 'text-size', name: 'collapsible-row-content', desktop: section.settings.row_content_px, mobile: section.settings.row_content_px_mobile %}{% render 'divider-line', name: 'collapsible-row', width: section.settings.row_line_width, color: section.settings.row_line_color %}"
       >
-        {%- assign default_heading = 'general.collapsible_row' | t -%}
         {%- for block in section.blocks -%}
           {%- liquid
             assign is_open = false
@@ -72,7 +71,7 @@
                 </span>
               {%- endif -%}
               <span class="valor-collapsible-row__heading">
-                {{- block.settings.heading | default: default_heading | escape_once -}}
+                {%- render 'default-text', text: block.settings.heading, original: 'Collapsible row', key: 'general.collapsible_row', translate_blank: true -%}
               </span>
               <span class="valor-collapsible-row__chevron" aria-hidden="true">
                 <svg
@@ -766,7 +765,7 @@
           "type": "text",
           "id": "heading",
           "label": "t:labels.heading",
-          "default": "Collapsible row"
+          "info": "t:labels.translated_text_info"
         },
         {
           "type": "header",

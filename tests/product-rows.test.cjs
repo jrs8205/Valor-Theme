@@ -213,12 +213,15 @@ test("both pop-ups keep the bars sticky exactly while a line still fits below th
     const positions = () => bars.evaluateAll((els) => els.map((el) => getComputedStyle(el).position));
     const label = await dialog.evaluate((el) => el.classList.contains("valor-legal-popover--label"));
     const sticky = label ? ["sticky"] : ["sticky", "sticky"];
-    await page.waitForFunction((node) => node.style.getPropertyValue("--valor-legal-bar-position") === "sticky", await dialog.elementHandle());
-    assert.deepEqual(await positions(), sticky);
-    assert.equal(await dialog.evaluate(async (el) => {
-      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      return el.barWrites;
-    }), 1);
+    async function checkOpening(expected) {
+      await page.waitForFunction((node) => node.barWrites > 0, await dialog.elementHandle());
+      assert.equal(await dialog.evaluate(async (el) => {
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        return el.barWrites;
+      }), 1);
+      assert.deepEqual(await positions(), expected);
+    }
+    await checkOpening(sticky);
     // At 750 px the notice has a 70 px header and 61 px zoom bar.
     // The label has a 115 px header. Both need a 30 px line below.
     const threshold = label ? 145 : 161;
@@ -230,7 +233,18 @@ test("both pop-ups keep the bars sticky exactly while a line still fits below th
       assert.equal(await dialog.evaluate((el) => el.clientHeight), height);
       assert.deepEqual(await positions(), height < threshold ? sticky.map(() => "static") : sticky);
     }
+    await dialog.evaluate(async (el) => {
+      const closed = new Promise((resolve) => el.addEventListener("toggle", resolve, { once: true }));
+      el.hidePopover();
+      await closed;
+      el.style.height = el.style.maxHeight = "";
+      el.barWrites = 0;
+    });
+    await page.setViewportSize({ width: 750, height: 160 });
+    await dialog.evaluate((el) => el.showPopover());
+    await checkOpening(sticky.map(() => "static"));
     await dialog.evaluate((el) => el.hidePopover());
+    await page.setViewportSize({ width: 750, height: 900 });
   }
 });
 

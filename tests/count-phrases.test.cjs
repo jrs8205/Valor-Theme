@@ -303,18 +303,45 @@ test("the password layout and two timers load the selector once and announce aft
   assert.equal(requests, 1);
 });
 
-test("a timer inserted before its selector announces immediately when the selector arrives", async (t) => {
-  const page = await open(t);
-  const timer = model("countdown-timer");
-  Object.assign(timer.settings, { end_date: "2030-07-01", end_time: "00:00", timezone_offset: "+00:00" });
-  await page.clock.install({ time: new Date("2030-06-30T22:59:58Z") });
-  await page.clock.pauseAt(new Date("2030-06-30T22:59:59Z"));
-  await page.setContent(markup("countdown-timer", timer));
-  await page.addScriptTag({ type: "module", content: read("assets/countdown-timer.js") });
-  await page.clock.runFor(2000);
-  assert.equal(await page.locator("[data-countdown-seconds]").textContent(), "59");
-  await page.addScriptTag({ type: "module", content: read("assets/count-phrase.js") });
-  assert.equal(await page.locator("[data-countdown-summary]").textContent(), "Promotion ends in 59 minutes.");
+for (const state of ["connected", "removed", "expired", "moved", "two timers"]) {
+  test("timer before the selector, " + state, async (t) => {
+    const page = await open(t);
+    const timer = model("countdown-timer");
+    Object.assign(timer.settings, { end_date: "2030-07-01", end_time: "00:00", timezone_offset: "+00:00" });
+    await page.clock.install({ time: new Date("2030-06-30T22:59:58Z") });
+    await page.clock.pauseAt(new Date("2030-06-30T22:59:59Z"));
+    const copies = state === "two timers" ? 2 : 1;
+    await page.setContent(markup("countdown-timer", timer).repeat(copies) + "<main></main>");
+    const loadModule = (asset) => page.addScriptTag({ type: "module",
+      url: "data:text/javascript;charset=utf-8," + encodeURIComponent(read("assets/" + asset + ".js")) });
+    await loadModule("countdown-timer");
+    const first = await page.locator("valor-countdown-timer").first().elementHandle();
+    if (state === "removed") await first.evaluate((node) => node.remove());
+    if (state === "moved") await first.evaluate((node) => document.querySelector("main").append(node));
+    if (state === "expired") await page.clock.fastForward(3601000);
+    else await page.clock.runFor(2000);
+    const stopped = state === "removed" || state === "expired";
+    if (!stopped) assert.deepEqual(await page.locator("[data-countdown-seconds]").allTextContents(), Array(copies).fill("59"));
+    await first.evaluate((node) => {
+      const update = node.update.bind(node);
+      node.updates = 0;
+      node.update = () => {
+        node.updates++;
+        update();
+      };
+    });
+    await loadModule("count-phrase");
+    assert.equal(await first.evaluate((node) => node.updates), stopped ? 0 : 1);
+    if (stopped) {
+      assert.equal(await first.evaluate((node) => node.querySelector("[data-countdown-summary]").textContent), "");
+    } else {
+      assert.deepEqual(await page.locator("[data-countdown-summary]").allTextContents(), Array(copies).fill("Promotion ends in 59 minutes."));
+    }
+  });
+}
+
+test("a countdown has one start path on connection", () => {
+  assert.doesNotMatch(read("assets/countdown-timer.js"), /this\.initialized/);
 });
 
 test("spoken units keep the count slot, slotless wording, boundaries and unchanged-summary suppression", async (t) => {
@@ -346,17 +373,27 @@ test("spoken units keep the count slot, slotless wording, boundaries and unchang
   }
 });
 
-test("a country filter entered before the selector loads announces the current matches", async (t) => {
-  const page = await open(t);
-  await page.setContent(markup("footer", model("footer")));
-  await page.addScriptTag({ content: read("assets/locale-picker.js") });
-  await page.locator("[data-locale-filter] input").evaluate((input) => {
-    input.value = "country 1";
-    input.dispatchEvent(new Event("input"));
+for (const query of ["", "country", "country 1"]) {
+  test("a late selector updates only the country status for " + JSON.stringify(query), async (t) => {
+    const page = await open(t);
+    await page.setContent(markup("footer", model("footer")));
+    await page.addScriptTag({ content: read("assets/locale-picker.js") });
+    const picker = page.locator("valor-locale-picker:has([data-locale-filter-status])");
+    await picker.locator("summary").click();
+    await picker.locator("input[type=search]").fill(query);
+    const list = picker.locator(".valor-localization__list-wrapper");
+    const top = await list.evaluate((node) => {
+      node.style.cssText = "height:12px;overflow:auto";
+      node.scrollTop = 20;
+      return node.scrollTop;
+    });
+    assert.ok(top > 0);
+    await page.addScriptTag({ content: read("assets/count-phrase.js") });
+    assert.equal(await list.evaluate((node) => node.scrollTop), top);
+    const expected = query === "country 1" ? "1 result available" : query ? "10 results available" : "";
+    assert.equal(await picker.locator("[data-locale-filter-status]").textContent(), expected);
   });
-  await page.addScriptTag({ content: read("assets/count-phrase.js") });
-  assert.equal(await page.locator("[data-locale-filter-status]").textContent(), "1 result available");
-});
+}
 
 test("each country picker uses its own translated count slot and clears its status", async (t) => {
   const page = await open(t);
@@ -384,12 +421,25 @@ test("each country picker uses its own translated count slot and clears its stat
 });
 
 test("script substitutions use bracketed slots in the templates and their readers", () => {
-  for (const [template, script, slot] of [
-    ["sections/countdown-timer", "countdown-timer", "[time]"], ["snippets/cart-discount", "cart-discounts", "[code]"],
-  ]) {
-    assert.ok(read(template + ".liquid").includes(slot), template);
-    assert.ok(read("assets/" + script + ".js").includes(slot), script);
+  const scripts = Object.entries(sources).filter(([file]) => file.endsWith(".js")).map(([, js]) => js).join("\n");
+  const slots = new Set();
+  for (const [file, source] of Object.entries(sources)) {
+    if (!file.endsWith(".liquid")) continue;
+    for (const [, args] of source.matchAll(/\|\s*t\s*:\s*((?:'[^']*'|"[^"]*"|[^|}%'"\n])+)/g)) {
+      for (const [, name, , literal] of args.matchAll(/(\w+)\s*:\s*(['"])(.*?)\2/g)) {
+        // These two placeholders are replaced in Liquid before the HTML reaches the browser.
+        if (name === "terms" && file === "sections/predictive-search.liquid" ||
+            name === "network" && file === "snippets/product-share.liquid") {
+          assert.ok(source.includes("replace: '" + literal + "'"), file);
+          continue;
+        }
+        assert.equal(literal, "[" + name + "]", file + " " + name);
+        assert.ok(scripts.includes(literal), file + " " + literal);
+        slots.add(name);
+      }
+    }
   }
+  assert.deepEqual([...slots].sort(), ["code", "count", "selected", "time", "total"]);
   for (const file of ["assets/cart-page.js", "assets/cart-drawer.js", "assets/product-info.js", "sections/header.liquid"]) {
     assert.doesNotMatch(read(file), /%count%|{{ (?:selected|total|count) }}/);
     assert.ok(read(file).includes("[count]"), file);

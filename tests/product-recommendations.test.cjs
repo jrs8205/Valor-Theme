@@ -159,7 +159,7 @@ test("headings share the collection controls and the complementary block owns it
     const saved = Object.values(product.sections).find((s) => s.type === name).settings;
     assert.doesNotMatch(read(file) + JSON.stringify(saved), /heading_size/, name);
     assert.equal(saved.heading_alignment, "left");
-    assert.equal(read(file).match(/render 'collection-heading', options: section\.settings\s*-?%}/g)?.length, 1);
+    assert.equal(read(file).match(/render 'collection-heading', options: section\.settings, original: '[^']+', key: 'defaults\.\w+'\s*-?%}/g)?.length, 1);
     const i = schema.settings.findIndex((s) => s.id === "title");
     const start = featured.findIndex((s) => s.id === "heading_px");
     assert.deepEqual(schema.settings.slice(i + 1, i + 3), featured.slice(start, start + 2));

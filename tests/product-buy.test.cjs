@@ -402,13 +402,31 @@ test("the editor shows both button sizes without a second submit or announcement
     }
     assert.equal(await info.locator("form [data-buy-example], [data-buy-example] :is(button,[role=alert])").count(), 0);
     const hint = info.locator("[data-buy-example] > :first-child");
-    assert.match(await hint.innerText(), /examples.*theme editor.*error/i);
+    assert.equal(await hint.innerText(), "Preview only. The red message below is an example. No error occurred. Customers won't see this preview.");
     assert.equal(await hint.evaluate((note) =>
       note.nextElementSibling.getBoundingClientRect().top - note.getBoundingClientRect().bottom), 8);
     const example = info.locator("[data-buy-example] .valor-mp__add-error");
     assert.equal(await example.isVisible(), true);
     await info.locator("[data-cart-error]").evaluate((el) => { el.hidden = false; });
     assert.equal(await example.isVisible(), false);
+  }
+});
+
+test("the editor preview explains its translated samples and has no controls", async (t) => {
+  const page = await open(t);
+  const translations = { "product.buy_examples": "Aperçu & exemple", "product.add_to_cart": "Ajouter",
+    "product.sold_out": "Épuisé", "cart.error_generic": "Erreur" };
+  for (const available of [true, false]) for (const design_mode of [true, false]) {
+    await page.setContent(pageHtml(names.map((name) => section(name, {
+      types: ["buy_buttons"], product: sample(available ? 0 : 2), extra: { request: { design_mode }, translations },
+    })).join("")));
+    const preview = page.locator("[data-buy-example]");
+    assert.equal(await preview.count(), design_mode ? 2 : 0);
+    if (!design_mode) continue;
+    assert.equal(await preview.locator("a,button,input,select,textarea,[tabindex],[role=alert],[role=button]").count(), 0);
+    for (const node of await preview.all())
+      assert.deepEqual(await node.locator(":scope > *").evaluateAll((els) => els.map((el) => el.textContent.trim())),
+        ["Aperçu & exemple", available ? "Épuisé" : "Ajouter", "Erreur"]);
   }
 });
 

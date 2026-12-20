@@ -45,7 +45,6 @@
 
 {%- liquid
   assign limit = block.settings.product_list_limit
-  assign heading = block.settings.heading
   assign mobile_layout = block.settings.mobile_layout | default: 'list'
 
   assign has_complementary = false
@@ -69,8 +68,10 @@
     hidden
   {% endunless -%}
 >
-  {%- if heading != blank -%}
-    <h2 class="valor-mp__complementary-heading">{{ heading | escape }}</h2>
+  {%- if block.settings.heading != blank -%}
+    <h2 class="valor-mp__complementary-heading">
+      {%- render 'default-text', text: block.settings.heading, original: 'Pairs well with', key: 'defaults.pairs_well' -%}
+    </h2>
   {%- endif -%}
 
   <product-recommendations

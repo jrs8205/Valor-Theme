@@ -11,8 +11,11 @@
   assign block_settings = block.settings
   assign promo_product = block_settings.promo_product
   assign promo_collection = block_settings.promo_collection
+  capture promo_label
+    render 'default-text', text: block_settings.promo_link_label, original: 'Shop now', key: 'sections.collection_list.shop_now', raw: true
+  endcapture
   assign show_label = false
-  if block_settings.show_promo_link and block_settings.promo_link_label != blank and block_settings.promo_link != blank
+  if block_settings.show_promo_link and promo_label != blank and block_settings.promo_link != blank
     assign show_label = true
   endif
   assign has_feature = false
@@ -63,7 +66,7 @@
         {%- endcomment -%}
         {%- assign promo_image_alt = block_settings.promo_image.alt | default: '' -%}
         {%- if promo_image_alt == blank and block_settings.promo_link != blank and show_label == false and block_settings.promo_heading == blank and block_settings.promo_badge == blank and block_settings.promo_text == blank -%}
-          {%- assign promo_image_alt = block_settings.promo_link_label | default: block_settings.promo_link -%}
+          {%- assign promo_image_alt = promo_label | default: block_settings.promo_link -%}
         {%- endif -%}
         {{
           block_settings.promo_image
@@ -88,7 +91,7 @@
         {%- endif -%}
         {%- if show_label -%}
           <span class="valor-header-promo__link-label">
-            {%- render 'action-label', text: block_settings.promo_link_label, arrow: block_settings.show_promo_arrow -%}
+            {%- render 'action-label', text: promo_label, arrow: block_settings.show_promo_arrow -%}
           </span>
         {%- endif -%}
       </div>

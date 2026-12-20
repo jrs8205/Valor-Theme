@@ -278,9 +278,8 @@
     --policy-heading-alignment: {{ settings.policy_heading_alignment | default: 'center' | replace: 'left', 'start' | replace: 'right', 'end' }};
   }
   {%- assign policy_alignment = settings.policy_text_alignment | default: 'left' -%}
-  {%- assign policy_text = settings.policy_text_px | default: 16 -%}
   .shopify-policy__body {
-    {% render 'text-size', name: 'policy-text', desktop: policy_text, mobile: settings.policy_text_px_mobile %}
+    {% render 'text-size', name: 'policy-text', desktop: settings.policy_text_px, mobile: settings.policy_text_px_mobile %}
     --policy-text-alignment: {{ policy_alignment | replace: 'left', 'start' | replace: 'right', 'end' }};
     --copy-cell-alignment: var(--policy-text-alignment);
     {% if policy_alignment != 'left' %}
@@ -292,9 +291,7 @@
       --copy-image-end: auto;
     {% endif %}
   }
-  /* At the original text size the inner headings stay fluid. */
   @media (min-width: 750px) {
-    {% if policy_text == 16 %}.shopify-policy__body .rte,{% endif %}
     .rte.valor-prose.valor-fluid-headings {
       --prose-h1: initial;
       --prose-h2: initial;

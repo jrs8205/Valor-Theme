@@ -74,13 +74,7 @@ test("Page, contact, hosted policy and 404 geometry at default settings", async 
       if (boxes[0][13] > boxes[0][14] + 1) problems.push(key + " overflow");
       if (long && kind !== "404") {
         const sizes = boxes.filter(([tag]) => /^h[1-6]$/.test(tag)).slice(1, 7).map((box) => parseFloat(box[5]));
-        const expected = [28, 24, 20, 18, 16, 15];
-        if (width >= 750) {
-          for (const [i, max] of [36, 30, 24].entries()) {
-            const fluid = width * (3.5 - i * 0.5) / 100;
-            expected[i] = kind === "policy" ? Math.min(max, Math.max(expected[i], fluid)) : max;
-          }
-        }
+        const expected = width < 750 ? [28, 24, 20, 18, 16, 15] : [36, 30, 24, 18, 16, 15];
         if (expected.some((value, i) => Math.abs(value - sizes[i]) > 0.02)) problems.push(key + " " + sizes);
       }
     }

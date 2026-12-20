@@ -242,7 +242,7 @@
                             text: block.settings.note,
                             original: '<p>Shipping and taxes calculated at checkout</p>',
                             key: 'cart.shipping_note_html',
-                            rich: true
+                            raw: true
                           -%}
                         {%- endcapture -%}
                         {%- render 'section-prose',
@@ -397,9 +397,6 @@
     assign recs_column_gap_mobile = section.settings.empty_recommendations_column_gap_mobile | default: 12
     assign recs_padding_top = section.settings.empty_recommendations_padding_top | default: 40
     assign recs_padding_bottom = section.settings.empty_recommendations_padding_bottom | default: 24
-    capture recs_heading
-      render 'default-text', text: section.settings.empty_recommendations_heading, original: 'You may also like', key: 'cart.recommendations_heading', rich: true
-    endcapture
 
     assign recs_products = recs_collection.products
     assign recs_view_all_url = recs_collection.url
@@ -418,7 +415,8 @@
         {%- render 'collection-heading',
           options: section.settings,
           prefix: 'empty_recommendations_',
-          heading: recs_heading,
+          original: 'You may also like',
+          key: 'cart.recommendations_heading',
           url: recs_view_all_url,
           label: recs_view_all_text
         -%}

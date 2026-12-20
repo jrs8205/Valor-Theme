@@ -460,7 +460,7 @@ test("footer: which columns fold on phones", () => {
   // A menu folds unless nothing does; any other column with a heading folds when all do.
   assert.match(rule, /if section\.settings\.mobile_columns != 'none'/);
   assert.match(rule, /if block\.type == 'link_list'/);
-  assert.match(rule, /elsif section\.settings\.mobile_columns == 'all' and block\.settings\.heading != blank/);
+  assert.match(rule, /elsif section\.settings\.mobile_columns == 'all' and heading != blank/);
   assert.match(source, /assign column_id = 'FooterColumn-' \| append: block\.id/);
   assert.match(source, /{% if section\.settings\.mobile_columns == 'all' %} valor-footer--fold-all{% endif %}/);
   assert.match(
@@ -584,10 +584,10 @@ test("footer bar: every width is either a phone or a desktop, in print too", () 
 test("footer: a link written into a folding heading is not put inside the button", () => {
   const source = footer();
   const button = source.slice(source.indexOf('class="valor-footer__heading-button"'), source.indexOf("</button>"));
-  assert.match(button, /<span>{{ block\.settings\.heading \| strip_html }}<\/span>/);
+  assert.match(button, /<span>{{ heading \| strip_html }}<\/span>/);
   assert.match(
     source,
-    /<span class="valor-footer__heading-text">{{ block\.settings\.heading }}<\/span>/,
+    /<span class="valor-footer__heading-text">{{ heading }}<\/span>/,
     "the plain heading keeps it",
   );
 });

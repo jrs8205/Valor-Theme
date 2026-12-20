@@ -10,7 +10,12 @@
     <div class="valor-newsletter__content valor-align-{{ content_alignment }}">
       {%- for block in section.blocks -%}
         {%- case block.type -%}
-          {%- when 'heading', 'paragraph' -%}
+          {%- when 'heading' -%}
+            {%- capture heading -%}
+              {%- render 'default-text', text: block.settings.heading, original: 'Subscribe to our emails', key: 'defaults.subscribe', raw: true -%}
+            {%- endcapture -%}
+            {%- render 'section-copy', block: block, heading: heading, alignment: content_alignment -%}
+          {%- when 'paragraph' -%}
             {%- render 'section-copy', block: block, alignment: content_alignment -%}
           {%- when 'email_form' -%}
             {%- assign submit_label = 'newsletter.button_label' | t -%}
