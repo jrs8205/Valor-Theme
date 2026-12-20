@@ -1,25 +1,32 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { sources, schemas, groups } = require("./theme-sources.cjs");
-const { editorFields, english } = require("./schema-english.cjs");
-const baseline = require("./editor-english-ac67b1d.json");
+const { files, config } = require("./editor-english.cjs");
+const { editorFields, english, schemaLabel } = require("./schema-english.cjs");
+const { schemas, owners } = require("./theme-sources.cjs");
+const baseline = require("./editor-english.json");
 
-const config = "config/settings_schema.json";
-const files = { [config]: groups };
-for (const type of ["header", "footer"]) {
-  const file = "sections/" + type + "-group.json";
-  const group = JSON.parse(sources[file].replace(/^\/\*[\s\S]*?\*\//, ""));
-  files[file] = group;
-  const matches = (rule) => rule?.groups?.some((g) => g === "*" || g === group.type);
-  const installed = new Set(Object.values(group.sections).map((s) => s.type));
-  for (const [name, schema] of Object.entries(schemas)) {
-    if (name.startsWith("blocks/")) continue;
-    const allowed = schema.enabled_on ? matches(schema.enabled_on) : !matches(schema.disabled_on);
-    if (installed.has(name) || (allowed && schema.presets?.length)) files["sections/" + name + ".liquid"] = schema;
-  }
-}
+test("the same picker, checkbox or width choice shares one key, distinct from other uses of the words", () => {
+  const fields = [...owners()].flatMap(([, settings]) => settings);
+  const labels = (type, text) => fields.filter((f) => f.type === type && schemaLabel(f.label) === text).map((f) => f.label);
+  const choices = (text, match = () => true) => fields.filter(match).flatMap((f) =>
+    (f.options || []).filter((o) => schemaLabel(o.label) === text).map((o) => o.label));
+  const swatch = (f) => f.id?.endsWith("swatch_shape");
+  const same = (values, key, count) => assert.deepEqual(values, Array(count).fill("t:" + key), key);
+  same(labels("product", "Product"), "labels.product", 3);
+  same(labels("image_picker", "Mobile image"), "labels.mobile_image", 3);
+  same(labels("checkbox", "Full width"), "labels.full_width", 8);
+  same(labels("page", "Page"), "labels.page", 4);
+  same(choices("Page"), "options.line_length.page", 11);
+  assert.equal(schemas.page.name, "t:general.page");
+  same(labels("richtext", "Content"), "sections.main_cart.trust_badges_content", 1);
+  same(choices("Square", swatch), "options.swatch_shape.square", 3);
+  same(choices("Square", (f) => !swatch(f)), "labels.square", 4);
+  same(labels("range", "Number of products"), "labels.number_of_products", 2);
+  same(labels("range", "Products to show"), "labels.products_to_show", 2);
+  same(labels("text", "Collapsible heading"), "labels.collapsible_heading", 2);
+});
 
-test("Theme settings, the two groups and their installed or addable sections resolve to the complete ac67b1d trees", () => {
+test("the keyed schemas and section groups resolve to the complete recorded English trees", () => {
   assert.deepEqual(Object.keys(files).sort(), Object.keys(baseline).sort());
   for (const [file, tree] of Object.entries(files)) assert.deepEqual(english(tree), baseline[file], file);
 });

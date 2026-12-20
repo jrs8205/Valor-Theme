@@ -3,7 +3,6 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const os = require("node:os");
-const { english } = require("./schema-english.cjs");
 const { read } = require("./footer-fixture.cjs");
 const { sectionPages, schemaLabel } = require("./section-render.cjs");
 const { roles, key } = require("./product-sizes.cjs");
@@ -126,7 +125,31 @@ test("both sections keep their block types and saved controls and share the new 
       return { ...b, settings: fields.map((s) => s.type === "range" ? { ...s, default: 0 } : s) };
     }));
   }
-  assert.deepEqual(english(normalized[0]), english(normalized[1]));
+  assert.deepEqual(normalized[0], normalized[1]);
+});
+
+test("matching product controls use the same editor keys for the same English", () => {
+  const controls = (name) => {
+    const schema = schemas[name];
+    const fields = [...schema.settings];
+    for (const block of schema.blocks.filter((b) => ["variant_picker", "quantity", "quantity_selector"].includes(b.type))) {
+      fields.push(...block.settings);
+    }
+    return new Map(fields.filter((f) => f.id).map((f) => [f.id === "variant_style" ? "picker_style" : f.id, f]));
+  };
+  const other = controls(featured);
+  const check = (id, left, right) => {
+    if (left && right && schemaLabel(left) === schemaLabel(right)) assert.equal(left, right, id);
+  };
+  for (const [id, field] of controls(main)) {
+    const match = other.get(id);
+    if (!match) continue;
+    for (const key of ["label", "info"]) check(id + "." + key, field[key], match[key]);
+    for (const option of field.options || []) {
+      const peer = match.options.find((item) => item.value === option.value);
+      check(id + "." + option.value, option.label, peer?.label);
+    }
+  }
 });
 
 test("each product block owns its two sizes, independent of other instances and the root size", async (t) => {

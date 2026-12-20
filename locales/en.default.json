@@ -262,7 +262,6 @@
     "description": "Description",
     "add_to_cart": "Add to cart",
     "space_example": "Example shown only in the theme editor. Customers need a supported device.",
-    "buy_examples": "Preview only. The red message below is an example. No error occurred. Customers won't see this preview.",
     "choose_options": "Choose options",
     "sale": "Sale",
     "save_percent": "Save {{ percent }}%",
@@ -382,6 +381,9 @@
       "aria_label": "Announcements",
       "previous": "Previous announcement",
       "next": "Next announcement"
+    },
+    "recently_viewed_products": {
+      "editor_info": "Recently viewed products appear here after a visitor opens at least one other product."
     },
     "related_products": {
       "editor_info": "Related products will appear here when product recommendations are available."

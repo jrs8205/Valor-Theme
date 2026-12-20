@@ -641,8 +641,6 @@
     "one_column": "1 column",
     "two_columns": "2 columns",
     "icon": "Icon",
-    "small_4_3": "Small (4:3)",
-    "large_4_5": "Large (4:5)",
     "block_text_sizes_info": "Text sizes are in this section's blocks. Select a block to change them.",
     "copy_alignment_info": "Aligns the caption, text and buttons. Headings follow this alignment unless you choose another in the heading block.",
     "vertical_position": "Vertical position",
@@ -672,7 +670,7 @@
     "enable_sorting": "Enable sorting",
     "section_padding": "Section padding",
     "badge": "Badge",
-    "products_to_show": "Number of products",
+    "products_to_show": "Products to show",
     "show_view_all_link": "Show \"View all\" link",
     "swap_image_on_hover": "Swap image on hover",
     "product_gap_info": "Spacing between products in the grid. Set to 0 for an edge-to-edge look.",
@@ -749,7 +747,18 @@
     "cart_error_px": "Cart error size (desktop)",
     "cart_error_px_mobile": "Cart error size (mobile)",
     "full_width": "Full width",
-    "headings": "Headings"
+    "number_of_products": "Number of products",
+    "product": "Product",
+    "collapsible_heading": "Collapsible heading",
+    "page": "Page",
+    "picker_style": "Picker style",
+    "quantity_style": "Quantity selector style",
+    "swipe_on_mobile": "Swipe on mobile",
+    "mobile_card_width": "Mobile card width",
+    "mobile_card_width_info": "Only applies when swipe on mobile is enabled.",
+    "column_gap": "Column gap (desktop)",
+    "column_gap_mobile": "Column gap (mobile)",
+    "text_style_info": "Changing the font keeps both text sizes."
   },
   "options": {
     "alignment": {
@@ -858,13 +867,14 @@
       "dropdown": "Dropdown",
       "swatches": "Swatches",
       "minimal": "Minimal text",
-      "boxed": "Boxed (segmented)"
+      "boxed": "Boxed (segmented)",
+      "pills": "Pills"
     },
     "swatch_shape": {
-      "circle": "Circle"
+      "circle": "Circle",
+      "square": "Square"
     },
     "always_visible": "Always visible",
-    "collapsible_heading": "Collapsible heading",
     "popup": {
       "separate": "Separate block",
       "inline": "Inline with size option"
@@ -874,6 +884,18 @@
       "two": "2",
       "three": "3",
       "four": "4"
+    },
+    "line_length": {
+      "page": "Page"
+    },
+    "image_height": {
+      "small_4_3": "Small (4:3)",
+      "large_4_5": "Large (4:5)",
+      "medium_1_1": "Medium (1:1)"
+    },
+    "quantity": {
+      "underline": "Minimal underline",
+      "pill": "Soft pill"
     }
   },
   "sections": {
@@ -917,7 +939,52 @@
             "stacked": "Stacked grid"
           }
         }
-      }
+      },
+      "name": "Product information",
+      "picker_style_info": "Swatches use the native color or image swatches set in Shopify (Products > Options > Swatches). Falls back to pills automatically if any value is missing swatch data.",
+      "size_option_style_info": "Minimal text and Boxed apply only to options named Size, Koko, Storlek, Taille, Taglia, Talla and similar size labels. Boxed shows a full-width segmented row that matches the Add to cart width.",
+      "swatch_shape_info": "Applies when Picker style is set to Swatches.",
+      "complementary": "Complementary products",
+      "complementary_info": "Set complementary products in the Shopify Search and Discovery app under Recommendations. The block stays hidden on the storefront when no recommendations are configured.",
+      "product_list_limit": "Maximum products to show",
+      "disclosures": "Product disclosures",
+      "disclosures_info": "Shows the safety warnings and regulatory disclosures (for example Proposition 65 or choking hazard warnings) added to the product in Shopify admin. Only disclosures set to show on the product page appear, and the block is hidden on products without any.",
+      "product_safety": "Product safety",
+      "product_safety_info": "Shows the product safety details EU sales need under the General Product Safety Regulation: manufacturer, EU responsible person, product identifiers and warnings. Connect a field to a product metafield to show different details per product.",
+      "manufacturer": "Manufacturer",
+      "manufacturer_info": "Name or trademark, postal address, and an email address or website.",
+      "responsible_person": "EU responsible person",
+      "responsible_person_info": "Needed when the manufacturer is outside the EU. Name, postal address, and an email address or website.",
+      "show_identifiers": "Show product identifiers",
+      "show_identifiers_info": "Brand (vendor), SKU, and barcode of the selected variant.",
+      "warnings": "Warnings and safety information",
+      "legal_guarantee": "EU legal guarantee",
+      "legal_guarantee_info": "Links to the EU legal guarantee notice uploaded in Theme settings > EU legal guarantee, and can show a producer's commercial guarantee of durability label (GARAN) for this product.",
+      "show_notice": "Show legal guarantee notice link",
+      "notice_link_info": "Leave blank to use the text from Theme settings > EU legal guarantee.",
+      "durability_guarantee": "Durability guarantee label (GARAN)",
+      "durability_guarantee_info": "Only for products whose producer offers a free guarantee on the whole product for longer than two years. Connect these settings to product metafields so each product shows its own label.",
+      "garan_label": "Label",
+      "garan_label_info": "The official label filled in by the producer (years, brand, model), unmodified. Opens in full on click.",
+      "garan_nested_label": "Nested label (optional)",
+      "garan_nested_label_info": "The compact online version of the label. When set, it is shown on the page instead of the full label.",
+      "garan_description": "Label text",
+      "garan_description_info": "Shown next to the label and read by screen readers, for example: Producer guarantee of durability: 5 years. Brand, model ABC-123.",
+      "garan_label_width": "Label width on the page",
+      "sticky_content": "Enable sticky content on desktop",
+      "sticky_add_to_cart": "Enable sticky add to cart",
+      "sticky_add_to_cart_info": "Shows a compact add-to-cart bar after the main buy button has been scrolled past.",
+      "media": "Media",
+      "media_width_small": "Small",
+      "media_width_medium": "Medium",
+      "media_width_large": "Large",
+      "media_width": "Desktop media width",
+      "media_width_info": "Sets the media-to-info column ratio on desktop. Has no effect on mobile, where the media stacks above the info.",
+      "media_position": "Media position",
+      "media_position_info": "Position is automatically set to top on mobile.",
+      "image_size_mobile": "Mobile image size",
+      "enable_lightbox": "Lightbox zoom",
+      "enable_lightbox_info": "Theme defaults are managed in Theme settings → Products."
     },
     "featured_product": {
       "blocks": {
@@ -949,7 +1016,8 @@
             "narrow": "Narrow"
           }
         }
-      }
+      },
+      "inheritance_info": "Text size and alignment apply to content that inherits them. Styles in your code take precedence."
     },
     "slideshow": {
       "settings": {
@@ -988,9 +1056,6 @@
           "settings": {
             "image": {
               "label": "Desktop image"
-            },
-            "mobile_image": {
-              "label": "Mobile image"
             }
           }
         }
@@ -1027,7 +1092,6 @@
       "name": "Shop the look",
       "settings": {
         "mobile_image": {
-          "label": "Mobile image",
           "info": "Optional. Falls back to desktop image if empty."
         },
         "layout": {
@@ -1050,9 +1114,6 @@
         "hotspot": {
           "name": "Hotspot",
           "settings": {
-            "product": {
-              "label": "Product"
-            },
             "label": {
               "label": "Accessible label"
             },
@@ -1102,9 +1163,6 @@
           "settings": {
             "image": {
               "info": "Portrait images work best. Images are cropped to 4:5 around the focal point."
-            },
-            "product": {
-              "label": "Product"
             },
             "variant": {
               "label": "Variant",
@@ -1391,7 +1449,6 @@
     "image_with_text": {
       "name": "Image with text",
       "image_height": "Image height",
-      "medium": "Medium (1:1)",
       "desktop_width": "Desktop image width",
       "image_first": "Image first",
       "text_first": "Text first",
@@ -1419,7 +1476,8 @@
       "shipping_note": "Shipping note",
       "note": "Note",
       "collapsed": "Collapsed by default",
-      "trust_badges": "Trust badges"
+      "trust_badges": "Trust badges",
+      "trust_badges_content": "Content"
     },
     "marquee": {
       "name": "Marquee",
@@ -1495,6 +1553,41 @@
       "width_desktop_info": "Transparent header always uses full width.",
       "width_mobile_info": "Stretches the video edge to edge on mobile devices. Transparent header always uses full width.",
       "hero": "Video hero"
+    },
+    "collections": {
+      "name": "Collections list",
+      "empty": "No collections",
+      "collections_per_page": "Collections per page"
+    },
+    "lookbook_variant": {
+      "name": "Lookbook variant card"
+    },
+    "pickup_availability": {
+      "name": "Pickup availability"
+    },
+    "predictive_search": {
+      "name": "Predictive search"
+    },
+    "recently_viewed_products": {
+      "name": "Recently viewed products",
+      "preset": "Recently viewed products"
+    },
+    "related_products": {
+      "name": "Related products",
+      "preset": "Related products"
+    },
+    "search": {
+      "name": "Search results",
+      "empty": "No results",
+      "status_alignment": "No matches alignment",
+      "empty_alignment": "Filtered message alignment",
+      "empty_link_text": "Clear filters link text",
+      "fallback": "Fallback list",
+      "empty_state_collection": "Empty state collection",
+      "empty_state_collection_info": "Products shown when the visitor lands on the search page with no query, or when a search returns zero results. Leave empty to show all products.",
+      "resource_cards": "Page and article cards",
+      "resource_text_alignment": "Badge and excerpt alignment",
+      "results_per_page": "Results per page"
     }
   },
   "settings_schema": {
@@ -1510,7 +1603,8 @@
     },
     "typography": {
       "font": "Font",
-      "body": "Body"
+      "body": "Body",
+      "headings": "Headings"
     },
     "brand": {
       "name": "Brand",
@@ -1556,8 +1650,6 @@
       "thumbnails_info": "Show small image previews below the main image when there are multiple photos.",
       "arrows_info": "Show clickable arrows on the main image to browse photos. When off, the arrows still appear where nothing else leads to a photo, video, or 3D model, such as when thumbnails are off too.",
       "picker_info": "Default variant picker styles for the product page and the Featured product section. Each section can override these in its own settings — \"Use theme default\" inherits the value chosen here.",
-      "picker_style": "Picker style",
-      "pills": "Pills",
       "picker_style_info": "Swatches use the native color or image swatches set in Shopify (Products > Options > Swatches). Falls back to pills automatically if a value is missing swatch data.",
       "size_style_info": "Minimal text and Boxed apply only to size-named options (Size, Koko, Storlek, Taille, Taglia, Talla and similar).",
       "swatch_shape_info": "Used when Picker style is set to Swatches (here or per section).",
@@ -1565,10 +1657,7 @@
       "card_swatch_size": "Card swatch size",
       "card_swatch_size_info": "Size of the small color swatches shown on product cards (collection, search, and the Featured collection section). The Swatch shape above applies here too.",
       "swatch_colors": "Custom swatch colors",
-      "swatch_colors_info": "One option value per line: name, colon, then one to three colors as hex codes or color names. Two or three colors show as a split swatch. Overrides the swatch set in Shopify admin for that value on product pages, product cards, and color filters.",
-      "quantity_style": "Quantity selector style",
-      "underline": "Minimal underline",
-      "pill": "Soft pill"
+      "swatch_colors_info": "One option value per line: name, colon, then one to three colors as hex codes or color names. Two or three colors show as a split swatch. Overrides the swatch set in Shopify admin for that value on product pages, product cards, and color filters."
     },
     "buttons": {
       "back_to_top": "Back to top",

@@ -65,7 +65,6 @@
           -%}
         {%- endif -%}
       {%- endfor -%}
-      {%- render 'product-buy-example', block: buy_block, variant: current_variant, add_text: add_text, sold_text: sold_text -%}
     </product-info>
   </div>
 
@@ -325,32 +324,32 @@
 
 {% schema %}
 {
-  "name": "Product information",
+  "name": "t:sections.main_product.name",
   "tag": "section",
   "class": "valor-section-main-product",
   "blocks": [
     { "type": "@app" },
     {
       "type": "vendor",
-      "name": "Vendor",
+      "name": "t:labels.vendor",
       "limit": 1,
       "settings": [
         {
           "type": "select",
           "id": "text_style",
           "options": [
-            { "value": "body", "label": "Body" },
-            { "value": "subtitle", "label": "Subtitle" },
-            { "value": "uppercase", "label": "Uppercase" }
+            { "value": "body", "label": "t:options.text_style.normal" },
+            { "value": "subtitle", "label": "t:options.text_style.subtitle" },
+            { "value": "uppercase", "label": "t:options.text_style.uppercase" }
           ],
           "default": "uppercase",
-          "label": "Text style"
+          "label": "t:labels.product_text_style"
         },
         {
           "type": "checkbox",
           "id": "show_as_link",
           "default": false,
-          "label": "Link to vendor collection"
+          "label": "t:labels.link_vendor"
         },
         {
           "type": "header",
@@ -380,13 +379,13 @@
     },
     {
       "type": "text",
-      "name": "Text",
+      "name": "t:labels.text",
       "settings": [
         {
           "type": "inline_richtext",
           "id": "text",
           "default": "Text block",
-          "label": "Text"
+          "label": "t:labels.text"
         },
         {
           "type": "range",
@@ -412,18 +411,18 @@
           "type": "select",
           "id": "text_style",
           "options": [
-            { "value": "body", "label": "Body" },
-            { "value": "subtitle", "label": "Subtitle" },
-            { "value": "uppercase", "label": "Uppercase" }
+            { "value": "body", "label": "t:options.text_style.normal" },
+            { "value": "subtitle", "label": "t:options.text_style.subtitle" },
+            { "value": "uppercase", "label": "t:options.text_style.uppercase" }
           ],
           "default": "body",
-          "label": "Text style"
+          "label": "t:labels.product_text_style"
         }
       ]
     },
     {
       "type": "title",
-      "name": "Title",
+      "name": "t:labels.title",
       "limit": 1,
       "settings": [
         {
@@ -454,7 +453,7 @@
     },
     {
       "type": "price",
-      "name": "Price",
+      "name": "t:labels.price",
       "limit": 1,
       "settings": [
         {
@@ -618,19 +617,19 @@
     },
     {
       "type": "sku",
-      "name": "SKU",
+      "name": "t:labels.sku",
       "limit": 1,
       "settings": [
         {
           "type": "select",
           "id": "text_style",
           "options": [
-            { "value": "body", "label": "Body" },
-            { "value": "subtitle", "label": "Subtitle" },
-            { "value": "uppercase", "label": "Uppercase" }
+            { "value": "body", "label": "t:options.text_style.normal" },
+            { "value": "subtitle", "label": "t:options.text_style.subtitle" },
+            { "value": "uppercase", "label": "t:options.text_style.uppercase" }
           ],
           "default": "body",
-          "label": "Text style"
+          "label": "t:labels.product_text_style"
         },
         {
           "type": "header",
@@ -660,7 +659,7 @@
     },
     {
       "type": "inventory",
-      "name": "Inventory status",
+      "name": "t:labels.inventory_status",
       "limit": 1,
       "settings": [
         {
@@ -670,14 +669,14 @@
           "max": 100,
           "step": 1,
           "default": 10,
-          "label": "Low-stock threshold",
-          "info": "Show \"Low stock\" when inventory is at or below this number."
+          "label": "t:labels.inventory_threshold",
+          "info": "t:labels.inventory_threshold_info"
         },
         {
           "type": "checkbox",
           "id": "show_inventory_quantity",
           "default": true,
-          "label": "Show exact quantity when low"
+          "label": "t:labels.show_inventory_quantity"
         },
         {
           "type": "header",
@@ -707,57 +706,57 @@
     },
     {
       "type": "variant_picker",
-      "name": "Variant picker",
+      "name": "t:labels.variant_picker",
       "limit": 1,
       "settings": [
         {
           "type": "select",
           "id": "picker_style",
           "options": [
-            { "value": "", "label": "Use theme default" },
-            { "value": "pills", "label": "Pills" },
-            { "value": "dropdown", "label": "Dropdown" },
-            { "value": "swatches", "label": "Swatches" }
+            { "value": "", "label": "t:options.theme_default" },
+            { "value": "pills", "label": "t:options.picker.pills" },
+            { "value": "dropdown", "label": "t:options.picker.dropdown" },
+            { "value": "swatches", "label": "t:options.picker.swatches" }
           ],
           "default": "",
-          "label": "Picker style",
-          "info": "Swatches use the native color or image swatches set in Shopify (Products > Options > Swatches). Falls back to pills automatically if any value is missing swatch data."
+          "label": "t:labels.picker_style",
+          "info": "t:sections.main_product.picker_style_info"
         },
         {
           "type": "select",
           "id": "size_option_style",
           "options": [
-            { "value": "", "label": "Use theme default" },
-            { "value": "default", "label": "Default" },
-            { "value": "minimal", "label": "Minimal text" },
-            { "value": "boxed", "label": "Boxed (segmented)" }
+            { "value": "", "label": "t:options.theme_default" },
+            { "value": "default", "label": "t:options.default" },
+            { "value": "minimal", "label": "t:options.picker.minimal" },
+            { "value": "boxed", "label": "t:options.picker.boxed" }
           ],
           "default": "",
-          "label": "Size option style",
-          "info": "Minimal text and Boxed apply only to options named Size, Koko, Storlek, Taille, Taglia, Talla and similar size labels. Boxed shows a full-width segmented row that matches the Add to cart width."
+          "label": "t:labels.size_option_style",
+          "info": "t:sections.main_product.size_option_style_info"
         },
         {
           "type": "select",
           "id": "swatch_shape",
-          "label": "Swatch shape",
+          "label": "t:labels.swatch_shape",
           "options": [
-            { "value": "", "label": "Use theme default" },
-            { "value": "circle", "label": "Circle" },
-            { "value": "square", "label": "Square" }
+            { "value": "", "label": "t:options.theme_default" },
+            { "value": "circle", "label": "t:options.swatch_shape.circle" },
+            { "value": "square", "label": "t:options.swatch_shape.square" }
           ],
           "default": "",
-          "info": "Applies when Picker style is set to Swatches."
+          "info": "t:sections.main_product.swatch_shape_info"
         },
         {
           "type": "range",
           "id": "swatch_size",
-          "label": "Swatch size",
+          "label": "t:labels.swatch_size",
           "min": 0,
           "max": 64,
           "step": 2,
           "unit": "px",
           "default": 0,
-          "info": "Set to 0 to use the theme default swatch size (Theme settings > Products). Applies to both circle and square swatches."
+          "info": "t:labels.swatch_size_info"
         },
         {
           "type": "header",
@@ -853,19 +852,19 @@
     },
     {
       "type": "quantity_selector",
-      "name": "Quantity selector",
+      "name": "t:labels.quantity_selector",
       "limit": 1,
       "settings": [
         {
           "type": "select",
           "id": "quantity_style",
-          "label": "Quantity selector style",
+          "label": "t:labels.quantity_style",
           "options": [
-            { "value": "", "label": "Use theme default" },
-            { "value": "default", "label": "Default" },
-            { "value": "underline", "label": "Minimal underline" },
-            { "value": "pill", "label": "Soft pill" },
-            { "value": "fullwidth", "label": "Full width" }
+            { "value": "", "label": "t:options.theme_default" },
+            { "value": "default", "label": "t:options.default" },
+            { "value": "underline", "label": "t:options.quantity.underline" },
+            { "value": "pill", "label": "t:options.quantity.pill" },
+            { "value": "fullwidth", "label": "t:options.page_width.full" }
           ],
           "default": ""
         },
@@ -937,7 +936,7 @@
     },
     {
       "type": "buy_buttons",
-      "name": "Buy buttons",
+      "name": "t:labels.buy_buttons",
       "limit": 1,
       "settings": [
         {
@@ -996,8 +995,8 @@
           "type": "checkbox",
           "id": "show_dynamic_checkout",
           "default": true,
-          "label": "Show dynamic checkout buttons",
-          "info": "By selecting this, each customer will see their preferred payment method (Shop Pay, Apple Pay, etc.)."
+          "label": "t:labels.show_dynamic_checkout",
+          "info": "t:labels.show_dynamic_checkout_info"
         },
         {
           "type": "checkbox",
@@ -1298,12 +1297,12 @@
     },
     {
       "type": "complementary",
-      "name": "Complementary products",
+      "name": "t:sections.main_product.complementary",
       "limit": 1,
       "settings": [
         {
           "type": "paragraph",
-          "content": "Set complementary products in the Shopify Search and Discovery app under Recommendations. The block stays hidden on the storefront when no recommendations are configured."
+          "content": "t:sections.main_product.complementary_info"
         },
         {
           "type": "text",
@@ -1336,7 +1335,7 @@
         {
           "type": "range",
           "id": "product_list_limit",
-          "label": "Maximum products to show",
+          "label": "t:sections.main_product.product_list_limit",
           "min": 2,
           "max": 4,
           "step": 1,
@@ -1468,16 +1467,16 @@
     },
     {
       "type": "description",
-      "name": "Description",
+      "name": "t:labels.description",
       "limit": 1,
       "settings": [
         {
           "type": "select",
           "id": "display_style",
-          "label": "Display style",
+          "label": "t:labels.display_style",
           "options": [
-            { "value": "text", "label": "Always visible" },
-            { "value": "collapsible", "label": "Collapsible row" }
+            { "value": "text", "label": "t:options.always_visible" },
+            { "value": "collapsible", "label": "t:labels.collapsible_row" }
           ],
           "default": "text"
         },
@@ -1504,7 +1503,7 @@
         {
           "type": "text",
           "id": "collapsible_heading",
-          "label": "Collapsible heading",
+          "label": "t:labels.collapsible_heading",
           "info": "t:labels.translated_text_info",
           "visible_if": "{{ block.settings.display_style == 'collapsible' }}"
         },
@@ -1533,7 +1532,7 @@
         {
           "type": "checkbox",
           "id": "open_by_default",
-          "label": "Open by default",
+          "label": "t:labels.open_default",
           "default": false,
           "visible_if": "{{ block.settings.display_style == 'collapsible' }}"
         }
@@ -1541,14 +1540,14 @@
     },
     {
       "type": "share",
-      "name": "Share",
+      "name": "t:labels.share",
       "limit": 1,
       "settings": [
         {
           "type": "text",
           "id": "share_label",
           "info": "t:labels.translated_text_info",
-          "label": "Share label"
+          "label": "t:labels.share_label"
         },
         {
           "type": "range",
@@ -1594,12 +1593,12 @@
     },
     {
       "type": "rating",
-      "name": "Rating",
+      "name": "t:labels.rating",
       "limit": 1,
       "settings": [
         {
           "type": "paragraph",
-          "content": "Reads from product.metafields.reviews.rating — works with Judge.me, Loox, Shopify Product Reviews, and other apps that follow the standard reviews metafield. The block stays hidden until reviews are available."
+          "content": "t:labels.rating_info"
         },
         {
           "type": "header",
@@ -1629,14 +1628,14 @@
     },
     {
       "type": "collapsible_tab",
-      "name": "Collapsible row",
+      "name": "t:labels.collapsible_row",
       "settings": [
         {
           "type": "text",
           "id": "heading",
           "default": "Collapsible row",
-          "label": "Heading",
-          "info": "Falls back to the selected page's title if left blank."
+          "label": "t:labels.heading",
+          "info": "t:labels.row_heading_info"
         },
         {
           "type": "range",
@@ -1661,13 +1660,13 @@
         {
           "type": "richtext",
           "id": "content",
-          "label": "Row content"
+          "label": "t:labels.row_content"
         },
         {
           "type": "page",
           "id": "page",
-          "label": "Page",
-          "info": "Use the contents of a page as a fallback for Row content. Pages are managed in Online Store \u2192 Pages."
+          "label": "t:labels.page",
+          "info": "t:labels.row_page_info"
         },
         {
           "type": "range",
@@ -1693,13 +1692,13 @@
     },
     {
       "type": "popup",
-      "name": "Pop-up",
+      "name": "t:labels.popup",
       "settings": [
         {
           "type": "text",
           "id": "text",
           "info": "t:labels.translated_text_info",
-          "label": "Link text"
+          "label": "t:labels.link_text"
         },
         {
           "type": "range",
@@ -1745,30 +1744,30 @@
           "type": "select",
           "id": "icon",
           "options": [
-            { "value": "none", "label": "None" },
-            { "value": "ruler", "label": "Ruler" },
-            { "value": "info", "label": "Info" },
-            { "value": "question", "label": "Question mark" },
-            { "value": "shirt", "label": "Shirt" }
+            { "value": "none", "label": "t:labels.none" },
+            { "value": "ruler", "label": "t:options.icon.ruler" },
+            { "value": "info", "label": "t:options.icon.info" },
+            { "value": "question", "label": "t:options.icon.question_mark" },
+            { "value": "shirt", "label": "t:options.icon.shirt" }
           ],
           "default": "ruler",
-          "label": "Icon"
+          "label": "t:labels.icon"
         },
         {
           "type": "select",
           "id": "display_style",
-          "label": "Display style",
+          "label": "t:labels.display_style",
           "options": [
-            { "value": "block", "label": "Separate block" },
-            { "value": "inline_size", "label": "Inline with size option" }
+            { "value": "block", "label": "t:options.popup.separate" },
+            { "value": "inline_size", "label": "t:options.popup.inline" }
           ],
           "default": "block",
-          "info": "Inline style shows this pop-up link next to the Size option when the variant picker uses Minimal text or Boxed for size options."
+          "info": "t:labels.popup_display_info"
         },
         {
           "type": "richtext",
           "id": "content",
-          "label": "Modal content"
+          "label": "t:labels.modal_content"
         },
         {
           "type": "range",
@@ -1793,8 +1792,8 @@
         {
           "type": "page",
           "id": "page",
-          "label": "Page",
-          "info": "Use the contents of a page as a fallback for Modal content."
+          "label": "t:labels.page",
+          "info": "t:labels.modal_page_info"
         },
         {
           "type": "header",
@@ -1854,17 +1853,17 @@
     },
     {
       "type": "disclosures",
-      "name": "Product disclosures",
+      "name": "t:sections.main_product.disclosures",
       "limit": 1,
       "settings": [
         {
           "type": "paragraph",
-          "content": "Shows the safety warnings and regulatory disclosures (for example Proposition 65 or choking hazard warnings) added to the product in Shopify admin. Only disclosures set to show on the product page appear, and the block is hidden on products without any."
+          "content": "t:sections.main_product.disclosures_info"
         },
         {
           "type": "text",
           "id": "heading",
-          "label": "Heading"
+          "label": "t:labels.heading"
         },
         {
           "type": "range",
@@ -1952,24 +1951,24 @@
           "type": "checkbox",
           "id": "open_by_default",
           "default": false,
-          "label": "Open by default"
+          "label": "t:labels.open_default"
         }
       ]
     },
     {
       "type": "product_safety",
-      "name": "Product safety",
+      "name": "t:sections.main_product.product_safety",
       "limit": 1,
       "settings": [
         {
           "type": "paragraph",
-          "content": "Shows the product safety details EU sales need under the General Product Safety Regulation: manufacturer, EU responsible person, product identifiers and warnings. Connect a field to a product metafield to show different details per product."
+          "content": "t:sections.main_product.product_safety_info"
         },
         {
           "type": "text",
           "id": "heading",
           "info": "t:labels.translated_text_info",
-          "label": "Heading"
+          "label": "t:labels.heading"
         },
         {
           "type": "range",
@@ -2014,8 +2013,8 @@
         {
           "type": "richtext",
           "id": "manufacturer",
-          "label": "Manufacturer",
-          "info": "Name or trademark, postal address, and an email address or website."
+          "label": "t:sections.main_product.manufacturer",
+          "info": "t:sections.main_product.manufacturer_info"
         },
         {
           "type": "range",
@@ -2040,8 +2039,8 @@
         {
           "type": "richtext",
           "id": "responsible_person",
-          "label": "EU responsible person",
-          "info": "Needed when the manufacturer is outside the EU. Name, postal address, and an email address or website."
+          "label": "t:sections.main_product.responsible_person",
+          "info": "t:sections.main_product.responsible_person_info"
         },
         {
           "type": "range",
@@ -2067,8 +2066,8 @@
           "type": "checkbox",
           "id": "show_identifiers",
           "default": true,
-          "label": "Show product identifiers",
-          "info": "Brand (vendor), SKU, and barcode of the selected variant."
+          "label": "t:sections.main_product.show_identifiers",
+          "info": "t:sections.main_product.show_identifiers_info"
         },
         {
           "type": "range",
@@ -2095,7 +2094,7 @@
         {
           "type": "richtext",
           "id": "warnings",
-          "label": "Warnings and safety information"
+          "label": "t:sections.main_product.warnings"
         },
         {
           "type": "range",
@@ -2121,30 +2120,30 @@
           "type": "checkbox",
           "id": "open_by_default",
           "default": false,
-          "label": "Open by default"
+          "label": "t:labels.open_default"
         }
       ]
     },
     {
       "type": "legal_guarantee",
-      "name": "EU legal guarantee",
+      "name": "t:sections.main_product.legal_guarantee",
       "limit": 1,
       "settings": [
         {
           "type": "paragraph",
-          "content": "Links to the EU legal guarantee notice uploaded in Theme settings > EU legal guarantee, and can show a producer's commercial guarantee of durability label (GARAN) for this product."
+          "content": "t:sections.main_product.legal_guarantee_info"
         },
         {
           "type": "checkbox",
           "id": "show_notice",
           "default": true,
-          "label": "Show legal guarantee notice link"
+          "label": "t:sections.main_product.show_notice"
         },
         {
           "type": "text",
           "id": "text",
-          "label": "Link text",
-          "info": "Leave blank to use the text from Theme settings > EU legal guarantee.",
+          "label": "t:labels.link_text",
+          "info": "t:sections.main_product.notice_link_info",
           "visible_if": "{{ block.settings.show_notice }}"
         },
         {
@@ -2171,29 +2170,29 @@
         },
         {
           "type": "header",
-          "content": "Durability guarantee label (GARAN)"
+          "content": "t:sections.main_product.durability_guarantee"
         },
         {
           "type": "paragraph",
-          "content": "Only for products whose producer offers a free guarantee on the whole product for longer than two years. Connect these settings to product metafields so each product shows its own label."
+          "content": "t:sections.main_product.durability_guarantee_info"
         },
         {
           "type": "image_picker",
           "id": "garan_label",
-          "label": "Label",
-          "info": "The official label filled in by the producer (years, brand, model), unmodified. Opens in full on click."
+          "label": "t:sections.main_product.garan_label",
+          "info": "t:sections.main_product.garan_label_info"
         },
         {
           "type": "image_picker",
           "id": "garan_nested_label",
-          "label": "Nested label (optional)",
-          "info": "The compact online version of the label. When set, it is shown on the page instead of the full label."
+          "label": "t:sections.main_product.garan_nested_label",
+          "info": "t:sections.main_product.garan_nested_label_info"
         },
         {
           "type": "text",
           "id": "garan_description",
-          "label": "Label text",
-          "info": "Shown next to the label and read by screen readers, for example: Producer guarantee of durability: 5 years. Brand, model ABC-123."
+          "label": "t:sections.main_product.garan_description",
+          "info": "t:sections.main_product.garan_description_info"
         },
         {
           "type": "range",
@@ -2203,7 +2202,7 @@
           "step": 8,
           "unit": "px",
           "default": 200,
-          "label": "Label width on the page"
+          "label": "t:sections.main_product.garan_label_width"
         },
         {
           "type": "range",
@@ -2255,7 +2254,7 @@
     },
     {
       "type": "header",
-      "content": "Layout"
+      "content": "t:general.layout"
     },
     {
       "type": "paragraph",
@@ -2266,9 +2265,9 @@
       "id": "info_alignment",
       "label": "t:labels.info_alignment",
       "options": [
-        { "value": "left", "label": "Left" },
-        { "value": "center", "label": "Center" },
-        { "value": "right", "label": "Right" }
+        { "value": "left", "label": "t:options.alignment.left" },
+        { "value": "center", "label": "t:options.alignment.center" },
+        { "value": "right", "label": "t:options.alignment.right" }
       ],
       "default": "left"
     },
@@ -2298,14 +2297,14 @@
       "type": "checkbox",
       "id": "enable_sticky_info",
       "default": true,
-      "label": "Enable sticky content on desktop"
+      "label": "t:sections.main_product.sticky_content"
     },
     {
       "type": "checkbox",
       "id": "enable_sticky_add_to_cart",
       "default": false,
-      "label": "Enable sticky add to cart",
-      "info": "Shows a compact add-to-cart bar after the main buy button has been scrolled past."
+      "label": "t:sections.main_product.sticky_add_to_cart",
+      "info": "t:sections.main_product.sticky_add_to_cart_info"
     },
     {
       "type": "header",
@@ -2435,7 +2434,7 @@
         },
         {
           "value": "page",
-          "label": "t:general.page"
+          "label": "t:options.line_length.page"
         },
         {
           "value": "full",
@@ -2447,101 +2446,101 @@
     },
     {
       "type": "header",
-      "content": "Media"
+      "content": "t:sections.main_product.media"
     },
     {
       "type": "select",
       "id": "media_width",
       "options": [
-        { "value": "small", "label": "Small" },
-        { "value": "medium", "label": "Medium" },
-        { "value": "large", "label": "Large" }
+        { "value": "small", "label": "t:sections.main_product.media_width_small" },
+        { "value": "medium", "label": "t:sections.main_product.media_width_medium" },
+        { "value": "large", "label": "t:sections.main_product.media_width_large" }
       ],
       "default": "large",
-      "label": "Desktop media width",
-      "info": "Sets the media-to-info column ratio on desktop. Has no effect on mobile, where the media stacks above the info."
+      "label": "t:sections.main_product.media_width",
+      "info": "t:sections.main_product.media_width_info"
     },
     {
       "type": "select",
       "id": "media_position",
       "options": [
-        { "value": "left", "label": "Left" },
-        { "value": "right", "label": "Right" }
+        { "value": "left", "label": "t:options.media_position.left" },
+        { "value": "right", "label": "t:options.media_position.right" }
       ],
       "default": "left",
-      "label": "Media position",
-      "info": "Position is automatically set to top on mobile."
+      "label": "t:sections.main_product.media_position",
+      "info": "t:sections.main_product.media_position_info"
     },
     {
       "type": "select",
       "id": "media_aspect_ratio",
       "options": [
-        { "value": "square", "label": "Square (1:1)" },
-        { "value": "portrait", "label": "Portrait (4:5)" },
-        { "value": "adapt", "label": "Adapt to image" }
+        { "value": "square", "label": "t:options.ratio.square" },
+        { "value": "portrait", "label": "t:options.ratio.portrait_4_5" },
+        { "value": "adapt", "label": "t:labels.adapt_image" }
       ],
       "default": "square",
-      "label": "Media aspect ratio",
-      "info": "Square and Portrait crop or letterbox the image to fit. Adapt uses each image's natural aspect ratio."
+      "label": "t:labels.media_aspect_ratio",
+      "info": "t:labels.media_aspect_ratio_info"
     },
     {
       "type": "select",
       "id": "media_fit",
       "options": [
-        { "value": "cover", "label": "Cover (fill, may crop)" },
-        { "value": "contain", "label": "Contain (show full image)" }
+        { "value": "cover", "label": "t:options.media_fit.cover" },
+        { "value": "contain", "label": "t:options.media_fit.contain" }
       ],
       "default": "cover",
-      "label": "Media fit",
-      "info": "Cover fills the frame and crops if needed. Contain shows the whole image with letterboxing. Has no visible effect with Adapt aspect ratio."
+      "label": "t:labels.media_fit",
+      "info": "t:labels.media_fit_info"
     },
     {
       "type": "select",
       "id": "image_size_mobile",
       "options": [
-        { "value": "default", "label": "Default" },
-        { "value": "full", "label": "Full width" }
+        { "value": "default", "label": "t:options.default" },
+        { "value": "full", "label": "t:options.page_width.full" }
       ],
       "default": "default",
-      "label": "Mobile image size"
+      "label": "t:sections.main_product.image_size_mobile"
     },
     {
       "type": "header",
-      "content": "Gallery"
+      "content": "t:labels.gallery"
     },
     {
       "type": "select",
       "id": "enable_lightbox",
       "options": [
-        { "value": "default", "label": "Use theme default" },
-        { "value": "on", "label": "On" },
-        { "value": "off", "label": "Off" }
+        { "value": "default", "label": "t:options.theme_default" },
+        { "value": "on", "label": "t:options.on" },
+        { "value": "off", "label": "t:options.off" }
       ],
       "default": "default",
-      "label": "Lightbox zoom",
-      "info": "Theme defaults are managed in Theme settings → Products."
+      "label": "t:sections.main_product.enable_lightbox",
+      "info": "t:sections.main_product.enable_lightbox_info"
     },
     {
       "type": "select",
       "id": "show_thumbnails",
       "options": [
-        { "value": "default", "label": "Use theme default" },
-        { "value": "on", "label": "On" },
-        { "value": "off", "label": "Off" }
+        { "value": "default", "label": "t:options.theme_default" },
+        { "value": "on", "label": "t:options.on" },
+        { "value": "off", "label": "t:options.off" }
       ],
       "default": "default",
-      "label": "Show thumbnails"
+      "label": "t:labels.show_thumbnails"
     },
     {
       "type": "select",
       "id": "show_arrows",
       "options": [
-        { "value": "default", "label": "Use theme default" },
-        { "value": "on", "label": "On" },
-        { "value": "off", "label": "Off" }
+        { "value": "default", "label": "t:options.theme_default" },
+        { "value": "on", "label": "t:options.on" },
+        { "value": "off", "label": "t:options.off" }
       ],
       "default": "default",
-      "label": "Show navigation arrows",
+      "label": "t:labels.show_navigation_arrows",
       "info": "t:sections.main_product.settings.show_arrows.info"
     },
     {
@@ -2550,8 +2549,8 @@
       "options": [
         { "value": "single", "label": "t:sections.main_product.settings.desktop_gallery_layout.options.single" },
         { "value": "stacked", "label": "t:sections.main_product.settings.desktop_gallery_layout.options.stacked" },
-        { "value": "column", "label": "Single column (full width)" },
-        { "value": "two_columns", "label": "Two columns" }
+        { "value": "column", "label": "t:options.gallery.single_column" },
+        { "value": "two_columns", "label": "t:options.gallery.two_columns" }
       ],
       "default": "single",
       "label": "t:sections.main_product.settings.desktop_gallery_layout.label",
@@ -2562,8 +2561,8 @@
       "id": "mobile_indicator",
       "label": "t:labels.mobile_gallery_indicator",
       "options": [
-        { "value": "default", "label": "Use theme default" },
-        { "value": "counter", "label": "Counter" },
+        { "value": "default", "label": "t:options.theme_default" },
+        { "value": "counter", "label": "t:options.gallery.counter" },
         { "value": "progress", "label": "t:labels.progress_line" }
       ],
       "default": "default",
@@ -2629,12 +2628,12 @@
       "type": "checkbox",
       "id": "enable_color_media_grouping",
       "default": false,
-      "label": "Filter gallery images by color",
-      "info": "Show only the selected color's images. Name each image's ALT text to begin with the color option value (e.g. \"Pink\", \"Pink front\"). The first color shows by default. Images whose ALT text does not begin with a color show for every color. Requires a product option detected as Color."
+      "label": "t:labels.color_media_grouping",
+      "info": "t:labels.color_media_grouping_info"
     },
     {
       "type": "header",
-      "content": "Section padding"
+      "content": "t:labels.section_padding"
     },
     {
       "type": "range",
@@ -2643,7 +2642,7 @@
       "max": 120,
       "step": 4,
       "unit": "px",
-      "label": "Top padding",
+      "label": "t:labels.padding_top",
       "default": 36
     },
     {
@@ -2653,7 +2652,7 @@
       "max": 120,
       "step": 4,
       "unit": "px",
-      "label": "Bottom padding",
+      "label": "t:labels.padding_bottom",
       "default": 36
     }
   ],

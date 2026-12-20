@@ -26,7 +26,6 @@ const ALLOWED = new Set([
   "Snapchat",
   "WhatsApp",
   "Set an end date to start the countdown.",
-  "Recently viewed products appear here after a visitor opens at least one other product.",
 ]);
 
 // Removed before scanning, in this order: comments first (their prose may

@@ -15,12 +15,14 @@ const parseJson = (text) => JSON.parse(text.replace(/^\s*\/\*[\s\S]*?\*\//, ""))
 // Every merchant-facing string, as { where, kind, text }.
 function collect() {
   const found = [];
-  const walk = (node, where, key) => {
+  const walk = (node, where, key, parent) => {
     if (Array.isArray(node)) node.forEach((child) => walk(child, where, key));
     else if (node && typeof node === "object")
-      Object.entries(node).forEach(([childKey, child]) => walk(child, where, childKey));
-    else if (typeof node === "string" && editorFields.has(key))
-      found.push({ where, kind: key, text: schemaLabel(node) });
+      Object.entries(node).forEach(([childKey, child]) => walk(child, where, childKey, node));
+    else if (typeof node === "string" && editorFields.has(key)) {
+      const kind = key === "content" && parent?.type === "header" ? "header" : key;
+      found.push({ where, kind, text: schemaLabel(node) });
+    }
   };
   for (const group of ["header-group.json", "footer-group.json"]) {
     walk(parseJson(read("sections", group)).name, group, "name");
@@ -39,7 +41,7 @@ const strings = collect();
 const offenders = (predicate) =>
   strings.filter(predicate).map(({ where, kind, text }) => `${where} [${kind}] ${JSON.stringify(text)}`);
 const none = (list, message) => assert.deepEqual([...new Set(list)], [], message);
-const isHeading = ({ kind }) => kind === "name" || kind === "label" || kind === "category" || kind === "group";
+const isHeading = ({ kind }) => kind === "header" || kind === "name" || kind === "label" || kind === "category" || kind === "group";
 
 test("the collector sees the theme's settings", () => {
   assert.ok(strings.length > 1500, `${strings.length} strings collected`);
@@ -130,7 +132,7 @@ test("file formats and sizes follow the technical format", () => {
   );
 });
 
-test("names and labels are in sentence case", () => {
+test("names, labels and heading captions are in sentence case", () => {
   const proper = new Set(
     (
       "Shopify Shop Pay Installments Apple Wallet Facebook Instagram TikTok Pinterest YouTube LinkedIn Threads " +
@@ -146,8 +148,13 @@ test("names and labels are in sentence case", () => {
         .match(/[A-Za-z][A-Za-z'’-]*/g) || [];
     return words.slice(1).some((word) => /^[A-Z][a-z]/.test(word) && !proper.has(word));
   };
-  none(
+  assert.deepEqual(
     offenders((entry) => isHeading(entry) && entry.text.length < 60 && titleCased(entry)),
+    [
+      'sections/main-cart.liquid [header] "Empty cart recommendations — Product cards"',
+      'sections/main-cart.liquid [header] "Empty cart recommendations — Layout"',
+      'sections/main-cart.liquid [header] "Empty cart recommendations — Spacing"',
+    ],
     "only the first word and proper nouns are capitalized",
   );
 });

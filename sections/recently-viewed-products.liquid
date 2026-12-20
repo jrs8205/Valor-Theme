@@ -45,7 +45,7 @@
 
     {%- if request.design_mode -%}
       <div class="valor-recently-viewed-products__editor-info" data-recently-viewed-empty>
-        <p>Recently viewed products appear here after a visitor opens at least one other product.</p>
+        <p>{{ 'sections.recently_viewed_products.editor_info' | t }}</p>
       </div>
     {%- endif -%}
   </valor-recently-viewed-products>
@@ -79,7 +79,7 @@
 
 {% schema %}
 {
-  "name": "Recently viewed products",
+  "name": "t:sections.recently_viewed_products.name",
   "tag": "section",
   "class": "valor-section-recently-viewed-products",
   "settings": [
@@ -161,13 +161,13 @@
       "max": 10,
       "step": 1,
       "default": 4,
-      "label": "Products to show"
+      "label": "t:labels.products_to_show"
     },
     {
       "type": "checkbox",
       "id": "full_width",
       "default": false,
-      "label": "Full width"
+      "label": "t:labels.full_width"
     },
     {
       "type": "header",
@@ -387,29 +387,29 @@
       "type": "select",
       "id": "image_ratio",
       "options": [
-        { "value": "adapt", "label": "Adapt to image" },
-        { "value": "portrait", "label": "Portrait (4:5)" },
-        { "value": "square", "label": "Square (1:1)" },
-        { "value": "landscape", "label": "Landscape (4:3)" }
+        { "value": "adapt", "label": "t:labels.adapt_image" },
+        { "value": "portrait", "label": "t:options.ratio.portrait_4_5" },
+        { "value": "square", "label": "t:options.ratio.square" },
+        { "value": "landscape", "label": "t:options.ratio.landscape_4_3" }
       ],
       "default": "portrait",
-      "label": "Image ratio"
+      "label": "t:labels.image_ratio"
     },
     {
       "type": "checkbox",
       "id": "show_secondary_image",
       "default": true,
-      "label": "Show second image on hover"
+      "label": "t:labels.show_second_image"
     },
     {
       "type": "checkbox",
       "id": "show_vendor",
       "default": false,
-      "label": "Show vendor"
+      "label": "t:labels.show_vendor"
     },
     {
       "type": "header",
-      "content": "Layout"
+      "content": "t:general.layout"
     },
     {
       "type": "range",
@@ -418,23 +418,23 @@
       "max": 6,
       "step": 1,
       "default": 4,
-      "label": "Columns on desktop"
+      "label": "t:labels.columns_desktop"
     },
     {
       "type": "select",
       "id": "columns_mobile",
       "options": [
-        { "value": "1", "label": "1" },
-        { "value": "2", "label": "2" }
+        { "value": "1", "label": "t:labels.columns_1" },
+        { "value": "2", "label": "t:labels.columns_2" }
       ],
       "default": "2",
-      "label": "Columns on mobile"
+      "label": "t:labels.columns_on_mobile"
     },
     {
       "type": "checkbox",
       "id": "swipe_on_mobile",
       "default": false,
-      "label": "Swipe on mobile"
+      "label": "t:labels.swipe_on_mobile"
     },
     {
       "type": "range",
@@ -444,8 +444,8 @@
       "step": 5,
       "unit": "%",
       "default": 70,
-      "label": "Mobile card width",
-      "info": "Only applies when swipe on mobile is enabled."
+      "label": "t:labels.mobile_card_width",
+      "info": "t:labels.mobile_card_width_info"
     },
     {
       "type": "range",
@@ -455,7 +455,7 @@
       "step": 2,
       "unit": "px",
       "default": 16,
-      "label": "Column gap (desktop)"
+      "label": "t:labels.column_gap"
     },
     {
       "type": "range",
@@ -465,11 +465,11 @@
       "step": 2,
       "unit": "px",
       "default": 12,
-      "label": "Column gap (mobile)"
+      "label": "t:labels.column_gap_mobile"
     },
     {
       "type": "header",
-      "content": "Section padding"
+      "content": "t:labels.section_padding"
     },
     {
       "type": "range",
@@ -478,7 +478,7 @@
       "max": 120,
       "step": 4,
       "unit": "px",
-      "label": "Top padding",
+      "label": "t:labels.padding_top",
       "default": 56
     },
     {
@@ -488,13 +488,13 @@
       "max": 120,
       "step": 4,
       "unit": "px",
-      "label": "Bottom padding",
+      "label": "t:labels.padding_bottom",
       "default": 56
     }
   ],
   "presets": [
     {
-      "name": "Recently viewed products"
+      "name": "t:sections.recently_viewed_products.preset"
     }
   ],
   "enabled_on": {

@@ -1,6 +1,5 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { english } = require("./schema-english.cjs");
 const { read } = require("./footer-fixture.cjs");
 const { render, sectionPages } = require("./section-render.cjs");
 const { main, featured, names, schemas, sample, section, pageHtml } = require("./product-fixture.cjs");
@@ -386,48 +385,29 @@ test("actions and rejection messages use their own sizes, including pending and 
   }
 });
 
-test("the editor shows both button sizes without a second submit or announcement", async (t) => {
+test("the editor shows only the live buy action and its real error on both product sections", async (t) => {
   const page = await open(t);
   await page.setContent(documentWith(layouts.map((layout, i) => buy(layout, {
     index: i === 1 ? 2 : 0, buy: { ...style, ...actions }, extra: { request: { design_mode: true } },
   })).join("")));
   await page.evaluate(() => { window.fetch = () => Promise.reject(new Error("offline")); });
   await start(page);
-  for (const info of await page.locator("product-info").all()) {
-    assert.equal(await info.locator("[data-add-button]").count(), 1);
+  const roots = await page.locator("product-info").all();
+  assert.equal(roots.length, layouts.length);
+  for (const [i, info] of roots.entries()) {
+    assert.equal(await info.locator("[data-buy-example]").count(), 0);
+    assert.equal(await info.locator(".valor-mp__add").count(), 1);
+    assert.equal(await info.locator(".valor-mp__add-error").count(), 1);
+    const error = info.locator("[data-cart-error]");
+    assert.equal(await error.getAttribute("role"), "alert");
+    assert.equal(await error.isVisible(), false);
+    const button = info.locator("[data-add-button]");
     for (const index of [null, 2, 0]) {
       if (index !== null) await info.locator(".valor-mp__option-pill").nth(index).click();
-      const labels = await info.locator(".valor-mp__add").evaluateAll((els) => els.filter((el) => el.offsetHeight)
-        .map((el) => [el.textContent.trim(), getComputedStyle(el).fontSize]).sort());
-      assert.deepEqual(labels, [[actions.add_to_cart_text, "25px"], [actions.sold_out_text, "31px"]].sort());
+      const sold = index === null ? i === 1 : index === 2;
+      assert.deepEqual(await button.evaluate((el) => [el.textContent.trim(), el.disabled, getComputedStyle(el).fontSize]),
+        sold ? [actions.sold_out_text, true, "31px"] : [actions.add_to_cart_text, false, "25px"]);
     }
-    assert.equal(await info.locator("form [data-buy-example], [data-buy-example] :is(button,[role=alert])").count(), 0);
-    const hint = info.locator("[data-buy-example] > :first-child");
-    assert.equal(await hint.innerText(), "Preview only. The red message below is an example. No error occurred. Customers won't see this preview.");
-    assert.equal(await hint.evaluate((note) =>
-      note.nextElementSibling.getBoundingClientRect().top - note.getBoundingClientRect().bottom), 8);
-    const example = info.locator("[data-buy-example] .valor-mp__add-error");
-    assert.equal(await example.isVisible(), true);
-    await info.locator("[data-cart-error]").evaluate((el) => { el.hidden = false; });
-    assert.equal(await example.isVisible(), false);
-  }
-});
-
-test("the editor preview explains its translated samples and has no controls", async (t) => {
-  const page = await open(t);
-  const translations = { "product.buy_examples": "Aperçu & exemple", "product.add_to_cart": "Ajouter",
-    "product.sold_out": "Épuisé", "cart.error_generic": "Erreur" };
-  for (const available of [true, false]) for (const design_mode of [true, false]) {
-    await page.setContent(pageHtml(names.map((name) => section(name, {
-      types: ["buy_buttons"], product: sample(available ? 0 : 2), extra: { request: { design_mode }, translations },
-    })).join("")));
-    const preview = page.locator("[data-buy-example]");
-    assert.equal(await preview.count(), design_mode ? 2 : 0);
-    if (!design_mode) continue;
-    assert.equal(await preview.locator("a,button,input,select,textarea,[tabindex],[role=alert],[role=button]").count(), 0);
-    for (const node of await preview.all())
-      assert.deepEqual(await node.locator(":scope > *").evaluateAll((els) => els.map((el) => el.textContent.trim())),
-        ["Aperçu & exemple", available ? "Épuisé" : "Ajouter", "Erreur"]);
   }
 });
 
@@ -524,7 +504,7 @@ test("sticky dividers follow content, page and full widths including zero", asyn
 
 test("buy settings agree in both sections and depend only on the switches that own them", () => {
   const block = (name) => schemas[name].blocks.find((b) => b.type === "buy_buttons").settings;
-  assert.deepEqual(english(block(main)), english(block(featured)));
+  assert.deepEqual(block(main), block(featured));
   for (const setting of block(main)) {
     assert.equal(setting.visible_if, setting.id.startsWith("recipient_px")
       ? "{{ block.settings.show_gift_card_recipient }}" : undefined, setting.id);

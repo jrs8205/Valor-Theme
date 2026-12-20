@@ -177,7 +177,6 @@
             <div class="valor-mp__add-error" data-cart-error role="alert" hidden></div>
           {%- endform -%}
         {%- endif -%}
-        {%- render 'product-buy-example', block: buy_block, variant: current_variant, add_text: add_text, sold_text: sold_text -%}
       </product-info>
     {%- else -%}
       <div class="valor-fp__media">
@@ -281,7 +280,7 @@
     {
       "type": "product",
       "id": "product",
-      "label": "t:general.product"
+      "label": "t:labels.product"
     },
     {
       "type": "header",
@@ -542,7 +541,7 @@
       "options": [
         { "value": "", "label": "t:options.theme_default" },
         { "value": "circle", "label": "t:options.swatch_shape.circle" },
-        { "value": "square", "label": "t:labels.square" }
+        { "value": "square", "label": "t:options.swatch_shape.square" }
       ],
       "default": "",
       "info": "t:labels.swatch_shape_info"
@@ -1527,7 +1526,7 @@
         {
           "type": "text",
           "id": "collapsible_heading",
-          "label": "t:options.collapsible_heading",
+          "label": "t:labels.collapsible_heading",
           "info": "t:labels.translated_text_info",
           "visible_if": "{{ block.settings.display_style == 'collapsible' }}"
         },
@@ -1750,7 +1749,7 @@
         {
           "type": "page",
           "id": "page",
-          "label": "t:general.page",
+          "label": "t:labels.page",
           "info": "t:labels.row_page_info"
         },
         {
@@ -1877,7 +1876,7 @@
         {
           "type": "page",
           "id": "page",
-          "label": "t:general.page",
+          "label": "t:labels.page",
           "info": "t:labels.modal_page_info"
         },
         {

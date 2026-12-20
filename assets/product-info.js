@@ -116,7 +116,6 @@ class ValorProductInfo extends HTMLElement {
     this.variantIdInput = this.querySelector("[data-variant-id-input]");
     this.addBtn = this.querySelector("[data-add-button]");
     this.addBtnText = this.querySelector("[data-add-button-text]");
-    this.buyExample = this.querySelector("[data-buy-example] .valor-mp__add");
     this.qtyInput = this.querySelector('input[name="quantity"]');
     this.cartQtyEl = this.querySelector("[data-mp-cart-qty]") || this.querySelector("[data-fp-cart-qty]");
     this.paymentTermsVariantInputs = Array.prototype.slice.call(
@@ -486,7 +485,7 @@ class ValorProductInfo extends HTMLElement {
 
   _setAction(button, label, available) {
     if (!button) return;
-    if ("disabled" in button) button.disabled = !available;
+    button.disabled = !available;
     button.toggleAttribute("data-sold-out", !available);
     if (label) label.textContent = available ? this.i18n.addToCart : this.i18n.soldOut;
   }
@@ -495,7 +494,6 @@ class ValorProductInfo extends HTMLElement {
     if (!this.addBtn) return;
     const available = variant && variant.available;
     this._setAction(this.addBtn, this.addBtnText, available);
-    this._setAction(this.buyExample, this.buyExample, !available);
     if (this.variantIdInput) {
       this.variantIdInput.value = variant ? variant.id : "";
       this.variantIdInput.dispatchEvent(new Event("change", { bubbles: true }));

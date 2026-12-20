@@ -359,7 +359,11 @@ test("injected complementary products take the persistent block's sizes and line
 test("empty lists stay hidden outside the editor and their setup hints keep their own type", async (t) => {
   const page = await open(t);
   const hint = "Set up Tee's & <Coats>";
-  const translations = { "sections.related_products.editor_info": hint, "sections.main_product.complementary_empty_editor": hint };
+  const translations = {
+    "sections.related_products.editor_info": hint,
+    "sections.recently_viewed_products.editor_info": "Recently: " + hint,
+    "sections.main_product.complementary_empty_editor": hint,
+  };
   for (const design_mode of [false, true]) {
     const extra = { request: { design_mode }, translations };
     const local = sizes(52, 48);
@@ -374,8 +378,7 @@ test("empty lists stay hidden outside the editor and their setup hints keep thei
       const px = await hints.evaluateAll((nodes) => nodes.map((el) => parseFloat(getComputedStyle(el).fontSize)));
       assert.deepEqual(px, design_mode ? [15, 15, 13] : []);
     }
-    if (design_mode) {
-      for (const i of [0, 2]) assert.equal((await hints.nth(i).textContent()).trim(), hint);
-    }
+    if (design_mode)
+      assert.deepEqual((await hints.allTextContents()).map((text) => text.trim()), [hint, "Recently: " + hint, hint]);
   }
 });

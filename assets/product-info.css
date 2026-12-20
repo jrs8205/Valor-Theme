@@ -675,15 +675,6 @@ product-info {
 .valor-mp__add[data-sold-out] {
   font-size: var(--product-sold-out-size);
 }
-[data-buy-example] {
-  pointer-events: none;
-}
-[data-buy-example] > .valor-mp__add {
-  margin-top: 0.5rem;
-}
-product-info:has([data-cart-error]:not([hidden])) [data-buy-example] .valor-mp__add-error {
-  display: none;
-}
 .valor-mp__add[data-sold-out],
 .valor-mp__add[disabled] {
   opacity: 0.5;
