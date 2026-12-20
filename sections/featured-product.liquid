@@ -320,7 +320,7 @@
       "type": "color",
       "id": "row_line_color",
       "label": "t:labels.color",
-      "info": "t:labels.line_color_info",
+      "info": "t:labels.line_text_color_info",
       "visible_if": "{{ section.settings.row_line_width > 0 }}"
     },
     {
@@ -415,14 +415,14 @@
         { "value": "off", "label": "t:options.off" }
       ],
       "default": "default",
-      "info": "t:sections.featured_product.show_arrows_info"
+      "info": "t:labels.show_arrows_info"
     },
     {
       "type": "select",
       "id": "desktop_gallery_layout",
       "label": "t:labels.desktop_gallery_layout",
       "options": [
-        { "value": "single", "label": "t:options.gallery.single" },
+        { "value": "single", "label": "t:options.gallery.single_with_thumbnails" },
         { "value": "stacked", "label": "t:options.gallery.stacked" },
         { "value": "column", "label": "t:options.gallery.single_column" },
         { "value": "two_columns", "label": "t:options.gallery.two_columns" }
@@ -511,15 +511,15 @@
     {
       "type": "select",
       "id": "variant_style",
-      "label": "t:labels.variant_style",
+      "label": "t:labels.picker_style",
       "options": [
         { "value": "", "label": "t:options.theme_default" },
-        { "value": "pills", "label": "t:options.picker.buttons" },
+        { "value": "pills", "label": "t:options.picker.pills" },
         { "value": "dropdown", "label": "t:options.picker.dropdown" },
         { "value": "swatches", "label": "t:options.picker.swatches" }
       ],
       "default": "",
-      "info": "t:labels.variant_style_info"
+      "info": "t:labels.picker_style_info"
     },
     {
       "type": "select",
@@ -559,7 +559,7 @@
     },
     {
       "type": "header",
-      "content": "t:labels.spacing"
+      "content": "t:labels.section_padding"
     },
     {
       "type": "range",
@@ -723,7 +723,7 @@
           "step": 1,
           "unit": "px",
           "default": 18,
-          "label": "t:labels.product_price_px"
+          "label": "t:labels.price_px"
         },
         {
           "type": "range",
@@ -733,7 +733,7 @@
           "step": 1,
           "unit": "px",
           "default": 18,
-          "label": "t:labels.product_price_px_mobile"
+          "label": "t:labels.price_px_mobile"
         },
         {
           "type": "range",

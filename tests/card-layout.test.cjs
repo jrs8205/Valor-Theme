@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const os = require("node:os");
 const { schemas } = require("./theme-sources.cjs");
-const { sectionPages, settings, schemaLabel } = require("./section-render.cjs");
+const { sectionPages, settings, schemaLabel, model, markup, screen } = require("./section-render.cjs");
 const { section: productSection } = require("./product-fixture.cjs");
 const { hosts, host, goods, rich, html, sizes } = require("./card-fixture.cjs");
 
@@ -21,17 +21,29 @@ function showRecentCards() {
   }
 }
 
-test("Collection and Search crop product pictures to the ratio in each editor choice", async (t) => {
+test("product card crops and overlay proportions match each editor choice", async (t) => {
   const page = await open(t);
-  for (const name of ["collection", "search"]) {
-    const field = schemas[name].settings.find((s) => s.id === "image_ratio");
+  for (const name of ["collection", "search", "featured-collection", "main-cart", "collection-list", "promo-grid"]) {
+    const id = name === "main-cart" ? "empty_recommendations_image_ratio" : "image_ratio";
+    const field = schemas[name].settings.find((s) => s.id === id);
     for (const { value, label } of field.options) {
       if (value === "adapt") continue;
       const choice = schemaLabel(label);
       const ratio = choice.match(/\((\d+):(\d+)\)/);
       assert.ok(ratio, name + " " + choice);
-      await page.setContent(html(host(name, { items: goods(1), local: { image_ratio: value } })));
-      const { width, height } = await page.locator(".valor-card__media").boundingBox();
+      let width, height;
+      if (name === "collection-list" || name === "promo-grid") {
+        const section = model(name);
+        section.settings[id] = value;
+        await screen(page, 1280, markup(name, section));
+        // Copy can grow the overlay. Its pseudo-element defines the picture's base proportions.
+        const card = name === "collection-list" ? ".valor-collection-list-card" : ".valor-promo-card";
+        const aspect = await page.locator(card).first().evaluate((el) => getComputedStyle(el, "::before").aspectRatio);
+        [width, height = 1] = aspect.split("/").map(Number);
+      } else {
+        await page.setContent(html(host(name, { items: goods(1), local: { [id]: value } })));
+        ({ width, height } = await page.locator(".valor-card__media").first().boundingBox());
+      }
       assert.ok(width > 0 && height > 0 && Math.abs(width / height - ratio[1] / ratio[2]) < 0.001,
         name + " " + choice + " drew " + width + " × " + height);
     }

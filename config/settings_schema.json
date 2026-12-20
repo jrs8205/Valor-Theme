@@ -677,7 +677,7 @@
       {
         "type": "range",
         "id": "suggestion_price_px",
-        "label": "t:labels.product_price_px",
+        "label": "t:labels.price_px",
         "min": 8,
         "max": 108,
         "step": 1,
@@ -688,7 +688,7 @@
       {
         "type": "range",
         "id": "suggestion_price_px_mobile",
-        "label": "t:labels.product_price_px_mobile",
+        "label": "t:labels.price_px_mobile",
         "min": 8,
         "max": 108,
         "step": 1,
@@ -838,7 +838,7 @@
         "type": "color",
         "id": "suggestions_top_line_color",
         "label": "t:labels.color",
-        "info": "t:labels.line_color_info",
+        "info": "t:labels.line_text_color_info",
         "visible_if": "{{ settings.enable_predictive_search and settings.suggestions_top_line_width > 0 }}"
       },
       {
@@ -862,7 +862,7 @@
         "type": "color",
         "id": "suggestions_group_line_color",
         "label": "t:labels.color",
-        "info": "t:labels.line_color_info",
+        "info": "t:labels.line_text_color_info",
         "visible_if": "{{ settings.enable_predictive_search and settings.suggestions_group_line_width > 0 }}"
       },
       {
@@ -886,7 +886,7 @@
         "type": "color",
         "id": "suggestions_action_line_color",
         "label": "t:labels.color",
-        "info": "t:labels.line_color_info",
+        "info": "t:labels.line_text_color_info",
         "visible_if": "{{ settings.enable_predictive_search and settings.show_suggestion_action and settings.suggestions_action_line_width > 0 }}"
       }
     ]
@@ -1166,7 +1166,7 @@
       {
         "type": "range",
         "id": "card_price_px",
-        "label": "t:labels.product_price_px",
+        "label": "t:labels.price_px",
         "min": 8,
         "max": 108,
         "step": 1,
@@ -1176,7 +1176,7 @@
       {
         "type": "range",
         "id": "card_price_px_mobile",
-        "label": "t:labels.product_price_px_mobile",
+        "label": "t:labels.price_px_mobile",
         "min": 8,
         "max": 108,
         "step": 1,

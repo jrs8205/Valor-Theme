@@ -49,7 +49,8 @@ test("the theme and exactly the six standard card hosts share one size contract"
     const fields = schemaOf("sections/" + name + ".liquid").settings;
     const at = fields.findIndex((s) => schemaLabel(s.content) === note);
     assert.equal(fields.filter((s) => schemaLabel(s.content) === note).length, 1);
-    assert.match(schemaLabel(fields[at - 1].content), /Product cards$/);
+    const caption = name === "main-cart" ? "Empty cart recommendations — product cards" : "Product cards";
+    assert.equal(schemaLabel(fields[at - 1].content), caption, name);
     assert.equal(fields[at].type, "paragraph");
     const toggle = fields[at + 1];
     assert.deepEqual([toggle.id, toggle.type, toggle.default, schemaLabel(toggle.label)],

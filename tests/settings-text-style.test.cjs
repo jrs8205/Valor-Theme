@@ -148,13 +148,8 @@ test("names, labels and heading captions are in sentence case", () => {
         .match(/[A-Za-z][A-Za-z'’-]*/g) || [];
     return words.slice(1).some((word) => /^[A-Z][a-z]/.test(word) && !proper.has(word));
   };
-  assert.deepEqual(
+  none(
     offenders((entry) => isHeading(entry) && entry.text.length < 60 && titleCased(entry)),
-    [
-      'sections/main-cart.liquid [header] "Empty cart recommendations — Product cards"',
-      'sections/main-cart.liquid [header] "Empty cart recommendations — Layout"',
-      'sections/main-cart.liquid [header] "Empty cart recommendations — Spacing"',
-    ],
     "only the first word and proper nouns are capitalized",
   );
 });
@@ -169,6 +164,5 @@ test("'Enable' is kept for settings that change behaviour, 'Show' for visibility
     "Enable sorting",
     "Enable sticky add to cart",
     "Enable sticky content on desktop",
-    "Enable swipe on mobile",
   ]);
 });

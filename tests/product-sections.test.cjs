@@ -73,6 +73,15 @@ test("product template, Featured preset and all blocks beside each gallery", asy
   for (const [width, cases] of Object.entries(rows)) {
     for (const [key, boxes] of Object.entries(cases)) {
       const isMain = key.startsWith(main);
+      if (+width >= 750) {
+        const { options } = schemas[isMain ? main : featured].settings.find((s) => s.id === "media_width");
+        const choice = options.find((o) => key.includes("-" + o.value + "-"));
+        const label = schemaLabel(choice.label);
+        const ratio = label.match(/\((\d+)(?:%|\/(\d+))\)/);
+        assert.ok(ratio, label);
+        const share = boxes.media[2] / (boxes.media[2] + boxes.info[2]);
+        assert.ok(Math.abs(share - ratio[1] / (ratio[2] || 100)) < 0.001, key + " " + label + " drew " + share);
+      }
       assert.equal(boxes.title[4], +width < 750 ? 25 : 32, key);
       assert.equal(boxes["price-current"][4], isMain ? 24 : 18);
       assert.equal(!!boxes["price-compare"], key.endsWith("-0"));
@@ -149,11 +158,12 @@ test("matching product controls use the same editor keys for the same English", 
   const left = controls(main);
   const right = controls(featured);
   assert.equal(left.sections.length, 5);
-  assert.deepEqual(left.sections.slice(0, 4), right.sections.slice(0, 4));
-  assert.deepEqual([left.sections[4], right.sections[4]], [
-    ["header", "t:labels.section_padding"], ["header", "t:labels.spacing"],
-  ]);
-  assert.equal(right.sections.length, 5);
+  assert.deepEqual(left.sections, right.sections);
+  for (const id of ["image_size_mobile", "enable_lightbox", "show_arrows", "picker_style", "size_option_style", "swatch_shape"]) {
+    const help = left.fields.get(id).info;
+    assert.ok(help, id);
+    assert.equal(help, right.fields.get(id).info, id);
+  }
   assert.equal(left.blocks.length, 2);
   assert.deepEqual(left.blocks, right.blocks);
   const shared = [...left.fields.keys()].filter((id) => right.fields.has(id));

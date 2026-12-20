@@ -48,7 +48,7 @@ function html(body, name = "collections", reverse = false) {
     "<style>" + css + "</style></head><body>" + body + "</body></html>";
 }
 
-test("Collections list keeps the translated heading and offers just one optional introduction", () => {
+test("Collections page keeps the translated heading and offers just one optional introduction", () => {
   assert.equal(field("title").type, "inline_richtext");
   assert.equal(field("text")?.type, "richtext");
   assert.ok(!("default" in field("text")));
@@ -120,7 +120,7 @@ async function measure(page, name, cases) {
   return rows;
 }
 
-test("Collections list defaults, long names, missing picture and both empty branches across seven widths", async (t) => {
+test("Collections page defaults, long names, missing picture and both empty branches across seven widths", async (t) => {
   const page = await open(t);
   const missing = items(2);
   missing[0].featured_image = null;

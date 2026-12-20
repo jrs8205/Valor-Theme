@@ -106,7 +106,8 @@
     "line_width": "Thickness",
     "line_width_info": "Set to 0 to remove the line.",
     "divider_bottom_divider_line_below": "Divider line below",
-    "line_color_info": "Leave empty to use the color scheme.",
+    "line_color_info": "Leave empty to use a translucent version of the color scheme's text color.",
+    "line_text_color_info": "Leave empty to use the color scheme's text color.",
     "view_all_px": "View all size (desktop)",
     "view_all_px_mobile": "View all size (mobile)",
     "view_all": "View all",
@@ -173,8 +174,6 @@
     "sold_out_px_mobile": "Sold out button size (mobile)",
     "recipient_px": "Recipient form text size (desktop)",
     "recipient_px_mobile": "Recipient form text size (mobile)",
-    "sticky_variant_px": "Variant name size (desktop)",
-    "sticky_variant_px_mobile": "Variant name size (mobile)",
     "sticky_bar_text_sizes": "Sticky bar text sizes",
     "sticky_bar_top_line": "Line above sticky bar",
     "divider_below_heading": "Line below heading",
@@ -209,15 +208,13 @@
     "custom_liquid_px_mobile": "Custom Liquid text size (mobile)",
     "tax_px": "Tax message size (desktop)",
     "tax_px_mobile": "Tax message size (mobile)",
-    "compare_label_px": "Compare-at price label size (desktop)",
-    "compare_label_px_mobile": "Compare-at price label size (mobile)",
+    "compare_label_px": "Compare-at label size (desktop)",
+    "compare_label_px_mobile": "Compare-at label size (mobile)",
     "sale_badge_px": "Sale badge size (desktop)",
     "sale_badge_px_mobile": "Sale badge size (mobile)",
     "card_title_lines": "Product title lines",
     "product_title_px": "Product title size (desktop)",
     "product_title_px_mobile": "Product title size (mobile)",
-    "product_price_px": "Product price size (desktop)",
-    "product_price_px_mobile": "Product price size (mobile)",
     "collection_label_px": "Collection label size (desktop)",
     "collection_label_px_mobile": "Collection label size (mobile)",
     "collection_title_px": "Collection title size (desktop)",
@@ -414,7 +411,6 @@
     "cart_continue_link_px_mobile": "Continue shopping link size (mobile)",
     "cart_header_line": "Line below the heading",
     "cart_empty_recommendations_heading_alignment": "Recommendation heading alignment",
-    "cart_empty_recommendations_view_all_text": "View all label",
     "cart_trust_line": "Line above trust badges",
     "cart_discount": "Discount code",
     "cart_note": "Order note",
@@ -524,6 +520,7 @@
     "button_px": "Button size (desktop)",
     "button_px_mobile": "Button size (mobile)",
     "button_label": "Label",
+    "signup_button_text": "Button text",
     "button_style": "Style",
     "email_field": "Email field",
     "caption_alignment": "Caption alignment",
@@ -603,7 +600,6 @@
     "subheading_color": "Subheading color",
     "buttons": "Buttons",
     "columns_desktop": "Columns on desktop",
-    "enable_swipe_on_mobile": "Enable swipe on mobile",
     "columns_on_mobile": "Columns on mobile",
     "icon": "Icon",
     "block_text_sizes_info": "Text sizes are in this section's blocks. Select a block to change them.",
@@ -612,8 +608,8 @@
     "image_ratio": "Image ratio",
     "mobile_swipe_card_width": "Mobile swipe card width",
     "swipe_width_info": "Controls the card width when swipe on mobile is enabled.",
-    "gap_between_cards": "Gap between cards",
-    "gap_between_cards_on_mobile": "Gap between cards on mobile",
+    "gap_between_cards": "Gap between cards (desktop)",
+    "gap_between_cards_mobile": "Gap between cards (mobile)",
     "text_color": "Text color",
     "logo_image": "Logo image",
     "optional_link": "Optional link",
@@ -621,6 +617,7 @@
     "background_color": "Background color",
     "collapsible_row": "Collapsible row",
     "mobile_image": "Mobile image",
+    "mobile_image_info": "Optional. Falls back to desktop image if empty.",
     "banner_height": "Banner height",
     "clear_all_text": "Clear all button text",
     "product_grid": "Product grid",
@@ -634,11 +631,10 @@
     "badge": "Badge",
     "products_to_show": "Products to show",
     "show_view_all_link": "Show \"View all\" link",
-    "swap_image_on_hover": "Swap image on hover",
     "product_gap_info": "Spacing between products in the grid. Set to 0 for an edge-to-edge look.",
     "product_gap_mobile_info": "Spacing between products on mobile. Also applies to swipe-on-mobile layout.",
-    "media_position": "Image position (desktop)",
-    "media_width": "Image width (desktop)",
+    "media_position": "Media position (desktop)",
+    "media_width": "Media width (desktop)",
     "media_aspect_ratio": "Media aspect ratio",
     "media_aspect_ratio_info": "Square and Portrait crop or letterbox the image to fit. Adapt uses each image's natural aspect ratio.",
     "media_fit": "Media fit",
@@ -647,18 +643,17 @@
     "image_size_mobile_info": "'Full width' stretches the main image edge to edge on mobile.",
     "gallery": "Gallery",
     "enable_lightbox": "Enable lightbox",
-    "lightbox_info": "Click images to open a fullscreen viewer.",
+    "lightbox_info": "Click product images to open a fullscreen viewer. Set the default in Theme settings → Products.",
     "show_thumbnails": "Show thumbnails",
     "show_navigation_arrows": "Show navigation arrows",
+    "show_arrows_info": "Set the arrow size in Theme settings → Products. Arrows still appear when shoppers have no other way to reach every photo, video, or 3D model.",
     "color_media_grouping": "Filter gallery images by color",
     "color_media_grouping_info": "Show only the selected color's images. Name each image's ALT text to begin with the color option value (e.g. \"Pink\", \"Pink front\"). The first color shows by default. Images whose ALT text does not begin with a color show for every color. Requires a product option detected as Color.",
     "variant_picker": "Variant picker",
-    "variant_style": "Variant style",
-    "variant_style_info": "Swatches use native color or image swatches set in Shopify and fall back to pills if a value is missing swatch data.",
     "size_option_style": "Size option style",
-    "size_option_style_info": "Minimal text and Boxed apply only to size-named options. Other options keep the selected variant style.",
+    "size_option_style_info": "Minimal text and Boxed apply only to size options. Boxed shows a segmented row as wide as the Add to cart button. Other options keep the selected picker style.",
     "swatch_shape": "Swatch shape",
-    "swatch_shape_info": "Applies when Variant style is set to Swatches.",
+    "swatch_shape_info": "Applies when Picker style is set to Swatches.",
     "swatch_size": "Swatch size",
     "swatch_size_info": "Set to 0 to use the theme default swatch size (Theme settings > Products). Applies to both circle and square swatches.",
     "vendor": "Vendor",
@@ -685,7 +680,7 @@
     "rating": "Rating",
     "rating_info": "Reads from product.metafields.reviews.rating — works with Judge.me, Loox, Shopify Product Reviews, and other apps that follow the standard reviews metafield. The block stays hidden until reviews are available.",
     "row_heading_info": "Falls back to the selected page's title if left blank.",
-    "row_page_info": "Use the contents of a page as a fallback for Row content. Pages are managed in Online Store → Pages.",
+    "row_page_info": "Used if Row content is empty. Pages are managed in Online Store → Pages.",
     "popup": "Pop-up",
     "link_text": "Link text",
     "popup_display_info": "Inline style shows this pop-up link next to the Size option when the variant picker uses Minimal text or Boxed for size options.",
@@ -709,17 +704,13 @@
     "cart_error_px": "Cart error size (desktop)",
     "cart_error_px_mobile": "Cart error size (mobile)",
     "full_width": "Full width",
-    "number_of_products": "Number of products",
     "product": "Product",
     "collapsible_heading": "Collapsible heading",
     "page": "Page",
     "picker_style": "Picker style",
+    "picker_style_info": "Swatches use color or image swatches from Shopify. If any value lacks a swatch, the entire option uses pills.",
     "quantity_style": "Quantity selector style",
     "swipe_on_mobile": "Swipe on mobile",
-    "mobile_card_width": "Mobile card width",
-    "mobile_card_width_info": "Only applies when swipe on mobile is enabled.",
-    "column_gap": "Column gap (desktop)",
-    "column_gap_mobile": "Column gap (mobile)",
     "warning_heading_px": "Warning heading size (desktop)",
     "warning_heading_px_mobile": "Warning heading size (mobile)",
     "payment_terms": "Shop Pay Installments",
@@ -817,14 +808,12 @@
       "landscape_4_3": "Landscape (4:3)",
       "portrait_4_5": "Portrait (4:5)",
       "adapt": "Adapt to image",
-      "square_plain": "Square",
-      "portrait": "Portrait",
-      "landscape": "Landscape",
       "small_4_3": "Small (4:3)",
       "large_4_5": "Large (4:5)",
       "medium_1_1": "Medium (1:1)",
       "vertical_9_16": "Vertical (9:16)",
-      "landscape_16_9": "Landscape (16:9)"
+      "landscape_16_9": "Landscape (16:9)",
+      "landscape_16_10": "Landscape (16:10)"
     },
     "image_width": {
       "small": "Small (1/3)",
@@ -840,7 +829,6 @@
     "on": "On",
     "off": "Off",
     "gallery": {
-      "single": "Single (main image + thumbnails)",
       "single_column": "Single column (full width)",
       "two_columns": "Two columns",
       "counter": "Counter",
@@ -849,7 +837,6 @@
       "single_with_thumbnails": "Single image with thumbnails"
     },
     "picker": {
-      "buttons": "Buttons (pills)",
       "dropdown": "Dropdown",
       "swatches": "Swatches",
       "minimal": "Minimal text",
@@ -885,8 +872,7 @@
     "content_width": {
       "narrow": "Narrow",
       "medium": "Medium",
-      "wide": "Wide",
-      "narrow_long_form": "Narrow — best for long-form text"
+      "wide": "Wide"
     },
     "height": {
       "small": "Small",
@@ -919,8 +905,6 @@
       "none": "None"
     },
     "columns": {
-      "one": "1",
-      "two": "2",
       "one_column": "1 column",
       "two_columns": "2 columns"
     },
@@ -951,9 +935,6 @@
     },
     "main_product": {
       "name": "Product information",
-      "picker_style_info": "Swatches use the native color or image swatches set in Shopify (Products > Options > Swatches). Falls back to pills automatically if any value is missing swatch data.",
-      "size_option_style_info": "Minimal text and Boxed apply only to options named Size, Koko, Storlek, Taille, Taglia, Talla and similar size labels. Boxed shows a full-width segmented row that matches the Add to cart width.",
-      "swatch_shape_info": "Applies when Picker style is set to Swatches.",
       "complementary": "Complementary products",
       "complementary_info": "Set complementary products in the Shopify Search and Discovery app under Recommendations. The block stays hidden on the storefront when no recommendations are configured.",
       "product_list_limit": "Maximum products to show",
@@ -984,24 +965,17 @@
       "sticky_add_to_cart": "Enable sticky add to cart",
       "sticky_add_to_cart_info": "Shows a compact add-to-cart bar after the main buy button has been scrolled past.",
       "media": "Media",
-      "media_width_small": "Small",
-      "media_width_medium": "Medium",
-      "media_width_large": "Large",
-      "media_width": "Desktop media width",
+      "media_width_small": "Small (35%)",
+      "media_width_medium": "Medium (50%)",
+      "media_width_large": "Large (65%)",
       "media_width_info": "Sets the media-to-info column ratio on desktop. Has no effect on mobile, where the media stacks above the info.",
-      "media_position": "Media position",
       "media_position_info": "Position is automatically set to top on mobile.",
-      "image_size_mobile": "Mobile image size",
-      "enable_lightbox": "Lightbox zoom",
-      "enable_lightbox_info": "Theme defaults are managed in Theme settings → Products.",
       "complementary_mobile_layout": "Mobile layout",
       "complementary_mobile_layout_list": "Stacked list",
       "complementary_mobile_layout_two_up_swipe": "Two cards with swipe",
-      "show_arrows_info": "Arrow size is set globally in Theme settings → Products. When off, the arrows still appear where nothing else leads to a photo, video, or 3D model, such as when thumbnails are off too.",
       "desktop_gallery_layout_info": "Stacked grid shows one large image followed by two smaller images side by side on desktop. Two columns shows every image two per row. Mobile keeps the swipe gallery."
     },
     "featured_product": {
-      "show_arrows_info": "When off, the arrows still appear where nothing else leads to a photo, video, or 3D model, such as when thumbnails are off too.",
       "show_full_details": "Show \"View full details\" link",
       "show_full_details_info": "Links to the full product page. Available in both display styles.",
       "name": "Featured product"
@@ -1048,7 +1022,6 @@
       "list_price_px_mobile": "List price size (mobile)",
       "price_alignment": "Price and link alignment",
       "view_product": "View product",
-      "mobile_image_info": "Optional. Falls back to desktop image if empty.",
       "layout_stacked": "Stacked",
       "layout_side_by_side": "Side by side",
       "image_width": "Image width",
@@ -1062,8 +1035,6 @@
     },
     "lookbook": {
       "name": "Lookbook",
-      "compare_label_px": "Compare-at label size (desktop)",
-      "compare_label_px_mobile": "Compare-at label size (mobile)",
       "sold_out_px": "Sold out size (desktop)",
       "sold_out_px_mobile": "Sold out size (mobile)",
       "desktop_layout_info": "How many images show side by side on screens 990px and wider. This is not the number of looks: add one block for each look, and the row scrolls through them all. Phones and tablets always show the centered row.",
@@ -1126,12 +1097,12 @@
     "collapsible_content": {
       "name": "Collapsible content",
       "image_info": "Adds a side image next to the rows on desktop.",
-      "desktop_image_position": "Desktop image position",
       "left": "Image left",
       "right": "Image right",
       "open_first": "Open first row by default",
       "page": "Or pick a page",
-      "page_info": "Used if Row content is empty."
+      "page_info": "Used if Row content is empty.",
+      "image_position": "Image position (desktop)"
     },
     "collection_list": {
       "name": "Collection list",
@@ -1159,7 +1130,8 @@
       "show_description": "Show collection description",
       "description_alignment": "Description alignment",
       "empty": "No products",
-      "products_per_page": "Products per page"
+      "products_per_page": "Products per page",
+      "empty_alignment": "Empty state alignment"
     },
     "countdown_timer": {
       "name": "Countdown timer",
@@ -1214,8 +1186,6 @@
       "social_heading_alignment": "Social heading alignment",
       "social_icons_alignment": "Social icons alignment",
       "social_icon_size": "Social icon size",
-      "countries_info": "Manage countries in Markets settings.",
-      "languages_info": "Manage languages in Languages settings.",
       "show_policy": "Show store policy links",
       "policy_info": "Manage policies in Settings → Policies.",
       "show_copyright": "Show copyright line",
@@ -1223,8 +1193,7 @@
       "copyright_text_info": "Optional. Replaces the default line. [year] shows the current year and [shop_name] the name of the store.",
       "bottom_alignment": "Bottom area alignment",
       "top_line_info": "Set to 0 to remove the line. A footer bar’s bottom line replaces it when the two meet.",
-      "top_margin": "Top margin",
-      "newsletter_button_text": "Button text"
+      "top_margin": "Top margin"
     },
     "header": {
       "logo_position": "Logo position on desktop",
@@ -1269,8 +1238,6 @@
     "image_banner": {
       "name": "Image banner",
       "desktop_image": "Image (desktop)",
-      "mobile_image": "Image (mobile)",
-      "mobile_image_info": "Optional — falls back to desktop image if empty.",
       "overlay_opacity": "Image overlay opacity",
       "text_below_mobile": "Show text below image on mobile",
       "transparent_header": "Use transparent header over this banner",
@@ -1282,12 +1249,12 @@
     },
     "image_with_text": {
       "name": "Image with text",
-      "desktop_width": "Desktop image width",
       "image_first": "Image first",
       "text_first": "Text first",
       "top": "Top",
       "middle": "Middle",
-      "bottom": "Bottom"
+      "bottom": "Bottom",
+      "image_width": "Image width (desktop)"
     },
     "logo_list": {
       "name": "Logo list",
@@ -1302,16 +1269,15 @@
       "recommendations": "Empty cart recommendations",
       "show_recommendations": "Show product recommendations when cart is empty",
       "collection_info": "Leave blank to show featured products from all available products.",
-      "cards": "Empty cart recommendations — Product cards",
-      "layout": "Empty cart recommendations — Layout",
-      "spacing": "Empty cart recommendations — Spacing",
+      "cards": "Empty cart recommendations — product cards",
+      "layout": "Empty cart recommendations — layout",
+      "spacing": "Empty cart recommendations — spacing",
       "discount_code_info": "Show a discount code field in the order summary.",
       "shipping_note": "Shipping note",
       "note": "Note",
       "collapsed": "Collapsed by default",
       "trust_badges": "Trust badges",
-      "trust_badges_content": "Content",
-      "preset": "Cart"
+      "trust_badges_content": "Content"
     },
     "marquee": {
       "name": "Marquee",
@@ -1329,8 +1295,8 @@
     },
     "rich_text": {
       "name": "Rich text",
-      "button_info": "The button is hidden until both a label and a link are set. Use the picker to choose a page, product, collection, or paste a custom URL.",
-      "second_button_info": "The button is hidden until both a label and a link are set."
+      "button_info": "Choose a page, product, or collection, or paste a custom URL. The button appears only when enabled and both a label and a link are set.",
+      "second_button_info": "The button appears only when enabled and both a label and a link are set."
     },
     "separator": {
       "style": "Line style",
@@ -1391,7 +1357,7 @@
       "width_large": "Large"
     },
     "collections": {
-      "name": "Collections list",
+      "name": "Collections page",
       "empty": "No collections",
       "collections_per_page": "Collections per page"
     },
@@ -1445,7 +1411,7 @@
     "page": {
       "show_title": "Show page title",
       "show_title_info": "Hide if you want to design your own header inside the page content.",
-      "content_width_info": "How wide the page content sits within the page. Independent of the theme's overall page width — narrow widths keep long-form text easier to read.",
+      "content_width_info": "The content width is independent of the overall page width. Narrow is best for long-form text.",
       "body_alignment_info": "Centered body works well for short pages like About or Contact. Left alignment is best for long-form text."
     },
     "password": {
@@ -1518,11 +1484,11 @@
       "gallery": "Product gallery",
       "lightbox_info": "Click product images to open a fullscreen viewer.",
       "thumbnails_info": "Show small image previews below the main image when there are multiple photos.",
-      "arrows_info": "Show clickable arrows on the main image to browse photos. When off, the arrows still appear where nothing else leads to a photo, video, or 3D model, such as when thumbnails are off too.",
+      "arrows_info": "Show clickable arrows on the main image to browse photos. Arrows still appear when shoppers have no other way to reach every photo, video, or 3D model.",
       "picker_info": "Default variant picker styles for the product page and the Featured product section. Each section can override these in its own settings — \"Use theme default\" inherits the value chosen here.",
-      "picker_style_info": "Swatches use the native color or image swatches set in Shopify (Products > Options > Swatches). Falls back to pills automatically if a value is missing swatch data.",
+      "picker_style_info": "Set color or image swatches in Shopify under Products > Options > Swatches. If any value lacks a swatch, the entire option uses pills.",
       "size_style_info": "Minimal text and Boxed apply only to size-named options (Size, Koko, Storlek, Taille, Taglia, Talla and similar).",
-      "swatch_shape_info": "Used when Picker style is set to Swatches (here or per section).",
+      "swatch_shape_info": "Applies when Picker style is set to Swatches. Each product section can override this shape.",
       "swatch_size_info": "Size of the variant-picker swatches on the product page and Featured product section. A section whose Swatch size is set to 0 inherits this value.",
       "card_swatch_size": "Card swatch size",
       "card_swatch_size_info": "Size of the small color swatches shown on product cards (collection, search, and the Featured collection section). The Swatch shape above applies here too.",

@@ -468,7 +468,7 @@
           "step": 1,
           "unit": "px",
           "default": 24,
-          "label": "t:labels.product_price_px"
+          "label": "t:labels.price_px"
         },
         {
           "type": "range",
@@ -478,7 +478,7 @@
           "step": 1,
           "unit": "px",
           "default": 24,
-          "label": "t:labels.product_price_px_mobile"
+          "label": "t:labels.price_px_mobile"
         },
         {
           "type": "range",
@@ -720,7 +720,7 @@
           ],
           "default": "",
           "label": "t:labels.picker_style",
-          "info": "t:sections.main_product.picker_style_info"
+          "info": "t:labels.picker_style_info"
         },
         {
           "type": "select",
@@ -733,7 +733,7 @@
           ],
           "default": "",
           "label": "t:labels.size_option_style",
-          "info": "t:sections.main_product.size_option_style_info"
+          "info": "t:labels.size_option_style_info"
         },
         {
           "type": "select",
@@ -745,7 +745,7 @@
             { "value": "square", "label": "t:options.swatch_shape.square" }
           ],
           "default": "",
-          "info": "t:sections.main_product.swatch_shape_info"
+          "info": "t:labels.swatch_shape_info"
         },
         {
           "type": "range",
@@ -1384,7 +1384,7 @@
         {
           "type": "range",
           "id": "card_price_px",
-          "label": "t:labels.product_price_px",
+          "label": "t:labels.price_px",
           "min": 8,
           "max": 108,
           "step": 1,
@@ -1394,7 +1394,7 @@
         {
           "type": "range",
           "id": "card_price_px_mobile",
-          "label": "t:labels.product_price_px_mobile",
+          "label": "t:labels.price_px_mobile",
           "min": 8,
           "max": 108,
           "step": 1,
@@ -1460,7 +1460,7 @@
           "type": "color",
           "id": "top_line_color",
           "label": "t:labels.color",
-          "info": "t:labels.line_color_info",
+          "info": "t:labels.line_text_color_info",
           "visible_if": "{{ block.settings.top_line_width > 0 }}"
         }
       ]
@@ -2290,7 +2290,7 @@
       "type": "color",
       "id": "row_line_color",
       "label": "t:labels.color",
-      "info": "t:labels.line_color_info",
+      "info": "t:labels.line_text_color_info",
       "visible_if": "{{ section.settings.row_line_width > 0 }}"
     },
     {
@@ -2341,7 +2341,7 @@
       "step": 1,
       "unit": "px",
       "default": 14,
-      "label": "t:labels.sticky_variant_px",
+      "label": "t:labels.variant_px",
       "visible_if": "{{ section.settings.enable_sticky_add_to_cart }}"
     },
     {
@@ -2352,7 +2352,7 @@
       "step": 1,
       "unit": "px",
       "default": 14,
-      "label": "t:labels.sticky_variant_px_mobile",
+      "label": "t:labels.variant_px_mobile",
       "visible_if": "{{ section.settings.enable_sticky_add_to_cart }}"
     },
     {
@@ -2457,7 +2457,7 @@
         { "value": "large", "label": "t:sections.main_product.media_width_large" }
       ],
       "default": "large",
-      "label": "t:sections.main_product.media_width",
+      "label": "t:labels.media_width",
       "info": "t:sections.main_product.media_width_info"
     },
     {
@@ -2468,7 +2468,7 @@
         { "value": "right", "label": "t:options.position.right" }
       ],
       "default": "left",
-      "label": "t:sections.main_product.media_position",
+      "label": "t:labels.media_position",
       "info": "t:sections.main_product.media_position_info"
     },
     {
@@ -2502,7 +2502,8 @@
         { "value": "full", "label": "t:options.mobile_image_size.full" }
       ],
       "default": "default",
-      "label": "t:sections.main_product.image_size_mobile"
+      "label": "t:labels.image_size_mobile",
+      "info": "t:labels.image_size_mobile_info"
     },
     {
       "type": "header",
@@ -2517,8 +2518,8 @@
         { "value": "off", "label": "t:options.off" }
       ],
       "default": "default",
-      "label": "t:sections.main_product.enable_lightbox",
-      "info": "t:sections.main_product.enable_lightbox_info"
+      "label": "t:labels.enable_lightbox",
+      "info": "t:labels.lightbox_info"
     },
     {
       "type": "select",
@@ -2541,7 +2542,7 @@
       ],
       "default": "default",
       "label": "t:labels.show_navigation_arrows",
-      "info": "t:sections.main_product.show_arrows_info"
+      "info": "t:labels.show_arrows_info"
     },
     {
       "type": "select",

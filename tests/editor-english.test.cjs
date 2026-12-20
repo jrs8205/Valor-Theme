@@ -8,21 +8,20 @@ const baseline = require("./editor-english.json");
 test("the same picker, checkbox or width choice shares one key, distinct from other uses of the words", () => {
   const fields = [...owners()].flatMap(([, settings]) => settings);
   const labels = (type, text) => fields.filter((f) => f.type === type && schemaLabel(f.label) === text).map((f) => f.label);
-  const choices = (text, match = () => true) => fields.filter(match).flatMap((f) =>
+  const choices = (text) => fields.flatMap((f) =>
     (f.options || []).filter((o) => schemaLabel(o.label) === text).map((o) => o.label));
-  const swatch = (f) => f.id?.endsWith("swatch_shape");
   const same = (values, key, count) => assert.deepEqual(values, Array(count).fill("t:" + key), key);
   same(labels("product", "Product"), "labels.product", 3);
-  same(labels("image_picker", "Mobile image"), "labels.mobile_image", 3);
+  same(labels("image_picker", "Mobile image"), "labels.mobile_image", 4);
   same(labels("checkbox", "Full width"), "labels.full_width", 8);
   same(labels("page", "Page"), "labels.page", 4);
   same(choices("Page"), "options.line_length.page", 11);
   assert.equal(schemas.page.name, "t:general.page");
   same(labels("richtext", "Content"), "sections.main_cart.trust_badges_content", 1);
-  same(choices("Square", swatch), "options.swatch_shape.square", 3);
-  same(choices("Square", (f) => !swatch(f)), "options.ratio.square_plain", 4);
-  same(labels("range", "Number of products"), "labels.number_of_products", 2);
-  same(labels("range", "Products to show"), "labels.products_to_show", 2);
+  same(choices("Square"), "options.swatch_shape.square", 3);
+  same(choices("Square (1:1)"), "options.ratio.square", 13);
+  same(labels("range", "Products to show"), "labels.products_to_show", 4);
+  same(labels("text", "Button text"), "labels.signup_button_text", 2);
   same(labels("text", "Collapsible heading"), "labels.collapsible_heading", 2);
 });
 
@@ -89,7 +88,7 @@ test("a picker label has its own key apart from section and block names", () => 
   }
 });
 
-test("names fit 25 characters and only the four named presets differ from their owners", () => {
+test("names fit 25 characters and only the three named presets differ from their owners", () => {
   for (const { location, key, value } of entries) {
     if (key === "name" && value.startsWith("t:") && !location.startsWith(config))
       assert.ok([...schemaLabel(value)].length <= 25, location + " " + value);
@@ -101,7 +100,6 @@ test("names fit 25 characters and only the four named presets differ from their 
     }
   }
   assert.deepEqual(different, {
-    "main-cart.0": "t:sections.main_cart.preset",
     "video.1": "t:sections.video.hero",
     "blocks/group.0": "t:blocks.group.column",
     "blocks/group.1": "t:blocks.group.row",
@@ -149,22 +147,21 @@ test("repeated English belongs only to the listed distinct uses", () => {
   const duplicates = {};
   for (const [text, keys] of byText) if (keys.length > 1) duplicates[text] = keys.sort();
   assert.deepEqual(duplicates, {
-    // Footer row number, mobile column count and title line limit.
-    "1": ["options.columns.one", "options.lines.one", "sections.footer_bar.row_one"],
-    // Footer row number, mobile column count and title line limit.
-    "2": ["options.columns.two", "options.lines.two", "sections.footer_bar.row_two"],
+    // Footer row number and title line limit.
+    "1": ["options.lines.one", "sections.footer_bar.row_one"],
+    // Footer row number and title line limit.
+    "2": ["options.lines.two", "sections.footer_bar.row_two"],
     // Footer row number and title line limit.
     "3": ["options.lines.three", "sections.footer_bar.row_three"],
     // Button text color and actual newsletter button wording.
-    "Button text": ["labels.button_text", "sections.footer.newsletter_button_text"],
+    "Button text": ["labels.button_text", "labels.signup_button_text"],
     // Reading column and Shop the look picture width.
     "Narrow": ["options.content_width.narrow", "sections.shop_the_look.image_width_narrow"],
-    // Reading width, image height, icon size, media column, card gap and video width.
+    // Reading width, image height, icon size, card gap and video width.
     "Medium": [
       "options.content_width.medium",
       "options.height.medium",
       "options.icon_size.medium",
-      "sections.main_product.media_width_medium",
       "sections.promo_grid.gap_medium",
       "sections.video.width_medium",
     ],
@@ -183,19 +180,17 @@ test("repeated English belongs only to the listed distinct uses", () => {
     "Right": ["options.alignment.right", "options.position.right"],
     // Button wording, country selector prefix and official guarantee artwork.
     "Label": ["labels.button_label", "sections.footer_bar.country_label", "sections.main_product.garan_label"],
-    // Image height, icon size, media column, card gap and video width.
+    // Image height, icon size, card gap and video width.
     "Small": [
       "options.height.small",
       "options.icon_size.small",
-      "sections.main_product.media_width_small",
       "sections.promo_grid.gap_small",
       "sections.video.width_small",
     ],
-    // Image height, icon size, media column, card gap, promo card span and video width.
+    // Image height, icon size, card gap, promo card span and video width.
     "Large": [
       "options.height.large",
       "options.icon_size.large",
-      "sections.main_product.media_width_large",
       "sections.promo_grid.card_size_large",
       "sections.promo_grid.gap_large",
       "sections.video.width_large",
@@ -212,8 +207,6 @@ test("repeated English belongs only to the listed distinct uses", () => {
     "None": ["options.header.none", "options.icon.none"],
     // Filled button, continuous line and filled arrow.
     "Solid": ["options.arrow_style.solid", "options.button_style.solid", "sections.separator.solid"],
-    // Image ratio and swatch shape.
-    "Square": ["options.ratio.square_plain", "options.swatch_shape.square"],
     // Width choice and label of the global width control.
     "Page width": ["labels.page_width", "options.page_width.page"],
     // Section checkbox, page width option, mobile image size and quantity style.
@@ -230,8 +223,6 @@ test("repeated English belongs only to the listed distinct uses", () => {
     "Standard": ["options.page_width.standard", "sections.promo_grid.card_size_standard"],
     // Choice of heading or body style and the font family picker.
     "Font": ["blocks.text.font", "settings_schema.typography.font"],
-    // Theme settings group and the cart page preset.
-    "Cart": ["general.cart", "sections.main_cart.preset"],
     // Collection section or block name and collection picker.
     "Collection": ["general.collection", "labels.collection"],
     // Icon columns block and the vertical Group preset.
@@ -281,14 +272,128 @@ test("select choices share a namespace except for defaults and the listed shared
   });
 });
 
-test("positions, widths, quantity styles and image sizes use their own choices", () => {
+test("every direction and Full width choice belongs to the group for its owner and field", () => {
+  const fields = {
+    alignment: [
+      "404.body_alignment", "404.heading_alignment", "announcement-bar.text_alignment",
+      "article.comment_text_alignment", "article.comments_heading_alignment", "article.content.text_alignment",
+      "article.custom_liquid.text_alignment", "article.form_alignment", "article.form_heading_alignment",
+      "article.share.share_alignment", "article.title.heading_alignment", "article.title.meta_alignment",
+      "blocks/group.alignment", "blog.card_text_alignment", "blog.card_title_alignment",
+      "blog.empty_text_alignment", "blog.heading_alignment", "cart-drawer.checkout_alignment",
+      "cart-drawer.discount_field_alignment", "cart-drawer.discount_text_alignment",
+      "cart-drawer.empty_alignment", "cart-drawer.footer_login_alignment", "cart-drawer.heading_alignment",
+      "cart-drawer.item_heading_alignment", "cart-drawer.item_price_alignment",
+      "cart-drawer.item_text_alignment", "cart-drawer.login_heading_alignment",
+      "cart-drawer.login_text_alignment", "cart-drawer.note_field_alignment", "cart-drawer.note_label_alignment",
+      "cart-drawer.tax_note_alignment", "cart-drawer.totals_alignment", "cart-drawer.view_cart_alignment",
+      "collapsible-content.caption_alignment", "collapsible-content.heading_alignment",
+      "collapsible-content.row_content_alignment", "collapsible-content.row_heading_alignment",
+      "collection-list.card_text_alignment", "collection-list.card_title_alignment",
+      "collection-list.heading_alignment", "collection-list.view_all_alignment", "collection.body_alignment",
+      "collection.empty_alignment", "collection.heading_alignment", "collections.card_text_alignment",
+      "collections.card_title_alignment", "collections.empty_alignment", "collections.heading_alignment",
+      "collections.text_alignment", "contact-form.form_alignment", "contact-form.heading_alignment",
+      "countdown-timer.alignment", "countdown-timer.heading_alignment", "custom-liquid.text_alignment",
+      "featured-collection.heading_alignment", "featured-collection.view_all_alignment",
+      "featured-product.info_alignment", "featured-product.pickup_availability.sheet_heading_alignment",
+      "featured-product.pickup_availability.sheet_location_alignment",
+      "featured-product.pickup_availability.sheet_text_alignment", "footer-bar.phone_alignment",
+      "footer.bottom_alignment", "footer.content_alignment", "footer.heading_alignment",
+      "footer.image.alignment", "footer.newsletter_alignment", "footer.newsletter_heading_alignment",
+      "footer.social_alignment", "footer.social_heading_alignment", "header.mega_menu.promo_alignment",
+      "icon-columns.column_alignment", "icon-columns.column_heading_alignment", "icon-columns.heading_alignment",
+      "image-banner.desktop_content_alignment", "image-banner.heading.desktop_heading_alignment",
+      "image-banner.heading.mobile_heading_alignment", "image-banner.mobile_content_alignment",
+      "image-with-text.desktop_content_alignment", "image-with-text.heading.desktop_heading_alignment",
+      "image-with-text.heading.mobile_heading_alignment", "image-with-text.mobile_content_alignment",
+      "logo-list.caption_alignment", "logo-list.heading_alignment", "lookbook.card_text_alignment",
+      "lookbook.card_title_alignment", "lookbook.content_alignment", "lookbook.heading_alignment",
+      "main-cart.cart_note.note_field_alignment", "main-cart.cart_note.note_label_alignment",
+      "main-cart.checkout_alignment", "main-cart.continue_link_alignment",
+      "main-cart.custom_liquid.text_alignment", "main-cart.discount_code.discount_field_alignment",
+      "main-cart.discount_code.discount_text_alignment", "main-cart.empty_alignment",
+      "main-cart.empty_recommendations_heading_alignment", "main-cart.empty_recommendations_view_all_alignment",
+      "main-cart.heading_alignment", "main-cart.item_heading_alignment", "main-cart.item_price_alignment",
+      "main-cart.item_text_alignment", "main-cart.login_heading_alignment", "main-cart.login_text_alignment",
+      "main-cart.shipping_note.text_alignment", "main-cart.summary_text_alignment",
+      "main-cart.tax_note_alignment", "main-cart.totals_alignment", "main-cart.trust_badges.heading_alignment",
+      "main-cart.trust_badges.text_alignment", "main-product.info_alignment",
+      "main-product.pickup_availability.sheet_heading_alignment",
+      "main-product.pickup_availability.sheet_location_alignment",
+      "main-product.pickup_availability.sheet_text_alignment", "newsletter.content_alignment",
+      "newsletter.heading.heading_alignment", "page.body_alignment", "page.heading_alignment",
+      "password.brand_alignment", "password.footer_alignment", "password.form_alignment",
+      "password.heading_alignment", "password.text_alignment", "promo-grid.heading_alignment",
+      "promo-grid.promo.content_alignment", "promo-grid.promo.heading_alignment", "promo-grid.text_alignment",
+      "recently-viewed-products.heading_alignment", "related-products.heading_alignment",
+      "rich-text.content_alignment", "rich-text.heading.heading_alignment", "search.empty_alignment",
+      "search.heading_alignment", "search.list_heading_alignment", "search.resource_text_alignment",
+      "search.resource_title_alignment", "search.status_alignment", "separator.alignment",
+      "shop-the-look.content_alignment", "shop-the-look.heading_alignment",
+      "shop-the-look.product_text_alignment", "shop-the-look.product_title_alignment",
+      "slideshow.slide.content_alignment", "slideshow.slide.heading_alignment",
+      "slideshow.slide.mobile_content_alignment", "slideshow.slide.mobile_heading_alignment",
+      "testimonials.content_alignment", "testimonials.heading_alignment",
+      "theme.Gift card.gift_card_heading_alignment", "theme.Gift card.gift_card_text_alignment",
+      "theme.Policy.policy_heading_alignment", "theme.Policy.policy_text_alignment",
+      "theme.Products.card_alignment", "theme.Products.card_alignment_mobile",
+      "theme.Search.suggestion_action_alignment", "theme.Search.suggestion_empty_alignment",
+      "theme.Search.suggestion_heading_alignment", "theme.Search.suggestion_text_alignment",
+      "video.desktop_content_alignment", "video.heading.desktop_heading_alignment",
+      "video.heading.mobile_heading_alignment", "video.heading_alignment", "video.mobile_content_alignment",
+    ],
+    page_width: [
+      "custom-liquid.container_width", "footer-bar.width", "theme.Layout.max_page_width", "video.width",
+    ],
+    position: [
+      "featured-product.media_position", "footer-bar.country.position", "footer-bar.language.position",
+      "footer-bar.legal_guarantee.position", "footer-bar.logo.position", "footer-bar.menu.position",
+      "footer-bar.payment.position", "footer-bar.policies.position", "footer-bar.social.position",
+      "footer-bar.text.position", "header.logo_position", "main-product.media_position",
+      "rich-text.desktop_content_position",
+    ],
+    mobile_image_size: [
+      "featured-product.image_size_mobile", "main-product.image_size_mobile",
+    ],
+    quantity: [
+      "main-product.quantity_selector.quantity_style", "theme.Products.product_quantity_style",
+    ],
+  };
+  const expected = new Map();
+  for (const [group, paths] of Object.entries(fields)) {
+    for (const path of paths) {
+      assert.ok(!expected.has(path), path);
+      expected.set(path, group);
+    }
+  }
+  const seen = new Set();
+  for (const [owner, settings] of owners()) {
+    for (const { id, options = [] } of settings) {
+      for (const { label } of options) {
+        const word = schemaLabel(label);
+        if (!["Left", "Center", "Right", "Full width"].includes(word)) continue;
+        const path = owner + "." + id;
+        assert.ok(expected.has(path), "Unclassified choice at " + path);
+        const leaf = word === "Full width" ? "full" : word.toLowerCase();
+        assert.equal(label, "t:options." + expected.get(path) + "." + leaf, path);
+        seen.add(path);
+      }
+    }
+  }
+  assert.deepEqual(seen, new Set(expected.keys()));
+});
+
+test("size choices use the keys for the object being sized", () => {
   const sizes = {
     "404.container_width": "options.content_width.",
     "article.featured_image.image_height": "options.height.",
     "collection.banner_height": "options.height.",
+    "featured-product.media_width": "options.image_width.",
     "footer-bar.social.size": "options.icon_size.",
     "footer.social_icon_size": "options.icon_size.",
     "image-banner.image_height": "options.height.",
+    "image-with-text.desktop_image_width": "options.image_width.",
     "main-product.media_width": "sections.main_product.media_width_",
     "page.container_width": "options.content_width.",
     "promo-grid.gap": "sections.promo_grid.gap_",
@@ -303,15 +408,7 @@ test("positions, widths, quantity styles and image sizes use their own choices",
       for (const { label, value } of options) {
         const field = owner + "." + id;
         const word = schemaLabel(label);
-        if (["Left", "Center", "Right"].includes(word)) {
-          const group = id.endsWith("position") ? "position" : "alignment";
-          assert.equal(label, "t:options." + group + "." + word.toLowerCase(), id);
-        }
-        if (word === "Full width") {
-          const group = id.endsWith("quantity_style") ? "quantity" : id === "image_size_mobile" ? "mobile_image_size" : "page_width";
-          assert.equal(label, "t:options." + group + ".full", id);
-        }
-        if (["Small", "Medium", "Large"].includes(word)) {
+        if (/^(Small|Medium|Large)( \(\d+(%|\/\d+)\))?$/.test(word)) {
           assert.ok(Object.hasOwn(sizes, field), "Unclassified size choices at " + field);
           assert.equal(label, "t:" + sizes[field] + value, field);
           seen.add(field);
