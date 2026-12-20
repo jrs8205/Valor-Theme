@@ -1,5 +1,6 @@
 const { test, before, after } = require("node:test");
 const assert = require("node:assert/strict");
+const { english } = require("./schema-english.cjs");
 const fs = require("node:fs");
 const path = require("node:path");
 const os = require("node:os");
@@ -9,7 +10,7 @@ const { read, engine, schemaOf } = require("./footer-fixture.cjs");
 const { defaults, settings, pagination, PaginateTag, render } = require("./section-render.cjs");
 
 const file = "sections/collection.liquid";
-const schema = schemaOf(file);
+const schema = english(schemaOf(file));
 const setting = (id) => schema.settings.find((s) => s.id === id);
 const banner = ".valor-collection__banner";
 const toggle = "[data-banner-video-toggle]";

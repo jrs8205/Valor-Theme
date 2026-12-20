@@ -2473,7 +2473,7 @@
     {
       "type": "select",
       "id": "logo_position",
-      "label": "Logo position on desktop",
+      "label": "t:sections.header.logo_position",
       "options": [
         { "value": "left", "label": "t:options.alignment.left" },
         { "value": "center", "label": "t:options.alignment.center" }
@@ -2489,15 +2489,15 @@
     {
       "type": "checkbox",
       "id": "show_menu_view_all",
-      "label": "Show \"View all\" link in menu dropdowns",
-      "info": "Adds an automatic \"View all [item]\" link at the top of each dropdown, pointing to the parent menu item's own URL. Off by default. If you want a \"View all\" entry, you can also add it manually as a nested link in your navigation.",
+      "label": "t:sections.header.show_view_all",
+      "info": "t:sections.header.show_view_all_info",
       "default": false
     },
     {
       "type": "text",
       "id": "view_all_text",
       "label": "t:labels.view_all_text",
-      "info": "Use [title] for the menu item. Leave empty to use the translated theme text.",
+      "info": "t:sections.header.view_all_text_info",
       "visible_if": "{{ section.settings.show_menu_view_all }}"
     },
     {
@@ -2543,8 +2543,8 @@
     {
       "type": "checkbox",
       "id": "show_desktop_menu_button",
-      "label": "Use drawer menu on desktop",
-      "info": "On desktop the menu links move behind a menu icon at the start of the header, which opens the menu in a drawer, as on phones. Search, account, cart and the selectors stay in the header.",
+      "label": "t:sections.header.desktop_drawer",
+      "info": "t:sections.header.desktop_drawer_info",
       "default": false
     },
     {
@@ -2630,7 +2630,7 @@
     },
     {
       "type": "header",
-      "content": "Menu drawer"
+      "content": "t:sections.header.drawer"
     },
     {
       "type": "range",
@@ -2717,19 +2717,19 @@
     {
       "type": "checkbox",
       "id": "show_drawer_account",
-      "label": "Show account link in drawer",
+      "label": "t:sections.header.show_account",
       "default": true
     },
     {
       "type": "text",
       "id": "log_in_text",
-      "label": "Log in text",
+      "label": "t:sections.header.login_text",
       "info": "t:labels.translated_text_info"
     },
     {
       "type": "text",
       "id": "account_text",
-      "label": "Account text",
+      "label": "t:sections.header.account_text",
       "info": "t:labels.translated_text_info",
       "visible_if": "{{ section.settings.show_drawer_account }}"
     },
@@ -2757,7 +2757,7 @@
     },
     {
       "type": "header",
-      "content": "Bottom border"
+      "content": "t:sections.header.bottom_border"
     },
     {
       "type": "range",
@@ -2774,7 +2774,7 @@
       "type": "color",
       "id": "border_color",
       "label": "t:labels.color",
-      "info": "Leave empty to use the color scheme's border color.",
+      "info": "t:sections.header.border_color_info",
       "visible_if": "{{ section.settings.border_width > 0 }}"
     },
     {
@@ -2813,7 +2813,7 @@
       "type": "select",
       "id": "sticky_header_type",
       "label": "t:labels.sticky_header_type",
-      "info": "Applies to the normal header. If a home page banner uses transparent header, the banner's own Transparent header behavior overrides this setting.",
+      "info": "t:sections.header.sticky_header_info",
       "options": [
         { "value": "none", "label": "t:labels.none" },
         { "value": "always", "label": "t:labels.sticky_always" }
@@ -3036,40 +3036,40 @@
   "blocks": [
     {
       "type": "mega_menu",
-      "name": "Mega menu",
+      "name": "t:sections.header.mega_menu",
       "settings": [
         {
           "type": "url",
           "id": "menu_item_link",
-          "label": "Top-level menu item link",
-          "info": "Choose the same destination as the header menu item that should open this mega menu."
+          "label": "t:sections.header.menu_item_link",
+          "info": "t:sections.header.menu_item_link_info"
         },
         {
           "type": "text",
           "id": "menu_item_title",
-          "label": "Top-level menu item title",
-          "info": "Fallback for older configurations. Used only when top-level menu item link is empty."
+          "label": "t:sections.header.menu_item_title",
+          "info": "t:sections.header.menu_item_title_info"
         },
         {
           "type": "link_list",
           "id": "mega_menu",
-          "label": "Mega menu links",
-          "info": "Choose the menu to show inside the mega menu. If empty, the top-level item's child links are used."
+          "label": "t:sections.header.mega_menu_links",
+          "info": "t:sections.header.mega_menu_links_info"
         },
         {
           "type": "header",
-          "content": "Promo block"
+          "content": "t:sections.header.promo"
         },
         {
           "type": "image_picker",
           "id": "promo_image",
-          "label": "Promo image",
-          "info": "Recommended: 4:3 image, at least 1400 x 1050 px. Keep the focal point centered because the mobile drawer uses a wider crop."
+          "label": "t:sections.header.promo_image",
+          "info": "t:sections.header.promo_image_info"
         },
         {
           "type": "text",
           "id": "promo_badge",
-          "label": "Badge"
+          "label": "t:labels.badge"
         },
         {
           "type": "range",
@@ -3155,7 +3155,7 @@
         {
           "type": "checkbox",
           "id": "show_promo_link",
-          "label": "Show link label",
+          "label": "t:sections.header.show_link_label",
           "default": true,
           "visible_if": "{{ block.settings.promo_link != blank }}"
         },
@@ -3198,7 +3198,7 @@
         {
           "type": "select",
           "id": "promo_alignment",
-          "label": "Promo alignment",
+          "label": "t:sections.header.promo_alignment",
           "options": [
             { "value": "left", "label": "t:options.alignment.left" },
             { "value": "center", "label": "t:options.alignment.center" },
@@ -3208,24 +3208,24 @@
         },
         {
           "type": "header",
-          "content": "Featured content"
+          "content": "t:sections.header.featured_content"
         },
         {
           "type": "product",
           "id": "promo_product",
-          "label": "Featured product"
+          "label": "t:sections.header.featured_product"
         },
         {
           "type": "checkbox",
           "id": "show_product_label",
-          "label": "Show product label",
+          "label": "t:sections.header.show_product_label",
           "default": true,
           "visible_if": "{{ block.settings.promo_product != blank }}"
         },
         {
           "type": "text",
           "id": "product_label_text",
-          "label": "Product label",
+          "label": "t:sections.header.product_label",
           "info": "t:labels.translated_text_info",
           "visible_if": "{{ block.settings.promo_product != blank and block.settings.show_product_label }}"
         },
@@ -3303,14 +3303,14 @@
         {
           "type": "checkbox",
           "id": "show_collection_label",
-          "label": "Show collection label",
+          "label": "t:sections.header.show_collection_label",
           "default": true,
           "visible_if": "{{ block.settings.promo_collection != blank }}"
         },
         {
           "type": "text",
           "id": "collection_label_text",
-          "label": "Collection label",
+          "label": "t:sections.header.collection_label",
           "info": "t:labels.translated_text_info",
           "visible_if": "{{ block.settings.promo_collection != blank and block.settings.show_collection_label }}"
         },

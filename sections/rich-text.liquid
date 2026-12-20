@@ -89,7 +89,7 @@
 
 {% schema %}
 {
-  "name": "Rich text",
+  "name": "t:sections.rich_text.name",
   "tag": "section",
   "class": "valor-section-rich-text",
   "settings": [
@@ -389,7 +389,7 @@
           "type": "url",
           "id": "button_link",
           "label": "t:labels.link",
-          "info": "The button is hidden until both a label and a link are set. Use the picker to choose a page, product, collection, or paste a custom URL.",
+          "info": "t:sections.rich_text.button_info",
           "visible_if": "{{ block.settings.show_button_1 }}"
         },
         {
@@ -455,7 +455,7 @@
           "type": "url",
           "id": "button_link_2",
           "label": "t:labels.link",
-          "info": "The button is hidden until both a label and a link are set.",
+          "info": "t:sections.rich_text.second_button_info",
           "visible_if": "{{ block.settings.show_button_2 }}"
         },
         {
@@ -484,7 +484,7 @@
   ],
   "presets": [
     {
-      "name": "Rich text",
+      "name": "t:sections.rich_text.name",
       "blocks": [
         {
           "type": "heading"

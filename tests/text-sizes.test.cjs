@@ -329,11 +329,11 @@ inventory["theme.EU legal guarantee"] = {
   legal_text: [16, ".valor-legal-popover__text"],
 };
 inventory["theme.Products"] = { ...cards, lightbox_counter: [13, "[data-lightbox-counter]"] };
-inventory["theme.t:general.policy"] = {
+inventory["theme.Policy"] = {
   policy_heading: [32, ".shopify-policy__title h1"],
   policy_text: [16, ".shopify-policy__body .rte"],
 };
-inventory["theme.t:general.gift_card"] = {
+inventory["theme.Gift card"] = {
   gift_card_shop_name: [14, ".valor-gift-card__shop-name"],
   gift_card_balance: [44, ".valor-gift-card__balance", 33],
   gift_card_status: [13, ".valor-gift-card__status"],
@@ -441,7 +441,7 @@ test("percentages and size selects belong to layout, images, icons and option st
     "main-cart.empty_recommendations_mobile_card_width", "promo-grid.promo.overlay_opacity",
     "recently-viewed-products.mobile_card_width", "related-products.mobile_card_width", "separator.custom_width",
     "shop-the-look.hotspot.x_position", "shop-the-look.hotspot.y_position", "slideshow.slide.overlay_opacity",
-    "theme.t:general.layout.max_page_width", "video.overlay_opacity",
+    "theme.Layout.max_page_width", "video.overlay_opacity",
   ]);
   assert.deepEqual(selects.sort(), [
     "featured-product.image_size_mobile", "featured-product.size_option_style", "footer-bar.logo.size",

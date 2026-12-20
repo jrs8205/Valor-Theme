@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { tmpdir } = require("node:os");
 const { read, stylesheetOf } = require("./footer-fixture.cjs");
-const { renderString, sectionPages, settings, groups, checkFields } = require("./section-render.cjs");
+const { renderString, sectionPages, settings, groups, schemaLabel, checkFields } = require("./section-render.cjs");
 
 const open = sectionPages(4000);
 const file = "templates/gift_card.liquid";
@@ -65,7 +65,7 @@ function sizes(desktop, mobile, step = 0) {
 }
 
 test("gift card actions are independently optional and use translated labels by default", () => {
-  const group = groups.find((g) => g.name === "t:general.gift_card");
+  const group = groups.find((g) => schemaLabel(g.name) === "Gift card");
   assert.ok(group);
   checkFields("Gift card", group.settings);
   const fields = Object.fromEntries(group.settings.map((s) => [s.id, s]));

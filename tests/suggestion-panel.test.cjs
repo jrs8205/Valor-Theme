@@ -4,7 +4,7 @@ const { writeFileSync } = require("node:fs");
 const { tmpdir } = require("node:os");
 const { join } = require("node:path");
 const { read, schemaOf, stylesheetOf } = require("./footer-fixture.cjs");
-const { sectionPages, model, markup, settings, defaults, render, groups, checkFields } = require("./section-render.cjs");
+const { sectionPages, model, markup, settings, defaults, render, groups, schemaLabel, checkFields } = require("./section-render.cjs");
 
 const open = sectionPages(4000, false);
 const routes = { search_url: "/en-fi/search", predictive_search_url: "/en-fi/search/suggest" };
@@ -158,7 +158,7 @@ test("the header field owns its size, row and icons with suggestions on or off",
 });
 
 test("global controls and both pointers, including saved values behind the action switch", () => {
-  const fields = groups.find((g) => g.name === "Search").settings;
+  const fields = groups.find((g) => schemaLabel(g.name) === "Search").settings;
   const [toggle, ...options] = fields;
   assert.equal(toggle.id, "enable_predictive_search");
   checkFields("Suggestions", options);

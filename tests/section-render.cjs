@@ -4,6 +4,7 @@ const { before, after } = require("node:test");
 const assert = require("node:assert/strict");
 const path = require("node:path");
 const fs = require("node:fs");
+const { schemaLabel } = require("./schema-english.cjs");
 const { Liquid, Drop, Tag, evalToken } = require("liquidjs");
 const { registerStorefrontFilters, escape, escapeOnce } = require("./storefront-filters.cjs");
 const { engine, read, stylesheetOf, schemaOf } = require("./footer-fixture.cjs");
@@ -606,14 +607,6 @@ function sectionPages(timeout, scrollbars = true) {
   };
 }
 
-const schemaLocale = JSON.parse(read("locales/en.default.schema.json"));
-function schemaLabel(value) {
-  if (!value?.startsWith("t:")) return value;
-  return value
-    .slice(2)
-    .split(".")
-    .reduce((o, key) => o?.[key], schemaLocale);
-}
 function checkFields(name, fields, expected) {
   assert.ok(fields?.length, name);
   assert.equal(fields[0].type, "header", name);

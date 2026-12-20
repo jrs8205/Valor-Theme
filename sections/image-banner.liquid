@@ -386,7 +386,7 @@
 
 {% schema %}
 {
-  "name": "Image banner",
+  "name": "t:sections.image_banner.name",
   "tag": "section",
   "class": "valor-section-image-banner",
   "settings": [
@@ -423,18 +423,18 @@
     {
       "type": "image_picker",
       "id": "image_desktop",
-      "label": "Image (desktop)"
+      "label": "t:sections.image_banner.desktop_image"
     },
     {
       "type": "image_picker",
       "id": "image_mobile",
-      "label": "Image (mobile)",
-      "info": "Optional — falls back to desktop image if empty."
+      "label": "t:sections.image_banner.mobile_image",
+      "info": "t:sections.image_banner.mobile_image_info"
     },
     {
       "type": "select",
       "id": "image_height",
-      "label": "Banner height",
+      "label": "t:labels.banner_height",
       "options": [
         {
           "value": "adapt",
@@ -458,7 +458,7 @@
     {
       "type": "range",
       "id": "image_overlay_opacity",
-      "label": "Image overlay opacity",
+      "label": "t:sections.image_banner.overlay_opacity",
       "min": 0,
       "max": 80,
       "step": 5,
@@ -571,21 +571,21 @@
     {
       "type": "checkbox",
       "id": "show_text_below",
-      "label": "Show text below image on mobile",
+      "label": "t:sections.image_banner.text_below_mobile",
       "default": false
     },
     {
       "type": "checkbox",
       "id": "enable_transparent_header",
-      "label": "Use transparent header over this banner",
-      "info": "The header floats over the banner with white text. Only takes effect when this banner is the first section on the home page. Falls back gracefully on older browsers.",
+      "label": "t:sections.image_banner.transparent_header",
+      "info": "t:sections.image_banner.transparent_header_info",
       "default": false
     },
     {
       "type": "select",
       "id": "transparent_header_behavior",
       "label": "t:labels.transparent_header_behavior",
-      "info": "Overrides the normal sticky header setting for this home page banner.",
+      "info": "t:sections.image_banner.transparent_behavior_info",
       "options": [
         {
           "value": "none",
@@ -602,9 +602,9 @@
     {
       "type": "checkbox",
       "id": "full_width_desktop",
-      "label": "Full width on desktop",
+      "label": "t:sections.image_banner.full_width_desktop",
       "default": true,
-      "info": "Stretches the banner edge to edge on desktop. Recommended for hero banners. Transparent header always uses full width.",
+      "info": "t:sections.image_banner.full_width_desktop_info",
       "visible_if": "{{ section.settings.enable_transparent_header == false }}"
     },
     {
@@ -612,7 +612,7 @@
       "id": "full_width_mobile",
       "label": "t:labels.full_width_on_mobile",
       "default": true,
-      "info": "Stretches the banner edge to edge on mobile. Transparent header always uses full width.",
+      "info": "t:sections.image_banner.full_width_mobile_info",
       "visible_if": "{{ section.settings.enable_transparent_header == false }}"
     }
   ],
@@ -889,7 +889,7 @@
   ],
   "presets": [
     {
-      "name": "Image banner",
+      "name": "t:sections.image_banner.name",
       "blocks": [
         {
           "type": "heading"

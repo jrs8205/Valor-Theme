@@ -86,31 +86,31 @@
     {
       "type": "select",
       "id": "line_style",
-      "label": "Line style",
+      "label": "t:sections.separator.style",
       "options": [
         { "value": "solid", "label": "t:labels.solid" },
-        { "value": "dashed", "label": "Dashed" },
-        { "value": "dotted", "label": "Dotted" },
-        { "value": "double", "label": "Double" }
+        { "value": "dashed", "label": "t:sections.separator.dashed" },
+        { "value": "dotted", "label": "t:sections.separator.dotted" },
+        { "value": "double", "label": "t:sections.separator.double" }
       ],
       "default": "solid"
     },
     {
       "type": "color",
       "id": "line_color",
-      "label": "Line color",
-      "info": "Leave empty to use the theme's foreground color."
+      "label": "t:sections.separator.color",
+      "info": "t:sections.separator.color_info"
     },
     {
       "type": "range",
       "id": "line_thickness",
-      "label": "Line thickness",
+      "label": "t:sections.separator.thickness",
       "min": 0,
       "max": 10,
       "step": 1,
       "unit": "px",
       "default": 1,
-      "info": "0 leaves the padding only. Double uses at least 3 px when visible."
+      "info": "t:sections.separator.thickness_info"
     },
     {
       "type": "header",
@@ -123,7 +123,7 @@
       "options": [
         { "value": "container", "label": "t:general.page" },
         { "value": "full", "label": "t:labels.line_full" },
-        { "value": "custom", "label": "Custom" }
+        { "value": "custom", "label": "t:sections.separator.custom" }
       ],
       "default": "container"
     },
@@ -137,7 +137,7 @@
       "unit": "%",
       "default": 50,
       "visible_if": "{{ section.settings.width_mode == 'custom' }}",
-      "info": "Percentage of the page column."
+      "info": "t:sections.separator.length_info"
     },
     {
       "type": "select",

@@ -1,6 +1,6 @@
 {
   "type": "footer",
-  "name": "Footer",
+  "name": "t:general.footer",
   "sections": {
     "footer": {
       "type": "footer",

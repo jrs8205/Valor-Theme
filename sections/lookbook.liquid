@@ -365,7 +365,7 @@
     },
     {
       "type": "header",
-      "content": "Product card"
+      "content": "t:labels.product_card"
     },
     {
       "type": "checkbox",
@@ -377,7 +377,7 @@
     {
       "type": "select",
       "id": "card_text_alignment",
-      "label": "Card text alignment",
+      "label": "t:labels.card_text_alignment",
       "options": [
         {
           "value": "left",
@@ -397,7 +397,7 @@
     },
     {
       "type": "header",
-      "content": "Product title",
+      "content": "t:labels.product_title",
       "visible_if": "{{ section.settings.show_product_card }}"
     },
     {
@@ -425,7 +425,7 @@
     {
       "type": "select",
       "id": "card_title_alignment",
-      "label": "Product title alignment",
+      "label": "t:labels.product_title_alignment",
       "options": [
         {
           "value": "left",
@@ -445,13 +445,13 @@
     },
     {
       "type": "header",
-      "content": "Variant",
+      "content": "t:labels.variant",
       "visible_if": "{{ section.settings.show_product_card }}"
     },
     {
       "type": "range",
       "id": "card_variant_px",
-      "label": "Variant size (desktop)",
+      "label": "t:labels.variant_px",
       "min": 8,
       "max": 108,
       "step": 1,
@@ -462,7 +462,7 @@
     {
       "type": "range",
       "id": "card_variant_px_mobile",
-      "label": "Variant size (mobile)",
+      "label": "t:labels.variant_px_mobile",
       "min": 8,
       "max": 108,
       "step": 1,
@@ -472,13 +472,13 @@
     },
     {
       "type": "header",
-      "content": "Price",
+      "content": "t:labels.price",
       "visible_if": "{{ section.settings.show_product_card }}"
     },
     {
       "type": "range",
       "id": "card_price_px",
-      "label": "Price size (desktop)",
+      "label": "t:labels.price_px",
       "min": 8,
       "max": 108,
       "step": 1,
@@ -489,7 +489,7 @@
     {
       "type": "range",
       "id": "card_price_px_mobile",
-      "label": "Price size (mobile)",
+      "label": "t:labels.price_px_mobile",
       "min": 8,
       "max": 108,
       "step": 1,
@@ -499,13 +499,13 @@
     },
     {
       "type": "header",
-      "content": "Compare-at price",
+      "content": "t:labels.compare_price",
       "visible_if": "{{ section.settings.show_product_card }}"
     },
     {
       "type": "range",
       "id": "card_compare_price_px",
-      "label": "Compare-at price size (desktop)",
+      "label": "t:labels.compare_price_px",
       "min": 8,
       "max": 108,
       "step": 1,
@@ -516,7 +516,7 @@
     {
       "type": "range",
       "id": "card_compare_price_px_mobile",
-      "label": "Compare-at price size (mobile)",
+      "label": "t:labels.compare_price_px_mobile",
       "min": 8,
       "max": 108,
       "step": 1,
@@ -526,13 +526,13 @@
     },
     {
       "type": "header",
-      "content": "Compare-at label",
+      "content": "t:labels.compare_label",
       "visible_if": "{{ section.settings.show_product_card and settings.compare_at_price_label != blank }}"
     },
     {
       "type": "range",
       "id": "card_compare_label_px",
-      "label": "Compare-at label size (desktop)",
+      "label": "t:sections.lookbook.compare_label_px",
       "min": 8,
       "max": 108,
       "step": 1,
@@ -543,7 +543,7 @@
     {
       "type": "range",
       "id": "card_compare_label_px_mobile",
-      "label": "Compare-at label size (mobile)",
+      "label": "t:sections.lookbook.compare_label_px_mobile",
       "min": 8,
       "max": 108,
       "step": 1,
@@ -553,13 +553,13 @@
     },
     {
       "type": "header",
-      "content": "Unit price",
+      "content": "t:labels.unit_price",
       "visible_if": "{{ section.settings.show_product_card }}"
     },
     {
       "type": "range",
       "id": "card_unit_price_px",
-      "label": "Unit price size (desktop)",
+      "label": "t:labels.unit_price_px",
       "min": 8,
       "max": 108,
       "step": 1,
@@ -570,7 +570,7 @@
     {
       "type": "range",
       "id": "card_unit_price_px_mobile",
-      "label": "Unit price size (mobile)",
+      "label": "t:labels.unit_price_px_mobile",
       "min": 8,
       "max": 108,
       "step": 1,
@@ -580,13 +580,13 @@
     },
     {
       "type": "header",
-      "content": "Sold out",
+      "content": "t:labels.sold_out",
       "visible_if": "{{ section.settings.show_product_card }}"
     },
     {
       "type": "range",
       "id": "card_status_px",
-      "label": "Sold out size (desktop)",
+      "label": "t:sections.lookbook.sold_out_px",
       "min": 8,
       "max": 108,
       "step": 1,
@@ -597,7 +597,7 @@
     {
       "type": "range",
       "id": "card_status_px_mobile",
-      "label": "Sold out size (mobile)",
+      "label": "t:sections.lookbook.sold_out_px_mobile",
       "min": 8,
       "max": 108,
       "step": 1,
@@ -607,13 +607,13 @@
     },
     {
       "type": "header",
-      "content": "Cart error",
+      "content": "t:labels.cart_error",
       "visible_if": "{{ section.settings.show_product_card }}"
     },
     {
       "type": "range",
       "id": "card_error_px",
-      "label": "Cart error size (desktop)",
+      "label": "t:labels.cart_error_px",
       "min": 8,
       "max": 108,
       "step": 1,
@@ -624,7 +624,7 @@
     {
       "type": "range",
       "id": "card_error_px_mobile",
-      "label": "Cart error size (mobile)",
+      "label": "t:labels.cart_error_px_mobile",
       "min": 8,
       "max": 108,
       "step": 1,
@@ -703,7 +703,7 @@
         },
         {
           "type": "header",
-          "content": "Product"
+          "content": "t:general.product"
         },
         {
           "type": "product",

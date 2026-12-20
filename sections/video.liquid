@@ -699,7 +699,7 @@
 
 {% schema %}
 {
-  "name": "Video",
+  "name": "t:sections.video.name",
   "tag": "section",
   "class": "valor-section-video",
   "settings": [
@@ -732,81 +732,81 @@
     {
       "type": "range",
       "id": "overlay_opacity",
-      "label": "Video overlay opacity",
+      "label": "t:sections.video.overlay_opacity",
       "min": 0,
       "max": 80,
       "step": 5,
       "unit": "%",
       "default": 0,
-      "info": "Darkens the video to keep overlay content readable."
+      "info": "t:sections.video.overlay_opacity_info"
     },
     {
       "type": "header",
-      "content": "Video source"
+      "content": "t:sections.video.source"
     },
     {
       "type": "video",
       "id": "video",
-      "label": "Shopify-hosted video",
-      "info": "Upload a video file. Maximum file size 1 GB and 10 minutes long. For best performance keep files under 50 MB."
+      "label": "t:sections.video.video",
+      "info": "t:sections.video.video_info"
     },
     {
       "type": "url",
       "id": "video_url",
-      "label": "External video URL",
-      "info": "Used when no Shopify-hosted video is selected. Supports YouTube, Vimeo, or a direct video file URL (.mp4, .webm, .mov).",
+      "label": "t:sections.video.external_url",
+      "info": "t:sections.video.external_url_info",
       "visible_if": "{{ section.settings.video == blank }}"
     },
     {
       "type": "text",
       "id": "video_alt",
-      "label": "Video alt text",
-      "info": "Describes the video for screen reader users."
+      "label": "t:sections.video.alt",
+      "info": "t:sections.video.alt_info"
     },
     {
       "type": "header",
-      "content": "Mobile video (optional)",
-      "info": "If set, this video plays on mobile instead of the one above. Useful for vertical videos."
+      "content": "t:sections.video.mobile",
+      "info": "t:sections.video.mobile_info"
     },
     {
       "type": "video",
       "id": "mobile_video",
-      "label": "Shopify-hosted video (mobile)",
-      "info": "Upload a separate vertical video for mobile devices."
+      "label": "t:sections.video.mobile_video",
+      "info": "t:sections.video.mobile_video_info"
     },
     {
       "type": "url",
       "id": "mobile_video_url",
-      "label": "External video URL (mobile)",
-      "info": "Used when no Shopify-hosted mobile video is selected.",
+      "label": "t:sections.video.mobile_url",
+      "info": "t:sections.video.mobile_url_info",
       "visible_if": "{{ section.settings.mobile_video == blank }}"
     },
     {
       "type": "image_picker",
       "id": "mobile_cover_image",
-      "label": "Mobile cover image",
+      "label": "t:sections.video.mobile_cover_image",
       "visible_if": "{{ section.settings.show_play_button and section.settings.mobile_video != blank or section.settings.mobile_video_url != blank }}"
     },
     {
       "type": "select",
       "id": "mobile_aspect",
-      "label": "Mobile aspect ratio",
+      "label": "t:sections.video.mobile_ratio",
       "options": [
         {
           "value": "9-16",
-          "label": "Vertical (9:16)"
+          "label": "t:sections.video.vertical"
         },
         {
           "value": "4-5",
-          "label": "Portrait (4:5)"
+          "label": "t:options.ratio.portrait_4_5"
         },
         {
           "value": "1-1",
-          "label": "Square (1:1)"
+          "label": "t:options.ratio.square"
         },
         {
           "value": "16-9",
-          "label": "Landscape (16:9)"
+          "label": "t:sections.video.landscape"
         }
       ],
       "default": "9-16",
@@ -814,34 +814,34 @@
     },
     {
       "type": "header",
-      "content": "Playback"
+      "content": "t:sections.video.playback"
     },
     {
       "type": "checkbox",
       "id": "show_play_button",
-      "label": "Show play button",
+      "label": "t:sections.video.play_button",
       "default": true,
-      "info": "When off, the video plays automatically (muted) on page load. When on, viewers click the play button to start. Note: browsers always require autoplay videos to be muted."
+      "info": "t:sections.video.play_button_info"
     },
     {
       "type": "checkbox",
       "id": "loop",
-      "label": "Loop video",
+      "label": "t:sections.video.loop",
       "default": true
     },
     {
       "type": "checkbox",
       "id": "mute_audio",
-      "label": "Mute audio",
+      "label": "t:sections.video.mute",
       "default": false,
-      "info": "Forces audio off even when the viewer presses play. Autoplay videos are always muted regardless of this setting.",
+      "info": "t:sections.video.mute_info",
       "visible_if": "{{ section.settings.show_play_button }}"
     },
     {
       "type": "image_picker",
       "id": "cover_image",
-      "label": "Cover image",
-      "info": "Shown until the viewer presses play. Only used when 'Show play button' is enabled.",
+      "label": "t:sections.video.cover",
+      "info": "t:sections.video.cover_info",
       "visible_if": "{{ section.settings.show_play_button }}"
     },
     {
@@ -1003,15 +1003,15 @@
     {
       "type": "checkbox",
       "id": "enable_transparent_header",
-      "label": "Use transparent header over this video",
-      "info": "The header floats over the video with white text. Only takes effect when this video is the first section on the home page. Falls back gracefully on older browsers.",
+      "label": "t:sections.video.transparent_header",
+      "info": "t:sections.video.transparent_header_info",
       "default": false
     },
     {
       "type": "select",
       "id": "transparent_header_behavior",
       "label": "t:labels.transparent_header_behavior",
-      "info": "Overrides the normal sticky header setting for this home page video.",
+      "info": "t:sections.video.transparent_behavior_info",
       "options": [
         {
           "value": "none",
@@ -1028,7 +1028,7 @@
     {
       "type": "select",
       "id": "width",
-      "label": "Width (desktop)",
+      "label": "t:sections.video.width_desktop",
       "options": [
         {
           "value": "small",
@@ -1048,7 +1048,7 @@
         }
       ],
       "default": "medium",
-      "info": "Transparent header always uses full width.",
+      "info": "t:sections.video.width_desktop_info",
       "visible_if": "{{ section.settings.enable_transparent_header == false }}"
     },
     {
@@ -1056,7 +1056,7 @@
       "id": "full_width_mobile",
       "label": "t:labels.full_width_on_mobile",
       "default": false,
-      "info": "Stretches the video edge to edge on mobile devices. Transparent header always uses full width.",
+      "info": "t:sections.video.width_mobile_info",
       "visible_if": "{{ section.settings.enable_transparent_header == false and section.settings.width != 'full' }}"
     },
     {
@@ -1358,10 +1358,10 @@
   ],
   "presets": [
     {
-      "name": "Video"
+      "name": "t:sections.video.name"
     },
     {
-      "name": "Video hero",
+      "name": "t:sections.video.hero",
       "settings": {
         "heading": "",
         "width": "full",

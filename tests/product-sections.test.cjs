@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const os = require("node:os");
+const { english } = require("./schema-english.cjs");
 const { read } = require("./footer-fixture.cjs");
 const { sectionPages, schemaLabel } = require("./section-render.cjs");
 const { roles, key } = require("./product-sizes.cjs");
@@ -125,7 +126,7 @@ test("both sections keep their block types and saved controls and share the new 
       return { ...b, settings: fields.map((s) => s.type === "range" ? { ...s, default: 0 } : s) };
     }));
   }
-  assert.deepEqual(normalized[0], normalized[1]);
+  assert.deepEqual(english(normalized[0]), english(normalized[1]));
 });
 
 test("each product block owns its two sizes, independent of other instances and the root size", async (t) => {

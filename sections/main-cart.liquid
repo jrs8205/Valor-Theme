@@ -417,7 +417,7 @@
 
 {% schema %}
 {
-  "name": "Cart page",
+  "name": "t:sections.main_cart.name",
   "tag": "section",
   "class": "valor-section-wrapper valor-section-wrapper--cart",
   "settings": [
@@ -446,7 +446,7 @@
     {
       "type": "text",
       "id": "heading",
-      "label": "Heading",
+      "label": "t:labels.heading",
       "info": "t:labels.translated_text_info"
     },
     {
@@ -480,19 +480,19 @@
     {
       "type": "select",
       "id": "heading_alignment",
-      "label": "Heading alignment",
+      "label": "t:labels.heading_alignment",
       "options": [
         {
           "value": "left",
-          "label": "Left"
+          "label": "t:options.alignment.left"
         },
         {
           "value": "center",
-          "label": "Center"
+          "label": "t:options.alignment.center"
         },
         {
           "value": "right",
-          "label": "Right"
+          "label": "t:options.alignment.right"
         }
       ],
       "default": "left"
@@ -1110,7 +1110,7 @@
     {
       "type": "checkbox",
       "id": "show_vendor",
-      "label": "Show vendor",
+      "label": "t:labels.show_vendor",
       "default": false
     },
     {
@@ -1391,18 +1391,18 @@
     },
     {
       "type": "header",
-      "content": "Empty cart recommendations"
+      "content": "t:sections.main_cart.recommendations"
     },
     {
       "type": "checkbox",
       "id": "show_empty_recommendations",
-      "label": "Show product recommendations when cart is empty",
+      "label": "t:sections.main_cart.show_recommendations",
       "default": true
     },
     {
       "type": "inline_richtext",
       "id": "empty_recommendations_heading",
-      "label": "Heading",
+      "label": "t:labels.heading",
       "default": "You may also like"
     },
     {
@@ -1451,13 +1451,13 @@
     {
       "type": "collection",
       "id": "empty_recommendations_collection",
-      "label": "Collection",
-      "info": "Leave blank to show featured products from all available products."
+      "label": "t:general.collection",
+      "info": "t:sections.main_cart.collection_info"
     },
     {
       "type": "range",
       "id": "empty_recommendations_products_to_show",
-      "label": "Number of products",
+      "label": "t:labels.products_to_show",
       "min": 2,
       "max": 12,
       "step": 1,
@@ -1466,7 +1466,7 @@
     {
       "type": "checkbox",
       "id": "empty_recommendations_show_view_all",
-      "label": "Show \"View all\" link",
+      "label": "t:labels.show_view_all_link",
       "default": false,
       "visible_if": "{{ section.settings.show_empty_recommendations }}"
     },
@@ -1506,11 +1506,11 @@
       "options": [
         {
           "value": "primary",
-          "label": "Solid"
+          "label": "t:labels.solid"
         },
         {
           "value": "secondary",
-          "label": "Outline"
+          "label": "t:labels.outline"
         }
       ],
       "default": "secondary",
@@ -1551,12 +1551,12 @@
     {
       "type": "checkbox",
       "id": "empty_recommendations_full_width",
-      "label": "Full width",
+      "label": "t:labels.full_width",
       "default": false
     },
     {
       "type": "header",
-      "content": "Empty cart recommendations — Product cards"
+      "content": "t:sections.main_cart.cards"
     },
     {
       "type": "paragraph",
@@ -1771,35 +1771,35 @@
     {
       "type": "select",
       "id": "empty_recommendations_image_ratio",
-      "label": "Image ratio",
+      "label": "t:labels.image_ratio",
       "options": [
-        { "value": "adapt", "label": "Adapt to image" },
-        { "value": "portrait", "label": "Portrait" },
-        { "value": "square", "label": "Square" },
-        { "value": "landscape", "label": "Landscape" }
+        { "value": "adapt", "label": "t:labels.adapt_image" },
+        { "value": "portrait", "label": "t:labels.portrait" },
+        { "value": "square", "label": "t:labels.square" },
+        { "value": "landscape", "label": "t:labels.landscape" }
       ],
       "default": "square"
     },
     {
       "type": "checkbox",
       "id": "empty_recommendations_show_secondary_image",
-      "label": "Swap image on hover",
+      "label": "t:labels.swap_image_on_hover",
       "default": true
     },
     {
       "type": "checkbox",
       "id": "empty_recommendations_show_vendor",
-      "label": "Show vendor",
+      "label": "t:labels.show_vendor",
       "default": false
     },
     {
       "type": "header",
-      "content": "Empty cart recommendations — Layout"
+      "content": "t:sections.main_cart.layout"
     },
     {
       "type": "range",
       "id": "empty_recommendations_columns_desktop",
-      "label": "Columns on desktop",
+      "label": "t:labels.columns_desktop",
       "min": 2,
       "max": 5,
       "step": 1,
@@ -1808,24 +1808,24 @@
     {
       "type": "select",
       "id": "empty_recommendations_columns_mobile",
-      "label": "Columns on mobile",
+      "label": "t:labels.columns_on_mobile",
       "options": [
-        { "value": "1", "label": "1 column" },
-        { "value": "2", "label": "2 columns" }
+        { "value": "1", "label": "t:labels.one_column" },
+        { "value": "2", "label": "t:labels.two_columns" }
       ],
       "default": "2"
     },
     {
       "type": "checkbox",
       "id": "empty_recommendations_swipe_on_mobile",
-      "label": "Enable swipe on mobile",
+      "label": "t:labels.enable_swipe_on_mobile",
       "default": false
     },
     {
       "type": "range",
       "id": "empty_recommendations_mobile_card_width",
-      "label": "Mobile swipe card width",
-      "info": "Controls the card width when swipe on mobile is enabled.",
+      "label": "t:labels.mobile_swipe_card_width",
+      "info": "t:labels.swipe_width_info",
       "min": 50,
       "max": 90,
       "step": 5,
@@ -1835,8 +1835,8 @@
     {
       "type": "range",
       "id": "empty_recommendations_column_gap",
-      "label": "Gap between cards",
-      "info": "Spacing between products in the grid. Set to 0 for an edge-to-edge look.",
+      "label": "t:labels.gap_between_cards",
+      "info": "t:labels.product_gap_info",
       "min": 0,
       "max": 32,
       "step": 2,
@@ -1846,8 +1846,8 @@
     {
       "type": "range",
       "id": "empty_recommendations_column_gap_mobile",
-      "label": "Gap between cards on mobile",
-      "info": "Spacing between products on mobile. Also applies to swipe-on-mobile layout.",
+      "label": "t:labels.gap_between_cards_on_mobile",
+      "info": "t:labels.product_gap_mobile_info",
       "min": 0,
       "max": 24,
       "step": 2,
@@ -1856,12 +1856,12 @@
     },
     {
       "type": "header",
-      "content": "Empty cart recommendations — Spacing"
+      "content": "t:sections.main_cart.spacing"
     },
     {
       "type": "range",
       "id": "empty_recommendations_padding_top",
-      "label": "Top padding",
+      "label": "t:labels.padding_top",
       "min": 0,
       "max": 120,
       "step": 4,
@@ -1871,7 +1871,7 @@
     {
       "type": "range",
       "id": "empty_recommendations_padding_bottom",
-      "label": "Bottom padding",
+      "label": "t:labels.padding_bottom",
       "min": 0,
       "max": 120,
       "step": 4,
@@ -1880,12 +1880,12 @@
     },
     {
       "type": "header",
-      "content": "Section padding"
+      "content": "t:labels.section_padding"
     },
     {
       "type": "range",
       "id": "padding_top",
-      "label": "Top padding",
+      "label": "t:labels.padding_top",
       "min": 0,
       "max": 100,
       "step": 4,
@@ -1895,7 +1895,7 @@
     {
       "type": "range",
       "id": "padding_bottom",
-      "label": "Bottom padding",
+      "label": "t:labels.padding_bottom",
       "min": 0,
       "max": 100,
       "step": 4,
@@ -1914,7 +1914,7 @@
       "settings": [
         {
           "type": "paragraph",
-          "content": "Show a discount code field in the order summary."
+          "content": "t:sections.main_cart.discount_code_info"
         },
         {
           "type": "select",
@@ -2040,13 +2040,13 @@
     },
     {
       "type": "shipping_note",
-      "name": "Shipping note",
+      "name": "t:sections.main_cart.shipping_note",
       "limit": 1,
       "settings": [
         {
           "type": "richtext",
           "id": "note",
-          "label": "Note",
+          "label": "t:sections.main_cart.note",
           "default": "<p>Shipping and taxes calculated at checkout</p>"
         },
         {
@@ -2106,7 +2106,7 @@
         {
           "type": "checkbox",
           "id": "collapsed_by_default",
-          "label": "Collapsed by default",
+          "label": "t:sections.main_cart.collapsed",
           "default": true
         },
         {
@@ -2190,13 +2190,13 @@
     },
     {
       "type": "trust_badges",
-      "name": "Trust badges",
+      "name": "t:sections.main_cart.trust_badges",
       "limit": 1,
       "settings": [
         {
           "type": "text",
           "id": "heading",
-          "label": "Heading",
+          "label": "t:labels.heading",
           "default": "Secure checkout"
         },
         {
@@ -2249,7 +2249,7 @@
         {
           "type": "richtext",
           "id": "content",
-          "label": "Content",
+          "label": "t:general.content",
           "default": "<p>Visa · Mastercard · PayPal · Apple Pay</p>"
         },
         {
@@ -2324,13 +2324,13 @@
     },
     {
       "type": "custom_liquid",
-      "name": "Custom Liquid",
+      "name": "t:sections.custom_liquid.name",
       "settings": [
         {
           "type": "liquid",
           "id": "custom_liquid",
-          "label": "Custom Liquid",
-          "info": "Add app snippets or other Liquid code to create advanced customizations."
+          "label": "t:sections.custom_liquid.settings.custom_liquid.label",
+          "info": "t:sections.custom_liquid.settings.custom_liquid.info"
         },
         {
           "type": "range",
@@ -2381,7 +2381,7 @@
   ],
   "presets": [
     {
-      "name": "Cart",
+      "name": "t:general.cart",
       "blocks": [
         {
           "type": "discount_code"

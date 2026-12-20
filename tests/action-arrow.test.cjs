@@ -17,7 +17,7 @@ const drawings = {
 };
 
 test("Buttons offers the six arrow styles in order with Regular as the default", () => {
-  const options = groups.find((g) => g.name === "Buttons").settings;
+  const options = groups.find((g) => schemaLabel(g.name) === "Buttons").settings;
   const field = options.find((s) => s.id === "arrow_style");
   assert.ok(field);
   assert.equal(groups.flatMap((g) => g.settings || []).filter((s) => s.id === field.id).length, 1);

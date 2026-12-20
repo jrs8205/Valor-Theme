@@ -10,7 +10,7 @@ const open = sectionPages(5000, false);
 const note = "Text sizes, alignment and button texts are set in Theme settings > Products > Product cards. " +
   "To use other text sizes in this section only, turn on own text sizes.";
 const ids = Object.keys(controls(8, 8));
-const themeFields = groups.find((g) => g.name === "Products").settings;
+const themeFields = groups.find((g) => schemaLabel(g.name) === "Products").settings;
 
 test("the theme and exactly the six standard card hosts share one size contract", () => {
   const sources = fs.readdirSync(path.join(__dirname, "../sections")).filter((f) => f.endsWith(".liquid"));
@@ -31,7 +31,7 @@ test("the theme and exactly the six standard card hosts share one size contract"
   assert.deepEqual(lines.options.map((o) => o.value), ["1", "2", "3", "4", "full"]);
   const global = themeFields.slice(start + 1, start + 19);
   assert.deepEqual(global.map((s) => s.id), ids);
-  assert.equal(themeFields[start + 19].content, "Product gallery");
+  assert.equal(schemaLabel(themeFields[start + 19].content), "Product gallery");
   for (const [i, field] of global.entries()) {
     assert.deepEqual([field.type, field.min, field.max, field.step, field.unit, field.default],
       ["range", 8, 108, 1, "px", Object.values(sizes)[Math.floor(i / 2)]]);

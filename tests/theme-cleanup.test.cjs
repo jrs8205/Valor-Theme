@@ -19,7 +19,7 @@ test("both search forms share the panel, live status and styles", () => {
   assert.deepEqual(Object.keys(styles).filter((file) => /\.valor-psearch__/.test(styles[file])), ["assets/component-predictive-search.css"]);
   const vars = template("snippets/css-variables.liquid");
   const section = template("sections/predictive-search.liquid");
-  const group = JSON.parse(sources["config/settings_schema.json"]).find((g) => g.name === "Search");
+  const group = groups.find((g) => schemaLabel(g.name) === "Search");
   for (const { id } of group.settings.slice(1)) {
     if (id) assert.ok((vars + section).includes("settings." + id), id);
   }
@@ -203,7 +203,7 @@ test("exactly the sections with sized blocks explain where to find their sizes",
       notes.push(file);
       assert.deepEqual(field, { type: "paragraph", content: key }, file);
       if (file === "sections/header.liquid") assert.equal(settings[i + 1].id, "logo_position");
-      else assert.equal(settings[i - 1].content, after[file] || "t:labels.text", file);
+      else assert.equal(schemaLabel(settings[i - 1].content), schemaLabel(after[file] || "t:labels.text"), file);
     }
   }
   assert.ok(owners.length >= 12);

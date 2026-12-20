@@ -368,48 +368,48 @@
     },
     {
       "type": "header",
-      "content": "Banner"
+      "content": "t:sections.collection.banner"
     },
     {
       "type": "checkbox",
       "id": "show_collection_image",
-      "label": "Show collection banner",
-      "info": "One valid banner file on a collection replaces this whole set of defaults. Define the keys under Settings > Metafields and metaobjects > Collections. Add one file per key on the collection page. No editor connection needed.",
+      "label": "t:sections.collection.show_banner",
+      "info": "t:sections.collection.show_banner_info",
       "default": false
     },
     {
       "type": "video",
       "id": "banner_video",
-      "label": "Banner video",
-      "info": "Collection metafield custom.banner_video, File (videos). Computers try banner video, banner image, mobile video, then mobile image. With only a mobile video, computers keep the ordinary collection picture if available."
+      "label": "t:sections.collection.banner_video",
+      "info": "t:sections.collection.banner_video_info"
     },
     {
       "type": "image_picker",
       "id": "banner_image",
-      "label": "Banner image",
-      "info": "Collection metafield custom.banner_image, File (images). With a banner video this is its still before playback, with reduced motion or if playback fails. Without a paired picture the video uses its preview."
+      "label": "t:sections.collection.banner_image",
+      "info": "t:sections.collection.banner_image_info"
     },
     {
       "type": "video",
       "id": "banner_video_mobile",
-      "label": "Mobile video",
-      "info": "Collection metafield custom.banner_video_mobile, File (videos). Phones try mobile video, mobile image, banner video, then banner image. Videos loop silently with a pause button."
+      "label": "t:sections.collection.mobile_video",
+      "info": "t:sections.collection.mobile_video_info"
     },
     {
       "type": "image_picker",
       "id": "banner_image_mobile",
-      "label": "Mobile image",
-      "info": "Collection metafield custom.banner_image_mobile, File (images). On phones this picture shows whole. With a mobile video it is the still, cropped around its focal point to fill the frame. With no banner files, use the collection picture or hide the banner."
+      "label": "t:labels.mobile_image",
+      "info": "t:sections.collection.mobile_image_info"
     },
     {
       "type": "select",
       "id": "banner_height",
-      "label": "Banner height",
+      "label": "t:labels.banner_height",
       "visible_if": "{{ section.settings.show_collection_image }}",
       "options": [
-        { "value": "small", "label": "Small" },
-        { "value": "medium", "label": "Medium" },
-        { "value": "large", "label": "Large" }
+        { "value": "small", "label": "t:options.size.small" },
+        { "value": "medium", "label": "t:options.size.medium" },
+        { "value": "large", "label": "t:options.size.large" }
       ],
       "default": "medium"
     },
@@ -451,7 +451,7 @@
     {
       "type": "checkbox",
       "id": "show_description",
-      "label": "Show collection description",
+      "label": "t:sections.collection.show_description",
       "default": true
     },
     {
@@ -479,7 +479,7 @@
     {
       "type": "select",
       "id": "body_alignment",
-      "label": "Description alignment",
+      "label": "t:sections.collection.description_alignment",
       "options": [
         { "value": "left", "label": "t:options.alignment.left" },
         { "value": "center", "label": "t:options.alignment.center" },
@@ -490,7 +490,7 @@
     },
     {
       "type": "header",
-      "content": "No products"
+      "content": "t:sections.collection.empty"
     },
     {
       "type": "range",
@@ -526,7 +526,7 @@
     {
       "type": "text",
       "id": "empty_button_text",
-      "label": "Clear all button text",
+      "label": "t:labels.clear_all_text",
       "info": "t:labels.translated_text_info"
     },
     {
@@ -551,12 +551,12 @@
     },
     {
       "type": "header",
-      "content": "Product grid"
+      "content": "t:labels.product_grid"
     },
     {
       "type": "range",
       "id": "products_per_page",
-      "label": "Products per page",
+      "label": "t:sections.collection.products_per_page",
       "min": 8,
       "max": 48,
       "step": 4,
@@ -597,7 +597,7 @@
     {
       "type": "range",
       "id": "columns_desktop",
-      "label": "Columns on desktop",
+      "label": "t:labels.columns_desktop",
       "min": 2,
       "max": 5,
       "step": 1,
@@ -606,10 +606,10 @@
     {
       "type": "select",
       "id": "columns_mobile",
-      "label": "Columns on mobile",
+      "label": "t:labels.columns_on_mobile",
       "options": [
-        { "value": "1", "label": "1 column" },
-        { "value": "2", "label": "2 columns" }
+        { "value": "1", "label": "t:labels.one_column" },
+        { "value": "2", "label": "t:labels.two_columns" }
       ],
       "default": "2"
     },
@@ -830,42 +830,42 @@
     {
       "type": "select",
       "id": "image_ratio",
-      "label": "Image ratio",
+      "label": "t:labels.image_ratio",
       "options": [
-        { "value": "adapt", "label": "Adapt to image" },
-        { "value": "portrait", "label": "Portrait (3:4)" },
-        { "value": "square", "label": "Square (1:1)" },
-        { "value": "landscape", "label": "Landscape (4:3)" }
+        { "value": "adapt", "label": "t:labels.adapt_image" },
+        { "value": "portrait", "label": "t:options.ratio.portrait_3_4" },
+        { "value": "square", "label": "t:options.ratio.square" },
+        { "value": "landscape", "label": "t:options.ratio.landscape_4_3" }
       ],
       "default": "square"
     },
     {
       "type": "checkbox",
       "id": "show_secondary_image",
-      "label": "Show second image on hover",
+      "label": "t:labels.show_second_image",
       "default": false
     },
     {
       "type": "checkbox",
       "id": "show_vendor",
-      "label": "Show vendor",
+      "label": "t:labels.show_vendor",
       "default": false
     },
     {
       "type": "header",
-      "content": "Filtering and sorting"
+      "content": "t:labels.filtering_sorting"
     },
     {
       "type": "checkbox",
       "id": "enable_filtering",
-      "label": "Enable filtering",
-      "info": "Configure filters in the Shopify Search and Discovery app.",
+      "label": "t:labels.enable_filtering",
+      "info": "t:labels.enable_filtering_info",
       "default": true
     },
     {
       "type": "checkbox",
       "id": "enable_sorting",
-      "label": "Enable sorting",
+      "label": "t:labels.enable_sorting",
       "default": true
     },
     {
@@ -1247,12 +1247,12 @@
     },
     {
       "type": "header",
-      "content": "Section padding"
+      "content": "t:labels.section_padding"
     },
     {
       "type": "range",
       "id": "padding_top",
-      "label": "Top padding",
+      "label": "t:labels.padding_top",
       "min": 0,
       "max": 120,
       "step": 4,
@@ -1262,7 +1262,7 @@
     {
       "type": "range",
       "id": "padding_bottom",
-      "label": "Bottom padding",
+      "label": "t:labels.padding_bottom",
       "min": 0,
       "max": 120,
       "step": 4,

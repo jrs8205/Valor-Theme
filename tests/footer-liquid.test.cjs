@@ -252,8 +252,8 @@ test("footer bar: the Legal guarantee link block depends on the notice image onl
   const setting = themeSettings
     .flatMap((group) => group.settings || [])
     .find((s) => s.id === "legal_guarantee_show_in_footer");
-  assert.match(setting.info, /Footer section/, "the theme setting says which link it is about");
-  assert.match(setting.info, /Footer bar/);
+  assert.match(schemaLabel(setting.info), /Footer section/, "the theme setting says which link it is about");
+  assert.match(schemaLabel(setting.info), /Footer bar/);
 });
 
 // ---------------------------------------------------------------------------

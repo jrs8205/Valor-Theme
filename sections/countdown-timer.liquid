@@ -233,7 +233,7 @@
 
 {% schema %}
 {
-  "name": "Countdown timer",
+  "name": "t:sections.countdown_timer.name",
   "tag": "section",
   "class": "valor-section-countdown-timer",
   "settings": [
@@ -268,18 +268,18 @@
     },
     {
       "type": "header",
-      "content": "Badge"
+      "content": "t:labels.badge"
     },
     {
       "type": "text",
       "id": "badge",
-      "label": "Badge",
+      "label": "t:labels.badge",
       "default": "Limited time"
     },
     {
       "type": "range",
       "id": "badge_px",
-      "label": "Badge size (desktop)",
+      "label": "t:labels.promo_badge_px",
       "min": 8,
       "max": 108,
       "step": 1,
@@ -290,7 +290,7 @@
     {
       "type": "range",
       "id": "badge_px_mobile",
-      "label": "Badge size (mobile)",
+      "label": "t:labels.promo_badge_px_mobile",
       "min": 8,
       "max": 108,
       "step": 1,
@@ -407,32 +407,32 @@
     },
     {
       "type": "header",
-      "content": "Countdown"
+      "content": "t:sections.countdown_timer.countdown"
     },
     {
       "type": "text",
       "id": "end_date",
-      "label": "End date",
-      "info": "Use YYYY-MM-DD, for example 2026-12-31."
+      "label": "t:sections.countdown_timer.end_date",
+      "info": "t:sections.countdown_timer.end_date_info"
     },
     {
       "type": "text",
       "id": "end_time",
-      "label": "End time",
-      "info": "Use 24-hour HH:MM format.",
+      "label": "t:sections.countdown_timer.end_time",
+      "info": "t:sections.countdown_timer.end_time_info",
       "default": "23:59"
     },
     {
       "type": "text",
       "id": "timezone_offset",
-      "label": "Timezone offset",
-      "info": "Use +02:00, -05:00, etc.",
+      "label": "t:sections.countdown_timer.timezone",
+      "info": "t:sections.countdown_timer.timezone_info",
       "default": "+00:00"
     },
     {
       "type": "range",
       "id": "number_px",
-      "label": "Number size (desktop)",
+      "label": "t:sections.countdown_timer.number_px",
       "min": 8,
       "max": 108,
       "step": 1,
@@ -442,7 +442,7 @@
     {
       "type": "range",
       "id": "number_px_mobile",
-      "label": "Number size (mobile)",
+      "label": "t:sections.countdown_timer.number_px_mobile",
       "min": 8,
       "max": 108,
       "step": 1,
@@ -451,36 +451,36 @@
     },
     {
       "type": "header",
-      "content": "Unit labels"
+      "content": "t:sections.countdown_timer.unit_labels"
     },
     {
       "type": "text",
       "id": "days_text",
-      "label": "Days",
+      "label": "t:sections.countdown_timer.days",
       "info": "t:labels.translated_text_info"
     },
     {
       "type": "text",
       "id": "hours_text",
-      "label": "Hours",
+      "label": "t:sections.countdown_timer.hours",
       "info": "t:labels.translated_text_info"
     },
     {
       "type": "text",
       "id": "minutes_text",
-      "label": "Minutes",
+      "label": "t:sections.countdown_timer.minutes",
       "info": "t:labels.translated_text_info"
     },
     {
       "type": "text",
       "id": "seconds_text",
-      "label": "Seconds",
+      "label": "t:sections.countdown_timer.seconds",
       "info": "t:labels.translated_text_info"
     },
     {
       "type": "range",
       "id": "unit_px",
-      "label": "Unit label size (desktop)",
+      "label": "t:sections.countdown_timer.unit_px",
       "min": 8,
       "max": 108,
       "step": 1,
@@ -490,7 +490,7 @@
     {
       "type": "range",
       "id": "unit_px_mobile",
-      "label": "Unit label size (mobile)",
+      "label": "t:sections.countdown_timer.unit_px_mobile",
       "min": 8,
       "max": 108,
       "step": 1,
@@ -499,20 +499,20 @@
     },
     {
       "type": "header",
-      "content": "Expiry"
+      "content": "t:sections.countdown_timer.expiry"
     },
     {
       "type": "select",
       "id": "expired_behavior",
-      "label": "When timer ends",
+      "label": "t:sections.countdown_timer.on_expiry",
       "options": [
         {
           "value": "message",
-          "label": "Show expired message"
+          "label": "t:sections.countdown_timer.message"
         },
         {
           "value": "hide",
-          "label": "Hide section"
+          "label": "t:sections.countdown_timer.hide"
         }
       ],
       "default": "message"
@@ -520,14 +520,14 @@
     {
       "type": "text",
       "id": "expired_message",
-      "label": "Expired message",
+      "label": "t:sections.countdown_timer.expired_message",
       "default": "This promotion has ended.",
       "visible_if": "{{ section.settings.expired_behavior == 'message' }}"
     },
     {
       "type": "range",
       "id": "expired_message_px",
-      "label": "Expired message size (desktop)",
+      "label": "t:sections.countdown_timer.expired_message_px",
       "min": 8,
       "max": 108,
       "step": 1,
@@ -538,7 +538,7 @@
     {
       "type": "range",
       "id": "expired_message_px_mobile",
-      "label": "Expired message size (mobile)",
+      "label": "t:sections.countdown_timer.expired_message_px_mobile",
       "min": 8,
       "max": 108,
       "step": 1,
@@ -618,7 +618,7 @@
   ],
   "presets": [
     {
-      "name": "Countdown timer"
+      "name": "t:sections.countdown_timer.name"
     }
   ]
 }

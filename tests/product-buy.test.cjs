@@ -1,5 +1,6 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
+const { english } = require("./schema-english.cjs");
 const { read } = require("./footer-fixture.cjs");
 const { render, sectionPages } = require("./section-render.cjs");
 const { main, featured, names, schemas, sample, section, pageHtml } = require("./product-fixture.cjs");
@@ -523,7 +524,7 @@ test("sticky dividers follow content, page and full widths including zero", asyn
 
 test("buy settings agree in both sections and depend only on the switches that own them", () => {
   const block = (name) => schemas[name].blocks.find((b) => b.type === "buy_buttons").settings;
-  assert.deepEqual(block(main), block(featured));
+  assert.deepEqual(english(block(main)), english(block(featured)));
   for (const setting of block(main)) {
     assert.equal(setting.visible_if, setting.id.startsWith("recipient_px")
       ? "{{ block.settings.show_gift_card_recipient }}" : undefined, setting.id);

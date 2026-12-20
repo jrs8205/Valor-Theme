@@ -179,7 +179,7 @@
 
 {% schema %}
 {
-  "name": "Logo list",
+  "name": "t:sections.logo_list.name",
   "tag": "section",
   "class": "valor-section-logo-list",
   "settings": [
@@ -200,7 +200,7 @@
     {
       "type": "range",
       "id": "logo_max_height",
-      "label": "Logo max height",
+      "label": "t:sections.logo_list.max_height",
       "min": 32,
       "max": 120,
       "step": 4,
@@ -210,9 +210,9 @@
     {
       "type": "checkbox",
       "id": "grayscale",
-      "label": "Use grayscale style",
+      "label": "t:sections.logo_list.grayscale",
       "default": true,
-      "info": "Logos appear in grayscale and color on hover. Premium look for press/feature lists."
+      "info": "t:sections.logo_list.grayscale_info"
     },
     {
       "type": "header",
@@ -324,7 +324,7 @@
     {
       "type": "range",
       "id": "columns_desktop",
-      "label": "Logos per row (desktop)",
+      "label": "t:sections.logo_list.logos_per_row",
       "min": 3,
       "max": 6,
       "step": 1,
@@ -368,7 +368,7 @@
           "type": "image_picker",
           "id": "image",
           "label": "t:labels.logo_image",
-          "info": ".png or .svg with a transparent background recommended."
+          "info": "t:sections.logo_list.image_info"
         },
         {
           "type": "header",
@@ -384,7 +384,7 @@
   ],
   "presets": [
     {
-      "name": "Logo list",
+      "name": "t:sections.logo_list.name",
       "blocks": [
         {
           "type": "logo"

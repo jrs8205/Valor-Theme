@@ -1,5 +1,6 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
+const { english } = require("./schema-english.cjs");
 const fs = require("node:fs");
 const path = require("node:path");
 
@@ -9,7 +10,7 @@ const path = require("node:path");
 // is written into the text by hand, so this test makes sure a version bump
 // updates it together with theme_version.
 const schemaPath = path.resolve(__dirname, "..", "config", "settings_schema.json");
-const schema = JSON.parse(fs.readFileSync(schemaPath, "utf8"));
+const schema = english(JSON.parse(fs.readFileSync(schemaPath, "utf8")));
 const info = schema[0];
 const version = info.theme_version;
 const group = schema[1];

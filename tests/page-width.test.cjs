@@ -2,6 +2,7 @@ const { test, before, after } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const { schemaLabel } = require("./schema-english.cjs");
 const playwright = require("playwright");
 
 // VALOR_BROWSER=webkit|firefox runs the same tests on another engine
@@ -14,7 +15,6 @@ const engine = playwright[process.env.VALOR_BROWSER || "chromium"];
 const root = path.resolve(__dirname, "..");
 const css = fs.readFileSync(path.join(root, "assets", "critical.css"), "utf8");
 const schema = JSON.parse(fs.readFileSync(path.join(root, "config", "settings_schema.json"), "utf8"));
-const locale = JSON.parse(fs.readFileSync(path.join(root, "locales", "en.default.schema.json"), "utf8"));
 
 let browser;
 before(async () => {
@@ -27,15 +27,10 @@ after(async () => {
 });
 
 const setting = schema.flatMap((group) => group.settings || []).find((s) => s.id === "max_page_width");
-const label = (key) =>
-  key
-    .replace(/^t:/, "")
-    .split(".")
-    .reduce((node, part) => node && node[part], locale);
 
 test("Page width offers Compact, Standard, Wide and Full width; existing values are unchanged", () => {
   assert.deepEqual(
-    setting.options.map((option) => [option.value, label(option.label)]),
+    setting.options.map((option) => [option.value, schemaLabel(option.label)]),
     [
       ["75rem", "Compact"],
       ["90rem", "Standard"],

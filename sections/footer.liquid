@@ -1222,18 +1222,18 @@
     },
     {
       "type": "brand_information",
-      "name": "Brand information",
+      "name": "t:sections.footer.brand",
       "limit": 1,
       "settings": [
         {
           "type": "paragraph",
-          "content": "Edit brand image, headline and description in Theme settings → Brand."
+          "content": "t:sections.footer.brand_info"
         },
         {
           "type": "checkbox",
           "id": "show_social",
           "default": true,
-          "label": "Show social media icons"
+          "label": "t:sections.footer.show_social"
         },
         {
           "type": "header",
@@ -1295,7 +1295,7 @@
           "type": "richtext",
           "id": "subtext",
           "default": "<p>Share contact information, store details, and brand content with your customers.</p>",
-          "label": "Subtext"
+          "label": "t:sections.footer.subtext"
         }
       ]
     },
@@ -1374,7 +1374,7 @@
     },
     {
       "type": "header",
-      "content": "Columns"
+      "content": "t:sections.footer.columns"
     },
     {
       "type": "paragraph",
@@ -1383,23 +1383,23 @@
     {
       "type": "select",
       "id": "heading_style",
-      "label": "Column heading style",
-      "info": "On desktop, Small uppercase changes case and letter spacing only.",
+      "label": "t:sections.footer.heading_style",
+      "info": "t:sections.footer.heading_style_info",
       "options": [
-        { "value": "theme", "label": "Theme heading" },
-        { "value": "uppercase", "label": "Small uppercase" }
+        { "value": "theme", "label": "t:sections.footer.theme_heading" },
+        { "value": "uppercase", "label": "t:sections.footer.uppercase" }
       ],
       "default": "theme"
     },
     {
       "type": "select",
       "id": "mobile_columns",
-      "label": "Columns on phones",
-      "info": "A column folds behind its heading and opens with a tap.",
+      "label": "t:sections.footer.mobile_columns",
+      "info": "t:sections.footer.mobile_columns_info",
       "options": [
-        { "value": "menus", "label": "Fold menus" },
-        { "value": "all", "label": "Fold all columns with a heading" },
-        { "value": "none", "label": "Keep all open" }
+        { "value": "menus", "label": "t:sections.footer.fold_menus" },
+        { "value": "all", "label": "t:sections.footer.fold_all" },
+        { "value": "none", "label": "t:sections.footer.open_all" }
       ],
       "default": "menus"
     },
@@ -1481,7 +1481,7 @@
     {
       "type": "select",
       "id": "content_alignment",
-      "label": "Content alignment",
+      "label": "t:labels.content_alignment",
       "options": [
         { "value": "left", "label": "t:options.alignment.left" },
         { "value": "center", "label": "t:options.alignment.center" },
@@ -1491,13 +1491,13 @@
     },
     {
       "type": "header",
-      "content": "Email signup"
+      "content": "t:sections.footer.signup"
     },
     {
       "type": "checkbox",
       "id": "newsletter_enable",
       "default": true,
-      "label": "Show email signup"
+      "label": "t:sections.footer.show_signup"
     },
     {
       "type": "inline_richtext",
@@ -1531,7 +1531,7 @@
     {
       "type": "select",
       "id": "newsletter_heading_alignment",
-      "label": "Signup heading alignment",
+      "label": "t:sections.footer.signup_heading_alignment",
       "options": [
         { "value": "left", "label": "t:options.alignment.left" },
         { "value": "center", "label": "t:options.alignment.center" },
@@ -1596,7 +1596,7 @@
     {
       "type": "select",
       "id": "newsletter_alignment",
-      "label": "Signup area alignment",
+      "label": "t:sections.footer.signup_alignment",
       "options": [
         { "value": "left", "label": "t:options.alignment.left" },
         { "value": "center", "label": "t:options.alignment.center" },
@@ -1607,27 +1607,27 @@
     },
     {
       "type": "header",
-      "content": "Utilities"
+      "content": "t:sections.footer.utilities"
     },
     {
       "type": "checkbox",
       "id": "enable_follow_on_shop",
       "default": true,
-      "label": "Show Follow on Shop button",
-      "info": "Requires Shop Pay to be enabled."
+      "label": "t:sections.footer.follow_on_shop",
+      "info": "t:sections.footer.follow_on_shop_info"
     },
     {
       "type": "checkbox",
       "id": "show_social",
       "default": true,
-      "label": "Show social media icons",
+      "label": "t:sections.footer.show_social",
       "info": "t:labels.social_accounts_info"
     },
     {
       "type": "text",
       "id": "social_heading",
-      "label": "Social heading",
-      "info": "Optional. Shown above icons in the newsletter area.",
+      "label": "t:sections.footer.social_heading",
+      "info": "t:sections.footer.social_heading_info",
       "visible_if": "{{ section.settings.show_social }}"
     },
     {
@@ -1655,7 +1655,7 @@
     {
       "type": "select",
       "id": "social_heading_alignment",
-      "label": "Social heading alignment",
+      "label": "t:sections.footer.social_heading_alignment",
       "options": [
         { "value": "left", "label": "t:options.alignment.left" },
         { "value": "center", "label": "t:options.alignment.center" },
@@ -1667,7 +1667,7 @@
     {
       "type": "select",
       "id": "social_alignment",
-      "label": "Social icons alignment",
+      "label": "t:sections.footer.social_icons_alignment",
       "options": [
         { "value": "left", "label": "t:options.alignment.left" },
         { "value": "center", "label": "t:options.alignment.center" },
@@ -1679,7 +1679,7 @@
     {
       "type": "select",
       "id": "social_icon_size",
-      "label": "Social icon size",
+      "label": "t:sections.footer.social_icon_size",
       "default": "medium",
       "options": [
         { "value": "small", "label": "t:options.size.small" },
@@ -1692,14 +1692,14 @@
       "id": "enable_country_selector",
       "default": true,
       "label": "t:labels.enable_country_selector",
-      "info": "Manage countries in Markets settings."
+      "info": "t:sections.footer.countries_info"
     },
     {
       "type": "checkbox",
       "id": "enable_language_selector",
       "default": true,
       "label": "t:labels.enable_language_selector",
-      "info": "Manage languages in Languages settings."
+      "info": "t:sections.footer.languages_info"
     },
     {
       "type": "range",
@@ -1755,20 +1755,20 @@
       "type": "checkbox",
       "id": "show_policy",
       "default": true,
-      "label": "Show store policy links",
-      "info": "Manage policies in Settings → Policies."
+      "label": "t:sections.footer.show_policy",
+      "info": "t:sections.footer.policy_info"
     },
     {
       "type": "checkbox",
       "id": "show_copyright",
       "default": true,
-      "label": "Show copyright line"
+      "label": "t:sections.footer.show_copyright"
     },
     {
       "type": "inline_richtext",
       "id": "copyright_text",
-      "label": "Copyright text",
-      "info": "Optional. Replaces the default line. [year] shows the current year and [shop_name] the name of the store."
+      "label": "t:sections.footer.copyright_text",
+      "info": "t:sections.footer.copyright_text_info"
     },
     {
       "type": "range",
@@ -1839,7 +1839,7 @@
     {
       "type": "select",
       "id": "bottom_alignment",
-      "label": "Bottom area alignment",
+      "label": "t:sections.footer.bottom_alignment",
       "options": [
         { "value": "left", "label": "t:options.alignment.left" },
         { "value": "center", "label": "t:options.alignment.center" },
@@ -1860,7 +1860,7 @@
       "unit": "px",
       "default": 1,
       "label": "t:labels.line_width",
-      "info": "Set to 0 to remove the line. A footer bar’s bottom line replaces it when the two meet."
+      "info": "t:sections.footer.top_line_info"
     },
     {
       "type": "color",
@@ -1974,7 +1974,7 @@
       "max": 100,
       "step": 4,
       "unit": "px",
-      "label": "Top margin",
+      "label": "t:sections.footer.top_margin",
       "default": 0
     },
     {

@@ -245,7 +245,7 @@
 
 {% schema %}
 {
-  "name": "Testimonials",
+  "name": "t:sections.testimonials.name",
   "tag": "section",
   "class": "valor-section-testimonials",
   "settings": [
@@ -385,12 +385,12 @@
         }
       ],
       "default": "center",
-      "info": "Aligns the caption, stars, quote and attribution. The heading can follow this setting."
+      "info": "t:sections.testimonials.alignment_info"
     },
     {
       "type": "checkbox",
       "id": "show_stars",
-      "label": "Show star ratings",
+      "label": "t:sections.testimonials.show_rating",
       "default": true
     },
     {
@@ -488,7 +488,7 @@
   "blocks": [
     {
       "type": "testimonial",
-      "name": "Testimonial",
+      "name": "t:sections.testimonials.testimonial",
       "settings": [
         {
           "type": "header",
@@ -503,12 +503,12 @@
         {
           "type": "range",
           "id": "rating",
-          "label": "Star rating",
+          "label": "t:sections.testimonials.rating",
           "min": 0,
           "max": 5,
           "step": 1,
           "default": 5,
-          "info": "Set to 0 to hide stars on this card.",
+          "info": "t:sections.testimonials.rating_info",
           "visible_if": "{{ section.settings.show_stars }}"
         },
         {
@@ -536,7 +536,7 @@
   ],
   "presets": [
     {
-      "name": "Testimonials",
+      "name": "t:sections.testimonials.name",
       "blocks": [
         {
           "type": "testimonial"

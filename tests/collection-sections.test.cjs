@@ -1,7 +1,7 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { read } = require("./footer-fixture.cjs");
-const { sectionPages, model, markup, screen, schemas, settings, collectionBlocks } = require("./section-render.cjs");
+const { sectionPages, model, markup, screen, schemaLabel, schemas, settings, collectionBlocks } = require("./section-render.cjs");
 
 const list = "collection-list",
   featured = "featured-collection";
@@ -34,7 +34,7 @@ test("both collection schemas replace heading_size, keep saved styles and group 
     assert.equal(field("show_view_all").default, name === featured);
     if (name === list) {
       const start = options.indexOf(field("card_title_px"));
-      assert.equal(options[start - 1].content, "Collection title");
+      assert.equal(schemaLabel(options[start - 1].content), "Collection title");
       assert.deepEqual(
         options.slice(start, start + 3).map((s) => s.id),
         ["card_title_px", "card_title_px_mobile", "card_title_alignment"],

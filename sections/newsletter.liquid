@@ -210,7 +210,7 @@
 
 {% schema %}
 {
-  "name": "Newsletter",
+  "name": "t:sections.newsletter.name",
   "tag": "section",
   "class": "valor-section-newsletter",
   "settings": [
@@ -270,7 +270,7 @@
     },
     {
       "type": "paragraph",
-      "content": "Aligns the text, email form and feedback. Headings follow this alignment unless you choose another in the heading block."
+      "content": "t:sections.newsletter.alignment_info"
     },
     {
       "type": "header",
@@ -408,7 +408,7 @@
     },
     {
       "type": "email_form",
-      "name": "Email form",
+      "name": "t:sections.newsletter.form",
       "limit": 1,
       "settings": [
         {
@@ -437,7 +437,7 @@
         },
         {
           "type": "paragraph",
-          "content": "Each subscriber automatically becomes a customer profile."
+          "content": "t:sections.newsletter.form_info"
         },
         {
           "type": "header",
@@ -474,7 +474,7 @@
   ],
   "presets": [
     {
-      "name": "Newsletter",
+      "name": "t:sections.newsletter.name",
       "blocks": [
         {
           "type": "heading"

@@ -207,7 +207,7 @@
 
 {% schema %}
 {
-  "name": "Marquee",
+  "name": "t:sections.marquee.name",
   "tag": "section",
   "class": "valor-section-marquee",
   "settings": [
@@ -252,7 +252,7 @@
     {
       "type": "text",
       "id": "separator",
-      "label": "Separator between items",
+      "label": "t:sections.marquee.separator",
       "default": "—"
     },
     {
@@ -284,13 +284,13 @@
     {
       "type": "range",
       "id": "scroll_speed",
-      "label": "Scroll duration",
+      "label": "t:sections.marquee.duration",
       "min": 10,
       "max": 90,
       "step": 5,
       "unit": "s",
       "default": 30,
-      "info": "Higher = slower. Pauses on hover."
+      "info": "t:sections.marquee.duration_info"
     },
     {
       "type": "header",
@@ -320,7 +320,7 @@
   "blocks": [
     {
       "type": "item",
-      "name": "Item",
+      "name": "t:sections.marquee.item",
       "settings": [
         {
           "type": "header",
@@ -482,7 +482,7 @@
   ],
   "presets": [
     {
-      "name": "Marquee",
+      "name": "t:sections.marquee.name",
       "blocks": [
         {
           "type": "item",

@@ -306,7 +306,7 @@
 
 {% schema %}
 {
-  "name": "Collapsible content",
+  "name": "t:sections.collapsible_content.name",
   "tag": "section",
   "class": "valor-section-collapsible",
   "settings": [
@@ -328,7 +328,7 @@
       "type": "image_picker",
       "id": "image",
       "label": "t:labels.image",
-      "info": "Adds a side image next to the rows on desktop."
+      "info": "t:sections.collapsible_content.image_info"
     },
     {
       "type": "select",
@@ -354,15 +354,15 @@
     {
       "type": "select",
       "id": "desktop_layout",
-      "label": "Desktop image position",
+      "label": "t:sections.collapsible_content.desktop_image_position",
       "options": [
         {
           "value": "image_first",
-          "label": "Image left"
+          "label": "t:sections.collapsible_content.left"
         },
         {
           "value": "image_second",
-          "label": "Image right"
+          "label": "t:sections.collapsible_content.right"
         }
       ],
       "default": "image_first",
@@ -588,7 +588,7 @@
     {
       "type": "checkbox",
       "id": "open_first",
-      "label": "Open first row by default",
+      "label": "t:sections.collapsible_content.open_first",
       "default": false
     },
     {
@@ -619,7 +619,7 @@
   "blocks": [
     {
       "type": "collapsible_row",
-      "name": "Collapsible row",
+      "name": "t:labels.collapsible_row",
       "settings": [
         {
           "type": "header",
@@ -779,15 +779,15 @@
         {
           "type": "page",
           "id": "page",
-          "label": "Or pick a page",
-          "info": "Used if Row content is empty."
+          "label": "t:sections.collapsible_content.page",
+          "info": "t:sections.collapsible_content.page_info"
         }
       ]
     }
   ],
   "presets": [
     {
-      "name": "Collapsible content",
+      "name": "t:sections.collapsible_content.name",
       "blocks": [
         {
           "type": "collapsible_row",

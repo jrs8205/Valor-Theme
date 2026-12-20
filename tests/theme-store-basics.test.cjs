@@ -1,5 +1,6 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
+const { english } = require("./schema-english.cjs");
 const fs = require("node:fs");
 const path = require("node:path");
 
@@ -46,7 +47,7 @@ for (const [file, wrapper] of [
 ]) {
   test(`${file} has a Custom Liquid block beside its app blocks`, () => {
     const source = read("sections", file);
-    const schema = schemaOf(source);
+    const schema = english(schemaOf(source));
     assert.ok(
       schema.blocks.some((block) => block.type === "@app"),
       "the section takes app blocks",

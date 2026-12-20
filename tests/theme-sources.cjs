@@ -1,6 +1,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { read, schemaOf } = require("./footer-fixture.cjs");
+const { schemaLabel } = require("./schema-english.cjs");
 
 const sources = {};
 for (const dir of ["blocks", "sections", "layout", "assets", "config", "snippets", "templates"]) {
@@ -16,7 +17,7 @@ for (const file of Object.keys(sources)) {
 }
 const groups = JSON.parse(sources["config/settings_schema.json"]);
 function* owners() {
-  for (const group of groups) if (group.settings) yield ["theme." + group.name, group.settings, {}];
+  for (const group of groups) if (group.settings) yield ["theme." + schemaLabel(group.name), group.settings, {}];
   for (const [name, schema] of Object.entries(schemas)) {
     const section = name.startsWith("blocks/") ? {} : { section: schema.settings };
     yield [name, schema.settings || [], name.startsWith("blocks/") ? { block: schema.settings } : section];

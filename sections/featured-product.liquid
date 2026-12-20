@@ -252,7 +252,7 @@
 
 {% schema %}
 {
-  "name": "Featured product",
+  "name": "t:sections.featured_product.name",
   "tag": "section",
   "class": "valor-section-featured-product",
   "settings": [
@@ -281,11 +281,11 @@
     {
       "type": "product",
       "id": "product",
-      "label": "Product"
+      "label": "t:general.product"
     },
     {
       "type": "header",
-      "content": "Layout"
+      "content": "t:general.layout"
     },
     {
       "type": "paragraph",
@@ -296,9 +296,9 @@
       "id": "info_alignment",
       "label": "t:labels.info_alignment",
       "options": [
-        { "value": "left", "label": "Left" },
-        { "value": "center", "label": "Center" },
-        { "value": "right", "label": "Right" }
+        { "value": "left", "label": "t:options.alignment.left" },
+        { "value": "center", "label": "t:options.alignment.center" },
+        { "value": "right", "label": "t:options.alignment.right" }
       ],
       "default": "left"
     },
@@ -327,106 +327,106 @@
     {
       "type": "select",
       "id": "media_position",
-      "label": "Image position (desktop)",
+      "label": "t:labels.media_position",
       "options": [
-        { "value": "left", "label": "Left" },
-        { "value": "right", "label": "Right" }
+        { "value": "left", "label": "t:options.media_position.left" },
+        { "value": "right", "label": "t:options.media_position.right" }
       ],
       "default": "left"
     },
     {
       "type": "select",
       "id": "media_width",
-      "label": "Image width (desktop)",
+      "label": "t:labels.media_width",
       "options": [
-        { "value": "small", "label": "Small (1/3)" },
-        { "value": "medium", "label": "Medium (1/2)" },
-        { "value": "large", "label": "Large (2/3)" }
+        { "value": "small", "label": "t:options.image_width.small" },
+        { "value": "medium", "label": "t:options.image_width.medium" },
+        { "value": "large", "label": "t:options.image_width.large" }
       ],
       "default": "medium"
     },
     {
       "type": "select",
       "id": "media_aspect_ratio",
-      "label": "Media aspect ratio",
+      "label": "t:labels.media_aspect_ratio",
       "options": [
-        { "value": "square", "label": "Square (1:1)" },
-        { "value": "portrait", "label": "Portrait (4:5)" },
-        { "value": "adapt", "label": "Adapt to image" }
+        { "value": "square", "label": "t:options.ratio.square" },
+        { "value": "portrait", "label": "t:options.ratio.portrait_4_5" },
+        { "value": "adapt", "label": "t:labels.adapt_image" }
       ],
       "default": "square",
-      "info": "Square and Portrait crop or letterbox the image to fit. Adapt uses each image's natural aspect ratio."
+      "info": "t:labels.media_aspect_ratio_info"
     },
     {
       "type": "select",
       "id": "media_fit",
-      "label": "Media fit",
+      "label": "t:labels.media_fit",
       "options": [
-        { "value": "cover", "label": "Cover (fill, may crop)" },
-        { "value": "contain", "label": "Contain (show full image)" }
+        { "value": "cover", "label": "t:options.media_fit.cover" },
+        { "value": "contain", "label": "t:options.media_fit.contain" }
       ],
       "default": "cover",
-      "info": "Cover fills the frame and crops if needed. Contain shows the whole image with letterboxing. Has no visible effect with Adapt aspect ratio."
+      "info": "t:labels.media_fit_info"
     },
     {
       "type": "select",
       "id": "image_size_mobile",
-      "label": "Image size (mobile)",
+      "label": "t:labels.image_size_mobile",
       "options": [
-        { "value": "default", "label": "Default" },
-        { "value": "full", "label": "Full width" }
+        { "value": "default", "label": "t:options.default" },
+        { "value": "full", "label": "t:options.page_width.full" }
       ],
       "default": "default",
-      "info": "'Full width' stretches the main image edge to edge on mobile."
+      "info": "t:labels.image_size_mobile_info"
     },
     {
       "type": "header",
-      "content": "Gallery"
+      "content": "t:labels.gallery"
     },
     {
       "type": "select",
       "id": "enable_lightbox",
-      "label": "Enable lightbox",
+      "label": "t:labels.enable_lightbox",
       "options": [
-        { "value": "default", "label": "Use theme default" },
-        { "value": "on", "label": "On" },
-        { "value": "off", "label": "Off" }
+        { "value": "default", "label": "t:options.theme_default" },
+        { "value": "on", "label": "t:options.on" },
+        { "value": "off", "label": "t:options.off" }
       ],
       "default": "default",
-      "info": "Click images to open a fullscreen viewer."
+      "info": "t:labels.lightbox_info"
     },
     {
       "type": "select",
       "id": "show_thumbnails",
-      "label": "Show thumbnails",
+      "label": "t:labels.show_thumbnails",
       "options": [
-        { "value": "default", "label": "Use theme default" },
-        { "value": "on", "label": "On" },
-        { "value": "off", "label": "Off" }
+        { "value": "default", "label": "t:options.theme_default" },
+        { "value": "on", "label": "t:options.on" },
+        { "value": "off", "label": "t:options.off" }
       ],
       "default": "default"
     },
     {
       "type": "select",
       "id": "show_arrows",
-      "label": "Show navigation arrows",
+      "label": "t:labels.show_navigation_arrows",
       "options": [
-        { "value": "default", "label": "Use theme default" },
-        { "value": "on", "label": "On" },
-        { "value": "off", "label": "Off" }
+        { "value": "default", "label": "t:options.theme_default" },
+        { "value": "on", "label": "t:options.on" },
+        { "value": "off", "label": "t:options.off" }
       ],
       "default": "default",
-      "info": "When off, the arrows still appear where nothing else leads to a photo, video, or 3D model, such as when thumbnails are off too."
+      "info": "t:sections.featured_product.show_arrows_info"
     },
     {
       "type": "select",
       "id": "desktop_gallery_layout",
-      "label": "Desktop gallery layout",
+      "label": "t:sections.main_product.settings.desktop_gallery_layout.label",
       "options": [
-        { "value": "single", "label": "Single (main image + thumbnails)" },
-        { "value": "stacked", "label": "Stacked grid" },
-        { "value": "column", "label": "Single column (full width)" },
-        { "value": "two_columns", "label": "Two columns" }
+        { "value": "single", "label": "t:options.gallery.single" },
+        { "value": "stacked", "label": "t:sections.main_product.settings.desktop_gallery_layout.options.stacked" },
+        { "value": "column", "label": "t:options.gallery.single_column" },
+        { "value": "two_columns", "label": "t:options.gallery.two_columns" }
       ],
       "default": "single"
     },
@@ -435,8 +435,8 @@
       "id": "mobile_indicator",
       "label": "t:labels.mobile_gallery_indicator",
       "options": [
-        { "value": "default", "label": "Use theme default" },
-        { "value": "counter", "label": "Counter" },
+        { "value": "default", "label": "t:options.theme_default" },
+        { "value": "counter", "label": "t:options.gallery.counter" },
         { "value": "progress", "label": "t:labels.progress_line" }
       ],
       "default": "default",
@@ -502,70 +502,70 @@
       "type": "checkbox",
       "id": "enable_color_media_grouping",
       "default": false,
-      "label": "Filter gallery images by color",
-      "info": "Show only the selected color's images. Name each image's ALT text to begin with the color option value (e.g. \"Pink\", \"Pink front\"). The first color shows by default. Images whose ALT text does not begin with a color show for every color. Requires a product option detected as Color."
+      "label": "t:labels.color_media_grouping",
+      "info": "t:labels.color_media_grouping_info"
     },
     {
       "type": "header",
-      "content": "Variant picker"
+      "content": "t:labels.variant_picker"
     },
     {
       "type": "select",
       "id": "variant_style",
-      "label": "Variant style",
+      "label": "t:labels.variant_style",
       "options": [
-        { "value": "", "label": "Use theme default" },
-        { "value": "pills", "label": "Buttons (pills)" },
-        { "value": "dropdown", "label": "Dropdown" },
-        { "value": "swatches", "label": "Swatches" }
+        { "value": "", "label": "t:options.theme_default" },
+        { "value": "pills", "label": "t:options.picker.buttons" },
+        { "value": "dropdown", "label": "t:options.picker.dropdown" },
+        { "value": "swatches", "label": "t:options.picker.swatches" }
       ],
       "default": "",
-      "info": "Swatches use native color or image swatches set in Shopify and fall back to pills if a value is missing swatch data."
+      "info": "t:labels.variant_style_info"
     },
     {
       "type": "select",
       "id": "size_option_style",
-      "label": "Size option style",
+      "label": "t:labels.size_option_style",
       "options": [
-        { "value": "", "label": "Use theme default" },
-        { "value": "default", "label": "Default" },
-        { "value": "minimal", "label": "Minimal text" },
-        { "value": "boxed", "label": "Boxed (segmented)" }
+        { "value": "", "label": "t:options.theme_default" },
+        { "value": "default", "label": "t:options.default" },
+        { "value": "minimal", "label": "t:options.picker.minimal" },
+        { "value": "boxed", "label": "t:options.picker.boxed" }
       ],
       "default": "",
-      "info": "Minimal text and Boxed apply only to size-named options. Other options keep the selected variant style."
+      "info": "t:labels.size_option_style_info"
     },
     {
       "type": "select",
       "id": "swatch_shape",
-      "label": "Swatch shape",
+      "label": "t:labels.swatch_shape",
       "options": [
-        { "value": "", "label": "Use theme default" },
-        { "value": "circle", "label": "Circle" },
-        { "value": "square", "label": "Square" }
+        { "value": "", "label": "t:options.theme_default" },
+        { "value": "circle", "label": "t:options.swatch_shape.circle" },
+        { "value": "square", "label": "t:labels.square" }
       ],
       "default": "",
-      "info": "Applies when Variant style is set to Swatches."
+      "info": "t:labels.swatch_shape_info"
     },
     {
       "type": "range",
       "id": "swatch_size",
-      "label": "Swatch size",
+      "label": "t:labels.swatch_size",
       "min": 0,
       "max": 64,
       "step": 2,
       "unit": "px",
       "default": 0,
-      "info": "Set to 0 to use the theme default swatch size (Theme settings > Products). Applies to both circle and square swatches."
+      "info": "t:labels.swatch_size_info"
     },
     {
       "type": "header",
-      "content": "Spacing"
+      "content": "t:labels.spacing"
     },
     {
       "type": "range",
       "id": "padding_top",
-      "label": "Top padding",
+      "label": "t:labels.padding_top",
       "min": 0,
       "max": 120,
       "step": 4,
@@ -575,7 +575,7 @@
     {
       "type": "range",
       "id": "padding_bottom",
-      "label": "Bottom padding",
+      "label": "t:labels.padding_bottom",
       "min": 0,
       "max": 120,
       "step": 4,
@@ -587,25 +587,25 @@
     { "type": "@app" },
     {
       "type": "vendor",
-      "name": "Vendor",
+      "name": "t:labels.vendor",
       "limit": 1,
       "settings": [
         {
           "type": "select",
           "id": "text_style",
           "options": [
-            { "value": "body", "label": "Body" },
-            { "value": "subtitle", "label": "Subtitle" },
-            { "value": "uppercase", "label": "Uppercase" }
+            { "value": "body", "label": "t:options.text_style.normal" },
+            { "value": "subtitle", "label": "t:options.text_style.subtitle" },
+            { "value": "uppercase", "label": "t:options.text_style.uppercase" }
           ],
           "default": "uppercase",
-          "label": "Text style"
+          "label": "t:labels.product_text_style"
         },
         {
           "type": "checkbox",
           "id": "show_as_link",
           "default": false,
-          "label": "Link to vendor collection"
+          "label": "t:labels.link_vendor"
         },
         {
           "type": "header",
@@ -635,13 +635,13 @@
     },
     {
       "type": "text",
-      "name": "Text",
+      "name": "t:labels.text",
       "settings": [
         {
           "type": "inline_richtext",
           "id": "text",
           "default": "Text block",
-          "label": "Text"
+          "label": "t:labels.text"
         },
         {
           "type": "range",
@@ -667,18 +667,18 @@
           "type": "select",
           "id": "text_style",
           "options": [
-            { "value": "body", "label": "Body" },
-            { "value": "subtitle", "label": "Subtitle" },
-            { "value": "uppercase", "label": "Uppercase" }
+            { "value": "body", "label": "t:options.text_style.normal" },
+            { "value": "subtitle", "label": "t:options.text_style.subtitle" },
+            { "value": "uppercase", "label": "t:options.text_style.uppercase" }
           ],
           "default": "body",
-          "label": "Text style"
+          "label": "t:labels.product_text_style"
         }
       ]
     },
     {
       "type": "title",
-      "name": "Title",
+      "name": "t:labels.title",
       "limit": 1,
       "settings": [
         {
@@ -709,7 +709,7 @@
     },
     {
       "type": "price",
-      "name": "Price",
+      "name": "t:labels.price",
       "limit": 1,
       "settings": [
         {
@@ -873,19 +873,19 @@
     },
     {
       "type": "sku",
-      "name": "SKU",
+      "name": "t:labels.sku",
       "limit": 1,
       "settings": [
         {
           "type": "select",
           "id": "text_style",
           "options": [
-            { "value": "body", "label": "Body" },
-            { "value": "subtitle", "label": "Subtitle" },
-            { "value": "uppercase", "label": "Uppercase" }
+            { "value": "body", "label": "t:options.text_style.normal" },
+            { "value": "subtitle", "label": "t:options.text_style.subtitle" },
+            { "value": "uppercase", "label": "t:options.text_style.uppercase" }
           ],
           "default": "body",
-          "label": "Text style"
+          "label": "t:labels.product_text_style"
         },
         {
           "type": "header",
@@ -915,7 +915,7 @@
     },
     {
       "type": "inventory",
-      "name": "Inventory status",
+      "name": "t:labels.inventory_status",
       "limit": 1,
       "settings": [
         {
@@ -925,14 +925,14 @@
           "max": 100,
           "step": 1,
           "default": 10,
-          "label": "Low-stock threshold",
-          "info": "Show \"Low stock\" when inventory is at or below this number."
+          "label": "t:labels.inventory_threshold",
+          "info": "t:labels.inventory_threshold_info"
         },
         {
           "type": "checkbox",
           "id": "show_inventory_quantity",
           "default": true,
-          "label": "Show exact quantity when low"
+          "label": "t:labels.show_inventory_quantity"
         },
         {
           "type": "header",
@@ -962,7 +962,7 @@
     },
     {
       "type": "variant_picker",
-      "name": "Variant picker",
+      "name": "t:labels.variant_picker",
       "limit": 1,
       "settings": [
         {
@@ -1059,7 +1059,7 @@
     },
     {
       "type": "quantity",
-      "name": "Quantity selector",
+      "name": "t:labels.quantity_selector",
       "limit": 1,
       "settings": [
         {
@@ -1130,7 +1130,7 @@
     },
     {
       "type": "buy_buttons",
-      "name": "Buy buttons",
+      "name": "t:labels.buy_buttons",
       "limit": 1,
       "settings": [
         {
@@ -1189,8 +1189,8 @@
           "type": "checkbox",
           "id": "show_dynamic_checkout",
           "default": true,
-          "label": "Show dynamic checkout buttons",
-          "info": "By selecting this, each customer will see their preferred payment method (Shop Pay, Apple Pay, etc.)."
+          "label": "t:labels.show_dynamic_checkout",
+          "info": "t:labels.show_dynamic_checkout_info"
         },
         {
           "type": "checkbox",
@@ -1491,16 +1491,16 @@
     },
     {
       "type": "description",
-      "name": "Description",
+      "name": "t:labels.description",
       "limit": 1,
       "settings": [
         {
           "type": "select",
           "id": "display_style",
-          "label": "Display style",
+          "label": "t:labels.display_style",
           "options": [
-            { "value": "text", "label": "Always visible" },
-            { "value": "collapsible", "label": "Collapsible row" }
+            { "value": "text", "label": "t:options.always_visible" },
+            { "value": "collapsible", "label": "t:labels.collapsible_row" }
           ],
           "default": "text"
         },
@@ -1527,7 +1527,7 @@
         {
           "type": "text",
           "id": "collapsible_heading",
-          "label": "Collapsible heading",
+          "label": "t:options.collapsible_heading",
           "info": "t:labels.translated_text_info",
           "visible_if": "{{ block.settings.display_style == 'collapsible' }}"
         },
@@ -1556,22 +1556,22 @@
         {
           "type": "checkbox",
           "id": "open_by_default",
-          "label": "Open by default",
+          "label": "t:labels.open_default",
           "default": false,
           "visible_if": "{{ block.settings.display_style == 'collapsible' }}"
         },
         {
           "type": "checkbox",
           "id": "truncate",
-          "label": "Truncate description",
+          "label": "t:labels.truncate_description",
           "default": true,
-          "info": "Shortens long descriptions to the word limit below. Has no visible effect when the description already fits within the limit.",
+          "info": "t:labels.truncate_description_info",
           "visible_if": "{{ block.settings.display_style == 'text' }}"
         },
         {
           "type": "range",
           "id": "truncate_words",
-          "label": "Word limit (when truncated)",
+          "label": "t:labels.description_word_limit",
           "min": 10,
           "max": 100,
           "step": 5,
@@ -1581,9 +1581,9 @@
         {
           "type": "checkbox",
           "id": "show_view_more_link",
-          "label": "Show \"View full details\" link",
+          "label": "t:sections.featured_product.show_full_details",
           "default": true,
-          "info": "Links to the full product page. Available in both display styles."
+          "info": "t:sections.featured_product.show_full_details_info"
         },
         {
           "type": "text",
@@ -1625,14 +1625,14 @@
     },
     {
       "type": "share",
-      "name": "Share",
+      "name": "t:labels.share",
       "limit": 1,
       "settings": [
         {
           "type": "text",
           "id": "share_label",
           "info": "t:labels.translated_text_info",
-          "label": "Share label"
+          "label": "t:labels.share_label"
         },
         {
           "type": "range",
@@ -1678,12 +1678,12 @@
     },
     {
       "type": "rating",
-      "name": "Rating",
+      "name": "t:labels.rating",
       "limit": 1,
       "settings": [
         {
           "type": "paragraph",
-          "content": "Reads from product.metafields.reviews.rating — works with Judge.me, Loox, Shopify Product Reviews, and other apps that follow the standard reviews metafield. The block stays hidden until reviews are available."
+          "content": "t:labels.rating_info"
         },
         {
           "type": "header",
@@ -1713,14 +1713,14 @@
     },
     {
       "type": "collapsible_tab",
-      "name": "Collapsible row",
+      "name": "t:labels.collapsible_row",
       "settings": [
         {
           "type": "text",
           "id": "heading",
           "default": "Collapsible row",
-          "label": "Heading",
-          "info": "Falls back to the selected page's title if left blank."
+          "label": "t:labels.heading",
+          "info": "t:labels.row_heading_info"
         },
         {
           "type": "range",
@@ -1745,13 +1745,13 @@
         {
           "type": "richtext",
           "id": "content",
-          "label": "Row content"
+          "label": "t:labels.row_content"
         },
         {
           "type": "page",
           "id": "page",
-          "label": "Page",
-          "info": "Use the contents of a page as a fallback for Row content. Pages are managed in Online Store → Pages."
+          "label": "t:general.page",
+          "info": "t:labels.row_page_info"
         },
         {
           "type": "range",
@@ -1777,13 +1777,13 @@
     },
     {
       "type": "popup",
-      "name": "Pop-up",
+      "name": "t:labels.popup",
       "settings": [
         {
           "type": "text",
           "id": "text",
           "info": "t:labels.translated_text_info",
-          "label": "Link text"
+          "label": "t:labels.link_text"
         },
         {
           "type": "range",
@@ -1829,30 +1829,30 @@
           "type": "select",
           "id": "icon",
           "options": [
-            { "value": "none", "label": "None" },
-            { "value": "ruler", "label": "Ruler" },
-            { "value": "info", "label": "Info" },
-            { "value": "question", "label": "Question mark" },
-            { "value": "shirt", "label": "Shirt" }
+            { "value": "none", "label": "t:labels.none" },
+            { "value": "ruler", "label": "t:options.icon.ruler" },
+            { "value": "info", "label": "t:options.icon.info" },
+            { "value": "question", "label": "t:options.icon.question_mark" },
+            { "value": "shirt", "label": "t:options.icon.shirt" }
           ],
           "default": "ruler",
-          "label": "Icon"
+          "label": "t:labels.icon"
         },
         {
           "type": "select",
           "id": "display_style",
-          "label": "Display style",
+          "label": "t:labels.display_style",
           "options": [
-            { "value": "block", "label": "Separate block" },
-            { "value": "inline_size", "label": "Inline with size option" }
+            { "value": "block", "label": "t:options.popup.separate" },
+            { "value": "inline_size", "label": "t:options.popup.inline" }
           ],
           "default": "block",
-          "info": "Inline style shows this pop-up link next to the Size option when the variant picker uses Minimal text or Boxed for size options."
+          "info": "t:labels.popup_display_info"
         },
         {
           "type": "richtext",
           "id": "content",
-          "label": "Modal content"
+          "label": "t:labels.modal_content"
         },
         {
           "type": "range",
@@ -1877,8 +1877,8 @@
         {
           "type": "page",
           "id": "page",
-          "label": "Page",
-          "info": "Use the contents of a page as a fallback for Modal content."
+          "label": "t:general.page",
+          "info": "t:labels.modal_page_info"
         },
         {
           "type": "header",
@@ -1938,13 +1938,13 @@
     },
     {
       "type": "custom_text",
-      "name": "Custom text",
+      "name": "t:labels.custom_text",
       "limit": 1,
       "settings": [
         {
           "type": "richtext",
           "id": "text",
-          "label": "Custom text",
+          "label": "t:labels.custom_text",
           "default": "<p>Free shipping on orders over €50.</p>"
         },
         {
@@ -1972,7 +1972,7 @@
   ],
   "presets": [
     {
-      "name": "Featured product",
+      "name": "t:sections.featured_product.name",
       "blocks": [
         { "type": "title" },
         { "type": "price" },

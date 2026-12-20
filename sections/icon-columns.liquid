@@ -255,7 +255,7 @@
 
 {% schema %}
 {
-  "name": "Icon columns",
+  "name": "t:sections.icon_columns.name",
   "tag": "section",
   "class": "valor-section-icon-columns",
   "settings": [
@@ -423,7 +423,7 @@
         }
       ],
       "default": "center",
-      "info": "Aligns the icon, text and link. Column headings can follow this setting."
+      "info": "t:sections.icon_columns.alignment_info"
     },
     {
       "type": "header",
@@ -660,15 +660,15 @@
         {
           "type": "image_picker",
           "id": "image",
-          "label": "Custom image",
-          "info": "Used only when no built-in icon is selected.",
+          "label": "t:sections.icon_columns.custom_image",
+          "info": "t:sections.icon_columns.custom_image_info",
           "visible_if": "{{ block.settings.icon == 'none' }}"
         },
         {
           "type": "html",
           "id": "icon_svg",
-          "label": "Custom SVG code",
-          "info": "Paste raw <svg>…</svg>. Used only if no icon and no image.",
+          "label": "t:sections.icon_columns.icon_svg",
+          "info": "t:sections.icon_columns.icon_svg_info",
           "visible_if": "{{ block.settings.icon == 'none' and block.settings.image == blank }}"
         },
         {
@@ -718,7 +718,7 @@
   ],
   "presets": [
     {
-      "name": "Icon columns",
+      "name": "t:sections.icon_columns.name",
       "blocks": [
         {
           "type": "column",

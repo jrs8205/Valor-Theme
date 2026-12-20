@@ -364,7 +364,7 @@
 
 {% schema %}
 {
-  "name": "Announcement bar",
+  "name": "t:sections.announcement_bar.name",
   "max_blocks": 3,
   "settings": [
     {
@@ -376,14 +376,14 @@
     {
       "type": "color",
       "id": "background_color",
-      "label": "Background color",
-      "info": "Leave empty to inherit page background"
+      "label": "t:labels.background_color",
+      "info": "t:sections.announcement_bar.background_color_info"
     },
     {
       "type": "color",
       "id": "text_color",
       "label": "t:labels.text_color",
-      "info": "Leave empty to inherit page text color"
+      "info": "t:sections.announcement_bar.text_color_info"
     },
     {
       "type": "header",
@@ -444,26 +444,26 @@
     },
     {
       "type": "paragraph",
-      "content": "With a transparent header, an empty color uses a subtle white line over the banner."
+      "content": "t:sections.announcement_bar.line_color_info"
     },
     {
       "type": "header",
-      "content": "Auto-rotate"
+      "content": "t:sections.announcement_bar.rotation"
     },
     {
       "type": "paragraph",
-      "content": "Auto-rotate works only when there are 2 or more announcements. When auto-rotate is off, navigation arrows appear instead."
+      "content": "t:sections.announcement_bar.rotation_info"
     },
     {
       "type": "checkbox",
       "id": "auto_rotate",
-      "label": "Auto-rotate announcements",
+      "label": "t:sections.announcement_bar.auto_rotate",
       "default": false
     },
     {
       "type": "range",
       "id": "rotate_speed",
-      "label": "Change every",
+      "label": "t:sections.announcement_bar.change_every",
       "min": 3,
       "max": 10,
       "step": 1,
@@ -474,7 +474,7 @@
   "blocks": [
     {
       "type": "announcement",
-      "name": "Announcement",
+      "name": "t:sections.announcement_bar.announcement",
       "settings": [
         {
           "type": "text",

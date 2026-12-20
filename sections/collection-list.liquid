@@ -128,7 +128,7 @@
 
 {% schema %}
 {
-  "name": "Collection list",
+  "name": "t:sections.collection_list.name",
   "tag": "section",
   "class": "valor-section-collection-list",
   "settings": [
@@ -220,7 +220,7 @@
     {
       "type": "checkbox",
       "id": "show_view_all",
-      "label": "Show \"View all collections\" link",
+      "label": "t:sections.collection_list.view_all",
       "default": false
     },
     {
@@ -307,7 +307,7 @@
     },
     {
       "type": "header",
-      "content": "Collection title"
+      "content": "t:sections.collection_list.collection_title"
     },
     {
       "type": "range",
@@ -351,7 +351,7 @@
     },
     {
       "type": "header",
-      "content": "Card image"
+      "content": "t:sections.collection_list.card_image"
     },
     {
       "type": "select",
@@ -375,18 +375,18 @@
     },
     {
       "type": "header",
-      "content": "Shop now"
+      "content": "t:sections.collection_list.shop_now"
     },
     {
       "type": "checkbox",
       "id": "show_shop_now",
-      "label": "Show \"Shop now\"",
+      "label": "t:sections.collection_list.show_shop_now",
       "default": true
     },
     {
       "type": "text",
       "id": "shop_now_text",
-      "label": "Shop now text",
+      "label": "t:sections.collection_list.shop_now_text",
       "info": "t:labels.translated_text_info",
       "visible_if": "{{ section.settings.show_shop_now }}"
     },
@@ -422,7 +422,7 @@
     {
       "type": "select",
       "id": "card_text_alignment",
-      "label": "Shop now alignment",
+      "label": "t:sections.collection_list.shop_now_alignment",
       "options": [
         {
           "value": "left",
@@ -491,7 +491,7 @@
       "type": "range",
       "id": "column_gap",
       "label": "t:labels.gap_between_cards",
-      "info": "Spacing between collections in the grid. Set to 0 for an edge-to-edge look.",
+      "info": "t:sections.collection_list.gap_info",
       "min": 0,
       "max": 32,
       "step": 2,
@@ -502,7 +502,7 @@
       "type": "range",
       "id": "column_gap_mobile",
       "label": "t:labels.gap_between_cards_on_mobile",
-      "info": "Spacing between collections on mobile. Also applies to swipe-on-mobile layout.",
+      "info": "t:sections.collection_list.mobile_gap_info",
       "min": 0,
       "max": 24,
       "step": 2,
@@ -549,7 +549,7 @@
   ],
   "presets": [
     {
-      "name": "Collection list",
+      "name": "t:sections.collection_list.name",
       "blocks": [
         {
           "type": "collection"

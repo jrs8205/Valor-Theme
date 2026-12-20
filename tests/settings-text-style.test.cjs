@@ -1,5 +1,6 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
+const { editorFields, schemaLabel } = require("./schema-english.cjs");
 const fs = require("node:fs");
 const path = require("node:path");
 
@@ -11,8 +12,6 @@ const root = path.resolve(__dirname, "..");
 const read = (...p) => fs.readFileSync(path.join(root, ...p), "utf8");
 const parseJson = (text) => JSON.parse(text.replace(/^\s*\/\*[\s\S]*?\*\//, ""));
 
-const KINDS = new Set(["name", "label", "info", "content", "category"]);
-
 // Every merchant-facing string, as { where, kind, text }.
 function collect() {
   const found = [];
@@ -20,18 +19,12 @@ function collect() {
     if (Array.isArray(node)) node.forEach((child) => walk(child, where, key));
     else if (node && typeof node === "object")
       Object.entries(node).forEach(([childKey, child]) => walk(child, where, childKey));
-    else if (typeof node === "string" && KINDS.has(key) && !node.startsWith("t:"))
-      found.push({ where, kind: key, text: node });
+    else if (typeof node === "string" && editorFields.has(key))
+      found.push({ where, kind: key, text: schemaLabel(node) });
   };
-  const walkLocale = (node, where) => {
-    if (node && typeof node === "object")
-      Object.entries(node).forEach(([key, child]) => walkLocale(child, `${where}.${key}`));
-    else if (typeof node === "string") {
-      const leaf = where.split(".").pop();
-      found.push({ where, kind: KINDS.has(leaf) ? leaf : "label", text: node });
-    }
-  };
-  walkLocale(parseJson(read("locales", "en.default.schema.json")), "schema-locale");
+  for (const group of ["header-group.json", "footer-group.json"]) {
+    walk(parseJson(read("sections", group)).name, group, "name");
+  }
   walk(parseJson(read("config", "settings_schema.json")), "settings_schema", "");
   for (const folder of ["sections", "blocks"]) {
     for (const file of fs.readdirSync(path.join(root, folder)).filter((name) => name.endsWith(".liquid"))) {
@@ -46,7 +39,7 @@ const strings = collect();
 const offenders = (predicate) =>
   strings.filter(predicate).map(({ where, kind, text }) => `${where} [${kind}] ${JSON.stringify(text)}`);
 const none = (list, message) => assert.deepEqual([...new Set(list)], [], message);
-const isHeading = ({ kind }) => kind === "name" || kind === "label" || kind === "category";
+const isHeading = ({ kind }) => kind === "name" || kind === "label" || kind === "category" || kind === "group";
 
 test("the collector sees the theme's settings", () => {
   assert.ok(strings.length > 1500, `${strings.length} strings collected`);
