@@ -1,4 +1,4 @@
-.valor-product-pickup:has([data-pickup-preview]) > .valor-mp__collapsible-empty {
+.valor-product-pickup:has(.valor-pickup[available]:not(:defined), .valor-pickup[aria-busy], [data-pickup-preview]) > .valor-mp__collapsible-empty {
   display: none;
 }
 

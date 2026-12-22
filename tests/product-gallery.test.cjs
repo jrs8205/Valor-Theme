@@ -305,6 +305,10 @@ test("pickup dots follow the first line of the location and failure at both brea
   }
 });
 
+test("Share has no rule for a second message beside the real one", () => {
+  assert.doesNotMatch(read("assets/product-info.css"), /\[data-share-message\][^{]*\+\s*\.valor-mp__share-message/);
+});
+
 test("the pickup hint follows an empty variant in the editor and never appears beside a preview or retry", async (t) => {
   const page = await open(t);
   const title = "Pickup & availability";
@@ -313,10 +317,24 @@ test("the pickup hint follows an empty variant in the editor and never appears b
     "pickup_availability.editor_heading": title, "pickup_availability.editor_text": detail,
   } } };
   const hints = ".valor-product-pickup .valor-mp__collapsible-empty";
+  await page.setContent(pageHtml(names.map((name) => pickup(name, {}, {}, editor)).join("")));
+  assert.equal(await page.locator(".valor-pickup[available]:not(:defined)").count(), 2);
+  assert.equal(await page.locator(hints).count(), 2);
+  assert.equal(await page.locator(hints + ":visible").count(), 0);
   await startPickup(page, names.map((name) => pickup(name, {}, {}, { ...editor, product: sample() })).join(""),
     { 101: locations(), 102: "<div></div>" });
   assert.equal(await page.locator(hints + ":visible").count(), 2);
   assert.deepEqual(await page.locator(hints + " p").allInnerTexts(), [title, detail, title, detail]);
+  await page.evaluate(() => {
+    const fetch = window.fetch;
+    const gate = new Promise((resolve) => { window.answer = resolve; });
+    window.fetch = (...args) => gate.then(() => fetch(...args));
+    for (const host of document.querySelectorAll("valor-pickup-availability")) host.update({ available: true, id: 101 });
+  });
+  assert.equal(await page.locator("valor-pickup-availability[aria-busy=true]").count(), 2);
+  assert.equal(await page.locator(hints + ":visible").count(), 0);
+  await page.evaluate(() => answer());
+  await page.waitForFunction(() => document.querySelectorAll("[data-pickup-preview]").length === 2);
   const check = async (variant, count, retry = false) => {
     await page.locator("valor-pickup-availability").evaluateAll((els, v) => els.forEach((el) => el.update(v)), variant);
     await page.waitForFunction(() => !document.querySelector("valor-pickup-availability[aria-busy]"));
@@ -324,7 +342,6 @@ test("the pickup hint follows an empty variant in the editor and never appears b
     assert.equal(await page.locator(".valor-pickup__preview").count(), count);
     assert.equal(await page.locator("[data-pickup-refresh]").count(), retry ? 2 : 0);
   };
-  await check({ available: true, id: 101 }, 2);
   await check({ available: true, id: 102 }, 0);
   await check({ available: true, id: 103 }, 2, true);
   await check({ available: false, id: 101 }, 0);
@@ -349,6 +366,16 @@ test("View in your space has one help line and only an inactive button in the ed
     assert.equal(await xr.innerText(), wording);
     assert.equal(await font(xr), 28);
     assert.equal(await page.locator("[data-shopify-xr]").count(), 0);
+    const appearance = () => xr.evaluate((button) => [button, button.querySelector("svg"), button.querySelector("span")].map((el) => {
+      const { x, y, width, height } = el.getBoundingClientRect();
+      const { font, color, backgroundColor, opacity, border, padding, fill } = getComputedStyle(el);
+      return { x, y, width, height, font, color, backgroundColor, opacity, border, padding, fill };
+    }));
+    const inactive = await appearance();
+    await page.setContent(pageHtml(gallery(name, local, settings)));
+    await xr.evaluate((el) => el.removeAttribute("data-shopify-xr-hidden"));
+    assert.equal(await xr.isEnabled(), true);
+    assert.deepEqual(await appearance(), inactive);
     await page.setContent(pageHtml(gallery(name, { show_view_in_space: false }, settings, editor)));
     assert.equal(await xr.count(), 0);
   }

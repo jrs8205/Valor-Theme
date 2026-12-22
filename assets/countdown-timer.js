@@ -39,9 +39,7 @@ class ValorCountdownTimer extends HTMLElement {
     // Date normalizes February 30 and other impossible days into the next month.
     const day = new Date(date);
     if (Number.isNaN(day.getTime()) || day.toISOString().slice(0, 10) !== date) return null;
-    // Accept single-digit hours (e.g. "9:00", "+2:00") by padding to the
-    // two-digit form the Date constructor needs, so a small merchant typo
-    // doesn't silently expire the timer on load.
+    // Pad single-digit hours in both the time and the offset for the Date constructor.
     const timeMatch = time.match(/^(\d{1,2}):(\d{2})$/);
     if (!timeMatch) return null;
     time = timeMatch[1].padStart(2, "0") + ":" + timeMatch[2];

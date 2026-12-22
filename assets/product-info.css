@@ -792,10 +792,6 @@ product-info {
   color: color-mix(in srgb, var(--color-foreground) 80%, transparent);
 }
 
-[data-share-message]:not([hidden]) + .valor-mp__share-message {
-  display: none;
-}
-
 /* === Rating ===
    Two stacked rows of stars: bottom row is empty (muted outline),
    top row is filled (foreground color) clipped to a width set by

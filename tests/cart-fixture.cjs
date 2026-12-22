@@ -1,4 +1,5 @@
 const { read, schemaOf, stylesheetOf } = require("./footer-fixture.cjs");
+const { blockAttribute } = require("./editor-fixture.cjs");
 const { defaults, markup, screen, sampleImage, settings } = require("./section-render.cjs");
 
 const names = ["main-cart", "cart-drawer"];
@@ -35,7 +36,11 @@ function sections(data, { page = {}, drawer = {}, discount = {}, note = {}, tran
   return names.map((name, i) => markup(name, {
     id: name, settings: defaults(owners[i].settings, i ? drawer : page),
     blocks: i ? [] : [
-      ...blocks.map((type) => ({ id: type, type, settings: defaults(fields(type), blockSettings[type] || (type === "cart_note" ? note : discount)) })),
+      ...blocks.map((type) => ({
+        id: type, type,
+        shopify_attributes: extra.request?.design_mode ? blockAttribute(name, { id: type, type }) : "",
+        settings: defaults(fields(type), blockSettings[type] || (type === "cart_note" ? note : discount)),
+      })),
       ...(split ? [{ id: "custom", type: "custom_liquid", settings: { custom_liquid: '<form id="other"></form>' } }] : []),
     ],
   }, { cart: i && !data.item_count ? {} : data, translations, ...extra, settings: { ...settings, enable_discount_input: enable, enable_cart_note: enable } }));
@@ -92,4 +97,4 @@ const summary = {
   },
 };
 
-module.exports = { summary, names, owners, fields, words, longCode, codeOf, sides, cart, sections, display };
+module.exports = { summary, names, owners, fields, words, longCode, codeOf, sides, cart, sections, display, css };

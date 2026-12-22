@@ -53,7 +53,7 @@
       -%}
     </div>
 
-    <div class="valor-countdown__timer">
+    <div class="valor-countdown__timer"{% if section.settings.end_date == blank and section.settings.expired_behavior == 'message' and request.design_mode == false %} hidden{% endif %}>
       {%- if request.design_mode -%}
         <p class="valor-countdown__editor-info" data-countdown-instruction hidden>{{ 'sections.countdown_timer.editor_info' | t }}</p>
       {%- endif -%}

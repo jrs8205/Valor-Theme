@@ -1,6 +1,7 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { read } = require("./footer-fixture.cjs");
+const { editorMarkup, event, trackEditor } = require("./editor-fixture.cjs");
 const {
   sectionPages,
   checkFields,
@@ -396,6 +397,52 @@ test("transparent header clears campaigns even at the top, mobile below keeps th
   }
 });
 const start = (p) => p.addScriptTag({ content: read("assets/slideshow.js") });
+for (const order of ["stale", "added", "same", "first after reload"]) {
+  test("the held slide pauses the replacement slideshow (" + order + " block selection)", async (t) => {
+    const page = await open(t, { reducedMotion: "no-preference" });
+    const s = model(slides);
+    Object.assign(s.settings, { autoplay: true, pause_on_hover: false, autoplay_interval: 3 });
+    await screen(page, 750, editorMarkup(s) + '<div class="shopify-section"></div>');
+    const select = await trackEditor(t, page, s);
+    await start(page);
+    const state = () => page.locator("valor-slideshow").evaluate((el) => [el.currentIndex, !!el.timer]);
+    assert.deepEqual(await state(), [0, true]);
+    if (order === "added" || order === "first after reload") {
+      await select();
+      if (order === "added") s.blocks.push({ ...s.blocks[1], id: "new" });
+      assert.deepEqual(await state(), [0, true]);
+    } else {
+      if (order === "stale") {
+        await select(0);
+        await select(0, "deselect");
+      }
+      await select(1);
+      assert.deepEqual(await state(), [1, false]);
+    }
+    const held = order === "added" ? 2 : 1;
+    await select.replace(order === "stale" ? 0 : held);
+    assert.deepEqual(await state(), [held, false]);
+    if (order === "stale") {
+      await page.waitForTimeout(3200);
+      assert.deepEqual(await state(), [held, false]);
+    }
+    if (order === "same") {
+      const root = page.locator("#shopify-section-slideshow");
+      await root.evaluate((el) => el.nextElementSibling.after(el));
+      assert.deepEqual(await state(), [1, true]);
+      await event(root, "reorder", s.id);
+      assert.deepEqual(await state(), [1, false]);
+    }
+    await select(held, "deselect");
+    assert.deepEqual(await state(), [held, true]);
+    if (order === "same") {
+      s.blocks.push({ ...s.blocks[1], id: "duplicate" });
+      await select.replace(2);
+      assert.deepEqual(await state(), [2, false]);
+    }
+  });
+}
+
 test("unequal slides keep the same frame through startup, line buttons, keyboard, swipe and editor selection", async (t) => {
   for (const dir of ["ltr", "rtl"])
     for (const w of [390, 990]) {
@@ -403,10 +450,8 @@ test("unequal slides keep the same frame through startup, line buttons, keyboard
       const s = campaign(slides, 40, true);
       s.settings.autoplay = true;
       s.blocks[1].settings.text = "<p>Short.</p>";
-      await screen(p, w, '<main dir="' + dir + '">' + draw(s) + '</main><div id="next">Next</div>');
-      await p.evaluate(() => {
-        window.Shopify = { designMode: true };
-      });
+      await screen(p, w, '<main dir="' + dir + '">' + editorMarkup(s) + '</main><div id="next">Next</div>');
+      const select = await trackEditor(t, p, s);
       const measure = () =>
         p.evaluate(() =>
           [
@@ -468,7 +513,7 @@ test("unequal slides keep the same frame through startup, line buttons, keyboard
         }
       }, dir);
       await check(1);
-      await p.locator("[data-slide]").first().dispatchEvent("shopify:block:select");
+      await select(0);
       await check(0);
       assert.equal(
         await p.locator("[data-slideshow-viewport]").evaluate((v) => getComputedStyle(v).scrollBehavior),
@@ -837,10 +882,8 @@ test("a mouse already over the picture at startup and a keyboard after a click b
   const p = await open(t, { reducedMotion: "no-preference" });
   const s = model(slides);
   Object.assign(s.settings, { autoplay: true, pause_on_hover: true });
-  await screen(p, 390, draw(s) + '<button id="outside">Outside</button>');
-  await p.evaluate(() => {
-    window.Shopify = { designMode: true };
-  });
+  await screen(p, 390, editorMarkup(s) + '<button id="outside">Outside</button>');
+  const select = await trackEditor(t, p, s);
   await p.mouse.move(80, 120);
   await start(p);
   const paused = async (value) => assert.equal(await p.locator("valor-slideshow").evaluate((s) => !s.timer), value);
@@ -853,11 +896,10 @@ test("a mouse already over the picture at startup and a keyboard after a click b
   await paused(false);
   await button.press("ArrowRight");
   await paused(true);
-  const slide = p.locator("[data-slide]").first();
-  await slide.dispatchEvent("shopify:block:select");
+  await select(0);
   await p.locator("#outside").focus();
   await paused(true);
-  await slide.dispatchEvent("shopify:block:deselect");
+  await select(0, "deselect");
   await paused(false);
 });
 

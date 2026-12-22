@@ -3,8 +3,9 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const playwright = require("playwright");
-const { render } = require("./section-render.cjs");
+const { model, render } = require("./section-render.cjs");
 const { stylesheetOf } = require("./footer-fixture.cjs");
+const { editorMarkup, trackEditor } = require("./editor-fixture.cjs");
 
 // VALOR_BROWSER=webkit|firefox runs the same tests on another engine
 // (webkit = Safari's engine); chromium by default.
@@ -159,7 +160,7 @@ function pageMarkup(options = {}) {
       window.linkClicks = 0;
       document.addEventListener("click", function (event) { if (event.target.closest("a")) window.linkClicks += 1; });
     </script>
-    <main>${sections.map((section) => sectionMarkup(section)).join("\n")}</main>
+    <main>${options.editor ? editorMarkup(options.editor) : sections.map(sectionMarkup).join("\n")}</main>
     ${js}
   </body></html>`;
 }
@@ -787,13 +788,39 @@ test("resizing between the centered row and layout 4 switches cards and arrows",
   assert.ok(near(g.slides[0].left, 0, 0.6), "and the row starts at the edge again");
 });
 
+async function editorLooks(t, count) {
+  const s = model("lookbook");
+  s.blocks = Array.from({ length: count }, (_, i) => ({ ...s.blocks[0], id: "look-" + (i + 1) }));
+  const page = await lookbook(t, { editor: s });
+  const select = await trackEditor(t, page, s);
+  const centered = async (index) => {
+    await settle(page);
+    assert.ok(await select.block(index).evaluate((el) => el.matches("[data-look].is-active")));
+    const g = await geometry(page);
+    assert.ok(near(g.activeCentre, 720, 1));
+    return g;
+  };
+  return { s, select, centered };
+}
+
+test("the first load selection after a section-only startup centers the held look", async (t) => {
+  const { select, centered } = await editorLooks(t, 4);
+  await select();
+  await centered(0);
+  await select.replace(2);
+  await centered(2);
+});
+
 test("selecting a block in the theme editor brings its look to the middle", async (t) => {
-  const page = await lookbook(t, { looks: 4 });
-  await page.$eval("#look-3", (node) => node.dispatchEvent(new CustomEvent("shopify:block:select", { bubbles: true })));
-  await settle(page);
-  const g = await geometry(page);
-  assert.equal(g.active, "look-3");
-  assert.ok(near(g.activeCentre, 720, 1));
+  const { s, select, centered } = await editorLooks(t, 4);
+  await select(2);
+  await centered(2);
+  await select.replace(2);
+  await centered(2);
+  await select(2, "deselect");
+  s.blocks.splice(3, 0, { ...s.blocks[2], id: "duplicate" });
+  await select.replace(3);
+  await centered(3);
 });
 
 test("two lookbooks on one page work on their own, and the script may load twice", async (t) => {
@@ -1159,16 +1186,10 @@ test("the loop follows the screen: 6 looks loop on a phone, not on a desktop, in
 });
 
 test("selecting any look's block in the theme editor works in a looping row", async (t) => {
-  const page = await lookbook(t, { looks: 10 });
+  const { select, centered } = await editorLooks(t, 10);
   for (const n of [9, 4, 10, 1]) {
-    await page.$eval(`#look-${n}`, (node) =>
-      node.dispatchEvent(new CustomEvent("shopify:block:select", { bubbles: true })),
-    );
-    await settle(page);
-    const g = await geometry(page);
-    assert.equal(g.active, `look-${n}`);
-    assert.ok(near(g.activeCentre, 720, 1), `look ${n}: ${g.activeCentre}`);
-    const r = row(g);
+    await select(n - 1);
+    const r = row(await centered(n - 1));
     assert.ok(r.coveredLeft && r.coveredRight, JSON.stringify(r));
   }
 });

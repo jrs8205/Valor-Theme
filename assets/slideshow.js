@@ -46,8 +46,6 @@
       this.onVisibilityChange = this.onVisibilityChange.bind(this);
       this.stopAutoplay = this.stopAutoplay.bind(this);
       this.startAutoplay = this.startAutoplay.bind(this);
-      this.onBlockSelect = this.onBlockSelect.bind(this);
-      this.onBlockDeselect = this.onBlockDeselect.bind(this);
 
       if (!this.viewport || this.slides.length === 0) return;
 
@@ -132,11 +130,6 @@
       if (window.ResizeObserver) {
         this.resizeObserver = new ResizeObserver(this.onResize);
         this.resizeObserver.observe(this.viewport);
-      }
-
-      if (window.Shopify && window.Shopify.designMode) {
-        document.addEventListener("shopify:block:select", this.onBlockSelect, { signal: signal });
-        document.addEventListener("shopify:block:deselect", this.onBlockDeselect, { signal: signal });
       }
     }
 
@@ -302,24 +295,6 @@
       } else {
         this.startAutoplay();
       }
-    }
-
-    onBlockSelect(event) {
-      var slide = event.target && event.target.closest ? event.target.closest("[data-slide]") : null;
-      var index = this.slides.indexOf(slide);
-
-      if (index < 0 || !this.contains(slide)) return;
-      this.blockSelected = true;
-      this.stopAutoplay();
-      this.show(index, true);
-    }
-
-    onBlockDeselect(event) {
-      var slide = event.target && event.target.closest ? event.target.closest("[data-slide]") : null;
-
-      if (!slide || !this.contains(slide)) return;
-      this.blockSelected = false;
-      this.startAutoplay();
     }
 
     startAutoplay() {

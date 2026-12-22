@@ -1,0 +1,16 @@
+{%- if request.design_mode -%}
+  {{ 'theme-editor.css' | asset_url | stylesheet_tag }}
+  <script>
+    // Keep selections sent before the deferred components connect.
+    if (!window.ValorEditor) {
+      const editor = window.ValorEditor = { pending: [] };
+      for (const type of ['section:select', 'section:deselect', 'section:unload', 'section:load', 'section:reorder', 'block:select', 'block:deselect']) {
+        document.addEventListener('shopify:' + type, (event) => {
+          if (editor.receive) editor.receive(event);
+          else editor.pending.push(event);
+        });
+      }
+    }
+  </script>
+  <script src="{{ 'theme-editor.js' | asset_url }}" defer></script>
+{%- endif -%}

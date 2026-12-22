@@ -48,6 +48,19 @@ test("editor groups stay populated and hidden features take their sizes with the
   assert.match(html, /popover-card[^>]+href=[^>]+>[\s\S]*?popover-title[\s\S]*?popover-price/);
 });
 
+test("the shopper sees the final height before a dateless countdown starts", async (t) => {
+  const page = await open(t);
+  const section = model(names[0]);
+  Object.assign(section.settings, { end_date: "", expired_behavior: "message" });
+  await screen(page, 604, markup(names[0], section, { request: { design_mode: false } }));
+  const height = () => page.locator("valor-countdown-timer").evaluate((el) => el.getBoundingClientRect().height);
+  const before = await height();
+  await page.addScriptTag({ content: read("assets/countdown-timer.js") });
+  assert.ok(before > 0);
+  assert.equal(await height(), before);
+  assert.equal(await page.locator(".valor-countdown__timer").evaluate((el) => el.hidden), true);
+});
+
 test("a missing or invalid date never announces expiry, a running clock expires in the selected mode", async (t) => {
   const page = await open(t);
   const timers = [];
@@ -101,7 +114,8 @@ test("a missing or invalid date never announces expiry, a running clock expires 
     if (!invalid) continue;
     const clock = page.locator("valor-countdown-timer").nth(i);
     assert.equal(await clock.locator("[data-countdown-summary]").textContent(), "");
-    assert.equal(await clock.locator(".valor-countdown__timer").isVisible(), design);
+    const area = await clock.locator(".valor-countdown__timer").evaluate((el) => el.hidden);
+    assert.equal(area, !design && timers[i].behavior === "message");
   }
   const timer = page.locator("valor-countdown-timer").nth(timers.findIndex((x) => x.future));
   assert.equal(await timer.locator("[data-countdown-seconds]").innerText(), "02");

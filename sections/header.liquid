@@ -2445,7 +2445,7 @@
 
     measureRows();
     if (document.fonts) document.fonts.addEventListener('loadingdone', measureRows);
-    document.addEventListener('shopify:section:load', measureRows);
+    if (window.ValorEditor) window.ValorEditor.measureHeader = measureRows;
     document.addEventListener('scroll', function (event) {
       if (event.target.matches && event.target.matches('.valor-header[data-scroll-row]')) resized();
     }, true);

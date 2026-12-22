@@ -1,0 +1,22 @@
+/* Finish the opening layout before enabling motion for manual changes. */
+html .valor-editor-apply,
+html .valor-editor-apply * {
+  transition-duration: 0s;
+  animation-duration: 0s;
+}
+
+/* Keep the inspector's scroll target in view and the panel above the header. */
+#shopify-section-cart-drawer {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  z-index: 10000;
+}
+
+/* Leave the inspector's selection clicks available behind the panel. */
+.valor-cart-drawer:has(dialog[open]:not(:modal)) {
+  pointer-events: none;
+}
+.valor-cart-drawer__dialog[open]:not(:modal) > aside {
+  pointer-events: auto;
+}

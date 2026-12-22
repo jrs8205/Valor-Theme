@@ -11,7 +11,6 @@
    - the endless loop: when there are at least two more looks than touch the
      row, the looks at the far end move round to the near end before they are
      needed. Real looks move; nothing is copied, so no card exists twice;
-   - the theme editor: selecting a look's block brings it into view;
    - the card of a variant that Shopify did not hand over with its product
      (a product has more than 250 variants): asked for by the variant's ID.
 
@@ -79,8 +78,6 @@
       track.addEventListener("dragstart", this.onNativeDrag.bind(this), { signal: signal });
       this.addEventListener("click", this.onClickCapture.bind(this), { capture: true, signal: signal });
       this.addEventListener("click", this.onClick.bind(this), { signal: signal });
-      // Bubbles up from the block's element, here a look.
-      this.addEventListener("shopify:block:select", this.onBlockSelect.bind(this), { signal: signal });
       // Which control has the focus, for a layout change that hides it.
       this.addEventListener("focusin", this.onFocusIn.bind(this), { signal: signal });
       this.addEventListener("focusout", this.onFocusOut.bind(this), { signal: signal });
@@ -652,11 +649,6 @@
       var media = target.closest(".valor-lookbook__media");
       var slide = media ? media.closest("[data-look]") : null;
       if (slide && slide !== this.active) this.goTo(slide);
-    }
-
-    onBlockSelect(event) {
-      var slide = event.target && event.target.closest ? event.target.closest("[data-look]") : null;
-      if (slide && this.contains(slide)) this.goTo(slide, { instant: true });
     }
 
     /* A product comes with at most 250 of its variants. A look whose variant

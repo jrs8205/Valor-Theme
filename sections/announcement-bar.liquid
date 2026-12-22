@@ -357,8 +357,6 @@
     if (bar && window.ResizeObserver) new ResizeObserver(updateAnnouncementHeight).observe(bar);
     updateAnnouncementHeight();
     window.addEventListener('resize', updateAnnouncementHeight);
-    document.addEventListener('shopify:section:load', updateAnnouncementHeight);
-    document.addEventListener('shopify:section:unload', updateAnnouncementHeight);
   })();
 </script>
 

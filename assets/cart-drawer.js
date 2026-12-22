@@ -747,7 +747,7 @@
         disconnectedCallback() {
           this._listeners.abort();
           clearTimeout(this._hide);
-          if (this.hasAttribute("data-open")) this.close();
+          if (this.hasAttribute("data-open")) this.close(!!window.ValorEditor);
           this.hidden = true;
         }
 
@@ -778,7 +778,7 @@
               event.preventDefault();
               self.applyDiscount();
             }
-            if (event.key !== "Tab" || !self.dialog.open) return;
+            if (event.key !== "Tab" || !self.dialog.open || self._passive) return;
             var stops = Array.from(self.dialog.querySelectorAll("a[href], button, input, textarea, select, summary, [tabindex]"))
               .filter(function (el) {
                 return el.tabIndex >= 0 && !el.disabled && !el.closest("[inert]") && el.getClientRects().length;
@@ -805,13 +805,7 @@
           }
           this._opener = opener || document.activeElement;
           document.dispatchEvent(new CustomEvent("valor:overlay:open", { detail: { overlay: "cart-drawer" } }));
-          clearTimeout(this._hide);
-          this.hidden = false;
-          this.inert = false;
-          this.dialog.showModal();
-          var panel = this.dialog.querySelector("aside");
-          panel.scrollTop = 0;
-          this.setAttribute("data-open", "");
+          this.showPanel(false);
           document.body.classList.add("valor-cart-drawer-open");
           var close = this.querySelector(".valor-cart-drawer__close");
           if (close) close.focus({ preventScroll: true });
@@ -823,14 +817,35 @@
           }
         }
 
-        close() {
+        showPanel(passive) {
+          clearTimeout(this._hide);
+          this.hidden = false;
+          this.inert = false;
+          this._passive = passive;
+          if (passive) {
+            this.dialog.open = true;
+          } else {
+            this.dialog.showModal();
+            // Reset here so WebKit lays out the closed position before the slide starts.
+            this.dialog.querySelector("aside").scrollTop = 0;
+          }
+          this.setAttribute("data-open", "");
+        }
+
+        close(detached) {
           if (!this.hasAttribute("data-open")) return;
           this.removeAttribute("data-open");
           document.body.classList.remove("valor-cart-drawer-open");
-          this.dialog.close();
-          this.inert = true;
           var opener = this._opener;
           this._opener = null;
+          if (this._passive || detached) {
+            this.dialog.open = false;
+            this.hidden = true;
+            this.inert = true;
+            return;
+          }
+          this.dialog.close();
+          this.inert = true;
           if (opener && opener.isConnected && opener !== document.body && !opener.disabled && opener.getClientRects().length)
             opener.focus({ preventScroll: true });
           if (!opener || opener === document.body || document.activeElement !== opener) {
