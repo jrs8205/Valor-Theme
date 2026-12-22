@@ -106,9 +106,5 @@
       <span>{{ share_label }}</span>
     </button>
     <span class="valor-mp__share-message" data-share-message hidden role="status"></span>
-    {%- if request.design_mode -%}
-      {%- comment -%}Preview the feedback even when the editor cannot use the clipboard.{%- endcomment -%}
-      <span class="valor-mp__share-message">{{ 'product.share_link_copied' | t }}</span>
-    {%- endif -%}
   </div>
 {%- endif -%}

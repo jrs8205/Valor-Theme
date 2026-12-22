@@ -57,7 +57,7 @@
       {%- if request.design_mode -%}
         <p class="valor-countdown__editor-info" data-countdown-instruction hidden>{{ 'sections.countdown_timer.editor_info' | t }}</p>
       {%- endif -%}
-      <div class="valor-countdown__values" data-countdown-values aria-hidden="true">
+      <div class="valor-countdown__values" data-countdown-values aria-hidden="true"{% if section.settings.end_date == blank %} hidden{% endif %}>
         {%- assign days_label = 'sections.countdown_timer.units.days' | t -%}
         <span class="valor-countdown__unit">
           <span class="valor-countdown__number" data-countdown-days>00</span>

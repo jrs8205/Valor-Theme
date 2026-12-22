@@ -261,7 +261,6 @@
   "product": {
     "description": "Description",
     "add_to_cart": "Add to cart",
-    "space_example": "Example shown only in the theme editor. Customers need a supported device.",
     "choose_options": "Choose options",
     "sale": "Sale",
     "save_percent": "Save {{ percent }}%",
@@ -328,8 +327,8 @@
     }
   },
   "pickup_availability": {
-    "examples": "Pickup examples shown only in the theme editor.",
-    "example_time": "Ready in one hour",
+    "editor_heading": "Pickup availability",
+    "editor_text": "No pickup information is available for the selected variant.",
     "available_at_html": "Pickup available at <strong>{{ location_name }}</strong>",
     "unavailable_at_html": "Pickup currently unavailable at <strong>{{ location_name }}</strong>",
     "available": "Pickup available",

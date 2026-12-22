@@ -240,9 +240,6 @@
       </script>
 
       {%- unless options.show_view_in_space == false -%}
-        {%- if request.design_mode -%}
-          <span class="valor-mp__collapsible-empty-text">{{ 'product.space_example' | t }}</span>
-        {%- endif -%}
         {%- assign space_label = 'accessibility.view_in_space' | t -%}
         <button
           type="button"

@@ -506,25 +506,15 @@ test("feedback, threshold, numeric rating and author styles use the real blocks"
   await page.waitForFunction(() => document.querySelectorAll("[data-share-message][hidden]").length === 2);
 });
 
-test("the editor shows share feedback even without clipboard access, outside the live region", async (t) => {
+test("the editor starts with the same empty Share status as the storefront", async (t) => {
   const page = await open(t);
-  const fields = { share: { share_label: "", share_message_px: 24, share_message_px_mobile: 19 } };
-  const msg = "It's copied & <ready>";
+  const fields = { share: { share_label: "" } };
   const label = "Share Jane's <coat> & scarf";
-  const extra = { request: { design_mode: true }, translations: { "product.share_link_copied": msg, "product.share": label } };
-  await page.setContent(pageHtml(names.map((name) => section(name, { types: ["share"], fields, extra })).join("")));
-  assert.deepEqual(await page.locator("[data-share-button] > span:last-child").allTextContents(), [label, label]);
-  assert.equal(await page.locator("[data-share-message][role=status][hidden]").count(), 2);
-  for (const width of [390, 750]) {
-    await page.setViewportSize({ width, height: 900 });
-    const font = width < 750 ? "19px" : "24px";
-    const visible = await page.locator(".valor-mp__share-message:visible").evaluateAll((els) =>
-      els.map((el) => [el.textContent, getComputedStyle(el).fontSize]));
-    assert.deepEqual(visible, [[msg, font], [msg, font]]);
+  for (const design_mode of [true, false]) {
+    const extra = { request: { design_mode }, translations: { "product.share": label } };
+    await page.setContent(pageHtml(names.map((name) => section(name, { types: ["share"], fields, extra })).join("")));
+    assert.deepEqual(await page.locator("[data-share-button] > span:last-child").allTextContents(), [label, label]);
+    assert.equal(await page.locator("[data-share-message][role=status][hidden]").count(), 2);
+    assert.deepEqual(await page.locator(".valor-mp__share-message").allTextContents(), ["", ""]);
   }
-  await page.locator("[data-share-message]").evaluateAll((els) => els.forEach((el) => {
-    el.hidden = false;
-    el.textContent = "Copied";
-  }));
-  assert.deepEqual(await page.locator(".valor-mp__share-message:visible").allTextContents(), ["Copied", "Copied"]);
 });

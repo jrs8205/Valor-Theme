@@ -48,12 +48,12 @@ test("editor groups stay populated and hidden features take their sizes with the
   assert.match(html, /popover-card[^>]+href=[^>]+>[\s\S]*?popover-title[\s\S]*?popover-price/);
 });
 
-test("expiry really hides the values or section, including a running clock and the editor instruction", async (t) => {
+test("a missing or invalid date never announces expiry, a running clock expires in the selected mode", async (t) => {
   const page = await open(t);
   const timers = [];
   for (const design of [false, true])
     for (const behavior of ["hide", "message"])
-      for (const date of ["", "not a date", "2000-01-01", "2030-07-01"]) {
+      for (const date of ["", "not a date", "2030-02-30", "2000-01-01", "2030-07-01"]) {
         const s = model(names[0]);
         s.id = "timer-" + timers.length;
         Object.assign(s.settings, {
@@ -68,7 +68,7 @@ test("expiry really hides the values or section, including a running clock and t
           design,
           behavior,
           future: date === "2030-07-01",
-          invalid: !date || date === "not a date",
+          invalid: !date || date === "not a date" || date === "2030-02-30",
           html: markup(names[0], s, design ? editor : { request: { design_mode: false } }),
         });
       }
@@ -91,13 +91,19 @@ test("expiry really hides the values or section, including a running clock and t
     const actual = await readState();
     for (const [i, { design, behavior, future, invalid }] of timers.entries()) {
       const ticking = running && future,
-        message = behavior === "message" && !ticking,
+        message = behavior === "message" && !ticking && !invalid,
         instruction = design && !ticking && (behavior === "hide" || invalid);
-      assert.deepEqual(actual[i], [ticking || design || message, ticking, message, instruction], "timer " + i);
+      assert.deepEqual(actual[i], [ticking || design || behavior === "message", ticking, message, instruction], "timer " + i);
     }
   };
   await check(true);
-  const timer = page.locator("valor-countdown-timer").nth(3);
+  for (const [i, { invalid, design }] of timers.entries()) {
+    if (!invalid) continue;
+    const clock = page.locator("valor-countdown-timer").nth(i);
+    assert.equal(await clock.locator("[data-countdown-summary]").textContent(), "");
+    assert.equal(await clock.locator(".valor-countdown__timer").isVisible(), design);
+  }
+  const timer = page.locator("valor-countdown-timer").nth(timers.findIndex((x) => x.future));
   assert.equal(await timer.locator("[data-countdown-seconds]").innerText(), "02");
   assert.match(await timer.locator("[data-countdown-summary]").textContent(), /minute/);
   assert.deepEqual(await timer.locator(".valor-countdown__label").allTextContents(), [

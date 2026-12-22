@@ -614,7 +614,7 @@ function checkFields(name, fields, expected) {
   for (const [i, field] of fields.entries()) {
     if (field.type === "header") {
       const next = fields[i + 1];
-      const first = next?.content === "t:labels.block_text_sizes_info" ? fields[i + 2] : next;
+      const first = /^t:labels\.(more_)?block_text_sizes_info$/.test(next?.content) ? fields[i + 2] : next;
       assert.ok(first?.id && first.visible_if === field.visible_if, name + " " + field.content);
       headers.push(schemaLabel(field.content));
     }

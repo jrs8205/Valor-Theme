@@ -12,7 +12,7 @@ class ValorCountdownTimer extends HTMLElement {
     this.targetDate = this.parseTargetDate();
 
     if (!this.targetDate) {
-      this.handleExpired();
+      this.showStoppedState();
       return;
     }
 
@@ -36,6 +36,9 @@ class ValorCountdownTimer extends HTMLElement {
     let time = (this.dataset.endTime || "23:59").trim();
     let offset = (this.dataset.timezoneOffset || "+00:00").trim();
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+    // Date normalizes February 30 and other impossible days into the next month.
+    const day = new Date(date);
+    if (Number.isNaN(day.getTime()) || day.toISOString().slice(0, 10) !== date) return null;
     // Accept single-digit hours (e.g. "9:00", "+2:00") by padding to the
     // two-digit form the Date constructor needs, so a small merchant typo
     // doesn't silently expire the timer on load.
@@ -53,7 +56,7 @@ class ValorCountdownTimer extends HTMLElement {
   update() {
     const diff = this.targetDate.getTime() - Date.now();
     if (diff <= 0) {
-      this.handleExpired();
+      this.showStoppedState();
       return;
     }
 
@@ -91,15 +94,17 @@ class ValorCountdownTimer extends HTMLElement {
     this.summaryEl.textContent = text;
   }
 
-  handleExpired() {
+  showStoppedState() {
     this.stop();
 
     if (this.timerEl) this.timerEl.hidden = true;
     if (this.summaryEl) this.summaryEl.textContent = "";
     const hide = this.dataset.expiredBehavior === "hide";
-    if (this.instruction) this.instruction.hidden = !hide && !!this.targetDate;
+    const message = !hide && !!this.targetDate;
+    if (this.instruction) this.instruction.hidden = message;
     else if (hide) this.hidden = true;
-    if (!hide && this.expiredEl) this.expiredEl.hidden = false;
+    else if (!message) this.querySelector(".valor-countdown__timer").hidden = true;
+    if (this.expiredEl) this.expiredEl.hidden = !message;
   }
 }
 

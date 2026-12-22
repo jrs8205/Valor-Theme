@@ -1,8 +1,5 @@
-.valor-product-pickup > [inert] {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  padding-top: 0.5rem;
+.valor-product-pickup:has([data-pickup-preview]) > .valor-mp__collapsible-empty {
+  display: none;
 }
 
 .valor-pickup {

@@ -660,7 +660,7 @@
       "step": 1,
       "unit": "px",
       "default": 12,
-      "visible_if": "{{ section.settings.use_own_text_sizes }}"
+      "visible_if": "{{ section.settings.use_own_text_sizes and section.settings.show_vendor }}"
     },
     {
       "type": "range",
@@ -671,7 +671,7 @@
       "step": 1,
       "unit": "px",
       "default": 12,
-      "visible_if": "{{ section.settings.use_own_text_sizes }}"
+      "visible_if": "{{ section.settings.use_own_text_sizes and section.settings.show_vendor }}"
     },
     {
       "type": "range",

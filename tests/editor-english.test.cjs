@@ -131,19 +131,24 @@ test("a key used only in one theme block belongs to that block", () => {
   }
 });
 
+function* leaves(node, path = "") {
+  for (const [name, child] of Object.entries(node)) {
+    const key = path ? path + "." + name : name;
+    if (typeof child === "string") yield [key, child];
+    else yield* leaves(child, key);
+  }
+}
+
+test("editor paths use a greater-than sign between steps", () => {
+  for (const [key, text] of leaves(dictionary)) assert.doesNotMatch(text, /→/, key);
+});
+
 test("repeated English belongs only to the listed distinct uses", () => {
   const byText = new Map();
-  function visit(node, path) {
-    for (const [name, child] of Object.entries(node)) {
-      const key = path ? path + "." + name : name;
-      if (typeof child !== "string") visit(child, key);
-      else {
-        if (!byText.has(child)) byText.set(child, []);
-        byText.get(child).push(key);
-      }
-    }
+  for (const [key, text] of leaves(dictionary)) {
+    if (!byText.has(text)) byText.set(text, []);
+    byText.get(text).push(key);
   }
-  visit(dictionary, "");
   const duplicates = {};
   for (const [text, keys] of byText) if (keys.length > 1) duplicates[text] = keys.sort();
   assert.deepEqual(duplicates, {
@@ -389,11 +394,13 @@ test("size choices use the keys for the object being sized", () => {
     "404.container_width": "options.content_width.",
     "article.featured_image.image_height": "options.height.",
     "collection.banner_height": "options.height.",
+    "collapsible-content.image_ratio": "options.ratio.",
     "featured-product.media_width": "options.image_width.",
     "footer-bar.social.size": "options.icon_size.",
     "footer.social_icon_size": "options.icon_size.",
     "image-banner.image_height": "options.height.",
     "image-with-text.desktop_image_width": "options.image_width.",
+    "image-with-text.height": "options.ratio.",
     "main-product.media_width": "sections.main_product.media_width_",
     "page.container_width": "options.content_width.",
     "promo-grid.gap": "sections.promo_grid.gap_",
@@ -408,9 +415,11 @@ test("size choices use the keys for the object being sized", () => {
       for (const { label, value } of options) {
         const field = owner + "." + id;
         const word = schemaLabel(label);
-        if (/^(Small|Medium|Large)( \(\d+(%|\/\d+)\))?$/.test(word)) {
+        if (/^(Small|Medium|Large)( \(\d+(%|[/:]\d+)\))?$/.test(word)) {
           assert.ok(Object.hasOwn(sizes, field), "Unclassified size choices at " + field);
-          assert.equal(label, "t:" + sizes[field] + value, field);
+          const ratio = word.match(/\((\d+):(\d+)\)/);
+          const suffix = ratio ? "_" + ratio[1] + "_" + ratio[2] : "";
+          assert.equal(label, "t:" + sizes[field] + value + suffix, field);
           seen.add(field);
         }
       }

@@ -54,10 +54,9 @@
       </template>
     </valor-pickup-availability>
     {%- if request.design_mode -%}
-      <div inert>
-        <p class="valor-mp__collapsible-empty-text">{{ 'pickup_availability.examples' | t }}</p>
-        {%- render 'pickup-preview', example: true, block: block -%}
-        {%- render 'pickup-preview', example: true, failure: true, block: block -%}
+      <div class="valor-mp__collapsible-empty">
+        <p class="valor-mp__collapsible-empty-heading">{{ 'pickup_availability.editor_heading' | t }}</p>
+        <p class="valor-mp__collapsible-empty-text">{{ 'pickup_availability.editor_text' | t }}</p>
       </div>
     {%- endif -%}
   </div>

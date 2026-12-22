@@ -1,7 +1,7 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { read, schemaOf } = require("./footer-fixture.cjs");
-const { schemaLabel } = require("./section-render.cjs");
+const { render, schemaLabel } = require("./section-render.cjs");
 const { sources, theme, schemas, groups, owners, styles, stylesheet, rules } = require("./theme-sources.cjs");
 
 const templates = Object.keys(sources)
@@ -184,6 +184,7 @@ test("every conditional field and sidebar entry uses a supported type and settin
 
 test("exactly the sections with sized blocks explain where to find their sizes", () => {
   const key = "t:labels.block_text_sizes_info";
+  const more = "t:labels.more_block_text_sizes_info";
   const message = "Text sizes are in this section's blocks. Select a block to change them.";
   const owners = [],
     notes = [];
@@ -199,9 +200,9 @@ test("exactly the sections with sized blocks explain where to find their sizes",
     const { blocks = [], settings = [] } = schemaOf(file);
     if (blocks.some((b) => b.settings?.some(isSize))) owners.push(file);
     for (const [i, field] of settings.entries()) {
-      if (field.content !== key && schemaLabel(field.content) !== message) continue;
+      if (field.content !== key && field.content !== more) continue;
       notes.push(file);
-      assert.deepEqual(field, { type: "paragraph", content: key }, file);
+      assert.deepEqual(field, { type: "paragraph", content: settings.some(isSize) ? more : key }, file);
       if (file === "sections/header.liquid") assert.equal(settings[i + 1].id, "logo_position");
       else assert.equal(schemaLabel(settings[i - 1].content), schemaLabel(after[file] || "t:labels.text"), file);
     }
@@ -209,6 +210,7 @@ test("exactly the sections with sized blocks explain where to find their sizes",
   assert.ok(owners.length >= 12);
   assert.deepEqual(notes, owners);
   assert.equal(schemaLabel(key), message);
+  assert.equal(schemaLabel(more), "More text sizes are in this section's blocks. Select a block to change them.");
 });
 
 test("only the shared drawing reads the arrow style and no storefront code prints a right arrow", () => {
@@ -386,8 +388,10 @@ test("each data attribute in the markup has a storefront reader", () => {
   // with the opener's otherStores or storeInfo value.
   for (const [, field] of script.matchAll(/\b(?:dataset|i18n)\.(\w+)\b(?!\s*=(?!=))/g)) readers.add(attribute(field));
   if (script.includes("this.dataset[opener.dataset.pickupOpen]")) {
-    const opener = template("snippets/pickup-preview.liquid").match(/data-pickup-open="([^"]+)"/)[1];
-    for (const field of opener.replace(/{%.*?%}/g, " ").trim().split(/\s+/)) readers.add(attribute(field));
+    for (const count of [1, 2]) {
+      const preview = render("snippets/pickup-preview.liquid", { count, location: { available: true } });
+      readers.add(attribute(preview.match(/data-pickup-open="(\w+)"/)[1]));
+    }
   }
   for (const [, name] of templates.matchAll(/render 'count-forms', name: '(\w+)'/g)) {
     assert.ok(new RegExp('window\\.ValorCount\\([^,]+, "' + name + '"').test(script), name);
@@ -413,4 +417,79 @@ test("header search variables have one scope and the drawer renders its list dir
   assert.doesNotMatch(header, /--(?:valor-)?search-(?:field|icon)-size/);
   assert.doesNotMatch(header.match(/\.valor-search-modal__input\s*{([^}]*)}/)[1], /min-width/);
   assert.doesNotMatch(template("sections/cart-drawer.liquid"), /<div>\s*{%- render 'cart-items'/);
+});
+
+test("each divider's empty color help matches all CSS fallbacks", () => {
+  const full = "Leave empty to use the color scheme's text color.";
+  const quiet = "Leave empty to use a translucent version of the color scheme's text color.";
+  const tokens = new Map();
+  function strength(value) {
+    if (["var(--color-foreground)", "{{ scheme.settings.text }}", "currentColor"].includes(value)) return full;
+    const token = value.match(/^var\((--valor-border-\w+)\)$/);
+    if (token) return tokens.get(token[1]);
+    assert.match(value, /^(?:color-mix\(in srgb, (?:var\(--color-foreground\)|{{ scheme.settings.text }}) [1-9]\d?%, transparent\)|rgba\(255, 255, 255, 0\.22\))$/);
+    return quiet;
+  }
+  for (const [, token, value] of sources["snippets/css-variables.liquid"].matchAll(/(--valor-border-\w+):\s*([^;]+);/g)) {
+    const text = strength(value);
+    if (tokens.has(token)) assert.equal(text, tokens.get(token), token);
+    tokens.set(token, text);
+  }
+
+  const fields = new Map();
+  for (const [, name, path] of templates.matchAll(/render 'divider-line', name: '([\w-]+)'[^\n%]*?color: ([.\w]+)/g)) {
+    const id = path.split(".").at(-1);
+    if (fields.has(name)) assert.equal(fields.get(name), id, name);
+    fields.set(name, id);
+  }
+  const uses = new Map([...fields.keys()].map((name) => [name, new Map()]));
+  for (const css of Object.values(styles)) {
+    for (const { selector, body } of rules(css)) {
+      for (const match of body.matchAll(/var\(\s*--valor-([\w-]+)-color\b/g)) {
+        const name = match[1];
+        if (!uses.has(name)) continue;
+        const tail = body.slice(match.index + match[0].length).trimStart();
+        const fallback = tail.match(/^,\s*(currentColor|var\([^)]+\)|rgba\([^)]+\)|color-mix\(.+?\btransparent\))\)/);
+        assert.ok(fallback, name + tail);
+        const text = strength(fallback[1]);
+        assert.ok(text, name);
+        const colors = uses.get(name);
+        if (!colors.has(text)) colors.set(text, new Set());
+        colors.get(text).add(selector);
+      }
+    }
+  }
+  // The control describes the product rows. The line inside the disclosures panel is deliberately quieter.
+  const mixed = { row: ".valor-disclosures--product .valor-disclosures__list" };
+  const expected = new Map();
+  for (const [name, colors] of uses) {
+    assert.ok(colors.size, name);
+    if (mixed[name]) {
+      assert.deepEqual(colors.get(quiet), new Set([mixed[name]]));
+      colors.delete(quiet);
+      assert.ok(colors.has(full));
+    }
+    assert.equal(colors.size, 1, name);
+    expected.set(name, colors.keys().next().value);
+  }
+  const seen = new Set();
+  for (const [owner, settings] of owners()) {
+    for (const { id, info, type } of settings) {
+      if (type !== "color") continue;
+      for (const [name, field] of fields) {
+        if (field !== id) continue;
+        if (id === "top_line_color" && (name === "complementary-top") !== owner.endsWith(".complementary")) continue;
+        if (id === "row_line_color" && (name === "collapsible-row") !== (owner === "collapsible-content")) continue;
+        const sentence = expected.get(name);
+        if (name === "separator" || name === "header-border") {
+          // Dedicated help for the inherited foreground and the transparent header.
+          assert.equal(sentence, name === "separator" ? full : quiet);
+        } else {
+          assert.equal(schemaLabel(info), sentence, owner + "." + id);
+        }
+        seen.add(name);
+      }
+    }
+  }
+  assert.deepEqual(seen, new Set(fields.keys()));
 });

@@ -3,9 +3,9 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const os = require("node:os");
-const { schemas } = require("./theme-sources.cjs");
-const { sectionPages, settings, schemaLabel, model, markup, screen } = require("./section-render.cjs");
-const { section: productSection } = require("./product-fixture.cjs");
+const { owners, schemas, styles } = require("./theme-sources.cjs");
+const { sectionPages, settings, schemaLabel, defaults, sampleImage, model, markup, screen } = require("./section-render.cjs");
+const { section: productSection, sample } = require("./product-fixture.cjs");
 const { hosts, host, goods, rich, html, sizes } = require("./card-fixture.cjs");
 
 const open = sectionPages(6000, false);
@@ -21,33 +21,72 @@ function showRecentCards() {
   }
 }
 
-test("product card crops and overlay proportions match each editor choice", async (t) => {
+test("every ratio choice describes the drawn box or the base of an overlay", async (t) => {
   const page = await open(t);
-  for (const name of ["collection", "search", "featured-collection", "main-cart", "collection-list", "promo-grid"]) {
-    const id = name === "main-cart" ? "empty_recommendations_image_ratio" : "image_ratio";
-    const field = schemas[name].settings.find((s) => s.id === id);
-    for (const { value, label } of field.options) {
-      if (value === "adapt") continue;
-      const choice = schemaLabel(label);
-      const ratio = choice.match(/\((\d+):(\d+)\)/);
-      assert.ok(ratio, name + " " + choice);
-      let width, height;
-      if (name === "collection-list" || name === "promo-grid") {
-        const section = model(name);
-        section.settings[id] = value;
-        await screen(page, 1280, markup(name, section));
-        // Copy can grow the overlay. Its pseudo-element defines the picture's base proportions.
-        const card = name === "collection-list" ? ".valor-collection-list-card" : ".valor-promo-card";
-        const aspect = await page.locator(card).first().evaluate((el) => getComputedStyle(el, "::before").aspectRatio);
-        [width, height = 1] = aspect.split("/").map(Number);
-      } else {
-        await page.setContent(html(host(name, { items: goods(1), local: { [id]: value } })));
-        ({ width, height } = await page.locator(".valor-card__media").first().boundingBox());
+  const fixed = {
+    "blog.image_ratio": ".valor-blog-card__media",
+    "collapsible-content.image_ratio": ".valor-collapsible__image",
+    "collections.image_ratio": ".valor-collection-card__media",
+    "featured-product.media_aspect_ratio": ".valor-product-media__main",
+    "image-with-text.height": ".valor-iwt__media",
+    "main-product.media_aspect_ratio": ".valor-product-media__main",
+    "video.mobile_aspect": ".valor-video__frame--mobile",
+  };
+  for (const name of hosts) {
+    const field = name === "main-cart" ? "empty_recommendations_image_ratio" : "image_ratio";
+    fixed[name + "." + field] = ".valor-card__media";
+  }
+  const base = {
+    "collection-list.image_ratio": ".valor-collection-list-card", // The overlaid title and link can grow the card.
+    "promo-grid.image_ratio": ".valor-promo-card", // Copy, minimum height and grid spans can grow the tile.
+  };
+  const expected = new Set([...Object.keys(fixed), ...Object.keys(base)]);
+  for (const [name, fields] of owners()) {
+    for (const { id, options = [] } of fields) {
+      for (const { value, label } of options) {
+        const choice = schemaLabel(label);
+        const ratio = choice.match(/(\d+):(\d+)/);
+        if (!ratio) continue;
+        const key = name + "." + id;
+        const selector = fixed[key] || base[key];
+        assert.ok(selector, "Unclassified ratio at " + key);
+        expected.delete(key);
+        const local = { [id]: value };
+        if (hosts.includes(name)) {
+          await page.setContent(html(host(name, { items: goods(1), local })));
+          if (name === "recently-viewed-products") await page.evaluate(showRecentCards);
+        } else if (id === "media_aspect_ratio") {
+          const product = sample();
+          Object.assign(product.featured_media, { media_type: "image", id: 501 });
+          await page.setViewportSize({ width: 390, height: 900 });
+          await page.setContent(html(productSection(name, { product, local, types: [] })));
+        } else {
+          const image = sampleImage(0);
+          const resource = { title: "Winter", url: "/winter", image, featured_image: image };
+          const extra = { blog: { articles_count: 1, articles: [resource] }, collections: [resource] };
+          const own = name === "blog" || name === "collections";
+          const section = own ? { id: name, settings: defaults(schemas[name].settings) } : model(name);
+          Object.assign(section.settings, local);
+          if (name === "collapsible-content" || name === "image-with-text") section.settings.image = image;
+          if (name === "video") section.settings.mobile_video_url = { type: "youtube", id: "mobile" };
+          await screen(page, name === "video" ? 390 : 1280, markup(name, section, extra),
+            own ? styles["sections/" + name + ".liquid"] : "");
+        }
+        const box = page.locator(selector).first();
+        let width, height;
+        if (base[key]) {
+          const aspect = await box.evaluate((el) => getComputedStyle(el, "::before").aspectRatio);
+          [width, height = 1] = aspect.split("/").map(Number);
+        } else {
+          assert.ok(await box.isVisible(), key + " " + choice);
+          ({ width, height } = await box.boundingBox());
+        }
+        assert.ok(width > 0 && height > 0 && Math.abs(width / height - ratio[1] / ratio[2]) < 0.001,
+          key + " " + choice + " drew " + width + " × " + height);
       }
-      assert.ok(width > 0 && height > 0 && Math.abs(width / height - ratio[1] / ratio[2]) < 0.001,
-        name + " " + choice + " drew " + width + " × " + height);
     }
   }
+  assert.deepEqual([...expected], []);
 });
 
 test("all card hosts and examples keep their default type, pictures and swipe geometry", async (t) => {

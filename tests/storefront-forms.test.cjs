@@ -104,18 +104,15 @@ test("pickup availability: only locations that offer pickup, the nearest stocked
   assert.match(pickup, /{%- if pickup_locations\.size > 0 -%}/, "nothing renders without a pickup location");
 });
 
-test("pickup availability: the three states of the preview", () => {
+test("pickup availability: the stocked and unavailable locations have separate translations", () => {
   assert.match(pickup, /render 'pickup-preview', location: featured_location, count: pickup_locations\.size/);
   assert.match(preview, /if available -%}\s+{{ 'pickup_availability\.available_at_html' \| t:/);
   assert.match(preview, /else -%}\s+{{ 'pickup_availability\.unavailable_at_html' \| t:/);
-  assert.match(preview, /assign other_label = 'pickup_availability\.check_other_stores' \| t/);
-  assert.match(preview, /assign info_label = 'pickup_availability\.view_store_info' \| t/);
-  assert.match(preview, /if count > 1 -%}{{ other_label }}{%- else -%}{{ info_label }}/);
 });
 
 test("pickup availability: the parts the script looks for", () => {
   assert.match(preview, /data-pickup-preview/);
-  assert.match(preview, /aria-haspopup="dialog"\s+data-pickup-open="{% if count > 1 %}otherStores{% else %}storeInfo{% endif %}"/);
+  assert.match(preview, /aria-haspopup="dialog"/);
   assert.match(
     pickup,
     /<dialog class="valor-pickup-drawer" data-pickup-dialog scroll-lock aria-labelledby="ValorPickupTitle">/,

@@ -1,6 +1,6 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { markup, render, settings, sectionPages, themeSettings } = require("./section-render.cjs");
+const { markup, render, schemaLabel, settings, sectionPages, themeSettings } = require("./section-render.cjs");
 const { read } = require("./footer-fixture.cjs");
 const { main, featured, names, sample, schemas, section, pageHtml } = require("./product-fixture.cjs");
 const open = sectionPages(5000, false);
@@ -178,10 +178,11 @@ test("pickup labels and type survive replacements, an unavailable location, fail
   const fields = { pickup_heading_px: 28, pickup_heading_px_mobile: 23, pickup_text_px: 24, pickup_text_px_mobile: 17,
     pickup_button_px: 26, pickup_button_px_mobile: 19, check_other_stores_text: wording + " 2", view_store_info_text: wording,
     refresh_text: "  " + wording + " 3 " };
-  const translations = { "pickup_availability.view_store_info": wording + " FR", "pickup_availability.refresh": wording + " FR" };
+  const translations = { "pickup_availability.view_store_info": wording + " FR", "pickup_availability.refresh": wording + " FR",
+    "pickup_availability.check_other_stores": wording + " more" };
   const one = locations(1, true, wording, translations);
   await startPickup(page, pickup(main, fields) + pickup(featured, { view_store_info_text: "  " }, {},
-    { extra: { settings, translations } }), { 101: one, 102: locations(2), 103: locations(1, false) });
+    { extra: { settings, translations } }), { 101: one, 102: locations(2, true, wording, translations), 103: locations(1, false) });
   const hosts = page.locator("valor-pickup-availability");
   const host = hosts.first();
   const control = hosts.last();
@@ -193,7 +194,9 @@ test("pickup labels and type survive replacements, an unavailable location, fail
   await button.waitFor();
   assert.equal(await button.innerText(), wording);
   assert.equal(await host.locator(".valor-pickup__preview-title strong").innerText(), wording);
-  assert.equal(await control.locator("[data-pickup-open]").innerText(), wording + " FR");
+  assert.equal(await control.locator('[data-pickup-open="storeInfo"]').innerText(), wording + " FR");
+  await update(control, 102);
+  assert.equal(await control.locator('[data-pickup-open="otherStores"]').innerText(), wording + " more");
   for (const width of widths) {
     await page.setViewportSize({ width, height: 900 });
     const sizes = await hosts.evaluateAll((hosts) => hosts.map((el) =>
@@ -225,7 +228,7 @@ test("pickup labels and type survive replacements, an unavailable location, fail
   await button.waitFor();
   assert.equal(await button.innerText(), wording);
   assert.equal(await font(button), 19);
-  assert.equal(await control.locator("[data-pickup-open]").innerText(), wording + " FR");
+  assert.equal(await control.locator("[data-pickup-open]").innerText(), wording + " more");
   await control.evaluate((el) => el.showFailure());
   assert.equal(await control.locator("[data-pickup-refresh]").innerText(), wording + " FR");
 });
@@ -302,42 +305,51 @@ test("pickup dots follow the first line of the location and failure at both brea
   }
 });
 
-test("the pickup note and examples leave a gap between each box and the live preview", async (t) => {
+test("the pickup hint follows an empty variant in the editor and never appears beside a preview or retry", async (t) => {
   const page = await open(t);
-  const editor = { extra: { request: { design_mode: true }, settings } };
-  await startPickup(page, names.map((name) => pickup(name, {}, {}, editor)).join(""), { 101: locations() });
-  await page.waitForFunction(() => document.querySelectorAll("[data-pickup-open]").length === 2);
-  const gaps = await page.locator(".valor-product-pickup").evaluateAll((blocks) => blocks.map((block) => {
-    const boxes = [...block.querySelectorAll(".valor-pickup__preview, [inert] p")].map((el) => el.getBoundingClientRect());
-    return boxes.slice(1).map((box, i) => box.top - boxes[i].bottom);
-  }));
-  assert.deepEqual(gaps, [[8, 8, 8], [8, 8, 8]]);
+  const title = "Pickup & availability";
+  const detail = "This variant isn't available here.";
+  const editor = { extra: { request: { design_mode: true }, settings, translations: {
+    "pickup_availability.editor_heading": title, "pickup_availability.editor_text": detail,
+  } } };
+  const hints = ".valor-product-pickup .valor-mp__collapsible-empty";
+  await startPickup(page, names.map((name) => pickup(name, {}, {}, { ...editor, product: sample() })).join(""),
+    { 101: locations(), 102: "<div></div>" });
+  assert.equal(await page.locator(hints + ":visible").count(), 2);
+  assert.deepEqual(await page.locator(hints + " p").allInnerTexts(), [title, detail, title, detail]);
+  const check = async (variant, count, retry = false) => {
+    await page.locator("valor-pickup-availability").evaluateAll((els, v) => els.forEach((el) => el.update(v)), variant);
+    await page.waitForFunction(() => !document.querySelector("valor-pickup-availability[aria-busy]"));
+    assert.equal(await page.locator(hints + ":visible").count(), count ? 0 : 2);
+    assert.equal(await page.locator(".valor-pickup__preview").count(), count);
+    assert.equal(await page.locator("[data-pickup-refresh]").count(), retry ? 2 : 0);
+  };
+  await check({ available: true, id: 101 }, 2);
+  await check({ available: true, id: 102 }, 0);
+  await check({ available: true, id: 103 }, 2, true);
+  await check({ available: false, id: 101 }, 0);
+  await page.setContent(pageHtml(names.map((name) => pickup(name, {}, {}, { product: sample() })).join("")));
+  assert.equal(await page.locator(hints).count(), 0);
 });
 
-test("editor examples show the real labels without a device, pickup request or live action", async (t) => {
+test("View in your space has one help line and only an inactive button in the editor", async (t) => {
   const page = await open(t);
-  const fields = { view_store_info_text: wording, check_other_stores_text: wording + " 2", refresh_text: wording + " 3",
-    pickup_button_px: 25, pickup_heading_px: 24, pickup_text_px: 23 };
   const editor = { extra: { request: { design_mode: true }, settings } };
   const local = { view_in_space_text: wording, view_in_space_px: 28 };
-  await page.setContent(pageHtml(pickup(main, fields, local, editor) +
-    pickup(featured, fields, { ...local, show_view_in_space: false }, editor)));
-  const xr = page.locator(".valor-product-media__xr");
   for (const name of names) {
-    const plain = pickup(name, fields, local, { ...editor, product: sample() });
-    assert.equal(/class="valor-product-media__xr"|supported device/.test(plain), false, name);
+    const field = schemas[name].settings.find((s) => s.id === "show_view_in_space");
+    assert.equal(schemaLabel(field.info), "Customers see this button on supported devices when the product has a 3D model.");
+    const plain = gallery(name, local, settings, { ...editor, product: sample() });
+    assert.doesNotMatch(plain, /class="valor-product-media__xr"|supported device/, name);
+    await page.setContent(pageHtml(gallery(name, local, settings, editor)));
+    const xr = page.locator(".valor-product-media__xr");
+    assert.equal(await xr.count(), 1);
+    assert.equal(await xr.isDisabled(), true);
+    assert.equal(await page.getByText(/supported device/).count(), 0);
+    assert.equal(await xr.innerText(), wording);
+    assert.equal(await font(xr), 28);
+    assert.equal(await page.locator("[data-shopify-xr]").count(), 0);
+    await page.setContent(pageHtml(gallery(name, { show_view_in_space: false }, settings, editor)));
+    assert.equal(await xr.count(), 0);
   }
-  assert.equal(await xr.count(), 1);
-  assert.equal(await xr.isDisabled(), true);
-  assert.equal(await page.getByText(/supported device/).count(), 1);
-  assert.equal(await xr.innerText(), wording);
-  assert.equal(await font(xr), 28);
-  assert.equal(await page.locator("[data-shopify-xr], [data-pickup-refresh], [data-pickup-open], [data-pickup-preview]").count(), 0);
-  const examples = page.locator(".valor-product-pickup [inert]");
-  assert.equal(await examples.count(), 2);
-  assert.match(await examples.first().innerText(), /only in the theme editor/);
-  assert.deepEqual(await examples.first().locator(".valor-pickup__button").allInnerTexts(), [wording, wording + " 2", wording + " 3"]);
-  for (const [role, size] of [["button", 25], ["preview-title", 24], ["preview-time", 23], ["preview-text", 23]])
-    assert.equal(await font(examples.first().locator(".valor-pickup__" + role).first()), size);
-  assert.doesNotMatch(pickup(main, fields), /Pickup examples|class="valor-product-pickup"[^>]*>[\s\S]*<div inert>/);
 });

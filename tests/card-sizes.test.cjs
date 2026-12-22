@@ -58,7 +58,9 @@ test("the theme and exactly the six standard card hosts share one size contract"
     const local = fields.slice(at + 2, at + 20);
     assert.deepEqual(local.map(({ visible_if, ...s }) => s), global.map(({ visible_if, ...s }) => s));
     for (const [i, field] of local.entries()) {
-      const condition = global[i].visible_if?.slice(3, -3);
+      const condition = /^card_vendor_px(_mobile)?$/.test(field.id)
+        ? "section.settings." + (name === "main-cart" ? "empty_recommendations_show_vendor" : "show_vendor")
+        : global[i].visible_if?.slice(3, -3);
       assert.equal(field.visible_if, "{{ section.settings.use_own_text_sizes" + (condition ? " and " + condition : "") + " }}");
     }
     const keys = fields.filter((s) => s.id).map((s) => s.id);
