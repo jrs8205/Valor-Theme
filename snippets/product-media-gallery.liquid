@@ -130,7 +130,7 @@
             data-media-src="{{ img | image_url: width: 1500 }}"
             data-media-srcset="{{ img | image_url: width: 600 }} 600w, {{ img | image_url: width: 1000 }} 1000w, {{ img | image_url: width: 1500 }} 1500w, {{ img | image_url: width: 2000 }} 2000w"
             data-media-alt="{{ img.alt | escape }}"
-            aria-label="{{ 'accessibility.open_image' | t }} {{ forloop.index }}"
+            aria-label="{{ 'accessibility.open_image' | t: number: forloop.index }}"
             {%- unless is_active %}
               hidden
             {% endunless -%}
@@ -297,7 +297,7 @@
             data-gallery-grid-item
             data-media-id="{{ media.id }}"
             data-media-type="image"
-            aria-label="{{ 'accessibility.open_image' | t }} {{ forloop.index }}"
+            aria-label="{{ 'accessibility.open_image' | t: number: forloop.index }}"
           >
             <img
               class="valor-focal"
@@ -400,13 +400,13 @@
             {%- liquid
               case media.media_type
                 when 'model'
-                  assign thumb_label = 'accessibility.show_model' | t
+                  assign thumb_label = 'accessibility.show_model' | t: number: forloop.index
                   assign thumb_icon = 'model'
                 when 'video', 'external_video'
-                  assign thumb_label = 'accessibility.show_video' | t
+                  assign thumb_label = 'accessibility.show_video' | t: number: forloop.index
                   assign thumb_icon = 'play'
                 else
-                  assign thumb_label = 'accessibility.show_image' | t
+                  assign thumb_label = 'accessibility.show_image' | t: number: forloop.index
                   assign thumb_icon = null
               endcase
             -%}
@@ -415,7 +415,7 @@
               class="valor-product-media__thumb{% if is_active %} is-active{% endif %}"
               data-thumb-for="{{ media.id }}"
               data-media-type="{{ media.media_type }}"
-              aria-label="{{ thumb_label }} {{ forloop.index }}"
+              aria-label="{{ thumb_label }}"
             >
               <img
                 class="valor-focal"

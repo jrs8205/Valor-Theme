@@ -1514,7 +1514,7 @@
       "notice": "Legal guarantee notice",
       "notice_info": "Use the official color version (RGB) of the notice, unmodified. [Get the official files](https://commission.europa.eu/publications/practical-guidelines-and-high-resolution-vector-files-eu-notice-and-label-product-guarantees_en)",
       "link": "Information link",
-      "link_info": "Where the notice's QR code points to. Leave blank to link to the Your Europe page on legal guarantees in the shopper's language.",
+      "link_info": "Where the notice's QR code points to. Leave blank to link to the Your Europe page on legal guarantees in the shopper's language when available, or in English otherwise.",
       "show_footer": "Show link in footer",
       "show_footer_info": "Shows the link in the Footer section. A Footer bar section has a Legal guarantee link block of its own.",
       "show_whole_text": "Whole notice button text",
@@ -1526,7 +1526,7 @@
       "title_alignment": "Pop-up heading alignment",
       "body_alignment": "Pop-up text alignment",
       "dividers": "Pop-up dividers",
-      "overview_info": "From 27 September 2026, stores selling goods to consumers in the EU must show the EU harmonized notice on the legal guarantee of conformity prominently, in color, before purchase. Download the official notice in your store's language from the European Commission and upload it here without changes. Valor shows it whole in a pop-up opened from the footer and from the product page \"EU legal guarantee\" block, together with a link to the page its QR code points to and a text version of the notice. The text version is in English; translate it under Online Store > Themes > Edit default theme content to match your notice."
+      "overview_info": "From 27 September 2026, stores selling goods to consumers in the EU must show the EU harmonized notice on the legal guarantee of conformity prominently, in color, before purchase. Download the official notice in your store's language from the European Commission and upload it here without changes. Valor shows it whole in a pop-up opened from the footer and from the product page \"EU legal guarantee\" block, together with a link to the page its QR code points to and a text version of the notice. The text version follows the storefront language. Changing languages leaves the uploaded image unchanged. Check the text against your notice in each language you offer."
     },
     "social": {
       "name": "Social media",

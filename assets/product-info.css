@@ -1121,6 +1121,18 @@ product-info {
     var(--valor-product-popup-heading-color, var(--valor-border-default));
   flex-shrink: 0;
 }
+/* A tall title can scroll without reserving space outside Close. */
+.valor-mp__popup-dialog-heading.valor-align-center {
+  align-self: stretch;
+  align-content: safe center;
+  overflow: auto;
+  scrollbar-gutter: stable both-edges;
+}
+/* Close has the width of its icon after its margins cancel the padding. */
+.valor-mp__popup-dialog-header:has(> .valor-align-center)::before {
+  content: "";
+  flex: 0 0 20px;
+}
 .valor-mp__popup-dialog-heading {
   flex: 1;
   align-self: safe center;

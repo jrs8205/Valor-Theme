@@ -1087,15 +1087,22 @@ a:hover .valor-action-label--hover .valor-action-label__text {
   font-weight: var(--font-body--weight-bold);
   letter-spacing: 0;
 }
+/* Balance Close and the flex gap only for a centered heading. */
+.valor-legal-popover__header::before {
+  content: var(--legal-title-spacer, none);
+}
+.valor-legal-popover__header::before,
+.valor-legal-popover__close {
+  flex-shrink: 0;
+  width: 2.75rem;
+  margin-inline: 0 -0.5rem;
+}
 .valor-legal-popover__close {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
-  width: 2.75rem;
   height: 2.75rem;
   margin-block: -0.5rem;
-  margin-inline: 0 -0.5rem;
   padding: 0;
   border: 0;
   background: none;

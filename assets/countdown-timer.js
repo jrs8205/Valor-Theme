@@ -9,6 +9,15 @@ class ValorCountdownTimer extends HTMLElement {
     this.summaryEl = this.querySelector("[data-countdown-summary]");
     this.instruction = this.querySelector("[data-countdown-instruction]");
     this.lastSummaryText = "";
+    this.unitList = null;
+    const language = this.dataset.dayLanguage;
+    if (language && language !== "en" && Intl.ListFormat) {
+      try {
+        if (Intl.ListFormat.supportedLocalesOf(language).length) this.unitList = new Intl.ListFormat(language);
+      } catch {
+        // Keep the comma for an invalid language tag.
+      }
+    }
     this.targetDate = this.parseTargetDate();
 
     if (!this.targetDate) {
@@ -84,7 +93,9 @@ class ValorCountdownTimer extends HTMLElement {
     if (hours > 0) parts.push(window.ValorCount(this, "hour", hours));
     if (days === 0 && minutes > 0) parts.push(window.ValorCount(this, "minute", minutes));
 
-    const timeText = parts.length ? parts.join(", ") : this.dataset.summaryUnderMinute;
+    const timeText = parts.length === 2 && this.unitList
+      ? this.unitList.format(parts)
+      : parts.join(", ") || this.dataset.summaryUnderMinute;
     const text = this.dataset.summaryTemplate.replaceAll("[time]", () => timeText);
 
     if (text === this.lastSummaryText) return;

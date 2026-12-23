@@ -67,6 +67,44 @@ test("notice-only fields follow the image and the label link stays available ind
 });
 
 for (const dir of ["ltr", "rtl"]) for (const width of [390, 1280]) {
+  test("centered titles share the dialog midpoint and wrap clear of Close at " + width + " " + dir, async (t) => {
+    const page = await open(t, { viewport: { width, height: 900 } });
+    await page.setContent(popups({ legal_title_alignment: "center" }, { heading_alignment: "center" }));
+    const rows = await page.evaluate((dir) => {
+      document.documentElement.dir = dir;
+      return Array.from(document.querySelectorAll("dialog,.valor-legal-popover"), (el) => {
+        if (el.matches("dialog")) el.showModal();
+        else el.showPopover();
+        const title = el.querySelector("h2");
+        const offsets = [];
+        for (const text of ["Title", "A long heading ".repeat(70) + "W".repeat(90)]) {
+          title.textContent = text;
+          const range = document.createRange();
+          range.selectNodeContents(title);
+          if (el.matches("dialog")) title.scrollTop = title.scrollHeight;
+          const lines = [...range.getClientRects()];
+          const button = title.nextElementSibling.getBoundingClientRect();
+          const box = el.getBoundingClientRect();
+          offsets.push({
+            delta: Math.max(...lines.map((r) => Math.abs(r.left + r.right - box.left - box.right) / 2)),
+            clear: lines.every((r) => dir === "rtl" ? r.left >= button.right : r.right <= button.left),
+            reachable: !el.matches("dialog") || lines.at(-1).bottom <= title.parentElement.getBoundingClientRect().bottom + 1,
+            lines: lines.length,
+          });
+        }
+        if (el.matches("dialog")) el.close();
+        else el.hidePopover();
+        return offsets;
+      });
+    }, dir);
+    assert.equal(rows.length, 4);
+    for (const [short, long] of rows) {
+      assert.equal(short.lines, 1);
+      assert.ok(long.lines > 1 && long.reachable, JSON.stringify(rows));
+      assert.ok(short.clear && long.clear && short.delta <= 1 && long.delta <= 1, JSON.stringify(rows));
+    }
+  });
+
   test("dialog text edges, controls and dividers at " + width + " " + dir, async (t) => {
     const page = await open(t);
     await page.setViewportSize({ width, height: 900 });
@@ -97,7 +135,9 @@ for (const dir of ["ltr", "rtl"]) for (const width of [390, 1280]) {
             const bar = b.parentElement.getBoundingClientRect();
             const end = b.parentElement === header;
             const x = end === (dir === "ltr") ? bar.right - box.right : box.left - bar.left;
-            buttons.push([Math.round(x), box.y - bar.y, box.width, box.height]);
+            // A centered title can wrap onto another line. Close stays centered in the taller row.
+            const y = box.y - bar.y - (end ? (b.parentElement.clientHeight - box.height) / 2 : 0);
+            buttons.push([Math.round(x), y, box.width, box.height]);
           }
           for (const part of el.querySelectorAll(".valor-legal-popover__header,[data-legal-zoom],.valor-legal-popover__text-version")) {
             const side = part.matches("details") ? "borderTop" : "borderBottom";

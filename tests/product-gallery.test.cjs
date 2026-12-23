@@ -51,6 +51,26 @@ test("both galleries inherit the theme indicator unless a store saved Counter or
   }
 });
 
+test("media actions put the position where the translation asks in both layouts", async (t) => {
+  const page = await open(t);
+  const product = sample();
+  product.media = ["image", "model", "video"].map((media_type, id) => ({ ...product.featured_media, media_type, id: id + 1 }));
+  const labels = (selector) => page.locator(selector).evaluateAll((buttons) => buttons.map((b) => b.ariaLabel));
+  for (const translated of [false, true]) {
+    const translations = translated ? {
+      "accessibility.open_image": "{{ number }} open",
+      "accessibility.show_model": "{{ number }} model",
+      "accessibility.show_video": "{{ number }} video",
+      "accessibility.show_image": "{{ number }} image",
+    } : {};
+    await page.setContent(section(main, { types: [], product, extra: { translations },
+      local: { desktop_gallery_layout: "stacked", show_thumbnails: "on" } }));
+    assert.deepEqual(await labels('button[data-media-type="image"]:not([data-thumb-for])'), Array(2).fill(translated ? "1 open" : "Open image 1"));
+    assert.deepEqual(await labels("[data-thumb-for]"), translated
+      ? ["1 image", "2 model", "3 video"] : ["Show image 1", "Show 3D model 2", "Show video 3"]);
+  }
+});
+
 test("gallery, model, pickup and viewer defaults at six widths", async (t) => {
   const page = await open(t);
   const html = names.flatMap((name) => ["large", "medium", "small"].map((media_width) =>

@@ -64,13 +64,7 @@ test("server counts pass the actual number to the group, including on both facet
   }
 });
 
-const groups = {
-  "en bg da de el fi hu id ja ko nb nl sv th tr vi zh-CN zh-TW": "one other",
-  "cs lt pl ru sk": "one few many other",
-  "es fr it pt-BR pt-PT": "one many other",
-  "hr ro": "one few other",
-  sl: "one two few other",
-};
+const groups = require("./count-forms.cjs");
 const writer = read("snippets/count-forms.liquid");
 const codes = Object.keys(groups).join(" ").split(" ");
 const shipped = writer.match(/assign shipped = '([^']+)'/)[1].split(",");
@@ -171,29 +165,11 @@ test("unregistered dictionaries keep the English rule only on live components", 
   }
 });
 
-test("each shipped file has exactly its required children in every plural group", () => {
-  const fs = require("node:fs");
-  const dir = require("node:path").join(__dirname, "../locales");
-  const files = fs.readdirSync(dir).filter((name) => name.endsWith(".json") && !name.endsWith(".schema.json"));
-  assert.deepEqual([...shipped].sort(), files.map((name) => name.split(".")[0].toLowerCase()).sort());
-  function pluralGroups(node, prefix = "", found = {}) {
-    for (const [key, value] of Object.entries(node)) {
-      if (typeof value !== "object") continue;
-      const path = prefix + key;
-      if ("one" in value || "other" in value) found[path] = Object.keys(value).sort();
-      else pluralGroups(value, path + ".", found);
-    }
-    return found;
-  }
-  const paths = Object.keys(pluralGroups(JSON.parse(read("locales/en.default.json"))));
-  assert.equal(paths.length, 8);
-  for (const file of files) {
-    const code = file.split(".")[0];
-    const row = Object.keys(groups).find((key) => key.split(" ").includes(code));
-    assert.ok(row, code);
-    const wanted = groups[row].split(" ").sort();
+test("the live writer uses each shipped dictionary's language and results", () => {
+  for (const language of shipped) {
+    const code = codes.find((name) => name.toLowerCase() === language);
+    const file = (code === "en" ? "en.default" : code) + ".json";
     const dictionary = JSON.parse(read("locales/" + file));
-    assert.deepEqual(pluralGroups(dictionary), Object.fromEntries(paths.map((path) => [path, wanted])), file);
     const attrs = renderString(writer, { ...context(code), translations: { [results]: dictionary.general.search.results_with_count } });
     assert.doesNotMatch(attrs, /Translation missing/);
     assert.match(attrs, new RegExp('data-results-language="' + code.toLowerCase() + '"'));
@@ -353,6 +329,30 @@ for (const state of ["connected", "removed", "expired", "moved", "two timers"]) 
     }
   });
 }
+
+test("two spoken units use the dictionary language, with a comma for English and fallback", async (t) => {
+  const page = await open(t);
+  const copy = require("../locales/fi.json").sections.countdown_timer;
+  const translations = Object.fromEntries(Object.entries(copy).map(([k, v]) => ["sections.countdown_timer." + k, v]));
+  await page.setContent(markup("countdown-timer", model("countdown-timer"), { request: { locale: { iso_code: "fi" } }, translations }));
+  for (const asset of ["count-phrase", "countdown-timer"]) await page.addScriptTag({ content: read("assets/" + asset + ".js") });
+  const summaries = await page.locator("valor-countdown-timer").evaluate((timer) => {
+    const read = (language, days = 1, hours = 2) => {
+      const copy = timer.cloneNode(true);
+      if (language) copy.dataset.dayLanguage = language;
+      document.body.append(copy);
+      copy.stop();
+      copy.updateSummary(days, hours, 0);
+      return copy.summaryEl.textContent;
+    };
+    const texts = [read(), read(null, 0, 0), read("en"), read("bad_code", 2)];
+    Intl.ListFormat = undefined;
+    return [...texts, read()];
+  });
+  const comma = "Kampanjaa on jäljellä 1 päivä, 2 tuntia.";
+  assert.deepEqual(summaries, ["Kampanjaa on jäljellä 1 päivä ja 2 tuntia.", "Kampanjaa on jäljellä alle minuutti.",
+    comma, "Kampanjaa on jäljellä 2 päivää, 2 tuntia.", comma]);
+});
 
 test("spoken units keep the count slot, slotless wording, boundaries and unchanged-summary suppression", async (t) => {
   const page = await open(t);

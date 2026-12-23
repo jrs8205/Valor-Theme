@@ -267,7 +267,12 @@
   {%- assign legal_alignment = settings.legal_body_alignment | default: 'left' -%}
   .valor-legal-popover {
     {% render 'divider-line', name: 'legal', width: settings.legal_line_width, color: settings.legal_line_color %}
-    --legal-title-alignment: {{ settings.legal_title_alignment | default: 'left' | replace: 'left', 'start' | replace: 'right', 'end' }};
+    {%- assign legal_title_alignment = settings.legal_title_alignment | default: 'left' -%}
+    --legal-title-alignment: {{ legal_title_alignment | replace: 'left', 'start' | replace: 'right', 'end' }};
+    {% if legal_title_alignment == 'center' %}
+      --legal-title-spacer: "";
+      scrollbar-gutter: stable both-edges;
+    {% endif %}
     --legal-body-alignment: {{ legal_alignment | replace: 'left', 'start' | replace: 'right', 'end' }};
     {% if legal_alignment != 'left' %}
       --copy-indent: 0;

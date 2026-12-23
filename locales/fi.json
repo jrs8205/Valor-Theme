@@ -1,0 +1,468 @@
+{
+  "404": {
+    "title": "404",
+    "not_found": "Sivua ei löytynyt.",
+    "back_to_shopping": "Takaisin ostoksille"
+  },
+  "accessibility": {
+    "logo": "Logo",
+    "open_menu": "Avaa valikko",
+    "close_menu": "Sulje valikko",
+    "close": "Sulje",
+    "loading": "Ladataan…",
+    "pagination": "Sivutus",
+    "previous_page": "Edellinen sivu",
+    "next_page": "Seuraava sivu",
+    "page": "Sivu {{ number }}",
+    "current_page": "Sivu {{ number }}, nykyinen sivu",
+    "skip_to_content": "Siirry sisältöön",
+    "back_to_top": "Takaisin ylös",
+    "back_to_top_short": "Ylös",
+    "lightbox": "Kuvankatselu",
+    "previous": "Edellinen kuva",
+    "next": "Seuraava kuva",
+    "open_image": "Avaa kuva {{ number }}",
+    "show_image": "Näytä kuva {{ number }}",
+    "show_video": "Näytä video {{ number }}",
+    "show_model": "Näytä 3D-malli {{ number }}",
+    "play_video": "Toista video",
+    "load_model": "Lataa 3D-malli",
+    "view_in_space": "Katso omassa tilassasi",
+    "product_media_slides": "Tuotegallerian diat",
+    "go_to_slide": "Siirry diaan {{ number }}",
+    "error": "Virhe:",
+    "link_messages": {
+      "new_window": "(Avautuu uuteen ikkunaan)"
+    }
+  },
+  "blog": {
+    "comment_form_title": "Lisää kommentti",
+    "article": "Artikkeli",
+    "read_more": "Lue lisää",
+    "empty": "Artikkeleita ei vielä ole. Tule pian uudelleen!",
+    "share": "Jaa",
+    "facebook": "Facebook",
+    "twitter": "Twitter",
+    "pinterest": "Pinterest",
+    "share_on": "Jaa palvelussa {{ network }}",
+    "comments": "Kommentit",
+    "comments_count": {
+      "one": "{{ count }} kommentti",
+      "other": "{{ count }} kommenttia"
+    },
+    "comment_added": "Kommenttisi on julkaistu.",
+    "comment_pending": "Kiitos kommentistasi! Julkaisemme sen tarkistuksen jälkeen.",
+    "comment_name": "Nimi",
+    "comment_email": "Sähköposti",
+    "comment_body": "Viesti",
+    "comment_post": "Lähetä kommentti",
+    "comment_moderated_html": "Tarkistamme kommentit ennen julkaisua."
+  },
+  "cart": {
+    "checkout": "Kassalle",
+    "title": "Ostoskori",
+    "heading": "Ostoskori",
+    "remove": "Poista",
+    "remove_discount": "Poista alennus",
+    "empty": "Ostoskorisi on tyhjä.",
+    "continue_shopping": "Jatka ostoksia",
+    "view_cart": "Näytä ostoskori",
+    "subtotal": "Välisumma",
+    "total": "Yhteensä",
+    "summary_heading": "Tilauksen yhteenveto",
+    "tax_note": {
+      "duties_and_taxes_included": "Tullimaksut ja verot sisältyvät hintaan.",
+      "taxes_included": "Verot sisältyvät hintaan.",
+      "duties_included": "Tullimaksut sisältyvät hintaan.",
+      "at_checkout": {
+        "shipping": "Toimituskulut lasketaan kassalla.",
+        "shipping_html": "<a href=\"{{ link }}\">Toimituskulut</a> lasketaan kassalla.",
+        "shipping_link_html": "{{ link }} lasketaan kassalla.",
+        "fees_shipping": "Palvelumaksut ja toimituskulut lasketaan kassalla.",
+        "fees_shipping_html": "Palvelumaksut ja <a href=\"{{ link }}\">toimituskulut</a> lasketaan kassalla.",
+        "fees_shipping_link_html": "Palvelumaksut ja {{ link }} lasketaan kassalla.",
+        "discounts_shipping": "Alennukset ja toimituskulut lasketaan kassalla.",
+        "discounts_shipping_html": "Alennukset ja <a href=\"{{ link }}\">toimituskulut</a> lasketaan kassalla.",
+        "discounts_shipping_link_html": "Alennukset ja {{ link }} lasketaan kassalla.",
+        "discounts_fees_shipping": "Alennukset, palvelumaksut ja toimituskulut lasketaan kassalla.",
+        "discounts_fees_shipping_html": "Alennukset, palvelumaksut ja <a href=\"{{ link }}\">toimituskulut</a> lasketaan kassalla.",
+        "discounts_fees_shipping_link_html": "Alennukset, palvelumaksut ja {{ link }} lasketaan kassalla.",
+        "taxes_shipping": "Verot ja toimituskulut lasketaan kassalla.",
+        "taxes_shipping_html": "Verot ja <a href=\"{{ link }}\">toimituskulut</a> lasketaan kassalla.",
+        "taxes_shipping_link_html": "Verot ja {{ link }} lasketaan kassalla.",
+        "taxes_fees_shipping": "Verot, palvelumaksut ja toimituskulut lasketaan kassalla.",
+        "taxes_fees_shipping_html": "Verot, palvelumaksut ja <a href=\"{{ link }}\">toimituskulut</a> lasketaan kassalla.",
+        "taxes_fees_shipping_link_html": "Verot, palvelumaksut ja {{ link }} lasketaan kassalla.",
+        "taxes_discounts_shipping": "Verot, alennukset ja toimituskulut lasketaan kassalla.",
+        "taxes_discounts_shipping_html": "Verot, alennukset ja <a href=\"{{ link }}\">toimituskulut</a> lasketaan kassalla.",
+        "taxes_discounts_shipping_link_html": "Verot, alennukset ja {{ link }} lasketaan kassalla.",
+        "taxes_discounts_fees_shipping": "Verot, alennukset, palvelumaksut ja toimituskulut lasketaan kassalla.",
+        "taxes_discounts_fees_shipping_html": "Verot, alennukset, palvelumaksut ja <a href=\"{{ link }}\">toimituskulut</a> lasketaan kassalla.",
+        "taxes_discounts_fees_shipping_link_html": "Verot, alennukset, palvelumaksut ja {{ link }} lasketaan kassalla."
+      }
+    },
+    "login_title": "Onko sinulla jo tili?",
+    "login_text_html": "<a href=\"{{ link }}\">Kirjaudu sisään</a>, niin asioit kassalla nopeammin.",
+    "login_text_link_html": "{{ link }}, niin asioit kassalla nopeammin.",
+    "note": "Viesti myyjälle",
+    "note_add": "Lisää viesti myyjälle",
+    "note_placeholder": "Tilaukseen liittyvät lisäohjeet",
+    "note_updated": "Viesti tallennettu.",
+    "discount_label": "Alennuskoodi",
+    "discount_placeholder": "Alennuskoodi",
+    "discount_apply": "Käytä",
+    "discount_added": "Alennus otettu käyttöön.",
+    "discount_removed": "Alennus poistettu.",
+    "discount_applied": "Koodi {{ code }} otettu käyttöön",
+    "discount_invalid": "Tätä alennuskoodia ei voi käyttää ostoskorisi sisältöön.",
+    "shipping_discount_notice": "Toimituskulujen alennus lasketaan kassalla.",
+    "active_discounts": "Käytössä olevat alennukset",
+    "recommendations_heading": "Saatat pitää myös näistä",
+    "shipping_note_html": "<p>Toimituskulut ja verot lasketaan kassalla</p>",
+    "secure_checkout": "Turvallinen maksu",
+    "discounts": "Alennukset",
+    "selling_plan": "Jatkuva tilaus",
+    "quantity_label": "Määrä",
+    "quantity_increase": "Lisää määrää",
+    "quantity_decrease": "Vähennä määrää",
+    "add_error": "Tuotetta ei voitu lisätä ostoskoriin",
+    "item_removed": "Tuote poistettu.",
+    "item_updated": "Ostoskori päivitetty. Välisumma: {{ subtotal }}.",
+    "error_generic": "Jokin meni pieleen. Yritä uudelleen.",
+    "line_changed": "Ostoskorisi muuttui ennen kuin muutos ehdittiin tallentaa. Tarkista ostoskorisi ja yritä uudelleen."
+  },
+  "collection": {
+    "no_products": "Tuotteita ei löytynyt.",
+    "sort_by": "Lajitteluperuste",
+    "product_count": {
+      "one": "{{ count }} tuote",
+      "other": "{{ count }} tuotetta"
+    },
+    "filters": {
+      "title": "Suodata",
+      "filter_and_sort": "Suodata ja lajittele",
+      "remove": "Poista suodatin {{ filter }}",
+      "clear_all": "Tyhjennä kaikki",
+      "from": "Vähintään",
+      "to": "Enintään",
+      "filter_by": "Suodata:"
+    },
+    "grid_view": {
+      "label": "Tuoteruudukon näkymä",
+      "default": "Oletusnäkymä",
+      "compact": "Tiivis näkymä",
+      "single": "Yksi sarake"
+    }
+  },
+  "collections": {
+    "title": "Kokoelmat",
+    "empty": "Kokoelmia ei vielä ole.",
+    "product_count": {
+      "one": "{{ count }} tuote",
+      "other": "{{ count }} tuotetta"
+    }
+  },
+  "defaults": {
+    "contact_us": "Ota yhteyttä",
+    "featured_products": "Esittelyssä olevat tuotteet",
+    "follow_us": "Seuraa meitä",
+    "pairs_well": "Sopii yhteen näiden kanssa",
+    "quick_links": "Pikalinkit",
+    "recently_viewed": "Viimeksi katsotut",
+    "related_products": "Saatat pitää myös näistä",
+    "subscribe": "Tilaa uutiskirje"
+  },
+  "general": {
+    "heading": "Otsikko",
+    "collapsible_row": "Avattava rivi",
+    "pagination": {
+      "previous": "Edellinen",
+      "next": "Seuraava"
+    },
+    "meta": {
+      "tagged": "tunnisteet ”{{ tags }}”",
+      "page": "Sivu {{ page }}"
+    },
+    "search": {
+      "search": "Haku",
+      "placeholder": "Hae artikkeleita, sivuja tai tuotteita",
+      "reset": "Tyhjennä hakusana",
+      "suggestions": "Ehdotukset",
+      "products": "Tuotteet",
+      "collections": "Kokoelmat",
+      "pages_and_articles": "Sivut ja artikkelit",
+      "view_all_for_html": "Näytä kaikki tulokset haulle <strong>{{ terms }}</strong>",
+      "no_results_html": "Haulla <strong>”{{ terms }}”</strong> ei löytynyt tuloksia.",
+      "results_with_count": {
+        "one": "{{ count }} tulos",
+        "other": "{{ count }} tulosta"
+      },
+      "from_price_html": "Alkaen {{ price }}"
+    },
+    "legal_guarantee": {
+      "default_label": "Lakisääteiset oikeutesi virhetilanteissa",
+      "open_full_size": "Avaa ilmoitus täysikokoisena",
+      "scroll_hint": "Vieritä sivusuunnassa, niin näet koko ilmoituksen.",
+      "show_whole": "Näytä koko ilmoitus",
+      "show_readable": "Suurenna lukemista varten",
+      "zoom_in": "Lähennä",
+      "zoom_out": "Loitonna",
+      "open_garan_label": "Avaa kaupallisen kestävyystakuun merkki",
+      "garan_label_title": "Kaupallinen kestävyystakuu",
+      "editor_heading": "EU:n virhevastuu",
+      "editor_text": "Lataa virallinen ilmoitus kohdassa Teeman asetukset > EU:n virhevastuu tai liitä tähän lohkoon kestävyystakuun merkki (GARAN).",
+      "info_link": "Lisätietoa lakisääteisistä oikeuksistasi virhetilanteissa (Your Europe)",
+      "text_version": "Lue ilmoitus tekstinä",
+      "garan_info_link": "Tietoa EU:n kestävyystakuumerkistä (Your Europe)",
+      "notice": {
+        "title": "Lakisääteinen virhevastuu",
+        "intro": "Euroopan unionissa myytävien tavaroiden lakisääteinen virhevastuuaika on vähintään kaksi vuotta.",
+        "claim": "Kuluttaja voi vedota lakisääteiseen virhevastuuseen esimerkiksi silloin, kun tavara",
+        "claim_description": "ei vastaa kuvausta tai",
+        "claim_function": "ei toimi tarkoitetulla tavalla.",
+        "liability": "Myyjä vastaa virheistä, jotka tavarassa oli luovutushetkellä ja jotka ilmenevät lakisääteisen virhevastuuajan kuluessa. Tällöin myyjän on tarjottava",
+        "remedy_repair": "tavaran maksutonta korjausta tai vaihtoa tai",
+        "remedy_price": "tietyissä tapauksissa hinnanalennusta tai koko kauppahinnan palautusta.",
+        "steps_title": "Jos saat virheellisen tavaran, toimi näin:",
+        "step_contact": "Ilmoita virheestä myyjälle mahdollisimman pian.",
+        "step_proof": "Esitä ostotosite, kuten kuitti, lasku tai tiliote.",
+        "countries": "Joissakin maissa lakisääteinen virhevastuuaika on pidempi. Käytettyihin tavaroihin voidaan soveltaa lyhyempää, kuitenkin vähintään vuoden pituista virhevastuuaikaa.",
+        "more_information": "Saat lisätietoja oikeuksistasi eri maissa lukemalla alla olevan QR-koodin tai kysymällä myyjältä.",
+        "commercial": "Myyjät ja valmistajat voivat tarjota myös kaupallisia takuita, jotka ovat voimassa lakisääteisestä virhevastuusta riippumatta. Saatat esimerkiksi nähdä tällaisen GARAN-merkin. Se kertoo valmistajan ilman lisämaksua tarjoamasta kaupallisesta kestävyystakuusta, joka kattaa koko tavaran."
+      }
+    }
+  },
+  "header": {
+    "view_all": "Näytä kaikki: {{ title }}",
+    "account": "Oma tili",
+    "log_in": "Kirjaudu sisään",
+    "featured_product": "Esittelyssä oleva tuote",
+    "featured_collection": "Esittelyssä oleva kokoelma"
+  },
+  "localization": {
+    "country_label": "Maa tai alue",
+    "language_label": "Kieli",
+    "search": "Hae",
+    "popular_countries_regions": "Suositut maat ja alueet"
+  },
+  "newsletter": {
+    "label": "Sähköposti",
+    "button_label": "Tilaa",
+    "success": "Kiitos tilauksestasi!"
+  },
+  "password": {
+    "password": "Salasana",
+    "enter": "Siirry kauppaan",
+    "opening_soon": "Avaamme pian",
+    "enter_password": "Kirjoita salasana, niin pääset kauppaan:",
+    "owner_link_html": "Oletko kaupan omistaja? {{ link }}",
+    "admin_link_html": "Oletko kaupan omistaja? <a href=\"/admin\">Kirjaudu sisään tästä</a>"
+  },
+  "product": {
+    "description": "Kuvaus",
+    "add_to_cart": "Lisää ostoskoriin",
+    "choose_options": "Valitse vaihtoehdot",
+    "sale": "Ale",
+    "save_percent": "Säästä {{ percent }} %",
+    "sold_out": "Loppuunmyyty",
+    "from_price": "Alkaen {{ price }}",
+    "regular_price": "Normaalihinta",
+    "safety": {
+      "heading": "Tuoteturvallisuus",
+      "manufacturer": "Valmistaja",
+      "responsible_person": "EU-vastuuhenkilö",
+      "identifiers": "Tuotetunnisteet",
+      "brand": "Tuotemerkki",
+      "sku": "SKU",
+      "barcode": "Viivakoodi",
+      "warnings": "Varoitukset ja turvallisuustiedot",
+      "editor_empty": "Lohko näkyy, kun lisäät valmistajan tai vastuuhenkilön tiedot, annat varoituksia tai otat tuotetunnisteet käyttöön."
+    },
+    "sale_price": "Alehinta",
+    "include_taxes": "Sisältää verot.",
+    "quantity_label": "Määrä",
+    "size_guide": "Koko-opas",
+    "view_full_details": "Näytä kaikki tuotetiedot",
+    "unit_price": "Yksikköhinta",
+    "sku": "SKU",
+    "variant": "Versio",
+    "in_stock": "Varastossa",
+    "low_stock": "Vähän jäljellä",
+    "low_stock_count": "Varastossa jäljellä {{ count }} kpl",
+    "out_of_stock": "Loppu varastosta",
+    "share": "Jaa",
+    "share_link_copied": "Linkki kopioitu",
+    "in_cart_count": "Ostoskorissa {{ count }} kpl",
+    "in_cart_of": "Tätä versiota {{ selected }} kpl, ostoskorissa yhteensä {{ total }} kpl",
+    "total_in_cart": "Ostoskorissa yhteensä {{ total }} kpl",
+    "rating": "{{ rating }} / {{ scale }} tähteä",
+    "review_count": {
+      "one": "{{ count }} arvostelu",
+      "other": "{{ count }} arvostelua"
+    },
+    "quantity_decrease": "Vähennä määrää",
+    "quantity_increase": "Lisää määrää",
+    "disclosures": {
+      "label": "Tuotteen lisätiedot",
+      "editor_heading": "Tuotteen lisätiedot",
+      "editor_text": "Tällä tuotteella ei ole näytettäviä lisätietoja. Tässä näkyvät Shopifyn hallintapaneelissa tuotteelle lisätyt tiedot, jotka olet valinnut näytettäviksi tuotesivulla.",
+      "cart_label": "Turvallisuustiedot"
+    }
+  },
+  "recipient": {
+    "form": {
+      "checkbox": "Lähetä lahjaksi",
+      "email": "Vastaanottajan sähköposti",
+      "email_label": "Vastaanottajan sähköposti",
+      "name": "Vastaanottajan nimi",
+      "name_label": "Vastaanottajan nimi (valinnainen)",
+      "message": "Viesti",
+      "message_label": "Viesti (valinnainen)",
+      "send_on": "Lähetyspäivä",
+      "send_on_label": "Lähetyspäivä (valinnainen)",
+      "max_characters": "Enintään {{ max_chars }} merkkiä",
+      "error_heading": "Korjaa vastaanottajan tiedot.",
+      "expanded": "Lahjan vastaanottajan tiedot avattu.",
+      "collapsed": "Lahjan vastaanottajan tiedot suljettu."
+    }
+  },
+  "pickup_availability": {
+    "editor_heading": "Noutomahdollisuus",
+    "editor_text": "Valitun version noutotietoja ei ole saatavilla.",
+    "available_at_html": "Nouto mahdollinen: <strong>{{ location_name }}</strong>",
+    "unavailable_at_html": "Nouto ei juuri nyt onnistu: <strong>{{ location_name }}</strong>",
+    "available": "Nouto mahdollinen",
+    "currently_unavailable": "Nouto ei juuri nyt onnistu",
+    "view_store_info": "Näytä myymälän tiedot",
+    "check_other_stores": "Tarkista saatavuus muissa myymälöissä",
+    "refresh": "Päivitä noutotiedot",
+    "error": "Noutotietoja ei voitu ladata."
+  },
+  "sections": {
+    "countdown_timer": {
+      "editor_info": "Aseta päättymispäivä, niin laskuri käynnistyy.",
+      "summary": "Kampanjaa on jäljellä {{ time }}.",
+      "under_minute": "alle minuutti",
+      "day": {
+        "one": "{{ count }} päivä",
+        "other": "{{ count }} päivää"
+      },
+      "hour": {
+        "one": "{{ count }} tunti",
+        "other": "{{ count }} tuntia"
+      },
+      "minute": {
+        "one": "{{ count }} minuutti",
+        "other": "{{ count }} minuuttia"
+      },
+      "units": {
+        "days": "Päivää",
+        "hours": "Tuntia",
+        "minutes": "Minuuttia",
+        "seconds": "Sekuntia"
+      }
+    },
+    "featured_collection": {
+      "view_all": "Näytä kaikki",
+      "example_product": "Esimerkkituote"
+    },
+    "featured_product": {
+      "placeholder": "Valitse tuote osion asetuksissa."
+    },
+    "collection_list": {
+      "placeholder": "Kokoelman nimi",
+      "view_all": "Näytä kaikki kokoelmat",
+      "shop_now": "Ostoksille"
+    },
+    "marquee": {
+      "aria_label": "Ilmoitus"
+    },
+    "announcement_bar": {
+      "aria_label": "Ilmoitukset",
+      "previous": "Edellinen ilmoitus",
+      "next": "Seuraava ilmoitus"
+    },
+    "recently_viewed_products": {
+      "editor_info": "Viimeksi katsotut tuotteet näkyvät tässä, kun kävijä on avannut ainakin yhden muun tuotteen."
+    },
+    "related_products": {
+      "editor_info": "Samankaltaiset tuotteet näkyvät tässä, kun tuotesuosituksia on saatavilla."
+    },
+    "main_product": {
+      "collapsible_empty_editor": "Rivi näkyy tuotesivulla, kun lisäät sille sisältöä tai valitset sivun.",
+      "popup_empty_editor": "Linkki näkyy tuotesivulla, kun lisäät ponnahdusikkunaan sisältöä tai valitset sivun.",
+      "complementary_empty_editor": "Täydentävät tuotteet näkyvät tässä, kun olet määrittänyt ne Shopify Search & Discovery -sovelluksessa."
+    },
+    "slideshow": {
+      "aria_label": "Diaesitys",
+      "slides_label": "Diaesityksen diat",
+      "go_to_slide": "Siirry diaan {{ number }}",
+      "placeholder_heading": "Lisää dioja diaesitykseen"
+    },
+    "promo_grid": {
+      "card_link": "Avaa kampanja",
+      "placeholder_heading": "Kampanja"
+    },
+    "shop_the_look": {
+      "hotspot": "Osta tämä tuote",
+      "view_product": "Näytä tuote",
+      "products_heading": "Tämän tyylin tuotteet",
+      "placeholder_product": "Valitse tuote"
+    },
+    "lookbook": {
+      "label": "Tyylikuvasto",
+      "previous": "Edellinen tyyli",
+      "next": "Seuraava tyyli",
+      "add_to_cart": "Lisää ostoskoriin: {{ title }}",
+      "choose_options": "Valitse vaihtoehdot: {{ title }}",
+      "example_product": "Esimerkkituote",
+      "variant_missing": "Versiota ei löytynyt. Tarkista version tunnus."
+    }
+  },
+  "video": {
+    "play": "Toista video",
+    "pause": "Keskeytä video"
+  },
+  "search": {
+    "placeholder": "Hae artikkeleita, sivuja tai tuotteita",
+    "submit": "Hae"
+  },
+  "templates": {
+    "contact": {
+      "form": {
+        "name": "Nimi",
+        "email": "Sähköposti",
+        "phone": "Puhelinnumero",
+        "comment": "Viesti",
+        "send": "Lähetä",
+        "title": "Yhteydenottolomake",
+        "post_success": "Kiitos yhteydenotostasi! Vastaamme mahdollisimman pian.",
+        "error_heading": "Korjaa seuraavat tiedot:"
+      }
+    },
+    "search": {
+      "title": "Hakutulokset",
+      "page": "Sivu",
+      "no_results_filtered_html": "Valituilla suodattimilla ei löytynyt tuloksia. <a href=\"{{ link }}\">Poista kaikki suodattimet</a>",
+      "filtered_message_html": "Valituilla suodattimilla ei löytynyt tuloksia. {{ link }}",
+      "empty_state_heading": "Tutustu tuotteisiimme",
+      "suggestions_heading": "Saatat pitää myös näistä"
+    }
+  },
+  "gift_cards": {
+    "issued": {
+      "title": "{{ shop }} – lahjakortti, arvo {{ value }}",
+      "subtext": "Lahjakorttisi",
+      "how_to_use_gift_card": "Voit käyttää lahjakortin verkkokaupan kassalla tai näyttää QR-koodin myymälän kassalla.",
+      "copy_code": "Kopioi koodi",
+      "copy_code_success": "Koodi kopioitu leikepöydälle",
+      "shop_link": "Siirry kauppaan",
+      "qr_image_alt": "Lunasta lahjakortti lukemalla tämä QR-koodi.",
+      "add_to_apple_wallet": "Lisää Apple Walletiin",
+      "expiration_date": "Voimassa {{ expires_on }} asti.",
+      "disabled": "Poistettu käytöstä",
+      "expired": "Vanhentunut",
+      "print": "Tulosta"
+    }
+  }
+}
