@@ -1,0 +1,468 @@
+{
+  "404": {
+    "title": "404",
+    "not_found": "Sidan hittades inte.",
+    "back_to_shopping": "Tillbaka till butiken"
+  },
+  "accessibility": {
+    "logo": "Logotyp",
+    "open_menu": "Öppna menyn",
+    "close_menu": "Stäng menyn",
+    "close": "Stäng",
+    "loading": "Laddar …",
+    "pagination": "Sidnumrering",
+    "previous_page": "Föregående sida",
+    "next_page": "Nästa sida",
+    "page": "Sida {{ number }}",
+    "current_page": "Sida {{ number }}, aktuell sida",
+    "skip_to_content": "Hoppa till innehållet",
+    "back_to_top": "Tillbaka till toppen",
+    "back_to_top_short": "Till toppen",
+    "lightbox": "Bildvisare",
+    "previous": "Föregående bild",
+    "next": "Nästa bild",
+    "open_image": "Öppna bild {{ number }}",
+    "show_image": "Visa bild {{ number }}",
+    "show_video": "Visa video {{ number }}",
+    "show_model": "Visa 3D-modell {{ number }}",
+    "play_video": "Spela upp video",
+    "load_model": "Läs in 3D-modell",
+    "view_in_space": "Visa i ditt rum",
+    "product_media_slides": "Bilder i produktgalleriet",
+    "go_to_slide": "Gå till bild {{ number }}",
+    "error": "Fel:",
+    "link_messages": {
+      "new_window": "(Öppnas i ett nytt fönster)"
+    }
+  },
+  "blog": {
+    "comment_form_title": "Skriv en kommentar",
+    "article": "Artikel",
+    "read_more": "Läs mer",
+    "empty": "Inga artiklar än. Välkommen tillbaka snart!",
+    "share": "Dela",
+    "facebook": "Facebook",
+    "twitter": "Twitter",
+    "pinterest": "Pinterest",
+    "share_on": "Dela på {{ network }}",
+    "comments": "Kommentarer",
+    "comments_count": {
+      "one": "{{ count }} kommentar",
+      "other": "{{ count }} kommentarer"
+    },
+    "comment_added": "Din kommentar har publicerats.",
+    "comment_pending": "Tack för din kommentar! Vi publicerar den så snart vi har granskat den.",
+    "comment_name": "Namn",
+    "comment_email": "E-postadress",
+    "comment_body": "Meddelande",
+    "comment_post": "Skicka kommentar",
+    "comment_moderated_html": "Kommentarer granskas innan de publiceras."
+  },
+  "cart": {
+    "checkout": "Till kassan",
+    "title": "Varukorg",
+    "heading": "Varukorg",
+    "remove": "Ta bort",
+    "remove_discount": "Ta bort rabatt",
+    "empty": "Varukorgen är tom.",
+    "continue_shopping": "Fortsätt handla",
+    "view_cart": "Visa varukorgen",
+    "subtotal": "Delsumma",
+    "total": "Totalt",
+    "summary_heading": "Ordersammanfattning",
+    "tax_note": {
+      "duties_and_taxes_included": "Tull och skatt ingår.",
+      "taxes_included": "Skatt ingår.",
+      "duties_included": "Tull ingår.",
+      "at_checkout": {
+        "shipping": "Frakt beräknas i kassan.",
+        "shipping_html": "<a href=\"{{ link }}\">Frakt</a> beräknas i kassan.",
+        "shipping_link_html": "{{ link }} beräknas i kassan.",
+        "fees_shipping": "Avgifter och frakt beräknas i kassan.",
+        "fees_shipping_html": "Avgifter och <a href=\"{{ link }}\">frakt</a> beräknas i kassan.",
+        "fees_shipping_link_html": "Avgifter och {{ link }} beräknas i kassan.",
+        "discounts_shipping": "Rabatter och frakt beräknas i kassan.",
+        "discounts_shipping_html": "Rabatter och <a href=\"{{ link }}\">frakt</a> beräknas i kassan.",
+        "discounts_shipping_link_html": "Rabatter och {{ link }} beräknas i kassan.",
+        "discounts_fees_shipping": "Rabatter, avgifter och frakt beräknas i kassan.",
+        "discounts_fees_shipping_html": "Rabatter, avgifter och <a href=\"{{ link }}\">frakt</a> beräknas i kassan.",
+        "discounts_fees_shipping_link_html": "Rabatter, avgifter och {{ link }} beräknas i kassan.",
+        "taxes_shipping": "Skatt och frakt beräknas i kassan.",
+        "taxes_shipping_html": "Skatt och <a href=\"{{ link }}\">frakt</a> beräknas i kassan.",
+        "taxes_shipping_link_html": "Skatt och {{ link }} beräknas i kassan.",
+        "taxes_fees_shipping": "Skatt, avgifter och frakt beräknas i kassan.",
+        "taxes_fees_shipping_html": "Skatt, avgifter och <a href=\"{{ link }}\">frakt</a> beräknas i kassan.",
+        "taxes_fees_shipping_link_html": "Skatt, avgifter och {{ link }} beräknas i kassan.",
+        "taxes_discounts_shipping": "Skatt, rabatter och frakt beräknas i kassan.",
+        "taxes_discounts_shipping_html": "Skatt, rabatter och <a href=\"{{ link }}\">frakt</a> beräknas i kassan.",
+        "taxes_discounts_shipping_link_html": "Skatt, rabatter och {{ link }} beräknas i kassan.",
+        "taxes_discounts_fees_shipping": "Skatt, rabatter, avgifter och frakt beräknas i kassan.",
+        "taxes_discounts_fees_shipping_html": "Skatt, rabatter, avgifter och <a href=\"{{ link }}\">frakt</a> beräknas i kassan.",
+        "taxes_discounts_fees_shipping_link_html": "Skatt, rabatter, avgifter och {{ link }} beräknas i kassan."
+      }
+    },
+    "login_title": "Har du ett konto?",
+    "login_text_html": "<a href=\"{{ link }}\">Logga in</a> för att gå snabbare genom kassan.",
+    "login_text_link_html": "{{ link }} för att gå snabbare genom kassan.",
+    "note": "Ordermeddelande",
+    "note_add": "Lägg till ett meddelande till ordern",
+    "note_placeholder": "Särskilda instruktioner till säljaren",
+    "note_updated": "Meddelandet har sparats.",
+    "discount_label": "Rabattkod",
+    "discount_placeholder": "Rabattkod",
+    "discount_apply": "Använd",
+    "discount_added": "Rabatten har aktiverats.",
+    "discount_removed": "Rabatten har tagits bort.",
+    "discount_applied": "Koden {{ code }} har aktiverats",
+    "discount_invalid": "Rabattkoden gäller inte för varorna i din varukorg.",
+    "shipping_discount_notice": "Fraktrabatten dras av i kassan.",
+    "active_discounts": "Aktiva rabatter",
+    "recommendations_heading": "Du kanske också gillar",
+    "shipping_note_html": "<p>Frakt och skatt beräknas i kassan</p>",
+    "secure_checkout": "Säker betalning",
+    "discounts": "Rabatter",
+    "selling_plan": "Prenumeration",
+    "quantity_label": "Antal",
+    "quantity_increase": "Öka antalet",
+    "quantity_decrease": "Minska antalet",
+    "add_error": "Det gick inte att lägga till varan i varukorgen",
+    "item_removed": "Varan har tagits bort.",
+    "item_updated": "Varukorgen har uppdaterats. Delsumma: {{ subtotal }}.",
+    "error_generic": "Något gick fel. Försök igen.",
+    "line_changed": "Varukorgen ändrades innan uppdateringen hann sparas. Kontrollera varukorgen och försök igen."
+  },
+  "collection": {
+    "no_products": "Inga produkter hittades.",
+    "sort_by": "Sortera efter",
+    "product_count": {
+      "one": "{{ count }} produkt",
+      "other": "{{ count }} produkter"
+    },
+    "filters": {
+      "title": "Filtrera",
+      "filter_and_sort": "Filtrera och sortera",
+      "remove": "Ta bort filtret {{ filter }}",
+      "clear_all": "Rensa alla",
+      "from": "Från",
+      "to": "Till",
+      "filter_by": "Filtrera:"
+    },
+    "grid_view": {
+      "label": "Visning av produktrutnät",
+      "default": "Standardvy",
+      "compact": "Kompakt vy",
+      "single": "En kolumn"
+    }
+  },
+  "collections": {
+    "title": "Produktserier",
+    "empty": "Inga produktserier än.",
+    "product_count": {
+      "one": "{{ count }} produkt",
+      "other": "{{ count }} produkter"
+    }
+  },
+  "defaults": {
+    "contact_us": "Kontakta oss",
+    "featured_products": "Utvalda produkter",
+    "follow_us": "Följ oss",
+    "pairs_well": "Passar bra ihop med",
+    "quick_links": "Snabblänkar",
+    "recently_viewed": "Senast visade",
+    "related_products": "Du kanske också gillar",
+    "subscribe": "Prenumerera på våra utskick"
+  },
+  "general": {
+    "heading": "Rubrik",
+    "collapsible_row": "Fällbar rad",
+    "pagination": {
+      "previous": "Föregående",
+      "next": "Nästa"
+    },
+    "meta": {
+      "tagged": "taggat med ”{{ tags }}”",
+      "page": "Sida {{ page }}"
+    },
+    "search": {
+      "search": "Sök",
+      "placeholder": "Sök efter artiklar, sidor eller produkter",
+      "reset": "Rensa sökordet",
+      "suggestions": "Förslag",
+      "products": "Produkter",
+      "collections": "Produktserier",
+      "pages_and_articles": "Sidor och artiklar",
+      "view_all_for_html": "Visa alla resultat för <strong>{{ terms }}</strong>",
+      "no_results_html": "Inga resultat för <strong>”{{ terms }}”</strong>.",
+      "results_with_count": {
+        "one": "{{ count }} resultat",
+        "other": "{{ count }} resultat"
+      },
+      "from_price_html": "Från {{ price }}"
+    },
+    "legal_guarantee": {
+      "default_label": "Dina rättigheter enligt lagstadgad garanti",
+      "open_full_size": "Öppna meddelandet i full storlek",
+      "scroll_hint": "Rulla i sidled för att läsa hela meddelandet.",
+      "show_whole": "Visa hela meddelandet",
+      "show_readable": "Visa i läsbar storlek",
+      "zoom_in": "Zooma in",
+      "zoom_out": "Zooma ut",
+      "open_garan_label": "Öppna märkningen för kommersiell hållbarhetsgaranti",
+      "garan_label_title": "Kommersiell hållbarhetsgaranti",
+      "editor_heading": "Lagstadgad garanti i EU",
+      "editor_text": "Ladda upp det officiella meddelandet under Temainställningar > Lagstadgad garanti i EU eller koppla en märkning för hållbarhetsgaranti (GARAN) till det här blocket.",
+      "info_link": "Mer om dina rättigheter enligt lagstadgad garanti (Your Europe)",
+      "text_version": "Läs meddelandet som text",
+      "garan_info_link": "Om EU:s märkning för hållbarhetsgaranti (Your Europe)",
+      "notice": {
+        "title": "Lagstadgad garanti",
+        "intro": "Varor som säljs i EU omfattas av en lagstadgad garanti på minst två år.",
+        "claim": "Som konsument kan du åberopa den lagstadgade garantin om varan till exempel",
+        "claim_description": "inte stämmer med beskrivningen eller",
+        "claim_function": "inte fungerar som avsett.",
+        "liability": "Säljaren ansvarar för fel som fanns vid leveransen och som visar sig under den lagstadgade garantitiden. Säljaren måste då erbjuda",
+        "remedy_repair": "kostnadsfri reparation eller en ny vara utan kostnad eller",
+        "remedy_price": "i vissa fall prisavdrag eller full återbetalning.",
+        "steps_title": "Om du får en felaktig vara",
+        "step_contact": "Kontakta säljaren så snart som möjligt för att anmäla felet.",
+        "step_proof": "Visa ett köpbevis, till exempel ett kvitto, en faktura eller ett kontoutdrag.",
+        "countries": "I vissa länder gäller den lagstadgade garantin längre. För begagnade varor kan tiden vara kortare, men aldrig kortare än ett år.",
+        "more_information": "Skanna QR-koden nedan eller fråga säljaren om du vill veta mer om dina rättigheter i ett visst land.",
+        "commercial": "Säljare och tillverkare kan även erbjuda kommersiella garantier som gäller oberoende av den lagstadgade garantin. Du kan till exempel se den här GARAN-märkningen. Den visar att tillverkaren utan extra kostnad ger en kommersiell hållbarhetsgaranti som omfattar hela varan."
+      }
+    }
+  },
+  "header": {
+    "view_all": "Visa alla: {{ title }}",
+    "account": "Konto",
+    "log_in": "Logga in",
+    "featured_product": "Utvald produkt",
+    "featured_collection": "Utvald produktserie"
+  },
+  "localization": {
+    "country_label": "Land eller region",
+    "language_label": "Språk",
+    "search": "Sök",
+    "popular_countries_regions": "Populära länder och regioner"
+  },
+  "newsletter": {
+    "label": "E-postadress",
+    "button_label": "Prenumerera",
+    "success": "Tack för att du prenumererar!"
+  },
+  "password": {
+    "password": "Lösenord",
+    "enter": "Gå in",
+    "opening_soon": "Öppnar snart",
+    "enter_password": "Ange lösenordet för att gå in i butiken:",
+    "owner_link_html": "Äger du butiken? {{ link }}",
+    "admin_link_html": "Äger du butiken? <a href=\"/admin\">Logga in här</a>"
+  },
+  "product": {
+    "description": "Beskrivning",
+    "add_to_cart": "Lägg i varukorgen",
+    "choose_options": "Välj alternativ",
+    "sale": "Rea",
+    "save_percent": "Spara {{ percent }} %",
+    "sold_out": "Slutsåld",
+    "from_price": "Från {{ price }}",
+    "regular_price": "Ordinarie pris",
+    "safety": {
+      "heading": "Produktsäkerhet",
+      "manufacturer": "Tillverkare",
+      "responsible_person": "Ansvarig person i EU",
+      "identifiers": "Produktidentifierare",
+      "brand": "Varumärke",
+      "sku": "SKU",
+      "barcode": "Streckkod",
+      "warnings": "Varningar och säkerhetsinformation",
+      "editor_empty": "Lägg till uppgifter om tillverkaren eller den ansvariga personen, lägg till varningar eller visa produktidentifierare för att visa blocket."
+    },
+    "sale_price": "Reapris",
+    "include_taxes": "Skatt ingår.",
+    "quantity_label": "Antal",
+    "size_guide": "Storleksguide",
+    "view_full_details": "Visa alla detaljer",
+    "unit_price": "Enhetspris",
+    "sku": "SKU",
+    "variant": "Variant",
+    "in_stock": "I lager",
+    "low_stock": "Få kvar",
+    "low_stock_count": "{{ count }} kvar i lager",
+    "out_of_stock": "Slut i lager",
+    "share": "Dela",
+    "share_link_copied": "Länken har kopierats",
+    "in_cart_count": "{{ count }} i varukorgen",
+    "in_cart_of": "{{ selected }} av {{ total }} i varukorgen",
+    "total_in_cart": "Totalt {{ total }} i varukorgen",
+    "rating": "{{ rating }} av {{ scale }} stjärnor",
+    "review_count": {
+      "one": "{{ count }} recension",
+      "other": "{{ count }} recensioner"
+    },
+    "quantity_decrease": "Minska antalet",
+    "quantity_increase": "Öka antalet",
+    "disclosures": {
+      "label": "Produktupplysningar",
+      "editor_heading": "Produktupplysningar",
+      "editor_text": "Det finns inga upplysningar att visa för den här produkten. Här visas de upplysningar du har lagt till för produkten i Shopify-admin och valt att visa på produktsidan.",
+      "cart_label": "Säkerhetsinformation"
+    }
+  },
+  "recipient": {
+    "form": {
+      "checkbox": "Skicka som gåva",
+      "email": "Mottagarens e-postadress",
+      "email_label": "Mottagarens e-postadress",
+      "name": "Mottagarens namn",
+      "name_label": "Mottagarens namn (valfritt)",
+      "message": "Meddelande",
+      "message_label": "Meddelande (valfritt)",
+      "send_on": "Sändningsdatum",
+      "send_on_label": "Sändningsdatum (valfritt)",
+      "max_characters": "Högst {{ max_chars }} tecken",
+      "error_heading": "Rätta mottagaruppgifterna.",
+      "expanded": "Fälten för gåvans mottagare har öppnats.",
+      "collapsed": "Fälten för gåvans mottagare har stängts."
+    }
+  },
+  "pickup_availability": {
+    "editor_heading": "Hämtning i butik",
+    "editor_text": "Information om hämtning saknas för den valda varianten.",
+    "available_at_html": "Kan hämtas hos <strong>{{ location_name }}</strong>",
+    "unavailable_at_html": "Kan för närvarande inte hämtas hos <strong>{{ location_name }}</strong>",
+    "available": "Kan hämtas",
+    "currently_unavailable": "Kan inte hämtas just nu",
+    "view_store_info": "Visa butiksinformation",
+    "check_other_stores": "Se tillgänglighet i andra butiker",
+    "refresh": "Uppdatera information om hämtning",
+    "error": "Det gick inte att läsa in hämtningsinformationen."
+  },
+  "sections": {
+    "countdown_timer": {
+      "editor_info": "Ange ett slutdatum för att starta nedräkningen.",
+      "summary": "Kampanjen slutar om {{ time }}.",
+      "under_minute": "mindre än en minut",
+      "day": {
+        "one": "{{ count }} dag",
+        "other": "{{ count }} dagar"
+      },
+      "hour": {
+        "one": "{{ count }} timme",
+        "other": "{{ count }} timmar"
+      },
+      "minute": {
+        "one": "{{ count }} minut",
+        "other": "{{ count }} minuter"
+      },
+      "units": {
+        "days": "Dagar",
+        "hours": "Timmar",
+        "minutes": "Minuter",
+        "seconds": "Sekunder"
+      }
+    },
+    "featured_collection": {
+      "view_all": "Visa alla",
+      "example_product": "Exempel på produktrubrik"
+    },
+    "featured_product": {
+      "placeholder": "Välj en produkt i avsnittets inställningar."
+    },
+    "collection_list": {
+      "placeholder": "Produktseriens rubrik",
+      "view_all": "Visa alla produktserier",
+      "shop_now": "Handla nu"
+    },
+    "marquee": {
+      "aria_label": "Meddelande"
+    },
+    "announcement_bar": {
+      "aria_label": "Meddelanden",
+      "previous": "Föregående meddelande",
+      "next": "Nästa meddelande"
+    },
+    "recently_viewed_products": {
+      "editor_info": "Senast visade produkter syns här när besökaren har öppnat minst en annan produkt."
+    },
+    "related_products": {
+      "editor_info": "Relaterade produkter visas här när det finns produktrekommendationer."
+    },
+    "main_product": {
+      "collapsible_empty_editor": "Lägg till innehåll eller välj en sida för att visa den fällbara raden på produktsidan.",
+      "popup_empty_editor": "Lägg till innehåll i popupfönstret eller välj en sida för att visa länken till det på produktsidan.",
+      "complementary_empty_editor": "Kompletterande produkter visas här när du har ställt in dem i appen Shopify Search & Discovery."
+    },
+    "slideshow": {
+      "aria_label": "Bildspel",
+      "slides_label": "Bilder i bildspelet",
+      "go_to_slide": "Gå till bild {{ number }}",
+      "placeholder_heading": "Lägg till bilder i bildspelet"
+    },
+    "promo_grid": {
+      "card_link": "Öppna kampanjen",
+      "placeholder_heading": "Kampanj"
+    },
+    "shop_the_look": {
+      "hotspot": "Köp den här produkten",
+      "view_product": "Visa produkt",
+      "products_heading": "Produkter i den här stilen",
+      "placeholder_product": "Välj en produkt"
+    },
+    "lookbook": {
+      "label": "Stilkatalog",
+      "previous": "Föregående stil",
+      "next": "Nästa stil",
+      "add_to_cart": "Lägg i varukorgen: {{ title }}",
+      "choose_options": "Välj alternativ: {{ title }}",
+      "example_product": "Exempel på produktrubrik",
+      "variant_missing": "Varianten hittades inte. Kontrollera variantens ID."
+    }
+  },
+  "video": {
+    "play": "Spela upp video",
+    "pause": "Pausa video"
+  },
+  "search": {
+    "placeholder": "Sök efter artiklar, sidor eller produkter",
+    "submit": "Sök"
+  },
+  "templates": {
+    "contact": {
+      "form": {
+        "name": "Namn",
+        "email": "E-postadress",
+        "phone": "Telefonnummer",
+        "comment": "Meddelande",
+        "send": "Skicka",
+        "title": "Kontaktformulär",
+        "post_success": "Tack för att du hörde av dig! Vi svarar så snart vi kan.",
+        "error_heading": "Rätta följande uppgifter:"
+      }
+    },
+    "search": {
+      "title": "Sökresultat",
+      "page": "Sida",
+      "no_results_filtered_html": "Inga resultat med de valda filtren. <a href=\"{{ link }}\">Rensa alla filter</a>",
+      "filtered_message_html": "Inga resultat med de valda filtren. {{ link }}",
+      "empty_state_heading": "Utforska våra produkter",
+      "suggestions_heading": "Du kanske också gillar"
+    }
+  },
+  "gift_cards": {
+    "issued": {
+      "title": "{{ shop }} – presentkort på {{ value }}",
+      "subtext": "Ditt presentkort",
+      "how_to_use_gift_card": "Lös in presentkortet i kassan i webbshoppen eller visa QR-koden i kassan i vår fysiska butik.",
+      "copy_code": "Kopiera kod",
+      "copy_code_success": "Koden har kopierats till urklipp",
+      "shop_link": "Besök butiken",
+      "qr_image_alt": "Skanna QR-koden för att lösa in presentkortet.",
+      "add_to_apple_wallet": "Lägg till i Apple Wallet",
+      "expiration_date": "Gäller till och med {{ expires_on }}.",
+      "disabled": "Inaktiverat",
+      "expired": "Har gått ut",
+      "print": "Skriv ut"
+    }
+  }
+}

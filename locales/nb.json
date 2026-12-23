@@ -1,0 +1,468 @@
+{
+  "404": {
+    "title": "404",
+    "not_found": "Fant ikke siden.",
+    "back_to_shopping": "Tilbake til butikken"
+  },
+  "accessibility": {
+    "logo": "Logo",
+    "open_menu": "Åpne meny",
+    "close_menu": "Lukk meny",
+    "close": "Lukk",
+    "loading": "Laster inn …",
+    "pagination": "Sidenavigasjon",
+    "previous_page": "Forrige side",
+    "next_page": "Neste side",
+    "page": "Side {{ number }}",
+    "current_page": "Side {{ number }}, gjeldende side",
+    "skip_to_content": "Hopp til innholdet",
+    "back_to_top": "Tilbake til toppen",
+    "back_to_top_short": "Til toppen",
+    "lightbox": "Bildeviser",
+    "previous": "Forrige bilde",
+    "next": "Neste bilde",
+    "open_image": "Åpne bilde {{ number }}",
+    "show_image": "Vis bilde {{ number }}",
+    "show_video": "Vis video {{ number }}",
+    "show_model": "Vis 3D-modell {{ number }}",
+    "play_video": "Spill av video",
+    "load_model": "Last inn 3D-modell",
+    "view_in_space": "Se i rommet ditt",
+    "product_media_slides": "Medier i produktgalleriet",
+    "go_to_slide": "Gå til lysbilde {{ number }}",
+    "error": "Feil:",
+    "link_messages": {
+      "new_window": "(Åpnes i et nytt vindu)"
+    }
+  },
+  "blog": {
+    "comment_form_title": "Skriv en kommentar",
+    "article": "Artikkel",
+    "read_more": "Les mer",
+    "empty": "Ingen artikler ennå. Kom gjerne tilbake snart!",
+    "share": "Del",
+    "facebook": "Facebook",
+    "twitter": "Twitter",
+    "pinterest": "Pinterest",
+    "share_on": "Del på {{ network }}",
+    "comments": "Kommentarer",
+    "comments_count": {
+      "one": "{{ count }} kommentar",
+      "other": "{{ count }} kommentarer"
+    },
+    "comment_added": "Kommentaren din er publisert.",
+    "comment_pending": "Takk for kommentaren! Vi publiserer den så snart vi har gått gjennom den.",
+    "comment_name": "Navn",
+    "comment_email": "E-post",
+    "comment_body": "Melding",
+    "comment_post": "Send kommentar",
+    "comment_moderated_html": "Kommentarer må godkjennes før de publiseres."
+  },
+  "cart": {
+    "checkout": "Gå til kassen",
+    "title": "Handlekurv",
+    "heading": "Handlekurv",
+    "remove": "Fjern",
+    "remove_discount": "Fjern rabatt",
+    "empty": "Handlekurven din er tom.",
+    "continue_shopping": "Fortsett å handle",
+    "view_cart": "Vis handlekurv",
+    "subtotal": "Delsum",
+    "total": "Totalt",
+    "summary_heading": "Bestillingssammendrag",
+    "tax_note": {
+      "duties_and_taxes_included": "Toll og avgifter er inkludert.",
+      "taxes_included": "Avgifter er inkludert.",
+      "duties_included": "Toll er inkludert.",
+      "at_checkout": {
+        "shipping": "Frakt beregnes i kassen.",
+        "shipping_html": "<a href=\"{{ link }}\">Frakt</a> beregnes i kassen.",
+        "shipping_link_html": "{{ link }} beregnes i kassen.",
+        "fees_shipping": "Gebyrer og frakt beregnes i kassen.",
+        "fees_shipping_html": "Gebyrer og <a href=\"{{ link }}\">frakt</a> beregnes i kassen.",
+        "fees_shipping_link_html": "Gebyrer og {{ link }} beregnes i kassen.",
+        "discounts_shipping": "Rabatter og frakt beregnes i kassen.",
+        "discounts_shipping_html": "Rabatter og <a href=\"{{ link }}\">frakt</a> beregnes i kassen.",
+        "discounts_shipping_link_html": "Rabatter og {{ link }} beregnes i kassen.",
+        "discounts_fees_shipping": "Rabatter, gebyrer og frakt beregnes i kassen.",
+        "discounts_fees_shipping_html": "Rabatter, gebyrer og <a href=\"{{ link }}\">frakt</a> beregnes i kassen.",
+        "discounts_fees_shipping_link_html": "Rabatter, gebyrer og {{ link }} beregnes i kassen.",
+        "taxes_shipping": "Avgifter og frakt beregnes i kassen.",
+        "taxes_shipping_html": "Avgifter og <a href=\"{{ link }}\">frakt</a> beregnes i kassen.",
+        "taxes_shipping_link_html": "Avgifter og {{ link }} beregnes i kassen.",
+        "taxes_fees_shipping": "Avgifter, gebyrer og frakt beregnes i kassen.",
+        "taxes_fees_shipping_html": "Avgifter, gebyrer og <a href=\"{{ link }}\">frakt</a> beregnes i kassen.",
+        "taxes_fees_shipping_link_html": "Avgifter, gebyrer og {{ link }} beregnes i kassen.",
+        "taxes_discounts_shipping": "Avgifter, rabatter og frakt beregnes i kassen.",
+        "taxes_discounts_shipping_html": "Avgifter, rabatter og <a href=\"{{ link }}\">frakt</a> beregnes i kassen.",
+        "taxes_discounts_shipping_link_html": "Avgifter, rabatter og {{ link }} beregnes i kassen.",
+        "taxes_discounts_fees_shipping": "Avgifter, rabatter, gebyrer og frakt beregnes i kassen.",
+        "taxes_discounts_fees_shipping_html": "Avgifter, rabatter, gebyrer og <a href=\"{{ link }}\">frakt</a> beregnes i kassen.",
+        "taxes_discounts_fees_shipping_link_html": "Avgifter, rabatter, gebyrer og {{ link }} beregnes i kassen."
+      }
+    },
+    "login_title": "Har du en konto?",
+    "login_text_html": "<a href=\"{{ link }}\">Logg inn</a> for å gå raskere gjennom kassen.",
+    "login_text_link_html": "{{ link }} for å gå raskere gjennom kassen.",
+    "note": "Bestillingsmerknad",
+    "note_add": "Legg til en bestillingsmerknad",
+    "note_placeholder": "Spesielle instruksjoner til selgeren",
+    "note_updated": "Merknaden er lagret.",
+    "discount_label": "Rabattkode",
+    "discount_placeholder": "Rabattkode",
+    "discount_apply": "Bruk",
+    "discount_added": "Rabatten er lagt til.",
+    "discount_removed": "Rabatten er fjernet.",
+    "discount_applied": "{{ code }} er tatt i bruk",
+    "discount_invalid": "Denne rabattkoden gjelder ikke for varene i handlekurven.",
+    "shipping_discount_notice": "Fraktrabatten trekkes fra i kassen.",
+    "active_discounts": "Aktive rabatter",
+    "recommendations_heading": "Du liker kanskje også",
+    "shipping_note_html": "<p>Frakt og avgifter beregnes i kassen</p>",
+    "secure_checkout": "Trygg betaling",
+    "discounts": "Rabatter",
+    "selling_plan": "Abonnement",
+    "quantity_label": "Antall",
+    "quantity_increase": "Øk antallet",
+    "quantity_decrease": "Reduser antallet",
+    "add_error": "Kunne ikke legge varen i handlekurven",
+    "item_removed": "Varen er fjernet.",
+    "item_updated": "Handlekurven er oppdatert. Delsum: {{ subtotal }}.",
+    "error_generic": "Noe gikk galt. Prøv på nytt.",
+    "line_changed": "Handlekurven ble endret før oppdateringen ble lagret. Kontroller handlekurven og prøv på nytt."
+  },
+  "collection": {
+    "no_products": "Fant ingen produkter.",
+    "sort_by": "Sorter etter",
+    "product_count": {
+      "one": "{{ count }} produkt",
+      "other": "{{ count }} produkter"
+    },
+    "filters": {
+      "title": "Filtrer",
+      "filter_and_sort": "Filtrer og sorter",
+      "remove": "Fjern {{ filter }}",
+      "clear_all": "Fjern alle",
+      "from": "Fra",
+      "to": "Til",
+      "filter_by": "Filtrer:"
+    },
+    "grid_view": {
+      "label": "Visning av produktrutenett",
+      "default": "Standardvisning",
+      "compact": "Kompakt visning",
+      "single": "Én kolonne"
+    }
+  },
+  "collections": {
+    "title": "Samlinger",
+    "empty": "Ingen samlinger ennå.",
+    "product_count": {
+      "one": "{{ count }} produkt",
+      "other": "{{ count }} produkter"
+    }
+  },
+  "defaults": {
+    "contact_us": "Kontakt oss",
+    "featured_products": "Fremhevede produkter",
+    "follow_us": "Følg oss",
+    "pairs_well": "Passer godt sammen med",
+    "quick_links": "Hurtiglenker",
+    "recently_viewed": "Nylig sett",
+    "related_products": "Du liker kanskje også",
+    "subscribe": "Meld deg på nyhetsbrevet vårt"
+  },
+  "general": {
+    "heading": "Overskrift",
+    "collapsible_row": "Sammenleggbar rad",
+    "pagination": {
+      "previous": "Forrige",
+      "next": "Neste"
+    },
+    "meta": {
+      "tagged": "tagget med «{{ tags }}»",
+      "page": "Side {{ page }}"
+    },
+    "search": {
+      "search": "Søk",
+      "placeholder": "Søk etter artikler, sider eller produkter",
+      "reset": "Tøm søkefeltet",
+      "suggestions": "Forslag",
+      "products": "Produkter",
+      "collections": "Samlinger",
+      "pages_and_articles": "Sider og artikler",
+      "view_all_for_html": "Se alle resultater for <strong>{{ terms }}</strong>",
+      "no_results_html": "Ingen resultater for <strong>«{{ terms }}»</strong>.",
+      "results_with_count": {
+        "one": "{{ count }} treff",
+        "other": "{{ count }} treff"
+      },
+      "from_price_html": "Fra {{ price }}"
+    },
+    "legal_guarantee": {
+      "default_label": "Din lovfestede reklamasjonsrett",
+      "open_full_size": "Åpne oppslaget i full størrelse",
+      "scroll_hint": "Rull sidelengs for å lese hele oppslaget.",
+      "show_whole": "Vis hele oppslaget",
+      "show_readable": "Vis i lesbar størrelse",
+      "zoom_in": "Zoom inn",
+      "zoom_out": "Zoom ut",
+      "open_garan_label": "Åpne merket for kommersiell holdbarhetsgaranti",
+      "garan_label_title": "Kommersiell holdbarhetsgaranti",
+      "editor_heading": "Reklamasjonsrett i EU",
+      "editor_text": "Last opp det offisielle oppslaget under Temainnstillinger > Reklamasjonsrett i EU, eller knytt et merke for holdbarhetsgaranti (GARAN) til denne blokken.",
+      "info_link": "Mer om din lovfestede reklamasjonsrett (Your Europe)",
+      "text_version": "Les oppslaget som tekst",
+      "garan_info_link": "Om EU-merket for holdbarhetsgaranti (Your Europe)",
+      "notice": {
+        "title": "Lovfestet reklamasjonsrett",
+        "intro": "Varer som selges i EU, har en lovfestet reklamasjonsfrist på minst to år.",
+        "claim": "Forbrukere kan gjøre den lovfestede reklamasjonsretten gjeldende hvis varen for eksempel",
+        "claim_description": "ikke samsvarer med beskrivelsen eller",
+        "claim_function": "ikke fungerer som tiltenkt.",
+        "liability": "Selgeren er ansvarlig for mangler som forelå ved levering og viser seg innen reklamasjonsfristen. I slike tilfeller må selgeren tilby",
+        "remedy_repair": "gratis reparasjon eller omlevering eller",
+        "remedy_price": "i enkelte tilfeller prisavslag eller full tilbakebetaling.",
+        "steps_title": "Slik går du frem hvis du mottar en mangelfull vare",
+        "step_contact": "Kontakt selgeren så snart som mulig for å melde fra om problemet.",
+        "step_proof": "Legg frem dokumentasjon på kjøpet, for eksempel en kvittering, faktura eller kontoutskrift.",
+        "countries": "Noen land har en lengre reklamasjonsfrist. For brukte varer kan fristen være kortere, men aldri under ett år.",
+        "more_information": "Skann QR-koden nedenfor eller spør selgeren hvis du vil vite mer om rettighetene dine i et bestemt land.",
+        "commercial": "Selgere og produsenter kan også tilby kommersielle garantier som gjelder uavhengig av den lovfestede reklamasjonsretten. Du kan for eksempel se dette GARAN-merket. Det viser at produsenten uten ekstra kostnad gir en kommersiell holdbarhetsgaranti som dekker hele varen."
+      }
+    }
+  },
+  "header": {
+    "view_all": "Se alle: {{ title }}",
+    "account": "Konto",
+    "log_in": "Logg inn",
+    "featured_product": "Fremhevet produkt",
+    "featured_collection": "Fremhevet samling"
+  },
+  "localization": {
+    "country_label": "Land/region",
+    "language_label": "Språk",
+    "search": "Søk",
+    "popular_countries_regions": "Populære land og regioner"
+  },
+  "newsletter": {
+    "label": "E-post",
+    "button_label": "Meld meg på",
+    "success": "Takk for at du meldte deg på!"
+  },
+  "password": {
+    "password": "Passord",
+    "enter": "Gå inn",
+    "opening_soon": "Vi åpner snart",
+    "enter_password": "Skriv inn passordet for å gå til butikken:",
+    "owner_link_html": "Eier du butikken? {{ link }}",
+    "admin_link_html": "Eier du butikken? <a href=\"/admin\">Logg inn her</a>"
+  },
+  "product": {
+    "description": "Beskrivelse",
+    "add_to_cart": "Legg i handlekurven",
+    "choose_options": "Velg alternativer",
+    "sale": "Salg",
+    "save_percent": "Spar {{ percent }} %",
+    "sold_out": "Utsolgt",
+    "from_price": "Fra {{ price }}",
+    "regular_price": "Ordinær pris",
+    "safety": {
+      "heading": "Produktsikkerhet",
+      "manufacturer": "Produsent",
+      "responsible_person": "Ansvarlig person i EU",
+      "identifiers": "Produktidentifikatorer",
+      "brand": "Merkevare",
+      "sku": "SKU",
+      "barcode": "Strekkode",
+      "warnings": "Advarsler og sikkerhetsinformasjon",
+      "editor_empty": "Legg til opplysninger om produsenten eller den ansvarlige personen, legg til advarsler eller vis produktidentifikatorer for å vise denne blokken."
+    },
+    "sale_price": "Salgspris",
+    "include_taxes": "Avgifter er inkludert.",
+    "quantity_label": "Antall",
+    "size_guide": "Størrelsesguide",
+    "view_full_details": "Se alle detaljer",
+    "unit_price": "Enhetspris",
+    "sku": "SKU",
+    "variant": "Variant",
+    "in_stock": "På lager",
+    "low_stock": "Få på lager",
+    "low_stock_count": "{{ count }} igjen på lager",
+    "out_of_stock": "Ikke på lager",
+    "share": "Del",
+    "share_link_copied": "Lenken er kopiert",
+    "in_cart_count": "{{ count }} i handlekurven",
+    "in_cart_of": "{{ selected }} av {{ total }} i handlekurven",
+    "total_in_cart": "Totalt {{ total }} i handlekurven",
+    "rating": "{{ rating }} av {{ scale }} stjerner",
+    "review_count": {
+      "one": "{{ count }} anmeldelse",
+      "other": "{{ count }} anmeldelser"
+    },
+    "quantity_decrease": "Reduser antallet",
+    "quantity_increase": "Øk antallet",
+    "disclosures": {
+      "label": "Produktopplysninger",
+      "editor_heading": "Produktopplysninger",
+      "editor_text": "Det er ingen opplysninger å vise for dette produktet. Her vises opplysningene du har lagt til for produktet i Shopify-administratoren og valgt å vise på produktsiden.",
+      "cart_label": "Sikkerhetsinformasjon"
+    }
+  },
+  "recipient": {
+    "form": {
+      "checkbox": "Send som gave",
+      "email": "Mottakerens e-postadresse",
+      "email_label": "Mottakerens e-postadresse",
+      "name": "Mottakerens navn",
+      "name_label": "Mottakerens navn (valgfritt)",
+      "message": "Melding",
+      "message_label": "Melding (valgfritt)",
+      "send_on": "Sendedato",
+      "send_on_label": "Sendedato (valgfritt)",
+      "max_characters": "Maksimalt {{ max_chars }} tegn",
+      "error_heading": "Rett opplysningene om mottakeren.",
+      "expanded": "Feltene for gavemottakeren er utvidet.",
+      "collapsed": "Feltene for gavemottakeren er skjult."
+    }
+  },
+  "pickup_availability": {
+    "editor_heading": "Henting i butikk",
+    "editor_text": "Ingen henteinformasjon er tilgjengelig for den valgte varianten.",
+    "available_at_html": "Kan hentes hos <strong>{{ location_name }}</strong>",
+    "unavailable_at_html": "Kan ikke hentes hos <strong>{{ location_name }}</strong> akkurat nå",
+    "available": "Kan hentes",
+    "currently_unavailable": "Kan ikke hentes akkurat nå",
+    "view_store_info": "Vis butikkinformasjon",
+    "check_other_stores": "Sjekk tilgjengeligheten i andre butikker",
+    "refresh": "Oppdater henteinformasjonen",
+    "error": "Kunne ikke laste inn henteinformasjonen."
+  },
+  "sections": {
+    "countdown_timer": {
+      "editor_info": "Angi en sluttdato for å starte nedtellingen.",
+      "summary": "Kampanjen avsluttes om {{ time }}.",
+      "under_minute": "under ett minutt",
+      "day": {
+        "one": "{{ count }} dag",
+        "other": "{{ count }} dager"
+      },
+      "hour": {
+        "one": "{{ count }} time",
+        "other": "{{ count }} timer"
+      },
+      "minute": {
+        "one": "{{ count }} minutt",
+        "other": "{{ count }} minutter"
+      },
+      "units": {
+        "days": "Dager",
+        "hours": "Timer",
+        "minutes": "Minutter",
+        "seconds": "Sekunder"
+      }
+    },
+    "featured_collection": {
+      "view_all": "Se alle",
+      "example_product": "Eksempel på produkttittel"
+    },
+    "featured_product": {
+      "placeholder": "Velg et produkt i innstillingene for seksjonen."
+    },
+    "collection_list": {
+      "placeholder": "Samlingens tittel",
+      "view_all": "Se alle samlinger",
+      "shop_now": "Handle nå"
+    },
+    "marquee": {
+      "aria_label": "Kunngjøring"
+    },
+    "announcement_bar": {
+      "aria_label": "Kunngjøringer",
+      "previous": "Forrige kunngjøring",
+      "next": "Neste kunngjøring"
+    },
+    "recently_viewed_products": {
+      "editor_info": "Nylig viste produkter vises her når en besøkende har åpnet minst ett annet produkt."
+    },
+    "related_products": {
+      "editor_info": "Relaterte produkter vises her når det finnes produktanbefalinger."
+    },
+    "main_product": {
+      "collapsible_empty_editor": "Legg til radinnhold eller velg en side for å vise denne sammenleggbare raden på produktsiden.",
+      "popup_empty_editor": "Legg til innhold i dialogboksen eller velg en side for å vise lenken til sprettoppvinduet på produktsiden.",
+      "complementary_empty_editor": "Tilleggsprodukter vises her når du har konfigurert dem i appen Shopify Search & Discovery."
+    },
+    "slideshow": {
+      "aria_label": "Lysbildefremvisning",
+      "slides_label": "Lysbilder i fremvisningen",
+      "go_to_slide": "Gå til lysbilde {{ number }}",
+      "placeholder_heading": "Legg til lysbilder i fremvisningen"
+    },
+    "promo_grid": {
+      "card_link": "Åpne kampanjen",
+      "placeholder_heading": "Kampanje"
+    },
+    "shop_the_look": {
+      "hotspot": "Kjøp dette produktet",
+      "view_product": "Vis produkt",
+      "products_heading": "Produkter i denne stilen",
+      "placeholder_product": "Velg et produkt"
+    },
+    "lookbook": {
+      "label": "Stilkatalog",
+      "previous": "Forrige stil",
+      "next": "Neste stil",
+      "add_to_cart": "Legg i handlekurven: {{ title }}",
+      "choose_options": "Velg alternativer: {{ title }}",
+      "example_product": "Eksempel på produkttittel",
+      "variant_missing": "Fant ikke varianten. Kontroller variant-ID-en."
+    }
+  },
+  "video": {
+    "play": "Spill av video",
+    "pause": "Sett videoen på pause"
+  },
+  "search": {
+    "placeholder": "Søk etter artikler, sider eller produkter",
+    "submit": "Søk"
+  },
+  "templates": {
+    "contact": {
+      "form": {
+        "name": "Navn",
+        "email": "E-post",
+        "phone": "Telefonnummer",
+        "comment": "Melding",
+        "send": "Send",
+        "title": "Kontaktskjema",
+        "post_success": "Takk for at du tok kontakt. Vi svarer så snart vi kan.",
+        "error_heading": "Rett følgende:"
+      }
+    },
+    "search": {
+      "title": "Søkeresultater",
+      "page": "Side",
+      "no_results_filtered_html": "Ingen resultater med de valgte filtrene. <a href=\"{{ link }}\">Fjern alle filtre</a>",
+      "filtered_message_html": "Ingen resultater med de valgte filtrene. {{ link }}",
+      "empty_state_heading": "Se produktene våre",
+      "suggestions_heading": "Du liker kanskje også"
+    }
+  },
+  "gift_cards": {
+    "issued": {
+      "title": "{{ shop }} – gavekort på {{ value }}",
+      "subtext": "Gavekortet ditt",
+      "how_to_use_gift_card": "Bruk gavekortet i kassen i nettbutikken, eller vis QR-koden i kassen i den fysiske butikken.",
+      "copy_code": "Kopier kode",
+      "copy_code_success": "Koden er kopiert til utklippstavlen",
+      "shop_link": "Besøk butikken",
+      "qr_image_alt": "Skann QR-koden for å løse inn gavekortet.",
+      "add_to_apple_wallet": "Legg til i Apple Wallet",
+      "expiration_date": "Utløper {{ expires_on }}.",
+      "disabled": "Deaktivert",
+      "expired": "Utløpt",
+      "print": "Skriv ut"
+    }
+  }
+}

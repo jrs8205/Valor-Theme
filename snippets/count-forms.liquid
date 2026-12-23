@@ -3,7 +3,7 @@
   Other languages keep One and Other with the English rule.
 {%- endcomment -%}
 {%- liquid
-  assign shipped = 'en,fi' | split: ','
+  assign shipped = 'en,fi,sv,da,nb,de,nl' | split: ','
   assign language = request.locale.iso_code | downcase
   unless shipped contains language
     assign language = 'en'
