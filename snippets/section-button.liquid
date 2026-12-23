@@ -7,7 +7,7 @@
       style="{% render 'text-size', name: size_name, desktop: desktop, mobile: mobile %}"
     {% endif %}
   >
-    {%- render 'default-text', text: label, original: original, key: key -%}
+    {{- label | escape_once -}}
   </a>
 {%- endif -%}
 

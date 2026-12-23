@@ -467,7 +467,7 @@ test("vendor, SKU, merchant share text and translated fallback render as text on
   assert.equal(await page.locator("product-info h2 a").count(), 1);
   assert.deepEqual(await page.locator("[data-test=vendor] a").allTextContents(), [product.vendor, product.vendor]);
   for (const sku of await page.locator("[data-test=sku]").allTextContents()) assert.match(sku, /S<&>/);
-  assert.deepEqual(await page.locator("[data-share-button] > span:last-child").allTextContents(), ["John's & <coats>", "John's & <coats>", "Jaa & lue", "Jaa & lue"]);
+  assert.deepEqual(await page.locator("[data-share-button] > span:last-child").allTextContents(), ["John's & <coats>", "John's & <coats>", "Jaa & lue", "Share"]);
 });
 
 test("feedback, threshold, numeric rating and author styles use the real blocks", async (t) => {

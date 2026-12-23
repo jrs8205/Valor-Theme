@@ -40,7 +40,6 @@
     "article": "Artikkeli",
     "read_more": "Lue lisää",
     "empty": "Artikkeleita ei vielä ole. Tule pian uudelleen!",
-    "share": "Jaa",
     "facebook": "Facebook",
     "twitter": "Twitter",
     "pinterest": "Pinterest",
@@ -117,9 +116,6 @@
     "discount_invalid": "Tätä alennuskoodia ei voi käyttää ostoskorisi sisältöön.",
     "shipping_discount_notice": "Toimituskulujen alennus lasketaan kassalla.",
     "active_discounts": "Käytössä olevat alennukset",
-    "recommendations_heading": "Saatat pitää myös näistä",
-    "shipping_note_html": "<p>Toimituskulut ja verot lasketaan kassalla</p>",
-    "secure_checkout": "Turvallinen maksu",
     "discounts": "Alennukset",
     "selling_plan": "Jatkuva tilaus",
     "quantity_label": "Määrä",
@@ -161,16 +157,6 @@
       "one": "{{ count }} tuote",
       "other": "{{ count }} tuotetta"
     }
-  },
-  "defaults": {
-    "contact_us": "Ota yhteyttä",
-    "featured_products": "Esittelyssä olevat tuotteet",
-    "follow_us": "Seuraa meitä",
-    "pairs_well": "Sopii yhteen näiden kanssa",
-    "quick_links": "Pikalinkit",
-    "recently_viewed": "Viimeksi katsotut",
-    "related_products": "Saatat pitää myös näistä",
-    "subscribe": "Tilaa uutiskirje"
   },
   "general": {
     "heading": "Otsikko",

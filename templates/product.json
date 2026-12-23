@@ -50,7 +50,6 @@
         "size_guide": {
           "type": "popup",
           "settings": {
-            "text": "Size guide",
             "icon": "ruler",
             "content": "",
             "display_style": "block"
@@ -85,7 +84,6 @@
         "complementary": {
           "type": "complementary",
           "settings": {
-            "heading": "Pairs well with",
             "product_list_limit": 3
           }
         },
@@ -95,14 +93,11 @@
         },
         "share": {
           "type": "share",
-          "settings": {
-            "share_label": "Share"
-          }
+          "settings": {}
         },
         "shipping_returns": {
           "type": "collapsible_tab",
           "settings": {
-            "heading": "Shipping & Returns",
             "content": ""
           }
         }
@@ -142,7 +137,6 @@
     "related_products": {
       "type": "related-products",
       "settings": {
-        "title": "You may also like",
         "heading_alignment": "left",
         "products_to_show": 4,
         "full_width": false,
@@ -162,7 +156,6 @@
     "recently_viewed_products": {
       "type": "recently-viewed-products",
       "settings": {
-        "title": "Recently viewed",
         "heading_alignment": "left",
         "products_to_show": 4,
         "full_width": false,

@@ -36,7 +36,7 @@ function sample(index = 0, title = "Wool coat") {
   return product;
 }
 
-function section(name, { id = name, product = sample(), types, initial = false, local = {}, fields = {}, extra = {}, attributes } = {}) {
+function section(name, { id = name, product = sample(), types, initial = false, local = {}, fields = {}, extra = {}, attributes, editor } = {}) {
   const schema = schemas[name];
   const defaultsOnly = name === main ? template.block_order.map((key) => template.blocks[key]) : preset.blocks;
   const source = initial ? defaultsOnly : (types || all[name].split(" ")).map((type) => ({ type }));
@@ -45,7 +45,7 @@ function section(name, { id = name, product = sample(), types, initial = false, 
     const fill = initial ? {} : { content: "<p>Check the fit.</p>", custom_liquid: "Made in Finland" };
     return {
       type, id: "b" + i, shopify_attributes: attributes ? attributes(id, { type, id: "b" + i }) : 'data-test="' + type + '"',
-      settings: { ...defaults(def.settings), ...settings, ...fill, ...fields[type], ...fields["b" + i] },
+      settings: { ...defaults(def.settings, {}, { editor }), ...settings, ...fill, ...fields[type], ...fields["b" + i] },
     };
   });
   const options = { ...defaults(schema.settings), ...(initial && name === main ? template.settings : {}), ...local };

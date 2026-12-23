@@ -155,11 +155,11 @@ test("the three share links keep their destinations and encode each value separa
 
 test("share label, translated link names, overrides and switches have one owner", async (t) => {
   const page = await open(t);
-  const translations = { "blog.share": "Jaa & lue", "blog.share_on": "Jaa kohteessa {{ network }}", "blog.twitter": "X & Y" };
+  const translations = { "blog.share_on": "Jaa kohteessa {{ network }}", "blog.twitter": "X & Y" };
   const share = (local) => article({ byType: { share: local }, translations });
-  await draw(page, share({ facebook_text: literal, twitter_text: "   ", show_pinterest: false }));
+  await draw(page, share({ share_label: "Jaa & lue", facebook_text: literal, twitter_text: "   ", show_pinterest: false }));
   const row = page.locator(".valor-article__share");
-  assert.equal((await row.locator(".valor-article__share-label").textContent()).trim(), translations["blog.share"]);
+  assert.equal((await row.locator(".valor-article__share-label").textContent()).trim(), "Jaa & lue");
   assert.equal(await row.locator("a").count(), 2);
   for (const label of [literal, "X & Y"]) {
     const link = row.getByRole("link", { name: "Jaa kohteessa " + label, exact: true });

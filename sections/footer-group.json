@@ -8,22 +8,17 @@
         "menu_block": {
           "type": "link_list",
           "settings": {
-            "heading": "Quick links",
             "menu": "footer"
           }
         },
         "text_block": {
           "type": "text",
-          "settings": {
-            "heading": "About us",
-            "subtext": "<p>Share contact information, store details, and brand content with your customers.</p>"
-          }
+          "settings": {}
         }
       },
       "block_order": ["menu_block", "text_block"],
       "settings": {
         "newsletter_enable": true,
-        "newsletter_heading": "Subscribe to our emails",
         "enable_follow_on_shop": true,
         "show_social": true,
         "enable_country_selector": true,

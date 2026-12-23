@@ -40,11 +40,12 @@ for (const name of themeBlocks) schemas[name] = schemaOf(name + ".liquid");
 const groups = JSON.parse(read("config/settings_schema.json"));
 const themeSettings = groups.flatMap((group) => group.settings || []);
 // Empty values measured in the store. A cleared field overrides its schema default.
-function defaults(settings = [], saved = {}) {
+function defaults(settings = [], saved = {}, { editor, preset = {} } = {}) {
   const values = {};
   for (const { id, type, default: initial } of settings) {
     if (!id) continue;
-    const value = Object.hasOwn(saved, id) ? saved[id] : initial;
+    // Only the schema and preset can supply translation keys. Saved text is literal.
+    const value = Object.hasOwn(saved, id) ? saved[id] : schemaLabel(preset[id] ?? initial, editor);
     if (type === "liquid" || type === "url") values[id] = value || null;
     else values[id] = value ?? (type === "inline_richtext" ? null : "");
   }
@@ -437,7 +438,7 @@ function model(name) {
     const blocks = schema.presets[0].blocks.map(({ type, settings }, i) => ({
       type,
       id: "b" + i,
-      settings: { ...defaults(schema.blocks[0].settings), ...settings },
+      settings: defaults(schema.blocks[0].settings, {}, { preset: settings }),
     }));
     const section = { id: name, settings: defaults(schema.settings), blocks };
     if ("caption" in section.settings) section.settings.caption = "Discover more";

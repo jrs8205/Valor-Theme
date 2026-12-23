@@ -71,7 +71,11 @@
                 </span>
               {%- endif -%}
               <span class="valor-collapsible-row__heading">
-                {%- render 'default-text', text: block.settings.heading, original: 'Collapsible row', key: 'general.collapsible_row', translate_blank: true -%}
+                {%- if block.settings.heading == blank -%}
+                  {{- 'general.collapsible_row' | t -}}
+                {%- else -%}
+                  {{- block.settings.heading | escape_once -}}
+                {%- endif -%}
               </span>
               <span class="valor-collapsible-row__chevron" aria-hidden="true">
                 <svg
@@ -376,7 +380,7 @@
       "type": "inline_richtext",
       "id": "heading",
       "label": "t:labels.heading",
-      "default": "Collapsible content"
+      "default": "t:sections.collapsible_content.name"
     },
     {
       "type": "range",
@@ -792,25 +796,25 @@
         {
           "type": "collapsible_row",
           "settings": {
-            "heading": "Shipping and delivery"
+            "heading": "t:sections.collapsible_content.shipping"
           }
         },
         {
           "type": "collapsible_row",
           "settings": {
-            "heading": "Returns and exchanges"
+            "heading": "t:sections.collapsible_content.returns"
           }
         },
         {
           "type": "collapsible_row",
           "settings": {
-            "heading": "Materials and care"
+            "heading": "t:sections.collapsible_content.care"
           }
         },
         {
           "type": "collapsible_row",
           "settings": {
-            "heading": "Contact us"
+            "heading": "t:labels.sample_contact_us"
           }
         }
       ]

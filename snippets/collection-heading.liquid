@@ -11,9 +11,7 @@
     if prefix != blank
       assign title_key = 'heading' | prepend: prefix
     endif
-    capture heading
-      render 'default-text', text: options[title_key], original: original, key: key, raw: true
-    endcapture
+    assign heading = options[title_key]
   endunless
   assign heading_align = options[heading_key] | default: 'left'
   assign action_align = options[align_key] | default: 'layout'

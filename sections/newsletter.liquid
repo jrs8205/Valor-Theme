@@ -12,10 +12,7 @@
         {%- case block.type -%}
           {%- when 'heading' -%}
             {%- if block.settings.heading != blank -%}
-              {%- capture heading -%}
-                {%- render 'default-text', text: block.settings.heading, original: 'Subscribe to our emails', key: 'defaults.subscribe', raw: true -%}
-              {%- endcapture -%}
-              {%- render 'section-copy', block: block, heading: heading, alignment: content_alignment -%}
+              {%- render 'section-copy', block: block, alignment: content_alignment -%}
             {%- endif -%}
           {%- when 'paragraph' -%}
             {%- render 'section-copy', block: block, alignment: content_alignment -%}
@@ -321,7 +318,7 @@
           "type": "inline_richtext",
           "id": "heading",
           "label": "t:labels.heading",
-          "default": "Subscribe to our emails"
+          "default": "t:labels.sample_subscribe"
         },
         {
           "type": "range",
@@ -382,7 +379,7 @@
           "type": "richtext",
           "id": "text",
           "label": "t:labels.text",
-          "default": "<p>Be the first to know about new collections and exclusive offers.</p>"
+          "default": "t:sections.newsletter.offers_html"
         },
         {
           "type": "range",

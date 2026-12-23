@@ -13,7 +13,7 @@
   style="{% render 'product-card-sizes', options: section.settings %}--valor-section-padding-top: {{ section.settings.padding_top }}px; --valor-section-padding-bottom: {{ section.settings.padding_bottom }}px; --valor-grid-gap: {{ section.settings.column_gap }}px; --valor-grid-gap-mobile: {{ section.settings.column_gap_mobile }}px; --valor-mobile-card-width: {{ section.settings.mobile_card_width }}%;{% render 'button-colors', background: section.settings.button_background_color, text: section.settings.button_text_color, border: section.settings.button_border_color %}"
 >
   <div class="valor-featured-collection__inner{% if section.settings.full_width %} valor-featured-collection__inner--full-width{% endif %}">
-    {%- render 'collection-heading', options: section.settings, original: 'Featured products', key: 'defaults.featured_products', url: collection.url, label: view_all_label -%}
+    {%- render 'collection-heading', options: section.settings, url: collection.url, label: view_all_label -%}
 
     <div
       class="valor-featured-collection__grid valor-featured-collection__grid--cols-{{ columns_desktop }} valor-featured-collection__grid--mobile-{{ columns_mobile }}{% if section.settings.swipe_on_mobile %} valor-featured-collection__grid--swipe-mobile{% endif %}"
@@ -88,7 +88,7 @@
       "type": "inline_richtext",
       "id": "title",
       "label": "t:labels.heading",
-      "default": "Featured products"
+      "default": "t:sections.featured_collection.products"
     },
     {
       "type": "range",

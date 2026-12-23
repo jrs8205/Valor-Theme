@@ -35,7 +35,7 @@
     data-products-to-show="{{ products_to_show }}"
   >
     <div data-recently-viewed-content hidden>
-      {%- render 'collection-heading', options: section.settings, original: 'Recently viewed', key: 'defaults.recently_viewed' -%}
+      {%- render 'collection-heading', options: section.settings -%}
 
       <div
         class="valor-featured-collection__grid valor-featured-collection__grid--cols-{{ columns_desktop }} valor-featured-collection__grid--mobile-{{ columns_mobile }}{% if section.settings.swipe_on_mobile %} valor-featured-collection__grid--swipe-mobile{% endif %}"
@@ -108,7 +108,7 @@
     {
       "type": "inline_richtext",
       "id": "title",
-      "default": "Recently viewed",
+      "default": "t:sections.recently_viewed_products.recently_viewed",
       "label": "t:labels.heading"
     },
     {

@@ -70,7 +70,7 @@
 >
   {%- if block.settings.heading != blank -%}
     <h2 class="valor-mp__complementary-heading">
-      {%- render 'default-text', text: block.settings.heading, original: 'Pairs well with', key: 'defaults.pairs_well' -%}
+      {{- block.settings.heading | escape_once -}}
     </h2>
   {%- endif -%}
 

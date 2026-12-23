@@ -404,7 +404,7 @@ test("footer: default column visibility and presets", () => {
     padding_top: 36,
     padding_bottom: 36,
   };
-  for (const [id, value] of Object.entries(kept)) assert.equal(settings[id].default, value, id);
+  for (const [id, value] of Object.entries(kept)) assert.equal(schemaLabel(settings[id].default), value, id);
   assert.ok("social_heading" in settings);
   assert.deepEqual(
     footerSchema().blocks.map((block) => block.type),
@@ -412,7 +412,7 @@ test("footer: default column visibility and presets", () => {
     "four column blocks followed by the social block",
   );
   const social = footerSchema().blocks.find((block) => block.type === "social");
-  assert.deepEqual([social.limit, byId(social.settings).heading.default], [1, "Follow us"]);
+  assert.deepEqual([social.limit, schemaLabel(byId(social.settings).heading.default)], [1, "Follow us"]);
   assert.deepEqual(
     footerSchema().default,
     { blocks: [{ type: "link_list" }, { type: "text" }] },

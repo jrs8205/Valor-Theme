@@ -3,16 +3,7 @@
   The product button uses the Web Share API or copies the address.
 {%- endcomment -%}
 {%- liquid
-  assign label_key = 'product.share'
-  assign translate_blank = true
-  if post
-    assign label_key = 'blog.share'
-    assign translate_blank = false
-  endif
-  capture share_label
-    render 'default-text', text: block.settings.share_label, original: 'Share', key: label_key, translate_blank: translate_blank
-  endcapture
-  assign share_label = share_label | strip
+  assign share_label = block.settings.share_label | strip | escape_once
 -%}
 
 {%- if post -%}
@@ -75,6 +66,7 @@
     {{- links -}}
   {%- endif -%}
 {%- else -%}
+  {%- assign share_fallback = 'product.share' | t -%}
   <div
     class="valor-mp__share"
     style="{% render 'text-size', name: 'product-share', desktop: block.settings.share_px, mobile: block.settings.share_px_mobile %}{% render 'text-size', name: 'product-share-message', desktop: block.settings.share_message_px, mobile: block.settings.share_message_px_mobile %}"
@@ -103,7 +95,7 @@
           <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
         </svg>
       </span>
-      <span>{{ share_label }}</span>
+      <span>{{ share_label | default: share_fallback }}</span>
     </button>
     <span class="valor-mp__share-message" data-share-message hidden role="status"></span>
   </div>

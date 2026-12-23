@@ -730,7 +730,14 @@
     "show_author": "Show author",
     "collection": "Collection",
     "page_header": "Header",
-    "desktop_layout": "Desktop layout"
+    "desktop_layout": "Desktop layout",
+    "shop_now": "Shop now",
+    "sample_text_block": "Text block",
+    "sample_tagline": "Add a tagline",
+    "sample_contact_us": "Contact us",
+    "sample_subscribe": "Subscribe to our emails",
+    "sample_recommendations": "You may also like",
+    "sample_secure_checkout": "Secure checkout"
   },
   "options": {
     "alignment": {
@@ -975,12 +982,14 @@
       "complementary_mobile_layout": "Mobile layout",
       "complementary_mobile_layout_list": "Stacked list",
       "complementary_mobile_layout_two_up_swipe": "Two cards with swipe",
-      "desktop_gallery_layout_info": "Stacked grid shows one large image followed by two smaller images side by side on desktop. Two columns shows every image two per row. Mobile keeps the swipe gallery."
+      "desktop_gallery_layout_info": "Stacked grid shows one large image followed by two smaller images side by side on desktop. Two columns shows every image two per row. Mobile keeps the swipe gallery.",
+      "pairs_well": "Pairs well with"
     },
     "featured_product": {
       "show_full_details": "Show \"View full details\" link",
       "show_full_details_info": "Links to the full product page. Available in both display styles.",
-      "name": "Featured product"
+      "name": "Featured product",
+      "free_shipping_html": "<p>Free shipping on orders over €50.</p>"
     },
     "custom_liquid": {
       "inheritance_info": "Text size and alignment apply to content that inherits them. Styles in your code take precedence."
@@ -997,7 +1006,8 @@
       "pause_on_hover": "Pause on hover",
       "autoplay_interval": "Change slides every",
       "slide": "Slide",
-      "desktop_image": "Desktop image"
+      "desktop_image": "Desktop image",
+      "campaign_html": "<p>Highlight a campaign, collection, or brand story.</p>"
     },
     "promo_grid": {
       "name": "Promo grid",
@@ -1011,7 +1021,8 @@
       "gap_small": "Small",
       "gap_medium": "Medium",
       "gap_large": "Large",
-      "card_size_large": "Large"
+      "card_size_large": "Large",
+      "by_story": "Shop by story"
     },
     "shop_the_look": {
       "name": "Shop the look",
@@ -1033,7 +1044,8 @@
       "hotspot": "Hotspot",
       "accessible_label": "Accessible label",
       "horizontal_position": "Horizontal position",
-      "vertical_position": "Vertical position"
+      "vertical_position": "Vertical position",
+      "lifestyle_html": "<p>Connect lifestyle imagery with the products featured in it.</p>"
     },
     "lookbook": {
       "name": "Lookbook",
@@ -1094,7 +1106,8 @@
       "rotation_info": "Auto-rotate works only when there are 2 or more announcements. When auto-rotate is off, navigation arrows appear instead.",
       "auto_rotate": "Auto-rotate announcements",
       "change_every": "Change every",
-      "announcement": "Announcement"
+      "announcement": "Announcement",
+      "welcome": "Welcome to our store"
     },
     "collapsible_content": {
       "name": "Collapsible content",
@@ -1104,19 +1117,22 @@
       "open_first": "Open first row by default",
       "page": "Or pick a page",
       "page_info": "Used if Row content is empty.",
-      "image_position": "Image position (desktop)"
+      "image_position": "Image position (desktop)",
+      "shipping": "Shipping and delivery",
+      "returns": "Returns and exchanges",
+      "care": "Materials and care"
     },
     "collection_list": {
       "name": "Collection list",
       "view_all": "Show \"View all collections\" link",
       "collection_title": "Collection title",
       "card_image": "Card image",
-      "shop_now": "Shop now",
       "show_shop_now": "Show \"Shop now\"",
       "shop_now_text": "Shop now text",
       "shop_now_alignment": "Shop now alignment",
       "gap_info": "Spacing between collections in the grid. Set to 0 for an edge-to-edge look.",
-      "mobile_gap_info": "Spacing between collections on mobile. Also applies to swipe-on-mobile layout."
+      "mobile_gap_info": "Spacing between collections on mobile. Also applies to swipe-on-mobile layout.",
+      "by_category": "Shop by category"
     },
     "collection": {
       "banner": "Banner",
@@ -1159,7 +1175,11 @@
       "hide": "Hide section",
       "expired_message": "Expired message",
       "expired_message_px": "Expired message size (desktop)",
-      "expired_message_px_mobile": "Expired message size (mobile)"
+      "expired_message_px_mobile": "Expired message size (mobile)",
+      "limited_time": "Limited time",
+      "promotion_ends": "Promotion ends soon",
+      "campaign_html": "<p>Add a short promo message for the campaign.</p>",
+      "ended": "This promotion has ended."
     },
     "footer": {
       "brand": "Brand information",
@@ -1195,7 +1215,11 @@
       "copyright_text_info": "Optional. Replaces the default line. [year] shows the current year and [shop_name] the name of the store.",
       "bottom_alignment": "Bottom area alignment",
       "top_line_info": "Set to 0 to remove the line. A footer bar’s bottom line replaces it when the two meet.",
-      "top_margin": "Top margin"
+      "top_margin": "Top margin",
+      "about_us": "About us",
+      "contact_html": "<p>Share contact information, store details, and brand content with your customers.</p>",
+      "quick_links": "Quick links",
+      "follow_us": "Follow us"
     },
     "header": {
       "logo_position": "Logo position on desktop",
@@ -1235,7 +1259,17 @@
       "custom_image": "Custom image",
       "custom_image_info": "Used only when no built-in icon is selected.",
       "icon_svg": "Custom SVG code",
-      "icon_svg_info": "Paste raw <svg>…</svg>. Used only if no icon and no image."
+      "icon_svg_info": "Paste raw <svg>…</svg>. Used only if no icon and no image.",
+      "column_title": "Column title",
+      "feature_html": "<p>Pair this column with an icon to highlight a feature.</p>",
+      "free_shipping": "Free shipping",
+      "threshold_html": "<p>On orders over €50.</p>",
+      "secure_payment": "Secure payment",
+      "encryption_html": "<p>Encrypted checkout.</p>",
+      "easy_returns": "Easy returns",
+      "policy_html": "<p>30-day return policy.</p>",
+      "friendly_support": "Friendly support",
+      "help_html": "<p>We're here to help.</p>"
     },
     "image_banner": {
       "name": "Image banner",
@@ -1247,7 +1281,10 @@
       "transparent_behavior_info": "Overrides the normal sticky header setting for this home page banner.",
       "full_width_desktop": "Full width on desktop",
       "full_width_desktop_info": "Stretches the banner edge to edge on desktop. Recommended for hero banners. Transparent header always uses full width.",
-      "full_width_mobile_info": "Stretches the banner edge to edge on mobile. Transparent header always uses full width."
+      "full_width_mobile_info": "Stretches the banner edge to edge on mobile. Transparent header always uses full width.",
+      "latest": "Browse our latest products",
+      "collection_html": "<p>Discover the new collection.</p>",
+      "shop_all": "Shop all"
     },
     "image_with_text": {
       "name": "Image with text",
@@ -1256,7 +1293,8 @@
       "top": "Top",
       "middle": "Middle",
       "bottom": "Bottom",
-      "image_width": "Image width (desktop)"
+      "image_width": "Image width (desktop)",
+      "pair_html": "<p>Pair text with an image to focus on your chosen product, collection, or blog post.</p>"
     },
     "logo_list": {
       "name": "Logo list",
@@ -1264,7 +1302,8 @@
       "grayscale": "Use grayscale style",
       "grayscale_info": "Logos appear in grayscale and color on hover. Premium look for press/feature lists.",
       "logos_per_row": "Logos per row (desktop)",
-      "image_info": ".png or .svg with a transparent background recommended."
+      "image_info": ".png or .svg with a transparent background recommended.",
+      "featured_in": "As featured in"
     },
     "main_cart": {
       "name": "Cart page",
@@ -1279,7 +1318,8 @@
       "note": "Note",
       "collapsed": "Collapsed by default",
       "trust_badges": "Trust badges",
-      "trust_badges_content": "Content"
+      "trust_badges_content": "Content",
+      "shipping_html": "<p>Shipping and taxes calculated at checkout</p>"
     },
     "marquee": {
       "name": "Marquee",
@@ -1287,18 +1327,26 @@
       "duration": "Scroll duration",
       "duration_info": "Higher = slower. Pauses on hover.",
       "item": "Item",
-      "separator_heading": "Separator"
+      "separator_heading": "Separator",
+      "free_shipping": "Free shipping on orders over €50",
+      "shipping_offer": "Free shipping over €50",
+      "returns": "30-day returns",
+      "delivery": "Worldwide delivery",
+      "quality": "Premium quality"
     },
     "newsletter": {
       "name": "Newsletter",
       "alignment_info": "Aligns the text, email form and feedback. Headings follow this alignment unless you choose another in the heading block.",
       "form": "Email form",
-      "form_info": "Each subscriber automatically becomes a customer profile."
+      "form_info": "Each subscriber automatically becomes a customer profile.",
+      "offers_html": "<p>Be the first to know about new collections and exclusive offers.</p>"
     },
     "rich_text": {
       "name": "Rich text",
       "button_info": "Choose a page, product, or collection, or paste a custom URL. The button appears only when enabled and both a label and a link are set.",
-      "second_button_info": "The button appears only when enabled and both a label and a link are set."
+      "second_button_info": "The button appears only when enabled and both a label and a link are set.",
+      "brand": "Talk about your brand",
+      "introduction_html": "<p>Share information about your brand with your customers. Describe a product, make announcements, or welcome customers to your store.</p>"
     },
     "separator": {
       "style": "Line style",
@@ -1318,7 +1366,11 @@
       "show_rating": "Show star ratings",
       "testimonial": "Testimonial",
       "rating": "Star rating",
-      "rating_info": "Set to 0 to hide stars on this card."
+      "rating_info": "Set to 0 to hide stars on this card.",
+      "customers": "What our customers say",
+      "review_html": "<p>Add a customer review here. Share what people love about your product or service.</p>",
+      "customer": "Customer name",
+      "buyer": "Verified buyer"
     },
     "video": {
       "name": "Video",
@@ -1356,7 +1408,8 @@
       "hero": "Video hero",
       "width_small": "Small",
       "width_medium": "Medium",
-      "width_large": "Large"
+      "width_large": "Large",
+      "story_html": "<p>Tell your brand's story through video.</p>"
     },
     "collections": {
       "name": "Collections page",
@@ -1370,7 +1423,8 @@
       "name": "Predictive search"
     },
     "recently_viewed_products": {
-      "name": "Recently viewed products"
+      "name": "Recently viewed products",
+      "recently_viewed": "Recently viewed"
     },
     "related_products": {
       "name": "Related products"
@@ -1425,7 +1479,8 @@
       "footer": "Footer"
     },
     "featured_collection": {
-      "name": "Featured collection"
+      "name": "Featured collection",
+      "products": "Featured products"
     }
   },
   "settings_schema": {

@@ -356,8 +356,7 @@ test("a View all arrow keeps the desktop action at the end of the heading row", 
   const source = "snippets/collection-heading.liquid";
   const options = { title: "Featured", show_view_all: true, view_all_text: "View all", show_view_all_arrow: true };
   for (const dir of ["ltr", "rtl"]) for (const style of ["primary", "secondary", "link"]) {
-    const html = render(source, { options: { ...options, view_all_style: style }, url: "/all",
-      original: "Featured products", key: "defaults.featured_products" });
+    const html = render(source, { options: { ...options, view_all_style: style }, url: "/all" });
     await draw(page, contact, "<style>" + stylesheetOf(source) + "</style>" + html, dir);
     const gap = await page.locator(".valor-button").evaluate((e) => {
       const row = e.parentElement.getBoundingClientRect(), link = e.getBoundingClientRect();

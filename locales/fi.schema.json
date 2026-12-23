@@ -730,7 +730,14 @@
     "show_author": "Näytä kirjoittaja",
     "collection": "Kokoelma",
     "page_header": "Otsikkoalue",
-    "desktop_layout": "Asettelu tietokoneella"
+    "desktop_layout": "Asettelu tietokoneella",
+    "shop_now": "Ostoksille",
+    "sample_text_block": "Tekstilohko",
+    "sample_tagline": "Lisää iskulause",
+    "sample_contact_us": "Ota yhteyttä",
+    "sample_subscribe": "Tilaa uutiskirje",
+    "sample_recommendations": "Saatat pitää myös näistä",
+    "sample_secure_checkout": "Turvallinen maksu"
   },
   "options": {
     "alignment": {
@@ -975,12 +982,14 @@
       "complementary_mobile_layout": "Asettelu mobiilissa",
       "complementary_mobile_layout_list": "Pystyluettelo",
       "complementary_mobile_layout_two_up_swipe": "Kaksi korttia ja pyyhkäisy",
-      "desktop_gallery_layout_info": "Tietokoneella porrastetussa ruudukossa näkyy ensin yksi suuri kuva ja sen alla kaksi pienempää rinnakkain. Kahden sarakkeen asettelussa jokaisella rivillä on kaksi kuvaa. Mobiilissa galleriaa selataan pyyhkäisemällä."
+      "desktop_gallery_layout_info": "Tietokoneella porrastetussa ruudukossa näkyy ensin yksi suuri kuva ja sen alla kaksi pienempää rinnakkain. Kahden sarakkeen asettelussa jokaisella rivillä on kaksi kuvaa. Mobiilissa galleriaa selataan pyyhkäisemällä.",
+      "pairs_well": "Sopii yhteen näiden kanssa"
     },
     "featured_product": {
       "show_full_details": "Näytä linkki ”Näytä kaikki tuotetiedot”",
       "show_full_details_info": "Vie tuotesivulle. Käytettävissä molemmilla näyttötavoilla.",
-      "name": "Esiteltävä tuote"
+      "name": "Esiteltävä tuote",
+      "free_shipping_html": "<p>Ilmainen toimitus yli 50 €:n tilauksiin.</p>"
     },
     "custom_liquid": {
       "inheritance_info": "Tekstikoko ja tasaus koskevat sisältöä, joka perii ne. Oman koodisi tyylit ovat etusijalla."
@@ -997,7 +1006,8 @@
       "pause_on_hover": "Keskeytä, kun osoitin on dian päällä",
       "autoplay_interval": "Diojen vaihtoväli",
       "slide": "Dia",
-      "desktop_image": "Kuva tietokoneella"
+      "desktop_image": "Kuva tietokoneella",
+      "campaign_html": "<p>Nosta esiin kampanja, kokoelma tai brändisi tarina.</p>"
     },
     "promo_grid": {
       "name": "Kampanjaruudukko",
@@ -1011,7 +1021,8 @@
       "gap_small": "Pieni",
       "gap_medium": "Keskikokoinen",
       "gap_large": "Suuri",
-      "card_size_large": "Suuri"
+      "card_size_large": "Suuri",
+      "by_story": "Löydä tuotteita tarinoiden kautta"
     },
     "shop_the_look": {
       "name": "Osta kuvan tuotteet",
@@ -1033,7 +1044,8 @@
       "hotspot": "Tuotepiste",
       "accessible_label": "Nimi ruudunlukijalle",
       "horizontal_position": "Vaakasijainti",
-      "vertical_position": "Pystysijainti"
+      "vertical_position": "Pystysijainti",
+      "lifestyle_html": "<p>Yhdistä tunnelmakuvat niissä näkyviin tuotteisiin.</p>"
     },
     "lookbook": {
       "name": "Tyylikuvasto",
@@ -1094,7 +1106,8 @@
       "rotation_info": "Automaattinen vaihto toimii, kun ilmoituksia on vähintään kaksi. Kun toiminto on pois käytöstä, näkyviin tulevat siirtymisnuolet.",
       "auto_rotate": "Vaihda ilmoituksia automaattisesti",
       "change_every": "Vaihtoväli",
-      "announcement": "Ilmoitus"
+      "announcement": "Ilmoitus",
+      "welcome": "Tervetuloa kauppaamme"
     },
     "collapsible_content": {
       "name": "Avattava sisältö",
@@ -1104,19 +1117,22 @@
       "open_first": "Avaa ensimmäinen rivi oletuksena",
       "page": "Tai valitse sivu",
       "page_info": "Käytetään, jos rivin sisältö on tyhjä.",
-      "image_position": "Kuvan sijainti (tietokone)"
+      "image_position": "Kuvan sijainti (tietokone)",
+      "shipping": "Lähetys ja toimitus",
+      "returns": "Palautukset ja vaihdot",
+      "care": "Materiaalit ja hoito"
     },
     "collection_list": {
       "name": "Kokoelmaluettelo",
       "view_all": "Näytä linkki ”Näytä kaikki kokoelmat”",
       "collection_title": "Kokoelman nimi",
       "card_image": "Kortin kuva",
-      "shop_now": "Ostoksille",
       "show_shop_now": "Näytä Ostoksille-linkki",
       "shop_now_text": "Ostoksille-teksti",
       "shop_now_alignment": "Ostoksille-tekstin tasaus",
       "gap_info": "Kokoelmien väli ruudukossa. Aseta arvoksi 0, jos haluat kokoelmat kiinni toisiinsa.",
-      "mobile_gap_info": "Kokoelmien väli mobiilissa. Koskee myös pyyhkäistävää asettelua."
+      "mobile_gap_info": "Kokoelmien väli mobiilissa. Koskee myös pyyhkäistävää asettelua.",
+      "by_category": "Osta tuoteryhmittäin"
     },
     "collection": {
       "banner": "Banneri",
@@ -1159,7 +1175,11 @@
       "hide": "Piilota osio",
       "expired_message": "Päättymisviesti",
       "expired_message_px": "Päättymisviestin koko (tietokone)",
-      "expired_message_px_mobile": "Päättymisviestin koko (mobiili)"
+      "expired_message_px_mobile": "Päättymisviestin koko (mobiili)",
+      "limited_time": "Vain rajoitetun ajan",
+      "promotion_ends": "Kampanja päättyy pian",
+      "campaign_html": "<p>Lisää tähän lyhyt kampanjaviesti.</p>",
+      "ended": "Tämä kampanja on päättynyt."
     },
     "footer": {
       "brand": "Bränditiedot",
@@ -1195,7 +1215,11 @@
       "copyright_text_info": "Valinnainen. Korvaa oletusrivin. [year] näyttää kuluvan vuoden ja [shop_name] kaupan nimen.",
       "bottom_alignment": "Alaosan tasaus",
       "top_line_info": "Poista viiva asettamalla arvoksi 0. Alapalkin alaviiva korvaa sen, jos ne osuvat kohdakkain.",
-      "top_margin": "Ylämarginaali"
+      "top_margin": "Ylämarginaali",
+      "about_us": "Tietoa meistä",
+      "contact_html": "<p>Jaa asiakkaillesi yhteystietosi ja kerro kaupastasi ja brändistäsi.</p>",
+      "quick_links": "Pikalinkit",
+      "follow_us": "Seuraa meitä"
     },
     "header": {
       "logo_position": "Logon sijainti tietokoneella",
@@ -1235,7 +1259,17 @@
       "custom_image": "Oma kuva",
       "custom_image_info": "Käytetään vain, jos et ole valinnut valmista kuvaketta.",
       "icon_svg": "Oma SVG-koodi",
-      "icon_svg_info": "Liitä koodi sellaisenaan muodossa <svg>…</svg>. Käytetään vain, jos kuvaketta ja kuvaa ei ole valittu."
+      "icon_svg_info": "Liitä koodi sellaisenaan muodossa <svg>…</svg>. Käytetään vain, jos kuvaketta ja kuvaa ei ole valittu.",
+      "column_title": "Sarakkeen otsikko",
+      "feature_html": "<p>Korosta ominaisuutta lisäämällä sarakkeeseen kuvake.</p>",
+      "free_shipping": "Ilmainen toimitus",
+      "threshold_html": "<p>Yli 50 €:n tilauksiin.</p>",
+      "secure_payment": "Turvallinen maksu",
+      "encryption_html": "<p>Salattu yhteys kassalla.</p>",
+      "easy_returns": "Helppo palautus",
+      "policy_html": "<p>Palautuskäytäntömme mukaan voit palauttaa tuotteet 30 päivän kuluessa.</p>",
+      "friendly_support": "Ystävällinen asiakaspalvelu",
+      "help_html": "<p>Autamme mielellämme.</p>"
     },
     "image_banner": {
       "name": "Kuvabanneri",
@@ -1247,7 +1281,10 @@
       "transparent_behavior_info": "Korvaa kiinteän ylätunnisteen tavallisen asetuksen tämän etusivun bannerin kohdalla.",
       "full_width_desktop": "Täysi leveys tietokoneella",
       "full_width_desktop_info": "Banneri ulottuu tietokoneella näytön reunasta reunaan. Suositellaan pääbanneriin. Läpinäkyvä ylätunniste käyttää aina täyttä leveyttä.",
-      "full_width_mobile_info": "Banneri ulottuu mobiilissa näytön reunasta reunaan. Läpinäkyvä ylätunniste käyttää aina täyttä leveyttä."
+      "full_width_mobile_info": "Banneri ulottuu mobiilissa näytön reunasta reunaan. Läpinäkyvä ylätunniste käyttää aina täyttä leveyttä.",
+      "latest": "Selaa uusimpia tuotteitamme",
+      "collection_html": "<p>Tutustu uuteen kokoelmaan.</p>",
+      "shop_all": "Katso kaikki"
     },
     "image_with_text": {
       "name": "Kuva ja teksti",
@@ -1256,7 +1293,8 @@
       "top": "Ylhäällä",
       "middle": "Keskellä",
       "bottom": "Alhaalla",
-      "image_width": "Kuvan leveys (tietokone)"
+      "image_width": "Kuvan leveys (tietokone)",
+      "pair_html": "<p>Esittele valitsemasi tuote, kokoelma tai blogiartikkeli kuvan ja tekstin avulla.</p>"
     },
     "logo_list": {
       "name": "Logoluettelo",
@@ -1264,7 +1302,8 @@
       "grayscale": "Näytä harmaasävyinä",
       "grayscale_info": "Logot näkyvät harmaasävyisinä ja muuttuvat värillisiksi osoittimen alla. Sopii esimerkiksi medianäkyvyyden esittelyyn.",
       "logos_per_row": "Logoja rivillä (tietokone)",
-      "image_info": "Suosittelemme PNG- tai SVG-kuvaa, jossa on läpinäkyvä tausta."
+      "image_info": "Suosittelemme PNG- tai SVG-kuvaa, jossa on läpinäkyvä tausta.",
+      "featured_in": "Meistä on kirjoitettu"
     },
     "main_cart": {
       "name": "Ostoskorisivu",
@@ -1279,7 +1318,8 @@
       "note": "Huomautus",
       "collapsed": "Suljettu oletuksena",
       "trust_badges": "Luottamusmerkit",
-      "trust_badges_content": "Sisältö"
+      "trust_badges_content": "Sisältö",
+      "shipping_html": "<p>Toimituskulut ja verot lasketaan kassalla</p>"
     },
     "marquee": {
       "name": "Vierivä teksti",
@@ -1287,18 +1327,26 @@
       "duration": "Vierityksen kesto",
       "duration_info": "Suurempi arvo hidastaa vieritystä. Vieritys pysähtyy osoittimen alla.",
       "item": "Kohde",
-      "separator_heading": "Erotin"
+      "separator_heading": "Erotin",
+      "free_shipping": "Ilmainen toimitus yli 50 €:n tilauksiin",
+      "shipping_offer": "Ilmainen toimitus yli 50 €:n ostoksiin",
+      "returns": "30 päivän palautusoikeus",
+      "delivery": "Toimitus kaikkialle maailmaan",
+      "quality": "Huippulaatua"
     },
     "newsletter": {
       "name": "Uutiskirje",
       "alignment_info": "Tasaa tekstin, sähköpostilomakkeen ja palautteen. Otsikot käyttävät samaa tasausta, ellet valitse otsikkolohkossa muuta.",
       "form": "Sähköpostilomake",
-      "form_info": "Jokaiselle tilaajalle luodaan automaattisesti asiakasprofiili."
+      "form_info": "Jokaiselle tilaajalle luodaan automaattisesti asiakasprofiili.",
+      "offers_html": "<p>Saat ensimmäisten joukossa tiedon uusista kokoelmista ja erikoistarjouksista.</p>"
     },
     "rich_text": {
       "name": "Muotoiltu teksti",
       "button_info": "Valitse sivu, tuote tai kokoelma tai liitä oma verkko-osoite. Painike näkyy vain, kun se on käytössä ja sillä on sekä teksti että linkki.",
-      "second_button_info": "Painike näkyy vain, kun se on käytössä ja sillä on sekä teksti että linkki."
+      "second_button_info": "Painike näkyy vain, kun se on käytössä ja sillä on sekä teksti että linkki.",
+      "brand": "Kerro brändistäsi",
+      "introduction_html": "<p>Esittele brändisi asiakkaille. Kuvaile tuotetta, kerro ajankohtaisista asioista tai toivota asiakkaat tervetulleiksi kauppaasi.</p>"
     },
     "separator": {
       "style": "Viivan tyyli",
@@ -1318,7 +1366,11 @@
       "show_rating": "Näytä tähtiarviot",
       "testimonial": "Asiakaspalaute",
       "rating": "Tähtiarvio",
-      "rating_info": "Piilota tämän kortin tähdet asettamalla arvoksi 0."
+      "rating_info": "Piilota tämän kortin tähdet asettamalla arvoksi 0.",
+      "customers": "Mitä asiakkaamme sanovat",
+      "review_html": "<p>Lisää tähän asiakaspalaute. Kerro, mistä asiakkaat erityisesti pitävät tuotteessasi tai palvelussasi.</p>",
+      "customer": "Asiakkaan nimi",
+      "buyer": "Vahvistettu ostaja"
     },
     "video": {
       "name": "Video",
@@ -1356,7 +1408,8 @@
       "hero": "Päävideo",
       "width_small": "Pieni",
       "width_medium": "Keskikokoinen",
-      "width_large": "Suuri"
+      "width_large": "Suuri",
+      "story_html": "<p>Kerro brändisi tarina videolla.</p>"
     },
     "collections": {
       "name": "Kokoelmasivu",
@@ -1370,7 +1423,8 @@
       "name": "Ennakoiva haku"
     },
     "recently_viewed_products": {
-      "name": "Viimeksi katsotut"
+      "name": "Viimeksi katsotut",
+      "recently_viewed": "Viimeksi katsotut"
     },
     "related_products": {
       "name": "Samankaltaiset tuotteet"
@@ -1425,7 +1479,8 @@
       "footer": "Alatunniste"
     },
     "featured_collection": {
-      "name": "Esiteltävä kokoelma"
+      "name": "Esiteltävä kokoelma",
+      "products": "Esiteltävät tuotteet"
     }
   },
   "settings_schema": {

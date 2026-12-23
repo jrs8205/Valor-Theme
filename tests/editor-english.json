@@ -3,14 +3,7 @@
   "sections/footer-group.json": {
     "type": "footer",
     "name": "Footer",
-    "sections": {
-      "footer": {
-        "type": "footer",
-        "blocks": {"menu_block":{"type":"link_list","settings":{"heading":"Quick links","menu":"footer"}},"text_block":{"type":"text","settings":{"heading":"About us","subtext":"<p>Share contact information, store details, and brand content with your customers.</p>"}}},
-        "block_order": ["menu_block","text_block"],
-        "settings": {"newsletter_enable":true,"newsletter_heading":"Subscribe to our emails","enable_follow_on_shop":true,"show_social":true,"enable_country_selector":true,"enable_language_selector":true,"payment_enable":true,"show_policy":true,"margin_top":0,"padding_top":36,"padding_bottom":36}
-      }
-    },
+    "sections": {"footer":{"type":"footer","blocks":{"menu_block":{"type":"link_list","settings":{"menu":"footer"}},"text_block":{"type":"text","settings":{}}},"block_order":["menu_block","text_block"],"settings":{"newsletter_enable":true,"enable_follow_on_shop":true,"show_social":true,"enable_country_selector":true,"enable_language_selector":true,"payment_enable":true,"show_policy":true,"margin_top":0,"padding_top":36,"padding_bottom":36}}},
     "order": ["footer"]
   },
   "sections/announcement-bar.liquid": {
@@ -139,7 +132,7 @@
       {"type":"color","id":"button_text_color","label":"Button text","visible_if":"{{ section.settings.show_view_all }}"},
       {"type":"color","id":"button_border_color","label":"Button border","visible_if":"{{ section.settings.show_view_all }}"},
       {"type":"header","content":"Heading"},
-      {"type":"inline_richtext","id":"title","label":"Heading","default":"Collections"},
+      {"type":"inline_richtext","id":"title","label":"Heading","default":"Shop by category"},
       {"type":"range","id":"heading_px","label":"Heading size (desktop)","min":8,"max":108,"step":1,"unit":"px","default":32,"visible_if":"{{ section.settings.title != blank }}"},
       {"type":"range","id":"heading_px_mobile","label":"Heading size (mobile)","min":8,"max":108,"step":1,"unit":"px","default":25,"visible_if":"{{ section.settings.title != blank }}"},
       {"type":"select","id":"heading_alignment","label":"Heading alignment","options":[{"value":"left","label":"Left"},{"value":"center","label":"Center"},{"value":"right","label":"Right"}],"default":"left"},
@@ -869,7 +862,7 @@
           {"type":"range","id":"brand_description_px_mobile","min":8,"max":108,"step":1,"unit":"px","label":"Brand description size (mobile)","default":15}
         ]
       },
-      {"type":"text","name":"Text","settings":[{"type":"inline_richtext","id":"heading","default":"Heading","label":"Heading"},{"type":"richtext","id":"subtext","default":"<p>Share contact information, store details, and brand content with your customers.</p>","label":"Subtext"}]},
+      {"type":"text","name":"Text","settings":[{"type":"inline_richtext","id":"heading","default":"About us","label":"Heading"},{"type":"richtext","id":"subtext","default":"<p>Share contact information, store details, and brand content with your customers.</p>","label":"Subtext"}]},
       {"type":"image","name":"Image","settings":[{"type":"image_picker","id":"image","label":"Image"},{"type":"range","id":"image_width","min":50,"max":550,"step":5,"unit":"px","label":"Width","default":100},{"type":"select","id":"alignment","label":"Alignment","options":[{"value":"left","label":"Left"},{"value":"center","label":"Center"},{"value":"right","label":"Right"}],"default":"center"}]},
       {"type":"social","name":"Social icons","limit":1,"settings":[{"type":"inline_richtext","id":"heading","default":"Follow us","label":"Heading"},{"type":"paragraph","content":"Manage social account URLs in Theme settings > Social media."}]}
     ],
@@ -1213,7 +1206,7 @@
         "limit": 1,
         "settings": [
           {"type":"header","content":"Heading"},
-          {"type":"inline_richtext","id":"heading","label":"Heading","default":"Image banner"},
+          {"type":"inline_richtext","id":"heading","label":"Heading","default":"Browse our latest products"},
           {"type":"range","id":"heading_px","label":"Heading size (desktop)","min":8,"max":108,"step":1,"unit":"px","default":60},
           {"type":"range","id":"heading_px_mobile","label":"Heading size (mobile)","min":8,"max":108,"step":1,"unit":"px","default":32},
           {"type":"select","id":"desktop_heading_alignment","label":"Heading alignment (desktop)","options":[{"value":"text","label":"Same as text"},{"value":"left","label":"Left"},{"value":"center","label":"Center"},{"value":"right","label":"Right"}],"default":"text"},
@@ -1227,7 +1220,7 @@
         "limit": 1,
         "settings": [
           {"type":"header","content":"Subheading"},
-          {"type":"richtext","id":"subheading","label":"Subheading","default":"<p>Tell your brand's story through images.</p>"},
+          {"type":"richtext","id":"subheading","label":"Subheading","default":"<p>Discover the new collection.</p>"},
           {"type":"range","id":"subheading_px","label":"Subheading size (desktop)","min":8,"max":108,"step":1,"unit":"px","default":18},
           {"type":"range","id":"subheading_px_mobile","label":"Subheading size (mobile)","min":8,"max":108,"step":1,"unit":"px","default":16},
           {"type":"color","id":"subheading_color","label":"Subheading color"}
@@ -1240,7 +1233,7 @@
         "settings": [
           {"type":"header","content":"Button 1"},
           {"type":"checkbox","id":"show_button_1","label":"Show button","default":true},
-          {"type":"text","id":"button_label_1","label":"Label","visible_if":"{{ block.settings.show_button_1 }}"},
+          {"type":"text","id":"button_label_1","label":"Label","default":"Shop all","visible_if":"{{ block.settings.show_button_1 }}"},
           {"type":"range","id":"button_1_px","label":"Button size (desktop)","min":8,"max":108,"step":1,"unit":"px","default":15,"visible_if":"{{ block.settings.show_button_1 }}"},
           {"type":"range","id":"button_1_px_mobile","label":"Button size (mobile)","min":8,"max":108,"step":1,"unit":"px","default":15,"visible_if":"{{ block.settings.show_button_1 }}"},
           {"type":"url","id":"button_link_1","label":"Link","visible_if":"{{ block.settings.show_button_1 }}"},

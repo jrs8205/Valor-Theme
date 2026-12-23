@@ -730,7 +730,14 @@
     "show_author": "Autor anzeigen",
     "collection": "Kollektion",
     "page_header": "Seitenkopf",
-    "desktop_layout": "Desktop-Layout"
+    "desktop_layout": "Desktop-Layout",
+    "shop_now": "Jetzt einkaufen",
+    "sample_text_block": "Textblock",
+    "sample_tagline": "Füge einen Slogan hinzu",
+    "sample_contact_us": "Kontaktiere uns",
+    "sample_subscribe": "Abonniere unseren Newsletter",
+    "sample_recommendations": "Das könnte dir auch gefallen",
+    "sample_secure_checkout": "Sicher bezahlen"
   },
   "options": {
     "alignment": {
@@ -975,12 +982,14 @@
       "complementary_mobile_layout": "Mobiles Layout",
       "complementary_mobile_layout_list": "Liste untereinander",
       "complementary_mobile_layout_two_up_swipe": "Zwei Karten zum Wischen",
-      "desktop_gallery_layout_info": "„Gestapeltes Raster“ zeigt auf dem Desktop ein großes Bild und darunter zwei kleinere nebeneinander. „Zwei Spalten“ zeigt alle Bilder paarweise. Auf Mobilgeräten bleibt die Galerie zum Wischen erhalten."
+      "desktop_gallery_layout_info": "„Gestapeltes Raster“ zeigt auf dem Desktop ein großes Bild und darunter zwei kleinere nebeneinander. „Zwei Spalten“ zeigt alle Bilder paarweise. Auf Mobilgeräten bleibt die Galerie zum Wischen erhalten.",
+      "pairs_well": "Passt gut dazu"
     },
     "featured_product": {
       "show_full_details": "Link „Alle Details ansehen“ anzeigen",
       "show_full_details_info": "Verlinkt auf die vollständige Produktseite. In beiden Darstellungsstilen verfügbar.",
-      "name": "Vorgestelltes Produkt"
+      "name": "Vorgestelltes Produkt",
+      "free_shipping_html": "<p>Kostenloser Versand bei Bestellungen über 50 €.</p>"
     },
     "custom_liquid": {
       "inheritance_info": "Schriftgröße und Ausrichtung gelten für Inhalte, die diese Einstellungen erben. Stile in deinem Code haben Vorrang."
@@ -997,7 +1006,8 @@
       "pause_on_hover": "Bei Mauszeigerkontakt pausieren",
       "autoplay_interval": "Zeit zwischen Folienwechseln",
       "slide": "Folie",
-      "desktop_image": "Desktopbild"
+      "desktop_image": "Desktopbild",
+      "campaign_html": "<p>Hebe eine Aktion, eine Kollektion oder die Geschichte deiner Marke hervor.</p>"
     },
     "promo_grid": {
       "name": "Aktionsraster",
@@ -1011,7 +1021,8 @@
       "gap_small": "Klein",
       "gap_medium": "Mittel",
       "gap_large": "Groß",
-      "card_size_large": "Groß"
+      "card_size_large": "Groß",
+      "by_story": "Entdecke die Produkte zu unseren Geschichten"
     },
     "shop_the_look": {
       "name": "Look kaufen",
@@ -1033,7 +1044,8 @@
       "hotspot": "Interaktiver Punkt",
       "accessible_label": "Barrierefreie Beschriftung",
       "horizontal_position": "Horizontale Position",
-      "vertical_position": "Vertikale Position"
+      "vertical_position": "Vertikale Position",
+      "lifestyle_html": "<p>Verknüpfe Lifestyle-Bilder mit den darauf gezeigten Produkten.</p>"
     },
     "lookbook": {
       "name": "Lookbook",
@@ -1094,7 +1106,8 @@
       "rotation_info": "Der automatische Wechsel funktioniert erst ab zwei Ankündigungen. Ist er deaktiviert, erscheinen stattdessen Navigationspfeile.",
       "auto_rotate": "Ankündigungen automatisch wechseln",
       "change_every": "Zeit zwischen Wechseln",
-      "announcement": "Ankündigung"
+      "announcement": "Ankündigung",
+      "welcome": "Willkommen in unserem Shop"
     },
     "collapsible_content": {
       "name": "Aufklappbarer Inhalt",
@@ -1104,19 +1117,22 @@
       "open_first": "Erste Zeile standardmäßig öffnen",
       "page": "Oder eine Seite auswählen",
       "page_info": "Wird verwendet, wenn „Zeileninhalt“ leer ist.",
-      "image_position": "Bildposition (Desktop)"
+      "image_position": "Bildposition (Desktop)",
+      "shipping": "Versand und Lieferung",
+      "returns": "Rückgabe und Umtausch",
+      "care": "Materialien und Pflege"
     },
     "collection_list": {
       "name": "Kollektionsliste",
       "view_all": "Link „Alle Kollektionen anzeigen“ einblenden",
       "collection_title": "Kollektionstitel",
       "card_image": "Kartenbild",
-      "shop_now": "Jetzt einkaufen",
       "show_shop_now": "„Jetzt einkaufen“ anzeigen",
       "shop_now_text": "Text für „Jetzt einkaufen“",
       "shop_now_alignment": "Ausrichtung von „Jetzt einkaufen“",
       "gap_info": "Abstand zwischen Kollektionen im Raster. Gib 0 ein, um sie lückenlos anzuzeigen.",
-      "mobile_gap_info": "Abstand zwischen Kollektionen auf Mobilgeräten. Gilt auch für das Layout „Wischen auf Mobilgeräten“."
+      "mobile_gap_info": "Abstand zwischen Kollektionen auf Mobilgeräten. Gilt auch für das Layout „Wischen auf Mobilgeräten“.",
+      "by_category": "Nach Kategorie einkaufen"
     },
     "collection": {
       "banner": "Banner",
@@ -1159,7 +1175,11 @@
       "hide": "Abschnitt ausblenden",
       "expired_message": "Ablaufmeldung",
       "expired_message_px": "Schriftgröße für Ablaufmeldung (Desktop)",
-      "expired_message_px_mobile": "Schriftgröße für Ablaufmeldung (Mobilgeräte)"
+      "expired_message_px_mobile": "Schriftgröße für Ablaufmeldung (Mobilgeräte)",
+      "limited_time": "Nur für kurze Zeit",
+      "promotion_ends": "Die Aktion endet bald",
+      "campaign_html": "<p>Füge einen kurzen Hinweis zur Aktion hinzu.</p>",
+      "ended": "Diese Aktion ist beendet."
     },
     "footer": {
       "brand": "Markeninformationen",
@@ -1195,7 +1215,11 @@
       "copyright_text_info": "Optional. Ersetzt die Standardzeile. [year] steht für das aktuelle Jahr und [shop_name] für den Shop-Namen.",
       "bottom_alignment": "Ausrichtung des unteren Bereichs",
       "top_line_info": "Gib 0 ein, um die Linie zu entfernen. Trifft sie auf die untere Linie der Fußleiste, wird nur die Linie der Fußleiste angezeigt.",
-      "top_margin": "Außenabstand oben"
+      "top_margin": "Außenabstand oben",
+      "about_us": "Über uns",
+      "contact_html": "<p>Teile deinen Kunden deine Kontaktdaten mit und stelle deinen Shop und deine Marke vor.</p>",
+      "quick_links": "Direktlinks",
+      "follow_us": "Folge uns"
     },
     "header": {
       "logo_position": "Logoposition auf dem Desktop",
@@ -1235,7 +1259,17 @@
       "custom_image": "Benutzerdefiniertes Bild",
       "custom_image_info": "Wird nur verwendet, wenn kein integriertes Symbol ausgewählt ist.",
       "icon_svg": "Eigener SVG-Code",
-      "icon_svg_info": "Füge den reinen Code <svg>…</svg> ein. Wird nur verwendet, wenn weder Symbol noch Bild vorhanden ist."
+      "icon_svg_info": "Füge den reinen Code <svg>…</svg> ein. Wird nur verwendet, wenn weder Symbol noch Bild vorhanden ist.",
+      "column_title": "Spaltenüberschrift",
+      "feature_html": "<p>Füge der Spalte ein Symbol hinzu, um eine Besonderheit hervorzuheben.</p>",
+      "free_shipping": "Kostenloser Versand",
+      "threshold_html": "<p>Bei Bestellungen über 50 €.</p>",
+      "secure_payment": "Sichere Zahlung",
+      "encryption_html": "<p>Verschlüsselte Datenübertragung an der Kasse.</p>",
+      "easy_returns": "Einfache Rückgabe",
+      "policy_html": "<p>Unsere Rückgaberichtlinie gibt dir 30 Tage Zeit für die Rückgabe.</p>",
+      "friendly_support": "Freundlicher Kundenservice",
+      "help_html": "<p>Wir helfen dir gerne weiter.</p>"
     },
     "image_banner": {
       "name": "Bildbanner",
@@ -1247,7 +1281,10 @@
       "transparent_behavior_info": "Ersetzt für dieses Banner auf der Startseite die normale Einstellung für die fixierte Kopfzeile.",
       "full_width_desktop": "Volle Breite auf dem Desktop",
       "full_width_desktop_info": "Streckt das Banner auf dem Desktop von Rand zu Rand. Für Hauptbanner empfohlen. Eine transparente Kopfzeile nutzt immer die volle Breite.",
-      "full_width_mobile_info": "Streckt das Banner auf Mobilgeräten von Rand zu Rand. Eine transparente Kopfzeile nutzt immer die volle Breite."
+      "full_width_mobile_info": "Streckt das Banner auf Mobilgeräten von Rand zu Rand. Eine transparente Kopfzeile nutzt immer die volle Breite.",
+      "latest": "Entdecke unsere neuesten Produkte",
+      "collection_html": "<p>Lerne die neue Kollektion kennen.</p>",
+      "shop_all": "Alle Produkte ansehen"
     },
     "image_with_text": {
       "name": "Bild mit Text",
@@ -1256,7 +1293,8 @@
       "top": "Oben",
       "middle": "Mitte",
       "bottom": "Unten",
-      "image_width": "Bildbreite (Desktop)"
+      "image_width": "Bildbreite (Desktop)",
+      "pair_html": "<p>Kombiniere Text und Bild, um ein Produkt, eine Kollektion oder einen Blogbeitrag hervorzuheben.</p>"
     },
     "logo_list": {
       "name": "Logoliste",
@@ -1264,7 +1302,8 @@
       "grayscale": "Graustufen verwenden",
       "grayscale_info": "Die Logos erscheinen in Graustufen und werden bei Mauszeigerkontakt farbig. Verleiht Listen mit Presseberichten und Erwähnungen ein hochwertiges Aussehen.",
       "logos_per_row": "Logos pro Zeile (Desktop)",
-      "image_info": "Wir empfehlen ein PNG- oder SVG-Bild mit transparentem Hintergrund."
+      "image_info": "Wir empfehlen ein PNG- oder SVG-Bild mit transparentem Hintergrund.",
+      "featured_in": "Bekannt aus"
     },
     "main_cart": {
       "name": "Warenkorbseite",
@@ -1279,7 +1318,8 @@
       "note": "Hinweis",
       "collapsed": "Standardmäßig eingeklappt",
       "trust_badges": "Vertrauenssiegel",
-      "trust_badges_content": "Inhalt"
+      "trust_badges_content": "Inhalt",
+      "shipping_html": "<p>Versandkosten und Steuern werden an der Kasse berechnet</p>"
     },
     "marquee": {
       "name": "Lauftext",
@@ -1287,18 +1327,26 @@
       "duration": "Laufzeit",
       "duration_info": "Je höher der Wert, desto langsamer läuft der Text. Bei Mauszeigerkontakt hält er an.",
       "item": "Eintrag",
-      "separator_heading": "Trennzeichen"
+      "separator_heading": "Trennzeichen",
+      "free_shipping": "Kostenloser Versand bei Bestellungen über 50 €",
+      "shipping_offer": "Kostenloser Versand bei einem Bestellwert über 50 €",
+      "returns": "30 Tage Rückgaberecht",
+      "delivery": "Weltweite Lieferung",
+      "quality": "Erstklassige Qualität"
     },
     "newsletter": {
       "name": "Newsletter",
       "alignment_info": "Richtet Text, E-Mail-Formular und Rückmeldungen aus. Überschriften übernehmen diese Ausrichtung, sofern du im Überschriftenblock keine andere wählst.",
       "form": "E-Mail-Formular",
-      "form_info": "Für jeden Abonnenten wird automatisch ein Kundenprofil angelegt."
+      "form_info": "Für jeden Abonnenten wird automatisch ein Kundenprofil angelegt.",
+      "offers_html": "<p>Erfahre als Erstes von neuen Kollektionen und exklusiven Angeboten.</p>"
     },
     "rich_text": {
       "name": "Formatierter Text",
       "button_info": "Wähle eine Seite, ein Produkt oder eine Kollektion aus oder füge eine eigene URL ein. Die Schaltfläche erscheint nur, wenn sie aktiviert ist und sowohl einen Schaltflächentext als auch einen Link hat.",
-      "second_button_info": "Die Schaltfläche erscheint nur, wenn sie aktiviert ist und sowohl einen Schaltflächentext als auch einen Link hat."
+      "second_button_info": "Die Schaltfläche erscheint nur, wenn sie aktiviert ist und sowohl einen Schaltflächentext als auch einen Link hat.",
+      "brand": "Erzähl von deiner Marke",
+      "introduction_html": "<p>Stelle deinen Kunden deine Marke vor. Beschreibe ein Produkt, kündige Neuigkeiten an oder heiße deine Kunden in deinem Shop willkommen.</p>"
     },
     "separator": {
       "style": "Linienstil",
@@ -1318,7 +1366,11 @@
       "show_rating": "Sternebewertungen anzeigen",
       "testimonial": "Kundenstimme",
       "rating": "Sternebewertung",
-      "rating_info": "Gib 0 ein, um die Sterne auf dieser Karte auszublenden."
+      "rating_info": "Gib 0 ein, um die Sterne auf dieser Karte auszublenden.",
+      "customers": "Das sagen unsere Kunden",
+      "review_html": "<p>Füge hier eine Kundenstimme ein. Zeige, was Kunden an deinem Produkt oder deiner Dienstleistung besonders schätzen.</p>",
+      "customer": "Name des Kunden",
+      "buyer": "Verifizierter Käufer"
     },
     "video": {
       "name": "Video",
@@ -1356,7 +1408,8 @@
       "hero": "Hauptvideo",
       "width_small": "Klein",
       "width_medium": "Mittel",
-      "width_large": "Groß"
+      "width_large": "Groß",
+      "story_html": "<p>Erzähle die Geschichte deiner Marke in einem Video.</p>"
     },
     "collections": {
       "name": "Kollektionsübersicht",
@@ -1370,7 +1423,8 @@
       "name": "Suchvorschläge"
     },
     "recently_viewed_products": {
-      "name": "Zuletzt gesehene Produkte"
+      "name": "Zuletzt gesehene Produkte",
+      "recently_viewed": "Zuletzt gesehen"
     },
     "related_products": {
       "name": "Verwandte Produkte"
@@ -1425,7 +1479,8 @@
       "footer": "Fußzeile"
     },
     "featured_collection": {
-      "name": "Vorgestellte Kollektion"
+      "name": "Vorgestellte Kollektion",
+      "products": "Vorgestellte Produkte"
     }
   },
   "settings_schema": {

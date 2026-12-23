@@ -253,8 +253,8 @@ test("every storefront key has a translation call, including assembled sentences
       for (const form of ["one", "other"]) used.add(key + "." + form);
     } else used.add(key);
   }
-  for (const [, key] of templates.matchAll(/assign (?:lead_key|label_key) = '([\w.]+)'/g)) used.add(key);
-  for (const [, key] of templates.matchAll(/render '(?:product-button-text|default-text|collection-heading|section-buttons?)',[^%]*?\bkey: '([\w.]+)'/g))
+  for (const [, key] of templates.matchAll(/assign lead_key = '([\w.]+)'/g)) used.add(key);
+  for (const [, key] of templates.matchAll(/render 'product-button-text',[^%]*?\bkey: '([\w.]+)'/g))
     used.add(key);
   for (const [, key] of templates.matchAll(/render 'count-forms', name: '\w+', key: '([\w.]+)'/g))
     for (const form of ["one", "other"]) used.add(key + "." + form);

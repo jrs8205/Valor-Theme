@@ -730,7 +730,14 @@
     "show_author": "Auteur tonen",
     "collection": "Collectie",
     "page_header": "Paginakop",
-    "desktop_layout": "Desktopindeling"
+    "desktop_layout": "Desktopindeling",
+    "shop_now": "Nu winkelen",
+    "sample_text_block": "Tekstblok",
+    "sample_tagline": "Voeg een slogan toe",
+    "sample_contact_us": "Neem contact met ons op",
+    "sample_subscribe": "Meld je aan voor onze nieuwsbrief",
+    "sample_recommendations": "Misschien vind je dit ook leuk",
+    "sample_secure_checkout": "Veilig afrekenen"
   },
   "options": {
     "alignment": {
@@ -975,12 +982,14 @@
       "complementary_mobile_layout": "Mobiele indeling",
       "complementary_mobile_layout_list": "Gestapelde lijst",
       "complementary_mobile_layout_two_up_swipe": "Twee kaarten met veegfunctie",
-      "desktop_gallery_layout_info": "Op desktop toont Gestapeld raster één grote afbeelding met daaronder twee kleinere naast elkaar. Twee kolommen toont alle afbeeldingen per twee. Op mobiel kun je door de galerij blijven vegen."
+      "desktop_gallery_layout_info": "Op desktop toont Gestapeld raster één grote afbeelding met daaronder twee kleinere naast elkaar. Twee kolommen toont alle afbeeldingen per twee. Op mobiel kun je door de galerij blijven vegen.",
+      "pairs_well": "Past goed bij"
     },
     "featured_product": {
       "show_full_details": "Link ‘Alle details bekijken’ tonen",
       "show_full_details_info": "Linkt naar de volledige productpagina. Beschikbaar in beide weergavestijlen.",
-      "name": "Uitgelicht product"
+      "name": "Uitgelicht product",
+      "free_shipping_html": "<p>Gratis verzending bij bestellingen boven € 50.</p>"
     },
     "custom_liquid": {
       "inheritance_info": "Tekstgrootte en uitlijning gelden voor inhoud die deze instellingen overneemt. Stijlen in je code hebben voorrang."
@@ -997,7 +1006,8 @@
       "pause_on_hover": "Pauzeren bij aanwijzen",
       "autoplay_interval": "Tijd tussen dia’s",
       "slide": "Dia",
-      "desktop_image": "Desktopafbeelding"
+      "desktop_image": "Desktopafbeelding",
+      "campaign_html": "<p>Licht een actie, een collectie of het verhaal van je merk uit.</p>"
     },
     "promo_grid": {
       "name": "Actieraster",
@@ -1011,7 +1021,8 @@
       "gap_small": "Klein",
       "gap_medium": "Middelgroot",
       "gap_large": "Groot",
-      "card_size_large": "Groot"
+      "card_size_large": "Groot",
+      "by_story": "Shop de producten uit onze verhalen"
     },
     "shop_the_look": {
       "name": "Shop de look",
@@ -1033,7 +1044,8 @@
       "hotspot": "Interactief punt",
       "accessible_label": "Toegankelijk label",
       "horizontal_position": "Horizontale positie",
-      "vertical_position": "Verticale positie"
+      "vertical_position": "Verticale positie",
+      "lifestyle_html": "<p>Koppel sfeerbeelden aan de producten die erop te zien zijn.</p>"
     },
     "lookbook": {
       "name": "Lookbook",
@@ -1094,7 +1106,8 @@
       "rotation_info": "Automatisch wisselen werkt alleen bij twee of meer aankondigingen. Als dit uitstaat, verschijnen er navigatiepijlen.",
       "auto_rotate": "Automatisch van aankondiging wisselen",
       "change_every": "Tijd tussen wisselingen",
-      "announcement": "Aankondiging"
+      "announcement": "Aankondiging",
+      "welcome": "Welkom in onze winkel"
     },
     "collapsible_content": {
       "name": "Inklapbare inhoud",
@@ -1104,19 +1117,22 @@
       "open_first": "Eerste rij standaard openen",
       "page": "Of selecteer een pagina",
       "page_info": "Wordt gebruikt als Rijinhoud leeg is.",
-      "image_position": "Afbeeldingspositie (desktop)"
+      "image_position": "Afbeeldingspositie (desktop)",
+      "shipping": "Verzending en bezorging",
+      "returns": "Retourneren en ruilen",
+      "care": "Materialen en onderhoud"
     },
     "collection_list": {
       "name": "Collectielijst",
       "view_all": "Link ‘Alle collecties bekijken’ tonen",
       "collection_title": "Collectietitel",
       "card_image": "Kaartafbeelding",
-      "shop_now": "Nu winkelen",
       "show_shop_now": "‘Nu winkelen’ tonen",
       "shop_now_text": "Tekst voor Nu winkelen",
       "shop_now_alignment": "Uitlijning van Nu winkelen",
       "gap_info": "Afstand tussen collecties in het raster. Stel in op 0 om ze zonder tussenruimte te tonen.",
-      "mobile_gap_info": "Afstand tussen collecties op mobiel. Geldt ook voor de indeling Vegen op mobiel."
+      "mobile_gap_info": "Afstand tussen collecties op mobiel. Geldt ook voor de indeling Vegen op mobiel.",
+      "by_category": "Winkel per categorie"
     },
     "collection": {
       "banner": "Banner",
@@ -1159,7 +1175,11 @@
       "hide": "Sectie verbergen",
       "expired_message": "Eindbericht",
       "expired_message_px": "Tekstgrootte voor eindbericht (desktop)",
-      "expired_message_px_mobile": "Tekstgrootte voor eindbericht (mobiel)"
+      "expired_message_px_mobile": "Tekstgrootte voor eindbericht (mobiel)",
+      "limited_time": "Tijdelijk",
+      "promotion_ends": "De actie eindigt binnenkort",
+      "campaign_html": "<p>Voeg een kort bericht over de actie toe.</p>",
+      "ended": "Deze actie is afgelopen."
     },
     "footer": {
       "brand": "Merkinformatie",
@@ -1195,7 +1215,11 @@
       "copyright_text_info": "Optioneel. Vervangt de standaardregel. [year] toont het huidige jaar en [shop_name] de naam van de winkel.",
       "bottom_alignment": "Uitlijning van onderste gedeelte",
       "top_line_info": "Stel in op 0 om de lijn te verwijderen. Waar de lijn samenvalt met de onderste lijn van een voettekstbalk, komt die laatste ervoor in de plaats.",
-      "top_margin": "Bovenmarge"
+      "top_margin": "Bovenmarge",
+      "about_us": "Over ons",
+      "contact_html": "<p>Deel je contactgegevens met je klanten en vertel over je winkel en je merk.</p>",
+      "quick_links": "Snelkoppelingen",
+      "follow_us": "Volg ons"
     },
     "header": {
       "logo_position": "Logopositie op desktop",
@@ -1235,7 +1259,17 @@
       "custom_image": "Aangepaste afbeelding",
       "custom_image_info": "Wordt alleen gebruikt als er geen ingebouwd pictogram is geselecteerd.",
       "icon_svg": "Aangepaste SVG-code",
-      "icon_svg_info": "Plak de onbewerkte code <svg>…</svg>. Wordt alleen gebruikt als zowel het pictogram als de afbeelding ontbreekt."
+      "icon_svg_info": "Plak de onbewerkte code <svg>…</svg>. Wordt alleen gebruikt als zowel het pictogram als de afbeelding ontbreekt.",
+      "column_title": "Kolomkop",
+      "feature_html": "<p>Voeg een pictogram toe aan deze kolom om een kenmerk uit te lichten.</p>",
+      "free_shipping": "Gratis verzending",
+      "threshold_html": "<p>Bij bestellingen boven € 50.</p>",
+      "secure_payment": "Veilig betalen",
+      "encryption_html": "<p>Versleutelde verbinding bij het afrekenen.</p>",
+      "easy_returns": "Eenvoudig retourneren",
+      "policy_html": "<p>Volgens ons retourbeleid heb je 30 dagen om je aankoop te retourneren.</p>",
+      "friendly_support": "Vriendelijke klantenservice",
+      "help_html": "<p>We helpen je graag.</p>"
     },
     "image_banner": {
       "name": "Afbeeldingsbanner",
@@ -1247,7 +1281,10 @@
       "transparent_behavior_info": "Overschrijft de gebruikelijke instelling voor de vaste koptekst bij deze banner op de homepage.",
       "full_width_desktop": "Volledige breedte op desktop",
       "full_width_desktop_info": "Rekt de banner op desktop uit van rand tot rand. Aanbevolen voor hoofdbanners. Een transparante koptekst gebruikt altijd de volledige breedte.",
-      "full_width_mobile_info": "Rekt de banner op mobiel uit van rand tot rand. Een transparante koptekst gebruikt altijd de volledige breedte."
+      "full_width_mobile_info": "Rekt de banner op mobiel uit van rand tot rand. Een transparante koptekst gebruikt altijd de volledige breedte.",
+      "latest": "Bekijk onze nieuwste producten",
+      "collection_html": "<p>Ontdek de nieuwe collectie.</p>",
+      "shop_all": "Bekijk alle producten"
     },
     "image_with_text": {
       "name": "Afbeelding met tekst",
@@ -1256,7 +1293,8 @@
       "top": "Boven",
       "middle": "Midden",
       "bottom": "Onder",
-      "image_width": "Afbeeldingsbreedte (desktop)"
+      "image_width": "Afbeeldingsbreedte (desktop)",
+      "pair_html": "<p>Combineer tekst en beeld om een product, collectie of blogartikel uit te lichten.</p>"
     },
     "logo_list": {
       "name": "Logolijst",
@@ -1264,7 +1302,8 @@
       "grayscale": "Grijstinten gebruiken",
       "grayscale_info": "Logo’s verschijnen in grijstinten en krijgen kleur bij aanwijzen. Geeft lijsten met persaandacht en vermeldingen een luxe uitstraling.",
       "logos_per_row": "Logo’s per rij (desktop)",
-      "image_info": "We raden een PNG- of SVG-afbeelding met transparante achtergrond aan."
+      "image_info": "We raden een PNG- of SVG-afbeelding met transparante achtergrond aan.",
+      "featured_in": "Bekend van"
     },
     "main_cart": {
       "name": "Winkelwagenpagina",
@@ -1279,7 +1318,8 @@
       "note": "Opmerking",
       "collapsed": "Standaard ingeklapt",
       "trust_badges": "Vertrouwensbadges",
-      "trust_badges_content": "Inhoud"
+      "trust_badges_content": "Inhoud",
+      "shipping_html": "<p>Verzendkosten en belastingen worden berekend bij het afrekenen</p>"
     },
     "marquee": {
       "name": "Lichtkrant",
@@ -1287,18 +1327,26 @@
       "duration": "Scroltijd",
       "duration_info": "Een hogere waarde vertraagt het scrollen. De tekst pauzeert bij aanwijzen.",
       "item": "Item",
-      "separator_heading": "Scheidingsteken"
+      "separator_heading": "Scheidingsteken",
+      "free_shipping": "Gratis verzending bij bestellingen boven € 50",
+      "shipping_offer": "Gratis verzending boven € 50",
+      "returns": "30 dagen retourrecht",
+      "delivery": "Wereldwijde bezorging",
+      "quality": "Topkwaliteit"
     },
     "newsletter": {
       "name": "Nieuwsbrief",
       "alignment_info": "Lijnt de tekst, het e-mailformulier en de feedback uit. Koppen volgen deze uitlijning, tenzij je in het kopblok een andere kiest.",
       "form": "E-mailformulier",
-      "form_info": "Voor elke abonnee wordt automatisch een klantprofiel aangemaakt."
+      "form_info": "Voor elke abonnee wordt automatisch een klantprofiel aangemaakt.",
+      "offers_html": "<p>Hoor als eerste over nieuwe collecties en exclusieve aanbiedingen.</p>"
     },
     "rich_text": {
       "name": "Tekst met opmaak",
       "button_info": "Kies een pagina, product of collectie of plak een eigen URL. De knop verschijnt alleen als deze is ingeschakeld en zowel een knoptekst als een link heeft.",
-      "second_button_info": "De knop verschijnt alleen als deze is ingeschakeld en zowel een knoptekst als een link heeft."
+      "second_button_info": "De knop verschijnt alleen als deze is ingeschakeld en zowel een knoptekst als een link heeft.",
+      "brand": "Vertel over je merk",
+      "introduction_html": "<p>Laat klanten kennismaken met je merk. Beschrijf een product, deel nieuws of heet klanten welkom in je winkel.</p>"
     },
     "separator": {
       "style": "Lijnstijl",
@@ -1318,7 +1366,11 @@
       "show_rating": "Sterrenbeoordelingen tonen",
       "testimonial": "Klantervaring",
       "rating": "Sterrenbeoordeling",
-      "rating_info": "Stel in op 0 om de sterren op deze kaart te verbergen."
+      "rating_info": "Stel in op 0 om de sterren op deze kaart te verbergen.",
+      "customers": "Dit zeggen onze klanten",
+      "review_html": "<p>Voeg hier een klantervaring toe. Vertel wat klanten zo waarderen aan je product of dienst.</p>",
+      "customer": "Naam van de klant",
+      "buyer": "Geverifieerde koper"
     },
     "video": {
       "name": "Video",
@@ -1356,7 +1408,8 @@
       "hero": "Hoofdvideo",
       "width_small": "Klein",
       "width_medium": "Middelgroot",
-      "width_large": "Groot"
+      "width_large": "Groot",
+      "story_html": "<p>Vertel het verhaal van je merk in een video.</p>"
     },
     "collections": {
       "name": "Collectieoverzicht",
@@ -1370,7 +1423,8 @@
       "name": "Zoeksuggesties"
     },
     "recently_viewed_products": {
-      "name": "Onlangs bekeken producten"
+      "name": "Onlangs bekeken producten",
+      "recently_viewed": "Onlangs bekeken"
     },
     "related_products": {
       "name": "Gerelateerde producten"
@@ -1425,7 +1479,8 @@
       "footer": "Voettekst"
     },
     "featured_collection": {
-      "name": "Uitgelichte collectie"
+      "name": "Uitgelichte collectie",
+      "products": "Uitgelichte producten"
     }
   },
   "settings_schema": {

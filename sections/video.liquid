@@ -283,8 +283,6 @@
               {%- render 'section-buttons',
                 options: block.settings,
                 row_class: 'valor-video__buttons',
-                original: 'Shop now',
-                key: 'sections.collection_list.shop_now',
                 attributes: block.shopify_attributes,
                 alignment: content_alignment,
                 mobile_alignment: mobile_alignment
@@ -852,7 +850,7 @@
       "type": "text",
       "id": "heading",
       "label": "t:labels.heading",
-      "default": "Video"
+      "default": "t:sections.video.name"
     },
     {
       "type": "range",
@@ -1099,7 +1097,7 @@
           "type": "inline_richtext",
           "id": "heading",
           "label": "t:labels.heading",
-          "default": "Video hero"
+          "default": "t:sections.video.hero"
         },
         {
           "type": "range",
@@ -1189,7 +1187,7 @@
           "type": "richtext",
           "id": "subheading",
           "label": "t:labels.subheading",
-          "default": "<p>Tell your brand's story through video.</p>"
+          "default": "t:sections.video.story_html"
         },
         {
           "type": "range",
@@ -1379,7 +1377,7 @@
         {
           "type": "buttons",
           "settings": {
-            "button_label_1": "Shop now",
+            "button_label_1": "t:labels.shop_now",
             "button_link_1": "shopify://collections/all"
           }
         }

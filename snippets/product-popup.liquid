@@ -20,10 +20,10 @@
   if content == blank
     assign content = block.settings.page.content
   endif
-  capture trigger_text
-    render 'default-text', text: block.settings.text, original: 'Size guide', key: 'product.size_guide', translate_blank: true
-  endcapture
-  assign trigger_text = trigger_text | strip
+  assign trigger_text = block.settings.text | strip | escape_once
+  if trigger_text == blank
+    assign trigger_text = 'product.size_guide' | t
+  endif
   assign dialog_id = 'ProductPopup-' | append: section_id | append: '-' | append: block.id
 -%}
 

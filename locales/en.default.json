@@ -40,7 +40,6 @@
     "article": "Article",
     "read_more": "Read more",
     "empty": "No articles yet — check back soon.",
-    "share": "Share",
     "facebook": "Facebook",
     "twitter": "Twitter",
     "pinterest": "Pinterest",
@@ -117,9 +116,6 @@
     "discount_invalid": "This discount code can’t be applied to your cart.",
     "shipping_discount_notice": "Shipping discount will be applied at checkout.",
     "active_discounts": "Active discounts",
-    "recommendations_heading": "You may also like",
-    "shipping_note_html": "<p>Shipping and taxes calculated at checkout</p>",
-    "secure_checkout": "Secure checkout",
     "discounts": "Discounts",
     "selling_plan": "Subscription",
     "quantity_label": "Quantity",
@@ -161,16 +157,6 @@
       "one": "{{ count }} product",
       "other": "{{ count }} products"
     }
-  },
-  "defaults": {
-    "contact_us": "Contact us",
-    "featured_products": "Featured products",
-    "follow_us": "Follow us",
-    "pairs_well": "Pairs well with",
-    "quick_links": "Quick links",
-    "recently_viewed": "Recently viewed",
-    "related_products": "You may also like",
-    "subscribe": "Subscribe to our emails"
   },
   "general": {
     "heading": "Heading",

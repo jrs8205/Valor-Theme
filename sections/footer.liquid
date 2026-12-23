@@ -100,16 +100,7 @@
         <div class="valor-footer__blocks valor-footer__blocks--cols-{{ section.blocks.size | at_most: 4 }}">
           {%- for block in section.blocks -%}
             {%- liquid
-              capture heading
-                case block.type
-                  when 'link_list'
-                    render 'default-text', text: block.settings.heading, original: 'Quick links', key: 'defaults.quick_links', raw: true
-                  when 'social'
-                    render 'default-text', text: block.settings.heading, original: 'Follow us', key: 'defaults.follow_us', raw: true
-                  else
-                    echo block.settings.heading
-                endcase
-              endcapture
+              assign heading = block.settings.heading
               # Does this column fold on phones? A menu folds unless nothing
               # does; any other column that has a heading folds when all do.
               assign column_folds = false
@@ -273,7 +264,7 @@
           {%- if section.settings.newsletter_enable -%}
             {%- if section.settings.newsletter_heading != blank -%}
               <h3 class="valor-footer__block-heading">
-                {%- render 'default-text', text: section.settings.newsletter_heading, original: 'Subscribe to our emails', key: 'defaults.subscribe', raw: true -%}
+                {{- section.settings.newsletter_heading -}}
               </h3>
             {%- endif -%}
 
@@ -1207,7 +1198,7 @@
         {
           "type": "inline_richtext",
           "id": "heading",
-          "default": "Quick links",
+          "default": "t:sections.footer.quick_links",
           "label": "t:labels.heading"
         },
         {
@@ -1287,13 +1278,13 @@
         {
           "type": "inline_richtext",
           "id": "heading",
-          "default": "Heading",
+          "default": "t:sections.footer.about_us",
           "label": "t:labels.heading"
         },
         {
           "type": "richtext",
           "id": "subtext",
-          "default": "<p>Share contact information, store details, and brand content with your customers.</p>",
+          "default": "t:sections.footer.contact_html",
           "label": "t:sections.footer.subtext"
         }
       ]
@@ -1338,7 +1329,7 @@
         {
           "type": "inline_richtext",
           "id": "heading",
-          "default": "Follow us",
+          "default": "t:sections.footer.follow_us",
           "label": "t:labels.heading"
         },
         {
@@ -1501,7 +1492,7 @@
     {
       "type": "inline_richtext",
       "id": "newsletter_heading",
-      "default": "Subscribe to our emails",
+      "default": "t:labels.sample_subscribe",
       "label": "t:labels.heading",
       "visible_if": "{{ section.settings.newsletter_enable }}"
     },

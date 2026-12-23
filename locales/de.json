@@ -40,7 +40,6 @@
     "article": "Artikel",
     "read_more": "Weiterlesen",
     "empty": "Noch keine Artikel vorhanden. Schau bald wieder vorbei!",
-    "share": "Teilen",
     "facebook": "Facebook",
     "twitter": "Twitter",
     "pinterest": "Pinterest",
@@ -117,9 +116,6 @@
     "discount_invalid": "Dieser Rabattcode gilt nicht für deinen Warenkorb.",
     "shipping_discount_notice": "Der Versandrabatt wird an der Kasse abgezogen.",
     "active_discounts": "Aktive Rabatte",
-    "recommendations_heading": "Das könnte dir auch gefallen",
-    "shipping_note_html": "<p>Versandkosten und Steuern werden an der Kasse berechnet</p>",
-    "secure_checkout": "Sicher bezahlen",
     "discounts": "Rabatte",
     "selling_plan": "Abonnement",
     "quantity_label": "Menge",
@@ -161,16 +157,6 @@
       "one": "{{ count }} Produkt",
       "other": "{{ count }} Produkte"
     }
-  },
-  "defaults": {
-    "contact_us": "Kontaktiere uns",
-    "featured_products": "Vorgestellte Produkte",
-    "follow_us": "Folge uns",
-    "pairs_well": "Passt gut dazu",
-    "quick_links": "Direktlinks",
-    "recently_viewed": "Zuletzt gesehen",
-    "related_products": "Das könnte dir auch gefallen",
-    "subscribe": "Abonniere unseren Newsletter"
   },
   "general": {
     "heading": "Überschrift",

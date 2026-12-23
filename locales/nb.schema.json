@@ -730,7 +730,14 @@
     "show_author": "Vis forfatter",
     "collection": "Samling",
     "page_header": "Sideoverskrift",
-    "desktop_layout": "Oppsett på datamaskin"
+    "desktop_layout": "Oppsett på datamaskin",
+    "shop_now": "Handle nå",
+    "sample_text_block": "Tekstblokk",
+    "sample_tagline": "Legg til et slagord",
+    "sample_contact_us": "Kontakt oss",
+    "sample_subscribe": "Meld deg på nyhetsbrevet vårt",
+    "sample_recommendations": "Du liker kanskje også",
+    "sample_secure_checkout": "Trygg betaling"
   },
   "options": {
     "alignment": {
@@ -975,12 +982,14 @@
       "complementary_mobile_layout": "Oppsett på mobil",
       "complementary_mobile_layout_list": "Loddrett liste",
       "complementary_mobile_layout_two_up_swipe": "To kort med sveiping",
-      "desktop_gallery_layout_info": "På datamaskin viser Stablet rutenett ett stort bilde og deretter to mindre ved siden av hverandre. To kolonner viser alle bildene to og to. På mobil kan man fortsatt sveipe i galleriet."
+      "desktop_gallery_layout_info": "På datamaskin viser Stablet rutenett ett stort bilde og deretter to mindre ved siden av hverandre. To kolonner viser alle bildene to og to. På mobil kan man fortsatt sveipe i galleriet.",
+      "pairs_well": "Passer godt sammen med"
     },
     "featured_product": {
       "show_full_details": "Vis lenken «Se alle detaljer»",
       "show_full_details_info": "Lenker til hele produktsiden. Tilgjengelig i begge visningsstilene.",
-      "name": "Fremhevet produkt"
+      "name": "Fremhevet produkt",
+      "free_shipping_html": "<p>Gratis frakt på bestillinger over 50 €.</p>"
     },
     "custom_liquid": {
       "inheritance_info": "Tekststørrelse og justering gjelder for innhold som arver dem. Stiler i koden din har forrang."
@@ -997,7 +1006,8 @@
       "pause_on_hover": "Sett på pause når pekeren er over fremvisningen",
       "autoplay_interval": "Tid mellom lysbilder",
       "slide": "Lysbilde",
-      "desktop_image": "Bilde for datamaskin"
+      "desktop_image": "Bilde for datamaskin",
+      "campaign_html": "<p>Fremhev en kampanje, en samling eller historien bak merkevaren din.</p>"
     },
     "promo_grid": {
       "name": "Kampanjerutenett",
@@ -1011,7 +1021,8 @@
       "gap_small": "Liten",
       "gap_medium": "Middels",
       "gap_large": "Stor",
-      "card_size_large": "Stor"
+      "card_size_large": "Stor",
+      "by_story": "Finn produkter gjennom historiene våre"
     },
     "shop_the_look": {
       "name": "Kjøp stilen",
@@ -1033,7 +1044,8 @@
       "hotspot": "Klikkpunkt",
       "accessible_label": "Tilgjengelig navn",
       "horizontal_position": "Vannrett plassering",
-      "vertical_position": "Loddrett plassering"
+      "vertical_position": "Loddrett plassering",
+      "lifestyle_html": "<p>Knytt livsstilsbilder til produktene som vises på bildene.</p>"
     },
     "lookbook": {
       "name": "Stilkatalog",
@@ -1094,7 +1106,8 @@
       "rotation_info": "Automatisk bytte krever minst to kunngjøringer. Når det er slått av, vises navigasjonspiler i stedet.",
       "auto_rotate": "Bytt kunngjøring automatisk",
       "change_every": "Tid mellom bytter",
-      "announcement": "Kunngjøring"
+      "announcement": "Kunngjøring",
+      "welcome": "Velkommen til butikken vår"
     },
     "collapsible_content": {
       "name": "Sammenleggbart innhold",
@@ -1104,19 +1117,22 @@
       "open_first": "Åpne første rad som standard",
       "page": "Eller velg en side",
       "page_info": "Brukes hvis Radinnhold er tomt.",
-      "image_position": "Bildeplassering (datamaskin)"
+      "image_position": "Bildeplassering (datamaskin)",
+      "shipping": "Frakt og levering",
+      "returns": "Retur og bytte",
+      "care": "Materialer og vedlikehold"
     },
     "collection_list": {
       "name": "Samlingsliste",
       "view_all": "Vis lenken «Se alle samlinger»",
       "collection_title": "Samlingens tittel",
       "card_image": "Kortbilde",
-      "shop_now": "Handle nå",
       "show_shop_now": "Vis «Handle nå»",
       "shop_now_text": "Tekst for Handle nå",
       "shop_now_alignment": "Justering av Handle nå",
       "gap_info": "Avstand mellom samlingene i rutenettet. Angi 0 for å vise dem kant i kant.",
-      "mobile_gap_info": "Avstand mellom samlinger på mobil. Gjelder også for oppsettet Sveip på mobil."
+      "mobile_gap_info": "Avstand mellom samlinger på mobil. Gjelder også for oppsettet Sveip på mobil.",
+      "by_category": "Handle etter kategori"
     },
     "collection": {
       "banner": "Banner",
@@ -1159,7 +1175,11 @@
       "hide": "Skjul seksjon",
       "expired_message": "Utløpsmelding",
       "expired_message_px": "Tekststørrelse for utløpsmelding (datamaskin)",
-      "expired_message_px_mobile": "Tekststørrelse for utløpsmelding (mobil)"
+      "expired_message_px_mobile": "Tekststørrelse for utløpsmelding (mobil)",
+      "limited_time": "I en begrenset periode",
+      "promotion_ends": "Kampanjen avsluttes snart",
+      "campaign_html": "<p>Legg til en kort tekst om kampanjen.</p>",
+      "ended": "Kampanjen er avsluttet."
     },
     "footer": {
       "brand": "Merkevareinformasjon",
@@ -1195,7 +1215,11 @@
       "copyright_text_info": "Valgfritt. Erstatter standardlinjen. [year] viser gjeldende år og [shop_name] navnet på butikken.",
       "bottom_alignment": "Justering av nedre del",
       "top_line_info": "Angi 0 for å fjerne linjen. Der den møter nederkanten av seksjonen Bunntekstlinje, brukes seksjonens nedre linje i stedet.",
-      "top_margin": "Toppmarg"
+      "top_margin": "Toppmarg",
+      "about_us": "Om oss",
+      "contact_html": "<p>Del kontaktopplysningene dine med kundene og fortell om butikken og merkevaren din.</p>",
+      "quick_links": "Hurtiglenker",
+      "follow_us": "Følg oss"
     },
     "header": {
       "logo_position": "Logoplassering på datamaskin",
@@ -1235,7 +1259,17 @@
       "custom_image": "Egendefinert bilde",
       "custom_image_info": "Brukes bare hvis du ikke har valgt et innebygd ikon.",
       "icon_svg": "Egen SVG-kode",
-      "icon_svg_info": "Lim inn ren <svg>…</svg>. Brukes bare hvis både ikon og bilde mangler."
+      "icon_svg_info": "Lim inn ren <svg>…</svg>. Brukes bare hvis både ikon og bilde mangler.",
+      "column_title": "Kolonneoverskrift",
+      "feature_html": "<p>Fremhev en egenskap ved å legge til et ikon i kolonnen.</p>",
+      "free_shipping": "Gratis frakt",
+      "threshold_html": "<p>På bestillinger over 50 €.</p>",
+      "secure_payment": "Sikker betaling",
+      "encryption_html": "<p>Kryptert forbindelse i kassen.</p>",
+      "easy_returns": "Enkel retur",
+      "policy_html": "<p>Retningslinjene våre for retur gir deg 30 dagers returrett.</p>",
+      "friendly_support": "Hyggelig kundeservice",
+      "help_html": "<p>Vi hjelper deg gjerne.</p>"
     },
     "image_banner": {
       "name": "Bildebanner",
@@ -1247,7 +1281,10 @@
       "transparent_behavior_info": "Overstyrer den vanlige innstillingen for fast topptekst for dette banneret på startsiden.",
       "full_width_desktop": "Full bredde på datamaskin",
       "full_width_desktop_info": "Strekker banneret fra kant til kant på datamaskin. Anbefales for hovedbannere. Gjennomsiktig topptekst bruker alltid full bredde.",
-      "full_width_mobile_info": "Strekker banneret fra kant til kant på mobil. Gjennomsiktig topptekst bruker alltid full bredde."
+      "full_width_mobile_info": "Strekker banneret fra kant til kant på mobil. Gjennomsiktig topptekst bruker alltid full bredde.",
+      "latest": "Se de nyeste produktene våre",
+      "collection_html": "<p>Oppdag den nye samlingen.</p>",
+      "shop_all": "Se alle produktene"
     },
     "image_with_text": {
       "name": "Bilde med tekst",
@@ -1256,7 +1293,8 @@
       "top": "Øverst",
       "middle": "Midten",
       "bottom": "Nederst",
-      "image_width": "Bildebredde (datamaskin)"
+      "image_width": "Bildebredde (datamaskin)",
+      "pair_html": "<p>Bruk tekst og bilde til å fremheve et produkt, en samling eller et blogginnlegg.</p>"
     },
     "logo_list": {
       "name": "Logoliste",
@@ -1264,7 +1302,8 @@
       "grayscale": "Bruk gråtoner",
       "grayscale_info": "Logoene vises i gråtoner og får farge når pekeren er over dem. Gir lister over presseoppslag og annen omtale et eksklusivt preg.",
       "logos_per_row": "Logoer per rad (datamaskin)",
-      "image_info": "Vi anbefaler et PNG- eller SVG-bilde med gjennomsiktig bakgrunn."
+      "image_info": "Vi anbefaler et PNG- eller SVG-bilde med gjennomsiktig bakgrunn.",
+      "featured_in": "Her har du sett oss"
     },
     "main_cart": {
       "name": "Handlekurvside",
@@ -1279,7 +1318,8 @@
       "note": "Merknad",
       "collapsed": "Lukket som standard",
       "trust_badges": "Trygghetsmerker",
-      "trust_badges_content": "Innhold"
+      "trust_badges_content": "Innhold",
+      "shipping_html": "<p>Frakt og avgifter beregnes i kassen</p>"
     },
     "marquee": {
       "name": "Rulletekst",
@@ -1287,18 +1327,26 @@
       "duration": "Rulletid",
       "duration_info": "Høyere verdi gir langsommere rulling. Rullingen stopper når pekeren er over teksten.",
       "item": "Element",
-      "separator_heading": "Skilletegn"
+      "separator_heading": "Skilletegn",
+      "free_shipping": "Gratis frakt på bestillinger over 50 €",
+      "shipping_offer": "Gratis frakt ved kjøp over 50 €",
+      "returns": "30 dagers returrett",
+      "delivery": "Levering over hele verden",
+      "quality": "Førsteklasses kvalitet"
     },
     "newsletter": {
       "name": "Nyhetsbrev",
       "alignment_info": "Justerer tekst, e-postskjema og tilbakemeldinger. Overskriftene følger samme justering med mindre du velger noe annet i overskriftsblokken.",
       "form": "E-postskjema",
-      "form_info": "Det opprettes automatisk en kundeprofil for hver abonnent."
+      "form_info": "Det opprettes automatisk en kundeprofil for hver abonnent.",
+      "offers_html": "<p>Bli blant de første som får vite om nye samlinger og eksklusive tilbud.</p>"
     },
     "rich_text": {
       "name": "Rik tekst",
       "button_info": "Velg en side, et produkt eller en samling, eller lim inn en egen nettadresse. Knappen vises bare hvis den er aktivert og har både tekst og lenke.",
-      "second_button_info": "Knappen vises bare hvis den er aktivert og har både tekst og lenke."
+      "second_button_info": "Knappen vises bare hvis den er aktivert og har både tekst og lenke.",
+      "brand": "Fortell om merkevaren din",
+      "introduction_html": "<p>Presenter merkevaren din for kundene. Beskriv et produkt, del nyheter eller ønsk kundene velkommen til butikken.</p>"
     },
     "separator": {
       "style": "Linjestil",
@@ -1318,7 +1366,11 @@
       "show_rating": "Vis stjernevurderinger",
       "testimonial": "Kundeuttalelse",
       "rating": "Stjernevurdering",
-      "rating_info": "Angi 0 for å skjule stjernene på dette kortet."
+      "rating_info": "Angi 0 for å skjule stjernene på dette kortet.",
+      "customers": "Dette sier kundene våre",
+      "review_html": "<p>Legg til en kundeuttalelse her. Fortell hva kundene liker best ved produktet eller tjenesten din.</p>",
+      "customer": "Kundens navn",
+      "buyer": "Bekreftet kjøper"
     },
     "video": {
       "name": "Video",
@@ -1356,7 +1408,8 @@
       "hero": "Hovedvideo",
       "width_small": "Liten",
       "width_medium": "Middels",
-      "width_large": "Stor"
+      "width_large": "Stor",
+      "story_html": "<p>Fortell historien om merkevaren din med en video.</p>"
     },
     "collections": {
       "name": "Side for samlinger",
@@ -1370,7 +1423,8 @@
       "name": "Søkeforslag"
     },
     "recently_viewed_products": {
-      "name": "Nylig viste produkter"
+      "name": "Nylig viste produkter",
+      "recently_viewed": "Nylig sett"
     },
     "related_products": {
       "name": "Relaterte produkter"
@@ -1425,7 +1479,8 @@
       "footer": "Bunntekst"
     },
     "featured_collection": {
-      "name": "Fremhevet samling"
+      "name": "Fremhevet samling",
+      "products": "Fremhevede produkter"
     }
   },
   "settings_schema": {

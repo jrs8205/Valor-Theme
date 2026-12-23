@@ -16,12 +16,8 @@
     style="{% render 'text-size', name: 'form-field', desktop: section.settings.field_px, mobile: section.settings.field_px_mobile %}{% render 'text-size', name: 'form-button', desktop: section.settings.button_px, mobile: section.settings.button_px_mobile %}"
   >
     {%- if section.settings.heading != blank -%}
-      {%- capture heading -%}
-        {%- render 'default-text', text: section.settings.heading, original: 'Contact us', key: 'defaults.contact_us', raw: true -%}
-      {%- endcapture -%}
       {%- render 'section-copy',
         role: 'heading',
-        heading: heading,
         options: section.settings,
         size_name: 'page-heading',
         field_class: 'valor-page-heading valor-contact-form__heading',
@@ -178,7 +174,7 @@
       "id": "heading",
       "label": "t:labels.heading",
       "info": "t:sections.contact_form.heading_info",
-      "default": "Contact us"
+      "default": "t:labels.sample_contact_us"
     },
     {
       "type": "range",

@@ -40,7 +40,6 @@
     "article": "Artikel",
     "read_more": "Læs mere",
     "empty": "Der er ingen artikler endnu. Kig snart forbi igen!",
-    "share": "Del",
     "facebook": "Facebook",
     "twitter": "Twitter",
     "pinterest": "Pinterest",
@@ -117,9 +116,6 @@
     "discount_invalid": "Du kan ikke bruge denne rabatkode til varerne i din indkøbskurv.",
     "shipping_discount_notice": "Fragtrabatten fratrækkes ved betaling.",
     "active_discounts": "Aktive rabatter",
-    "recommendations_heading": "Måske synes du også om",
-    "shipping_note_html": "<p>Fragt og moms beregnes ved betaling</p>",
-    "secure_checkout": "Sikker betaling",
     "discounts": "Rabatter",
     "selling_plan": "Abonnement",
     "quantity_label": "Antal",
@@ -161,16 +157,6 @@
       "one": "{{ count }} produkt",
       "other": "{{ count }} produkter"
     }
-  },
-  "defaults": {
-    "contact_us": "Kontakt os",
-    "featured_products": "Udvalgte produkter",
-    "follow_us": "Følg os",
-    "pairs_well": "Passer godt sammen med",
-    "quick_links": "Genveje",
-    "recently_viewed": "Senest set",
-    "related_products": "Måske synes du også om",
-    "subscribe": "Tilmeld dig vores nyhedsbrev"
   },
   "general": {
     "heading": "Overskrift",

@@ -91,7 +91,6 @@ test("media groups, translations, saved alignment paths and the home template", 
   }
   const home = JSON.parse(read("templates/index.json")).sections.image_banner;
   assert.deepEqual(home.blocks.heading.settings, {
-    heading: "Browse our latest products",
     heading_px: 60,
     heading_px_mobile: 32,
   });
@@ -359,13 +358,16 @@ test("preset banner and Shop now retain their original spacing and padding", asy
   const p = await open(t),
     a = model(banner);
   a.blocks[2].settings.button_link_1 = a.blocks[2].settings.button_link_2 = "";
-  await screen(p, 390, draw(a) + draw(campaign(promo)));
-  const result = await p.evaluate(() => [
-    document.querySelector(".valor-hero__content").getBoundingClientRect().height,
-    parseFloat(getComputedStyle(document.querySelector(".valor-promo-card__button")).paddingLeft),
-  ]);
-  assert.ok(Math.abs(result[0] - (32 * 1.1 + 16 + 16 * 1.5 + 16)) < 0.1, JSON.stringify(result));
-  assert.equal(result[1], 28);
+  for (const [title, lines] of [[a.blocks[0].settings.heading, 2], ["Image banner", 1]]) {
+    a.blocks[0].settings.heading = title;
+    await screen(p, 390, draw(a) + draw(campaign(promo)));
+    const result = await p.evaluate(() => [
+      document.querySelector(".valor-hero__content").getBoundingClientRect().height,
+      parseFloat(getComputedStyle(document.querySelector(".valor-promo-card__button")).paddingLeft),
+    ]);
+    assert.ok(Math.abs(result[0] - (lines * 32 * 1.1 + 16 + 16 * 1.5 + 16)) < 0.1, JSON.stringify(result));
+    assert.equal(result[1], 28);
+  }
 });
 test("transparent header clears campaigns even at the top, mobile below keeps the media separate", async (t) => {
   const p = await open(t);

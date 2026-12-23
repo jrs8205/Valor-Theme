@@ -40,7 +40,6 @@
     "article": "Artikel",
     "read_more": "Läs mer",
     "empty": "Inga artiklar än. Välkommen tillbaka snart!",
-    "share": "Dela",
     "facebook": "Facebook",
     "twitter": "Twitter",
     "pinterest": "Pinterest",
@@ -117,9 +116,6 @@
     "discount_invalid": "Rabattkoden gäller inte för varorna i din varukorg.",
     "shipping_discount_notice": "Fraktrabatten dras av i kassan.",
     "active_discounts": "Aktiva rabatter",
-    "recommendations_heading": "Du kanske också gillar",
-    "shipping_note_html": "<p>Frakt och skatt beräknas i kassan</p>",
-    "secure_checkout": "Säker betalning",
     "discounts": "Rabatter",
     "selling_plan": "Prenumeration",
     "quantity_label": "Antal",
@@ -161,16 +157,6 @@
       "one": "{{ count }} produkt",
       "other": "{{ count }} produkter"
     }
-  },
-  "defaults": {
-    "contact_us": "Kontakta oss",
-    "featured_products": "Utvalda produkter",
-    "follow_us": "Följ oss",
-    "pairs_well": "Passar bra ihop med",
-    "quick_links": "Snabblänkar",
-    "recently_viewed": "Senast visade",
-    "related_products": "Du kanske också gillar",
-    "subscribe": "Prenumerera på våra utskick"
   },
   "general": {
     "heading": "Rubrik",

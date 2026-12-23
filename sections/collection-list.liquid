@@ -10,7 +10,7 @@
   style="--valor-section-padding-top: {{ section.settings.padding_top }}px; --valor-section-padding-bottom: {{ section.settings.padding_bottom }}px; --valor-grid-gap: {{ section.settings.column_gap }}px; --valor-grid-gap-mobile: {{ section.settings.column_gap_mobile }}px; --valor-mobile-card-width: {{ section.settings.mobile_card_width }}%;{% render 'button-colors', background: section.settings.button_background_color, text: section.settings.button_text_color, border: section.settings.button_border_color %}"
 >
   <div class="valor-collection-list__inner">
-    {%- render 'collection-heading', options: section.settings, original: 'Collections', key: 'collections.title', url: routes.collections_url, label: view_all_label -%}
+    {%- render 'collection-heading', options: section.settings, url: routes.collections_url, label: view_all_label -%}
 
     <div
       class="valor-collection-cards valor-collection-list__grid valor-collection-cards--cols-{{ columns_desktop }} valor-collection-cards--mobile-{{ columns_mobile }}{% if section.settings.swipe_on_mobile %} valor-collection-list__grid--swipe-mobile{% endif %}"
@@ -169,7 +169,7 @@
       "type": "inline_richtext",
       "id": "title",
       "label": "t:labels.heading",
-      "default": "Collections"
+      "default": "t:sections.collection_list.by_category"
     },
     {
       "type": "range",
@@ -375,7 +375,7 @@
     },
     {
       "type": "header",
-      "content": "t:sections.collection_list.shop_now"
+      "content": "t:labels.shop_now"
     },
     {
       "type": "checkbox",

@@ -3,9 +3,9 @@ const locale = require("../locales/en.default.schema.json");
 
 const editorFields = new Set(["name", "label", "info", "content", "placeholder", "category", "group"]);
 
-function schemaLabel(value) {
-  if (!value?.startsWith("t:")) return value;
-  const text = value.slice(2).split(".").reduce((o, key) => o?.[key], locale);
+function schemaLabel(value, dictionary = locale) {
+  if (typeof value !== "string" || !value.startsWith("t:")) return value;
+  const text = value.slice(2).split(".").reduce((o, key) => o?.[key], dictionary);
   assert.equal(typeof text, "string", value);
   return text;
 }

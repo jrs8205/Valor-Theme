@@ -43,8 +43,6 @@
       {%- render 'section-button',
         enabled: section.settings.show_button,
         label: section.settings.button_label,
-        original: 'Shop now',
-        key: 'sections.collection_list.shop_now',
         url: section.settings.button_link,
         style: 'primary',
         size_name: 'countdown-button',
@@ -274,7 +272,7 @@
       "type": "text",
       "id": "badge",
       "label": "t:labels.badge",
-      "default": "Limited time"
+      "default": "t:sections.countdown_timer.limited_time"
     },
     {
       "type": "range",
@@ -306,7 +304,7 @@
       "type": "inline_richtext",
       "id": "title",
       "label": "t:labels.heading",
-      "default": "Promotion ends soon"
+      "default": "t:sections.countdown_timer.promotion_ends"
     },
     {
       "type": "range",
@@ -363,7 +361,7 @@
       "type": "richtext",
       "id": "text",
       "label": "t:labels.text",
-      "default": "<p>Add a short promo message for the campaign.</p>"
+      "default": "t:sections.countdown_timer.campaign_html"
     },
     {
       "type": "range",
@@ -521,7 +519,7 @@
       "type": "text",
       "id": "expired_message",
       "label": "t:sections.countdown_timer.expired_message",
-      "default": "This promotion has ended.",
+      "default": "t:sections.countdown_timer.ended",
       "visible_if": "{{ section.settings.expired_behavior == 'message' }}"
     },
     {
@@ -560,7 +558,7 @@
       "type": "text",
       "id": "button_label",
       "label": "t:labels.button_label",
-      "default": "Shop now",
+      "default": "t:labels.shop_now",
       "visible_if": "{{ section.settings.show_button }}"
     },
     {

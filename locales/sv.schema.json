@@ -730,7 +730,14 @@
     "show_author": "Visa författare",
     "collection": "Produktserie",
     "page_header": "Sidrubrik",
-    "desktop_layout": "Layout på dator"
+    "desktop_layout": "Layout på dator",
+    "shop_now": "Handla nu",
+    "sample_text_block": "Textblock",
+    "sample_tagline": "Lägg till en slogan",
+    "sample_contact_us": "Kontakta oss",
+    "sample_subscribe": "Prenumerera på våra utskick",
+    "sample_recommendations": "Du kanske också gillar",
+    "sample_secure_checkout": "Säker betalning"
   },
   "options": {
     "alignment": {
@@ -975,12 +982,14 @@
       "complementary_mobile_layout": "Layout på mobil",
       "complementary_mobile_layout_list": "Lodrät lista",
       "complementary_mobile_layout_two_up_swipe": "Två kort med svepning",
-      "desktop_gallery_layout_info": "Staplat rutnät visar på dator en stor bild följd av två mindre bredvid varandra. Två kolumner visar alla bilder två och två. På mobil går det fortfarande att svepa i galleriet."
+      "desktop_gallery_layout_info": "Staplat rutnät visar på dator en stor bild följd av två mindre bredvid varandra. Två kolumner visar alla bilder två och två. På mobil går det fortfarande att svepa i galleriet.",
+      "pairs_well": "Passar bra ihop med"
     },
     "featured_product": {
       "show_full_details": "Visa länken ”Visa alla detaljer”",
       "show_full_details_info": "Länkar till hela produktsidan. Tillgänglig i båda visningsstilarna.",
-      "name": "Utvald produkt"
+      "name": "Utvald produkt",
+      "free_shipping_html": "<p>Fri frakt på beställningar över 50 €.</p>"
     },
     "custom_liquid": {
       "inheritance_info": "Textstorlek och justering gäller innehåll som ärver dem. Stilar i din kod har företräde."
@@ -997,7 +1006,8 @@
       "pause_on_hover": "Pausa vid hovring",
       "autoplay_interval": "Tid mellan bildbyten",
       "slide": "Bild i bildspel",
-      "desktop_image": "Bild på dator"
+      "desktop_image": "Bild på dator",
+      "campaign_html": "<p>Lyft fram en kampanj, en produktserie eller berättelsen om ditt varumärke.</p>"
     },
     "promo_grid": {
       "name": "Kampanjrutnät",
@@ -1011,7 +1021,8 @@
       "gap_small": "Liten",
       "gap_medium": "Mellan",
       "gap_large": "Stor",
-      "card_size_large": "Stor"
+      "card_size_large": "Stor",
+      "by_story": "Upptäck produkterna i våra berättelser"
     },
     "shop_the_look": {
       "name": "Köp stilen",
@@ -1033,7 +1044,8 @@
       "hotspot": "Klickpunkt",
       "accessible_label": "Tillgänglighetsnamn",
       "horizontal_position": "Vågrät placering",
-      "vertical_position": "Lodrät placering"
+      "vertical_position": "Lodrät placering",
+      "lifestyle_html": "<p>Koppla livsstilsbilder till produkterna som syns på dem.</p>"
     },
     "lookbook": {
       "name": "Stilkatalog",
@@ -1094,7 +1106,8 @@
       "rotation_info": "Automatisk växling fungerar bara med minst två meddelanden. Om du stänger av den visas navigeringspilar i stället.",
       "auto_rotate": "Växla meddelanden automatiskt",
       "change_every": "Tid mellan byten",
-      "announcement": "Meddelande"
+      "announcement": "Meddelande",
+      "welcome": "Välkommen till vår butik"
     },
     "collapsible_content": {
       "name": "Fällbart innehåll",
@@ -1104,19 +1117,22 @@
       "open_first": "Öppna första raden som standard",
       "page": "Eller välj en sida",
       "page_info": "Används om Radinnehåll är tomt.",
-      "image_position": "Bildplacering (dator)"
+      "image_position": "Bildplacering (dator)",
+      "shipping": "Frakt och leverans",
+      "returns": "Returer och byten",
+      "care": "Material och skötsel"
     },
     "collection_list": {
       "name": "Lista över produktserier",
       "view_all": "Visa länken ”Visa alla produktserier”",
       "collection_title": "Produktseriens rubrik",
       "card_image": "Kortbild",
-      "shop_now": "Handla nu",
       "show_shop_now": "Visa ”Handla nu”",
       "shop_now_text": "Text för Handla nu",
       "shop_now_alignment": "Justering av Handla nu",
       "gap_info": "Avstånd mellan produktserier i rutnätet. Ange 0 för att visa dem kant i kant.",
-      "mobile_gap_info": "Avstånd mellan produktserier på mobil. Gäller även layouten Svep på mobil."
+      "mobile_gap_info": "Avstånd mellan produktserier på mobil. Gäller även layouten Svep på mobil.",
+      "by_category": "Handla efter kategori"
     },
     "collection": {
       "banner": "Banner",
@@ -1159,7 +1175,11 @@
       "hide": "Dölj avsnitt",
       "expired_message": "Slutmeddelande",
       "expired_message_px": "Textstorlek för slutmeddelande (dator)",
-      "expired_message_px_mobile": "Textstorlek för slutmeddelande (mobil)"
+      "expired_message_px_mobile": "Textstorlek för slutmeddelande (mobil)",
+      "limited_time": "Under en begränsad tid",
+      "promotion_ends": "Kampanjen slutar snart",
+      "campaign_html": "<p>Lägg till ett kort meddelande om kampanjen.</p>",
+      "ended": "Kampanjen är avslutad."
     },
     "footer": {
       "brand": "Varumärkesinformation",
@@ -1195,7 +1215,11 @@
       "copyright_text_info": "Valfritt. Ersätter standardraden. [year] visar aktuellt år och [shop_name] butikens namn.",
       "bottom_alignment": "Justering av nedre delen",
       "top_line_info": "Ange 0 för att ta bort linjen. När linjen möter ett sidfotsfält ersätts den av fältets nedre linje.",
-      "top_margin": "Yttre marginal upptill"
+      "top_margin": "Yttre marginal upptill",
+      "about_us": "Om oss",
+      "contact_html": "<p>Dela dina kontaktuppgifter med kunderna och berätta om butiken och varumärket.</p>",
+      "quick_links": "Snabblänkar",
+      "follow_us": "Följ oss"
     },
     "header": {
       "logo_position": "Logotypens placering på dator",
@@ -1235,7 +1259,17 @@
       "custom_image": "Egen bild",
       "custom_image_info": "Används bara om ingen inbyggd ikon är vald.",
       "icon_svg": "Egen SVG-kod",
-      "icon_svg_info": "Klistra in rå <svg>…</svg>. Används bara om både ikon och bild saknas."
+      "icon_svg_info": "Klistra in rå <svg>…</svg>. Används bara om både ikon och bild saknas.",
+      "column_title": "Kolumnrubrik",
+      "feature_html": "<p>Lyft fram en egenskap med en ikon i kolumnen.</p>",
+      "free_shipping": "Fri frakt",
+      "threshold_html": "<p>På beställningar över 50 €.</p>",
+      "secure_payment": "Säker betalning",
+      "encryption_html": "<p>Krypterad kommunikation i kassan.</p>",
+      "easy_returns": "Enkla returer",
+      "policy_html": "<p>Vår returpolicy ger dig 30 dagar att returnera varan.</p>",
+      "friendly_support": "Vänlig kundservice",
+      "help_html": "<p>Vi hjälper dig gärna.</p>"
     },
     "image_banner": {
       "name": "Bildbanner",
@@ -1247,7 +1281,10 @@
       "transparent_behavior_info": "Åsidosätter den vanliga inställningen för fast sidhuvud för den här bannern på startsidan.",
       "full_width_desktop": "Full bredd på dator",
       "full_width_desktop_info": "Sträcker ut bannern från kant till kant på dator. Rekommenderas för huvudbannrar. Genomskinligt sidhuvud använder alltid full bredd.",
-      "full_width_mobile_info": "Sträcker ut bannern från kant till kant på mobil. Genomskinligt sidhuvud använder alltid full bredd."
+      "full_width_mobile_info": "Sträcker ut bannern från kant till kant på mobil. Genomskinligt sidhuvud använder alltid full bredd.",
+      "latest": "Bläddra bland våra senaste produkter",
+      "collection_html": "<p>Upptäck den nya produktserien.</p>",
+      "shop_all": "Se alla produkter"
     },
     "image_with_text": {
       "name": "Bild med text",
@@ -1256,7 +1293,8 @@
       "top": "Överst",
       "middle": "Mitten",
       "bottom": "Nederst",
-      "image_width": "Bildbredd (dator)"
+      "image_width": "Bildbredd (dator)",
+      "pair_html": "<p>Kombinera text och bild för att lyfta fram en produkt, en produktserie eller ett blogginlägg.</p>"
     },
     "logo_list": {
       "name": "Logotyplista",
@@ -1264,7 +1302,8 @@
       "grayscale": "Använd gråskala",
       "grayscale_info": "Logotyperna visas i gråskala och får färg vid hovring. Ger listor med press och omnämnanden en exklusiv prägel.",
       "logos_per_row": "Logotyper per rad (dator)",
-      "image_info": "En PNG- eller SVG-bild med genomskinlig bakgrund rekommenderas."
+      "image_info": "En PNG- eller SVG-bild med genomskinlig bakgrund rekommenderas.",
+      "featured_in": "Här har du sett oss"
     },
     "main_cart": {
       "name": "Varukorgssida",
@@ -1279,7 +1318,8 @@
       "note": "Meddelande",
       "collapsed": "Hopfälld som standard",
       "trust_badges": "Trygghetsmärken",
-      "trust_badges_content": "Innehåll"
+      "trust_badges_content": "Innehåll",
+      "shipping_html": "<p>Frakt och skatt beräknas i kassan</p>"
     },
     "marquee": {
       "name": "Rullande text",
@@ -1287,18 +1327,26 @@
       "duration": "Rullningstid",
       "duration_info": "Högre värde ger långsammare rullning. Pausar vid hovring.",
       "item": "Post",
-      "separator_heading": "Skiljetecken"
+      "separator_heading": "Skiljetecken",
+      "free_shipping": "Fri frakt på beställningar över 50 €",
+      "shipping_offer": "Fri frakt över 50 €",
+      "returns": "30 dagars returrätt",
+      "delivery": "Leverans till hela världen",
+      "quality": "Förstklassig kvalitet"
     },
     "newsletter": {
       "name": "Nyhetsbrev",
       "alignment_info": "Justerar texten, e-postformuläret och återkopplingen. Rubriker följer samma justering om du inte väljer en annan i rubrikblocket.",
       "form": "E-postformulär",
-      "form_info": "En kundprofil skapas automatiskt för varje prenumerant."
+      "form_info": "En kundprofil skapas automatiskt för varje prenumerant.",
+      "offers_html": "<p>Få nyheter om nya produktserier och exklusiva erbjudanden före alla andra.</p>"
     },
     "rich_text": {
       "name": "Formaterad text",
       "button_info": "Välj en sida, produkt eller produktserie eller klistra in en egen webbadress. Knappen visas bara om den är aktiverad och har både text och länk.",
-      "second_button_info": "Knappen visas bara om den är aktiverad och har både text och länk."
+      "second_button_info": "Knappen visas bara om den är aktiverad och har både text och länk.",
+      "brand": "Berätta om ditt varumärke",
+      "introduction_html": "<p>Presentera ditt varumärke för kunderna. Beskriv en produkt, berätta om nyheter eller hälsa kunderna välkomna till butiken.</p>"
     },
     "separator": {
       "style": "Linjestil",
@@ -1318,7 +1366,11 @@
       "show_rating": "Visa stjärnbetyg",
       "testimonial": "Kundomdöme",
       "rating": "Stjärnbetyg",
-      "rating_info": "Ange 0 för att dölja stjärnorna på kortet."
+      "rating_info": "Ange 0 för att dölja stjärnorna på kortet.",
+      "customers": "Så säger våra kunder",
+      "review_html": "<p>Lägg till ett kundomdöme här. Berätta vad kunderna uppskattar mest med din produkt eller tjänst.</p>",
+      "customer": "Kundens namn",
+      "buyer": "Verifierad köpare"
     },
     "video": {
       "name": "Video",
@@ -1356,7 +1408,8 @@
       "hero": "Huvudvideo",
       "width_small": "Liten",
       "width_medium": "Mellan",
-      "width_large": "Stor"
+      "width_large": "Stor",
+      "story_html": "<p>Berätta om ditt varumärkes historia med en video.</p>"
     },
     "collections": {
       "name": "Sida för produktserier",
@@ -1370,7 +1423,8 @@
       "name": "Sökförslag"
     },
     "recently_viewed_products": {
-      "name": "Senast visade produkter"
+      "name": "Senast visade produkter",
+      "recently_viewed": "Senast visade"
     },
     "related_products": {
       "name": "Relaterade produkter"
@@ -1425,7 +1479,8 @@
       "footer": "Sidfot"
     },
     "featured_collection": {
-      "name": "Utvald produktserie"
+      "name": "Utvald produktserie",
+      "products": "Utvalda produkter"
     }
   },
   "settings_schema": {

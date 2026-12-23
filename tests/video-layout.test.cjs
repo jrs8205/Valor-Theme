@@ -19,10 +19,10 @@ const draw = (s) => markup("video", s);
 function preset(i) {
   const s = model("video"),
     p = schemas.video.presets[i];
-  Object.assign(s.settings, p.settings, { video: { id: 1 }, cover_image: sampleImage(0) });
+  s.settings = defaults(schemas.video.settings, { video: { id: 1 }, cover_image: sampleImage(0) }, { preset: p.settings });
   s.blocks = (p.blocks || []).map((b) => {
     const fields = schemas.video.blocks.find((x) => x.type === b.type).settings;
-    return { type: b.type, settings: defaults(fields, b.settings) };
+    return { type: b.type, settings: defaults(fields, {}, { preset: b.settings }) };
   });
   return s;
 }

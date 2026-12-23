@@ -21,9 +21,10 @@
   {% render 'product-safety', block: block, product: product, variant: current_variant, section_id: section.id %}
 {%- enddoc -%}
 {%- liquid
-  capture heading
-    render 'default-text', text: block.settings.heading, original: 'Product safety', key: 'product.safety.heading', translate_blank: true, raw: true
-  endcapture
+  assign heading = block.settings.heading
+  if heading == blank
+    assign heading = 'product.safety.heading' | t
+  endif
   assign manufacturer = block.settings.manufacturer
   assign responsible_person = block.settings.responsible_person
   assign warnings = block.settings.warnings

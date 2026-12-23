@@ -10,9 +10,7 @@
   assign block_settings = block.settings
   assign promo_product = block_settings.promo_product
   assign promo_collection = block_settings.promo_collection
-  capture promo_label
-    render 'default-text', text: block_settings.promo_link_label, original: 'Shop now', key: 'sections.collection_list.shop_now', raw: true
-  endcapture
+  assign promo_label = block_settings.promo_link_label
   assign show_label = false
   if block_settings.show_promo_link and promo_label != blank and block_settings.promo_link != blank
     assign show_label = true

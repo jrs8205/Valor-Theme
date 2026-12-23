@@ -40,7 +40,6 @@
     "article": "Artikel",
     "read_more": "Lees verder",
     "empty": "Er zijn nog geen artikelen. Kom snel nog eens kijken!",
-    "share": "Delen",
     "facebook": "Facebook",
     "twitter": "Twitter",
     "pinterest": "Pinterest",
@@ -117,9 +116,6 @@
     "discount_invalid": "Je kunt deze kortingscode niet toepassen op je winkelwagen.",
     "shipping_discount_notice": "De korting op de verzendkosten wordt bij het afrekenen toegepast.",
     "active_discounts": "Actieve kortingen",
-    "recommendations_heading": "Misschien vind je dit ook leuk",
-    "shipping_note_html": "<p>Verzendkosten en belastingen worden berekend bij het afrekenen</p>",
-    "secure_checkout": "Veilig afrekenen",
     "discounts": "Kortingen",
     "selling_plan": "Abonnement",
     "quantity_label": "Aantal",
@@ -161,16 +157,6 @@
       "one": "{{ count }} product",
       "other": "{{ count }} producten"
     }
-  },
-  "defaults": {
-    "contact_us": "Neem contact met ons op",
-    "featured_products": "Uitgelichte producten",
-    "follow_us": "Volg ons",
-    "pairs_well": "Past goed bij",
-    "quick_links": "Snelkoppelingen",
-    "recently_viewed": "Onlangs bekeken",
-    "related_products": "Misschien vind je dit ook leuk",
-    "subscribe": "Meld je aan voor onze nieuwsbrief"
   },
   "general": {
     "heading": "Kop",

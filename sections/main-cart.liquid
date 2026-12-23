@@ -204,16 +204,8 @@
 
                     {%- when 'shipping_note' -%}
                       {%- if block.settings.note != blank -%}
-                        {%- capture shipping_note -%}
-                          {%- render 'default-text',
-                            text: block.settings.note,
-                            original: '<p>Shipping and taxes calculated at checkout</p>',
-                            key: 'cart.shipping_note_html',
-                            raw: true
-                          -%}
-                        {%- endcapture -%}
                         {%- render 'section-prose',
-                          copy: shipping_note,
+                          copy: block.settings.note,
                           copy_class: 'valor-cart__block--shipping-note',
                           alignment: block_align,
                           desktop_size: block.settings.text_px,
@@ -238,11 +230,7 @@
                               class="valor-cart__trust-badges-heading{% unless trust_align == 'text' %} valor-align-{{ trust_align }}{% endunless %}"
                               style="{% render 'text-size', name: 'cart-trust-heading', desktop: block.settings.heading_px, mobile: block.settings.heading_px_mobile %}"
                             >
-                              {%- render 'default-text',
-                                text: block.settings.heading,
-                                original: 'Secure checkout',
-                                key: 'cart.secure_checkout'
-                              -%}
+                              {{- block.settings.heading | escape_once -}}
                             </h3>
                           {%- endif -%}
                           {%- if block.settings.content != blank -%}
@@ -382,8 +370,6 @@
         {%- render 'collection-heading',
           options: section.settings,
           prefix: 'empty_recommendations_',
-          original: 'You may also like',
-          key: 'cart.recommendations_heading',
           url: recs_view_all_url,
           label: recs_view_all_text
         -%}
@@ -1403,7 +1389,7 @@
       "type": "inline_richtext",
       "id": "empty_recommendations_heading",
       "label": "t:labels.heading",
-      "default": "You may also like"
+      "default": "t:labels.sample_recommendations"
     },
     {
       "type": "range",
@@ -2047,7 +2033,7 @@
           "type": "richtext",
           "id": "note",
           "label": "t:sections.main_cart.note",
-          "default": "<p>Shipping and taxes calculated at checkout</p>"
+          "default": "t:sections.main_cart.shipping_html"
         },
         {
           "type": "range",
@@ -2197,7 +2183,7 @@
           "type": "text",
           "id": "heading",
           "label": "t:labels.heading",
-          "default": "Secure checkout"
+          "default": "t:labels.sample_secure_checkout"
         },
         {
           "type": "range",

@@ -6,21 +6,17 @@
         "heading": {
           "type": "heading",
           "settings": {
-            "heading": "Browse our latest products",
             "heading_px": 60,
             "heading_px_mobile": 32
           }
         },
         "subheading": {
           "type": "subheading",
-          "settings": {
-            "subheading": "<p>Discover the new collection.</p>"
-          }
+          "settings": {}
         },
         "buttons": {
           "type": "buttons",
           "settings": {
-            "button_label_1": "Shop all",
             "button_link_1": "shopify://collections/all",
             "button_style_1": "primary",
             "button_label_2": "",
@@ -45,7 +41,6 @@
     "featured_collection": {
       "type": "featured-collection",
       "settings": {
-        "title": "Featured products",
         "heading_px": 32,
         "heading_px_mobile": 25,
         "collection": "all",
@@ -72,7 +67,6 @@
       },
       "block_order": ["collection_1", "collection_2", "collection_3"],
       "settings": {
-        "title": "Shop by category",
         "heading_px": 32,
         "heading_px_mobile": 25,
         "show_view_all": false,
