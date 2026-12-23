@@ -4,7 +4,6 @@
   Accepts:
     block              {Block} required
     class              {String} optional extra class
-    include_attributes {Boolean} optional, emits block.shopify_attributes
 {%- endcomment -%}
 
 {%- liquid
@@ -49,9 +48,6 @@
       --valor-promo-alignment: {{ block_settings.promo_alignment | replace: 'left', 'start' | replace: 'right', 'end' }};
       {% render 'divider-line', name: 'promo', width: block_settings.promo_line_width, color: block_settings.promo_line_color %}
     "
-    {% if include_attributes %}
-      {{ block.shopify_attributes }}
-    {% endif %}
   >
     {%- if has_feature -%}
       {%- if block_settings.promo_link != blank -%}

@@ -1082,24 +1082,23 @@
     }
 
     // A folding column's heading button (phones only: on desktops it is not shown).
-    function toggleColumn(button) {
-      if (window.innerWidth >= 750) return;
-
+    function setColumn(button, open) {
       var block = button.closest('.valor-footer__block');
       if (!block) return;
 
       lockMainHeight();
       setPanelHeight(block);
 
-      var open = block.classList.toggle('is-active');
+      block.classList.toggle('is-active', open);
       button.setAttribute('aria-expanded', open ? 'true' : 'false');
 
       unlockMainHeightIfClosed();
     }
 
+    if (window.ValorEditor) window.ValorEditor.setColumn = setColumn;
     document.addEventListener('click', function (event) {
       var button = event.target.closest ? event.target.closest('.valor-footer__heading-button') : null;
-      if (button) toggleColumn(button);
+      if (button && window.innerWidth < 750) setColumn(button, button.getAttribute('aria-expanded') !== 'true');
     });
 
     /* The focus across a change of layout. Each layout hides what the other

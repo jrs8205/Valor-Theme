@@ -32,6 +32,7 @@
 {%- endstyle -%}
 {%- comment -%}Resolve each link once for the desktop menu and the drawer.{%- endcomment -%}
 {%- assign desktop_items = '' -%}
+{%- assign attributed_blocks = '' -%}
 {%- capture drawer_nav -%}
   <nav class="valor-mobile-drawer__nav">
     {% for link in section.settings.menu.links %}
@@ -60,7 +61,7 @@
             assign mega_menu_links = mega_menu_block.settings.mega_menu.links
           endif
           capture promo
-            render 'header-menu-promo', block: mega_menu_block, class: 'valor-header__mega-promo', include_attributes: true
+            render 'header-menu-promo', block: mega_menu_block, class: 'valor-header__mega-promo'
           endcapture
           if mega_menu_links.size > 0 or promo != blank
             assign has_mega_menu = true
@@ -68,7 +69,14 @@
         endif
       -%}
       {%- capture desktop_item -%}
-        <li class="valor-header__menu-item{% if has_mega_menu %} valor-header__menu-item--mega{% endif %}">
+        <li class="valor-header__menu-item{% if has_mega_menu %} valor-header__menu-item--mega{% endif %}"
+          {%- if mega_menu_block and request.design_mode -%}
+            {%- assign block_token = mega_menu_block.id | prepend: '|' | append: '|' -%}
+            {%- unless attributed_blocks contains block_token %} {{ mega_menu_block.shopify_attributes }}
+              {%- assign attributed_blocks = attributed_blocks | append: block_token -%}
+            {%- endunless -%}
+          {%- endif -%}
+        >
           {%- if link.links.size > 0 or has_mega_menu -%}
             <a href="{{ link.url }}" class="valor-header__menu-link valor-header__menu-link--has-submenu">
               <span>{{ link.title }}</span>
@@ -168,11 +176,7 @@
               {% endfor %}
             {%- endif -%}
             {%- if promo != blank -%}
-              {%- render 'header-menu-promo',
-                block: mega_menu_block,
-                class: 'valor-mobile-drawer__promo',
-                include_attributes: false
-              -%}
+              {%- render 'header-menu-promo', block: mega_menu_block, class: 'valor-mobile-drawer__promo' -%}
             {%- endif -%}
           </div>
         </details>
@@ -2136,14 +2140,9 @@
 <script>
   (function () {
     var drawer = document.getElementById('MobileDrawer');
-    var activeToggle = document.querySelector('[data-drawer-toggle]');
+    var toggle = document.querySelector('[data-drawer-toggle]');
     var backdrop = document.querySelector('.valor-mobile-drawer-backdrop[data-drawer-backdrop]');
     var searchModal = document.getElementById('ValorSearchModal');
-
-    function getToggle() {
-      activeToggle = document.querySelector('[data-drawer-toggle]') || activeToggle;
-      return activeToggle;
-    }
 
     // The drawer is a modal dialog (aria-modal="true"): keyboard focus moves
     // into it on open and stays in it until it closes. Only what is
@@ -2179,7 +2178,6 @@
     }
 
     function openDrawer() {
-      var toggle = getToggle();
       if (!drawer || !toggle) return;
       // Take the drawer (and its backdrop) out of [hidden] in the same
       // frame we set data-open. Because the drawer is a full-height
@@ -2194,6 +2192,7 @@
       document.body.classList.add('valor-drawer-open');
 
       requestAnimationFrame(function () {
+        if (!drawer.isConnected) return;
         drawer.setAttribute('data-open', '');
         if (backdrop) backdrop.setAttribute('data-open', '');
         toggle.setAttribute('aria-expanded', 'true');
@@ -2206,7 +2205,6 @@
     }
 
     function closeDrawer() {
-      var toggle = getToggle();
       if (!drawer || !toggle) return;
       drawer.removeAttribute('data-open');
       if (backdrop) backdrop.removeAttribute('data-open');
@@ -2222,8 +2220,9 @@
       }, 250);
     }
 
-    // Delegation also reaches the editor's replacement toggle.
     if (drawer) {
+      drawer.menuListeners = new AbortController();
+      var options = { signal: drawer.menuListeners.signal };
       document.addEventListener(
         'click',
         function (event) {
@@ -2232,7 +2231,6 @@
 
           if (toggleTarget) {
             event.preventDefault();
-            activeToggle = toggleTarget;
             if (drawer.hasAttribute('data-open')) {
               closeDrawer();
             } else {
@@ -2244,18 +2242,16 @@
           if (closeTarget) {
             event.preventDefault();
             closeDrawer();
-            var toggle = getToggle();
             if (toggle) toggle.focus();
           }
         },
-        true,
+        { capture: true, signal: options.signal },
       );
 
       // Click outside (backdrop) also closes the drawer.
       if (backdrop) {
         backdrop.addEventListener('click', function () {
           closeDrawer();
-          var toggle = getToggle();
           if (toggle) toggle.focus();
         });
       }
@@ -2264,10 +2260,9 @@
       document.addEventListener('keyup', function (event) {
         if (event.code === 'Escape' && drawer.hasAttribute('data-open')) {
           closeDrawer();
-          var toggle = getToggle();
           if (toggle) toggle.focus();
         }
-      });
+      }, options);
 
       // Keep Tab and Shift+Tab inside the open drawer, going through its
       // shown items in order and round from the last to the first. The
@@ -2286,7 +2281,7 @@
           next = items[(index + (event.shiftKey ? -1 : 1) + items.length) % items.length];
         }
         next.focus();
-      });
+      }, options);
     }
 
     // Search modal open/close

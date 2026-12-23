@@ -2,9 +2,9 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { read } = require("./footer-fixture.cjs");
 const { sources } = require("./theme-sources.cjs");
-const { sectionPages, css, render, settings, markup, model } = require("./section-render.cjs");
+const { sectionPages, markup, model } = require("./section-render.cjs");
 const { cart, sections, css: cartCss } = require("./cart-fixture.cjs");
-const { assets, event, watchStorage } = require("./editor-fixture.cjs");
+const { assets, event, inline, preview } = require("./editor-fixture.cjs");
 const open = sectionPages(4000, false);
 const drawer = "cart-drawer";
 const main = "main-cart";
@@ -38,10 +38,6 @@ function parts({ size = 23, empty = false, design = true, enable = true, reverse
   });
 }
 
-function inline(name) {
-  return [...read("sections/" + name + ".liquid").matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[0]).join("");
-}
-
 function header(tall = false) {
   const section = markup("header", model("header"), { cart: cart(), routes: { cart_url: "/cart" } });
   return tall ? section.replace(/<header\b[^>]*>/, '$&<div style="height:500px"></div>') : section;
@@ -63,77 +59,19 @@ async function replace(frame, id, html, echo) {
 
 async function setup(t, options = {}) {
   const page = await open(t, { reducedMotion: "no-preference", viewport: { width: 1400, height: 980 } });
-  await page.route("https://admin.example.test/**", (r) => r.fulfill({ contentType: "text/html", body: '<input id="host">' }));
-  await page.goto("https://admin.example.test/");
-  await watchStorage(t, page);
-  const documents = [];
-  await page.route("https://preview.example.test/**", (route) => {
-    const url = new URL(route.request().url());
-    const name = url.pathname.split("/").pop();
-    if (name.endsWith(".js") || name.endsWith(".css"))
-      return route.fulfill({ contentType: name.endsWith(".js") ? "text/javascript" : "text/css", body: read("assets/" + name) });
-    if (route.request().resourceType() === "document")
-      return route.fulfill({ contentType: "text/html", body: documents[Number(url.searchParams.get("doc"))] });
-    return route.abort();
-  });
+  const load = await preview(t, page);
   const create = async ({ design = true, late = false, early = false, width = 990, siteHeader = false, ...rest } = {}) => {
     const [pageCart, drawerCart] = parts({ ...rest, design });
-    const tags = assets("theme", design);
     const scripts = ["cart-surface", "cart-discounts", "cart-page"];
     if (!late) scripts.push("cart-drawer");
     const top = siteHeader ? header() + inline("header") + markup("announcement-bar") + inline("announcement-bar") :
       '<a class="valor-header__cart" href="#cart">Cart</a>';
-    const number = documents.length;
-    documents.push(`<!doctype html><html lang="en"><head>
-      ${render("snippets/css-variables.liquid", { settings })}
-      <script>
-        window.Shopify = { designMode: ${design} };
-        window.trace = { listeners: [], focus: [], views: 0, overlays: 0, requests: [], motion: [] };
-        const listen = EventTarget.prototype.addEventListener;
-        EventTarget.prototype.addEventListener = function(type, ...rest) {
-          if (/^shopify:(section|block):/.test(type)) trace.listeners.push(type);
-          return listen.call(this, type, ...rest);
-        };
-        for (const [type, name] of [[HTMLElement, "focus"], [HTMLDialogElement, "show"], [HTMLDialogElement, "showModal"]]) {
-          const method = type.prototype[name];
-          type.prototype[name] = function(...args) {
-            trace.focus.push(name);
-            return method.apply(this, args);
-          };
-        }
-        window.fetch = async (url, init) => {
-          if (!init?.body && url.endsWith("cart.js")) return Response.json({ discount_codes: [] });
-          trace.requests.push(url);
-          throw Error("unexpected request");
-        };
-        document.addEventListener("valor:overlay:open", () => trace.overlays++);
-        for (const type of ["transitionrun", "animationstart"]) document.addEventListener(type, (e) => {
-          if (e.target.closest("valor-cart-drawer,details")) trace.motion.push(e.target.className);
-        });
-        customElements.define("valor-view-event", class extends HTMLElement { dispatchViewEvent() { trace.views++; } });
-      </script>
-      ${tags}
-      <style>${css}\n${cartCss}</style>
-      ${scripts.map((name) => '<script defer src="/' + name + '.js"></script>').join("")}
-    </head><body><input id="witness">
-      ${top + pageCart + drawerCart}<div style="height:1800px"></div>
-      <script>
+    const selectEarly = `<script>
         if (${early}) document.getElementById("shopify-section-cart-drawer").dispatchEvent(
           new CustomEvent("shopify:section:select", { bubbles: true, detail: { sectionId: "cart-drawer", load: false } })
         );
-      </script>
-    </body></html>`);
-    const url = "https://preview.example.test/cart?doc=" + number;
-    await page.evaluate(({ url, width }) => new Promise((resolve) => {
-      const frame = document.createElement("iframe");
-      frame.width = width;
-      frame.height = 600;
-      frame.style.border = "0";
-      frame.onload = () => resolve();
-      frame.src = url;
-      document.body.append(frame);
-    }), { url, width });
-    return page.frame({ url });
+    </script>`;
+    return load({ design, width, scripts, style: cartCss, body: top + pageCart + drawerCart + selectEarly });
   };
   const frame = await create(options);
   return { page, frame, create };

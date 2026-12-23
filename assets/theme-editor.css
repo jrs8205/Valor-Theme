@@ -1,8 +1,26 @@
 /* Finish the opening layout before enabling motion for manual changes. */
-html .valor-editor-apply,
-html .valor-editor-apply * {
-  transition-duration: 0s;
-  animation-duration: 0s;
+:root .shopify-section .valor-editor-apply,
+:root .shopify-section .valor-editor-apply *,
+:root .shopify-section .valor-editor-apply *::before,
+:root .shopify-section .valor-editor-apply *::after {
+  transition: none;
+  animation: none;
+}
+
+/* A pointer on a different item takes precedence over the selection. */
+.valor-header__menu-list:not(:hover) .valor-editor-menu .valor-header__mega {
+  display: block;
+}
+.valor-header__menu-list:not(:hover) .valor-editor-menu .valor-header__menu-chevron {
+  transform: rotate(180deg);
+}
+
+.valor-mp__info:has(.valor-mp__popup-dialog[open]:not(:modal)),
+.valor-mp__popup-dialog[open]:not(:modal) {
+  z-index: 10000;
+}
+.valor-mp__popup-dialog[open]:not(:modal) {
+  background-color: color-mix(in srgb, #000 50%, transparent);
 }
 
 /* Keep the inspector's scroll target in view and the panel above the header. */
@@ -14,9 +32,11 @@ html .valor-editor-apply * {
 }
 
 /* Leave the inspector's selection clicks available behind the panel. */
-.valor-cart-drawer:has(dialog[open]:not(:modal)) {
+.valor-cart-drawer:has(dialog[open]:not(:modal)),
+.valor-mp__popup-dialog[open]:not(:modal) {
   pointer-events: none;
 }
-.valor-cart-drawer__dialog[open]:not(:modal) > aside {
+.valor-cart-drawer__dialog[open]:not(:modal) > aside,
+.valor-mp__popup-dialog[open]:not(:modal) > .valor-mp__popup-dialog-inner {
   pointer-events: auto;
 }

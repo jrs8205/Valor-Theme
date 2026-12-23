@@ -22,7 +22,7 @@
       {%- endif -%}
     "
   >
-    <div
+    <valor-announcements
       class="valor-announcement-bar__inner"
       {% if section.settings.auto_rotate and section.blocks.size > 1 %}
         data-auto-rotate
@@ -87,7 +87,7 @@
           </svg>
         </button>
       {%- endif -%}
-    </div>
+    </valor-announcements>
   </section>
 {%- endif -%}
 
@@ -302,62 +302,68 @@
 {% endstylesheet %}
 
 <script>
-  (function () {
-    document.querySelectorAll('.valor-announcement-bar__inner').forEach(function (bar) {
-      var items = bar.querySelectorAll('.valor-announcement-bar__item');
-      if (items.length < 2) return;
-
-      var current = 0;
-      var transitioning = false;
-      var transitionDuration = 300;
-
-      function goTo(next) {
-        if (transitioning || next === current) return;
-        transitioning = true;
-
-        items[current].classList.remove('valor-announcement-bar__item--active');
-
-        setTimeout(function () {
-          current = (next + items.length) % items.length;
-          items[current].classList.add('valor-announcement-bar__item--active');
-          transitioning = false;
-        }, transitionDuration);
-      }
-
-      var prevBtn = bar.querySelector('[data-prev]');
-      var nextBtn = bar.querySelector('[data-next]');
-      if (prevBtn)
-        prevBtn.addEventListener('click', function () {
-          goTo(current - 1);
-        });
-      if (nextBtn)
-        nextBtn.addEventListener('click', function () {
-          goTo(current + 1);
-        });
-
-      if (bar.hasAttribute('data-auto-rotate')) {
-        var speed = parseInt(bar.getAttribute('data-rotate-speed'), 10) * 1000;
-        setInterval(function () {
-          goTo(current + 1);
-        }, speed);
-      }
-    });
-  })();
-
-  /* Publish announcement-bar height as a CSS custom property so the
-     transparent header (defined in header.liquid) can offset itself
-     correctly. Updates on resize and when Theme Editor reloads sections. */
-  (function () {
+  if (!customElements.get('valor-announcements')) {
     function updateAnnouncementHeight() {
-      var bar = document.querySelector('.valor-announcement-bar');
-      var height = bar ? Math.ceil(bar.getBoundingClientRect().height) : 0;
+      const bar = document.querySelector('.valor-announcement-bar');
+      const height = bar ? Math.ceil(bar.getBoundingClientRect().height) : 0;
       document.documentElement.style.setProperty('--valor-announcement-height', height + 'px');
     }
-    var bar = document.querySelector('.valor-announcement-bar');
-    if (bar && window.ResizeObserver) new ResizeObserver(updateAnnouncementHeight).observe(bar);
-    updateAnnouncementHeight();
-    window.addEventListener('resize', updateAnnouncementHeight);
-  })();
+
+    customElements.define('valor-announcements', class extends HTMLElement {
+      connectedCallback() {
+        this.slides = Array.from(this.querySelectorAll('.valor-announcement-bar__item'));
+        if (!this.slides.length) {
+          document.addEventListener('DOMContentLoaded', () => {
+            if (this.isConnected) this.connectedCallback();
+          }, { once: true });
+          return;
+        }
+        this.current = Math.max(0, this.slides.findIndex((item) => item.classList.contains('valor-announcement-bar__item--active')));
+        this.onclick = (event) => {
+          if (event.target.closest('[data-prev]')) this.show(this.current - 1);
+          if (event.target.closest('[data-next]')) this.show(this.current + 1);
+        };
+        this.startAutoplay();
+        if (window.ResizeObserver) {
+          this.observer = new ResizeObserver(updateAnnouncementHeight);
+          this.observer.observe(this.parentElement);
+        }
+        updateAnnouncementHeight();
+      }
+
+      disconnectedCallback() {
+        this.stopAutoplay();
+        this.onclick = null;
+        this.observer?.disconnect();
+        updateAnnouncementHeight();
+      }
+
+      stopAutoplay() {
+        clearInterval(this.timer);
+        clearTimeout(this.fade);
+        this.timer = this.fade = null;
+      }
+
+      startAutoplay() {
+        if (!this.timer && this.hasAttribute('data-auto-rotate')) {
+          this.timer = setInterval(() => this.show(this.current + 1), Number(this.dataset.rotateSpeed) * 1000);
+        }
+      }
+
+      show(index, instant) {
+        if (this.fade && !instant) return;
+        const active = 'valor-announcement-bar__item--active';
+        this.slides[this.current].classList.remove(active);
+        const reveal = () => {
+          this.current = (index + this.slides.length) % this.slides.length;
+          this.slides[this.current].classList.add(active);
+          this.fade = null;
+        };
+        if (instant) reveal();
+        else this.fade = setTimeout(reveal, 300);
+      }
+    });
+  }
 </script>
 
 {% schema %}

@@ -706,12 +706,7 @@
           this._listeners = new AbortController();
           if (!this.canOpen()) return;
           var options = { signal: this._listeners.signal };
-          var icon = document.querySelector(CART_ICON_BUBBLE_SELECTOR);
-          if (icon) {
-            icon.setAttribute("role", "button");
-            icon.setAttribute("aria-haspopup", "dialog");
-            icon.setAttribute("aria-controls", this.id);
-          }
+          this.markCartIcon();
           var self = this;
           document.addEventListener("click", function (event) {
             var link = event.target.closest(CART_ICON_BUBBLE_SELECTOR);
@@ -742,6 +737,15 @@
               }
             });
           }, options);
+        }
+
+        markCartIcon() {
+          var icon = document.querySelector(CART_ICON_BUBBLE_SELECTOR);
+          if (icon) {
+            icon.setAttribute("role", "button");
+            icon.setAttribute("aria-haspopup", "dialog");
+            icon.setAttribute("aria-controls", this.id);
+          }
         }
 
         disconnectedCallback() {
