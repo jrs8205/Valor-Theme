@@ -308,7 +308,7 @@
             {%- endfor -%}
           </div>
 
-          {%- render 'pagination', paginate: paginate, options: section.settings, small: true -%}
+          {%- render 'pagination', paginate: paginate, options: section.settings -%}
         {%- else -%}
           <div class="valor-collection__empty valor-align-{{ section.settings.empty_alignment }}">
             <p

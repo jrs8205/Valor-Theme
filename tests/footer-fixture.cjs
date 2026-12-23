@@ -20,9 +20,6 @@ const THEME_VARIABLES = `
   :root {
     --font-body--family: Arial, sans-serif; --font-body--style: normal; --font-body--weight: 400; --font-body--weight-bold: 700;
     --font-heading--family: Georgia, serif; --font-heading--style: normal; --font-heading--weight: 600;
-    ${read("snippets", "css-variables.liquid")
-      .match(/--font-size-[\w-]+:[^;]+;/g)
-      .join("\n    ")}
     --page-width: 75rem; --page-margin: 20px;
     --style-button-border-width: 1.5px; --style-border-radius-buttons: 4px; --style-border-radius-inputs: 4px;
     --valor-color-error: #b00020; --valor-color-success: #0a7a2f;

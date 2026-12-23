@@ -61,6 +61,14 @@
 
 {%- if notice_image != blank -%}
   {%- if mode == 'dialog' -%}
+    {%- liquid
+      capture whole
+        render 'product-button-text', text: settings.legal_show_whole_text, key: 'general.legal_guarantee.show_whole'
+      endcapture
+      capture readable
+        render 'product-button-text', text: settings.legal_show_readable_text, key: 'general.legal_guarantee.show_readable'
+      endcapture
+    -%}
     {%- capture notice_alt -%}
       {%- render 'image-alt-text', text: notice_image.alt, fallback: notice_label -%}
     {%- endcapture -%}
@@ -122,11 +130,11 @@
             class="valor-legal-popover__fit"
             aria-controls="ValorLegalGuaranteeArtwork"
             data-legal-fit
-            data-label-whole="{{ 'general.legal_guarantee.show_whole' | t }}"
-            data-label-readable="{{ 'general.legal_guarantee.show_readable' | t }}"
+            data-label-whole="{{ whole }}"
+            data-label-readable="{{ readable }}"
             hidden
           >
-            {{- 'general.legal_guarantee.show_whole' | t -}}
+            {{- whole -}}
           </button>
         </div>
         <p class="valor-legal-popover__hint">
@@ -157,20 +165,22 @@
         <ul class="valor-legal-popover__links" role="list">
           <li>
             <a href="{{ info_url }}" target="_blank" rel="noopener">
-              {{- 'general.legal_guarantee.info_link' | t -}}
+              {%- render 'product-button-text', text: settings.legal_info_link_text, key: 'general.legal_guarantee.info_link' -%}
               <span class="visually-hidden">{{ 'accessibility.link_messages.new_window' | t }}</span>
             </a>
           </li>
           <li>
             <a href="{{ notice_image | image_url: width: 3000 }}" target="_blank" rel="noopener">
-              {{- 'general.legal_guarantee.open_full_size' | t -}}
+              {%- render 'product-button-text', text: settings.legal_full_size_link_text, key: 'general.legal_guarantee.open_full_size' -%}
               <span class="visually-hidden">{{ 'accessibility.link_messages.new_window' | t }}</span>
             </a>
           </li>
         </ul>
 
         <details class="valor-legal-popover__text-version">
-          <summary>{{ 'general.legal_guarantee.text_version' | t }}</summary>
+          <summary>
+            {%- render 'product-button-text', text: settings.legal_text_version_text, key: 'general.legal_guarantee.text_version' -%}
+          </summary>
           <div id="ValorLegalGuaranteeNoticeText" class="valor-legal-popover__text rte">
             <h3>{{ 'general.legal_guarantee.notice.title' | t }}</h3>
             <p><strong>{{ 'general.legal_guarantee.notice.intro' | t }}</strong></p>

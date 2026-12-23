@@ -116,6 +116,7 @@ test("shopper announcements rotate and both arrows step once even after a second
   const { root, frame } = await setup(t, "announcement-bar", 990, {
     design: false, change: announcements, head: clock, extra: otherBar(),
   });
+  assert.equal(await frame.evaluate(() => "updateAnnouncementHeight" in window), false);
   await tick(frame, 5300);
   assert.deepEqual(await current(root), ["Two"]);
   const other = frame.locator("#shopify-section-announcement-bar");

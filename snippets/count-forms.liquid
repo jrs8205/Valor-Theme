@@ -10,13 +10,13 @@
   endunless
 
   case language
-    when 'cs', 'lt-lt', 'pl', 'ru', 'sk-sk'
+    when 'cs', 'lt', 'pl', 'ru', 'sk'
       assign forms = 'one,few,many,other'
     when 'es', 'fr', 'it', 'pt-br', 'pt-pt'
       assign forms = 'one,many,other'
-    when 'hr-hr', 'ro-ro'
+    when 'hr', 'ro'
       assign forms = 'one,few,other'
-    when 'sl-si'
+    when 'sl'
       assign forms = 'one,two,few,other'
     else
       assign forms = 'one,other'

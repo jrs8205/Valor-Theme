@@ -1,4 +1,5 @@
 const { test } = require("node:test");
+const { Liquid } = require("liquidjs");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -140,6 +141,36 @@ test("shared labels, paired controls, unconditional page and a removable line un
     labels.push(fields);
   }
   assert.deepEqual(...labels);
+});
+
+test("option button sizes follow the rendered picker across all overrides and theme defaults", () => {
+  const liquid = new Liquid();
+  const pickers = ["pills", "dropdown", "swatches"];
+  const sizes = ["default", "minimal", "boxed"];
+  const errors = [];
+  for (const name of names) {
+    const fields = schemas[name].blocks.find((b) => b.type === "variant_picker").settings;
+    const conditions = ["option_button_px", "option_button_px_mobile"].map((id) => {
+      const { visible_if } = fields.find((s) => s.id === id);
+      return liquid.parse("{% if " + visible_if.slice(2, -2) + " %}yes{% endif %}");
+    });
+    for (const picker of ["", ...pickers]) for (const size of ["", ...sizes])
+      for (const product_picker_style of pickers) for (const product_size_option_style of sizes) {
+        const theme = { ...settings, product_picker_style, product_size_option_style };
+        const block = { picker_style: picker, size_option_style: size };
+        const local = { variant_style: picker, size_option_style: size };
+        const html = section(name, {
+          types: ["variant_picker"], extra: { settings: theme },
+          ...(name === main ? { fields: { variant_picker: block } } : { local }),
+        });
+        const buttons = /valor-mp__option-(pill|size-text|size-box)\b/.test(html);
+        const context = { settings: theme, block: { settings: block }, section: { settings: local } };
+        const visible = conditions.map((condition) => !!liquid.renderSync(condition, context));
+        if (visible.some((show) => show !== (buttons || size === "default")))
+          errors.push({ name, picker, size, product_picker_style, product_size_option_style, buttons, visible });
+      }
+  }
+  assert.deepEqual(errors, []);
 });
 
 test("the first populated guide alone moves, even when Size and the picker are inherited", async (t) => {

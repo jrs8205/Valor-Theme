@@ -324,7 +324,7 @@ product-info :is(dialog, [role="dialog"]) {
   min-width: 1.75rem;
   padding: 0.375rem 0.125rem;
   border: 0;
-  border-bottom: 1px solid transparent;
+  border-bottom: 0.067em solid transparent;
   background: transparent;
   color: color-mix(in srgb, var(--color-foreground) 62%, transparent);
   cursor: pointer;
@@ -1122,6 +1122,7 @@ product-info {
   flex-shrink: 0;
 }
 .valor-mp__popup-dialog-heading {
+  flex: 1;
   align-self: safe center;
   overflow-wrap: anywhere;
   padding-block: 0.5rem;
@@ -1178,7 +1179,6 @@ product-info {
 .valor-mp__popup-dialog-content th,
 .valor-mp__popup-dialog-content td {
   padding: 0.5rem 0.75rem;
-  text-align: start;
   border-bottom: 1px solid color-mix(in srgb, var(--color-foreground) 10%, transparent);
 }
 .valor-mp__popup-dialog-content th {

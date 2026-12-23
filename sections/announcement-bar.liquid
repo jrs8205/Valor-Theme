@@ -303,13 +303,13 @@
 
 <script>
   if (!customElements.get('valor-announcements')) {
-    function updateAnnouncementHeight() {
-      const bar = document.querySelector('.valor-announcement-bar');
-      const height = bar ? Math.ceil(bar.getBoundingClientRect().height) : 0;
-      document.documentElement.style.setProperty('--valor-announcement-height', height + 'px');
-    }
-
     customElements.define('valor-announcements', class extends HTMLElement {
+      updateHeight() {
+        const bar = document.querySelector('.valor-announcement-bar');
+        const height = bar ? Math.ceil(bar.getBoundingClientRect().height) : 0;
+        document.documentElement.style.setProperty('--valor-announcement-height', height + 'px');
+      }
+
       connectedCallback() {
         this.slides = Array.from(this.querySelectorAll('.valor-announcement-bar__item'));
         if (!this.slides.length) {
@@ -325,17 +325,17 @@
         };
         this.startAutoplay();
         if (window.ResizeObserver) {
-          this.observer = new ResizeObserver(updateAnnouncementHeight);
+          this.observer = new ResizeObserver(this.updateHeight);
           this.observer.observe(this.parentElement);
         }
-        updateAnnouncementHeight();
+        this.updateHeight();
       }
 
       disconnectedCallback() {
         this.stopAutoplay();
         this.onclick = null;
         this.observer?.disconnect();
-        updateAnnouncementHeight();
+        this.updateHeight();
       }
 
       stopAutoplay() {

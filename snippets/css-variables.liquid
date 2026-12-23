@@ -99,8 +99,6 @@
     --font-heading--weight: {{ heading_font.weight }};
     --font-heading--weight-bold: {{ heading_font_bold.weight }};
 
-    --font-size-body-sm: 0.875rem;
-
     /* Layout */
     --page-width: {{ settings.max_page_width }};
     --page-margin: {{ settings.min_page_margin }}px;
@@ -266,7 +264,15 @@
     }
   }
 
+  {%- assign legal_alignment = settings.legal_body_alignment | default: 'left' -%}
   .valor-legal-popover {
+    {% render 'divider-line', name: 'legal', width: settings.legal_line_width, color: settings.legal_line_color %}
+    --legal-title-alignment: {{ settings.legal_title_alignment | default: 'left' | replace: 'left', 'start' | replace: 'right', 'end' }};
+    --legal-body-alignment: {{ legal_alignment | replace: 'left', 'start' | replace: 'right', 'end' }};
+    {% if legal_alignment != 'left' %}
+      --copy-indent: 0;
+      --copy-marker: inside;
+    {% endif %}
     {% render 'text-size', name: 'legal-title', desktop: settings.legal_title_px, mobile: settings.legal_title_px_mobile %}
     {% render 'text-size', name: 'legal-body', desktop: settings.legal_body_px, mobile: settings.legal_body_px_mobile %}
     {% render 'text-size', name: 'legal-hint', desktop: settings.legal_hint_px, mobile: settings.legal_hint_px_mobile %}

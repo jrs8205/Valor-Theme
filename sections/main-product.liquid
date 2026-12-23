@@ -813,7 +813,7 @@
           "unit": "px",
           "default": 14,
           "label": "t:labels.option_button_px",
-          "visible_if": "{{ block.settings.picker_style != 'dropdown' or block.settings.size_option_style == 'minimal' or block.settings.size_option_style == 'boxed' or block.settings.size_option_style == blank and settings.product_size_option_style != 'default' }}"
+          "visible_if": "{{ settings.product_size_option_style != 'default' or block.settings.size_option_style != blank or block.settings.picker_style != 'dropdown' and block.settings.picker_style != blank or settings.product_picker_style != 'dropdown' }}"
         },
         {
           "type": "range",
@@ -824,7 +824,7 @@
           "unit": "px",
           "default": 14,
           "label": "t:labels.option_button_px_mobile",
-          "visible_if": "{{ block.settings.picker_style != 'dropdown' or block.settings.size_option_style == 'minimal' or block.settings.size_option_style == 'boxed' or block.settings.size_option_style == blank and settings.product_size_option_style != 'default' }}"
+          "visible_if": "{{ settings.product_size_option_style != 'default' or block.settings.size_option_style != blank or block.settings.picker_style != 'dropdown' and block.settings.picker_style != blank or settings.product_picker_style != 'dropdown' }}"
         },
         {
           "type": "range",
@@ -1742,6 +1742,17 @@
         },
         {
           "type": "select",
+          "id": "heading_alignment",
+          "label": "t:labels.heading_alignment",
+          "options": [
+            { "value": "left", "label": "t:options.alignment.left" },
+            { "value": "center", "label": "t:options.alignment.center" },
+            { "value": "right", "label": "t:options.alignment.right" }
+          ],
+          "default": "left"
+        },
+        {
+          "type": "select",
           "id": "icon",
           "options": [
             { "value": "none", "label": "t:options.icon.none" },
@@ -1788,6 +1799,17 @@
           "unit": "px",
           "default": 15,
           "label": "t:labels.content_px_mobile"
+        },
+        {
+          "type": "select",
+          "id": "content_alignment",
+          "label": "t:labels.content_alignment",
+          "options": [
+            { "value": "left", "label": "t:options.alignment.left" },
+            { "value": "center", "label": "t:options.alignment.center" },
+            { "value": "right", "label": "t:options.alignment.right" }
+          ],
+          "default": "left"
         },
         {
           "type": "page",

@@ -85,6 +85,9 @@
     {%- endif -%}
 
     {%- if garan_label != blank -%}
+      {%- capture garan_link -%}
+        {%- render 'product-button-text', text: settings.legal_garan_link_text, key: 'general.legal_guarantee.garan_info_link' -%}
+      {%- endcapture -%}
       <div class="valor-mp__garan">
         <button
           type="button"
@@ -109,7 +112,7 @@
         <p id="{{ label_text_id }}" class="valor-mp__garan-text">
           <span>{{ garan_text | escape_once }}</span>
           <a href="{{ garan_info_url }}" target="_blank" rel="noopener">
-            {{- 'general.legal_guarantee.garan_info_link' | t -}}
+            {{- garan_link -}}
             <span class="visually-hidden">{{ 'accessibility.link_messages.new_window' | t }}</span>
           </a>
         </p>
@@ -159,7 +162,7 @@
           <ul class="valor-legal-popover__links" role="list">
             <li>
               <a href="{{ garan_info_url }}" target="_blank" rel="noopener">
-                {{- 'general.legal_guarantee.garan_info_link' | t -}}
+                {{- garan_link -}}
                 <span class="visually-hidden">{{ 'accessibility.link_messages.new_window' | t }}</span>
               </a>
             </li>

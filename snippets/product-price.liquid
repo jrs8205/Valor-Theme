@@ -31,7 +31,9 @@
     <s class="valor-mp__price-compare">
       {{- variant.compare_at_price | money -}}
     </s>
-    <span class="valor-mp__price-badge">{{ 'product.sale' | t }}</span>
+    <span class="valor-mp__price-badge">
+      {%- render 'product-button-text', text: settings.sale_badge_text, key: 'product.sale' -%}
+    </span>
   {%- else -%}
     <span class="valor-mp__price-current">
       {{- variant.price | money -}}

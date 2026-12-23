@@ -1517,6 +1517,15 @@
       "link_info": "Where the notice's QR code points to. Leave blank to link to the Your Europe page on legal guarantees in the shopper's language.",
       "show_footer": "Show link in footer",
       "show_footer_info": "Shows the link in the Footer section. A Footer bar section has a Legal guarantee link block of its own.",
+      "show_whole_text": "Whole notice button text",
+      "show_readable_text": "Readable size button text",
+      "info_link_text": "Legal guarantee rights link text",
+      "full_size_link_text": "Full-size notice link text",
+      "text_version_text": "Text version button text",
+      "garan_link_text": "Durability label link text",
+      "title_alignment": "Pop-up heading alignment",
+      "body_alignment": "Pop-up text alignment",
+      "dividers": "Pop-up dividers",
       "overview_info": "From 27 September 2026, stores selling goods to consumers in the EU must show the EU harmonized notice on the legal guarantee of conformity prominently, in color, before purchase. Download the official notice in your store's language from the European Commission and upload it here without changes. Valor shows it whole in a pop-up opened from the footer and from the product page \"EU legal guarantee\" block, together with a link to the page its QR code points to and a text version of the notice. The text version is in English; translate it under Online Store > Themes > Edit default theme content to match your notice."
     },
     "social": {

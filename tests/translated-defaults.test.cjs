@@ -392,12 +392,14 @@ test("the notice, both badges and the collection list follow the language unless
       Object.assign(settings, { legal_guarantee_label: value, sale_badge_text: value, soldout_badge_text: value });
       section.settings.title = value && "<em>" + value + "</em>";
     }
+    const price = productSection("main-product", { types: ["price"], extra: { settings, translations: locale } });
     const cards = [true, false].map((available) => render("snippets/product-card.liquid", {
       settings, translations: locale, product: { ...products[0], available },
     }));
-    await page.setContent(cards.join("") + render("snippets/legal-guarantee-notice.liquid", { settings, translations: locale }) +
+    await page.setContent(cards.join("") + price + render("snippets/legal-guarantee-notice.liquid", { settings, translations: locale }) +
       markup("collections", section, { translations: locale, collections: [] }));
     const actual = await page.locator(".valor-card__badge,.valor-legal-guarantee-trigger,.valor-collections-page__header > h1").allTextContents();
+    assert.equal((await page.locator(".valor-mp__price-badge").textContent()).trim(), actual[0].trim(), state);
     assert.deepEqual(actual.map((s) => s.trim()), state === "english" ?
       ["Sale", "Sold out", "Your legal guarantee rights", "Collections"] :
       ["product.sale", "product.sold_out", "general.legal_guarantee.default_label", "collections.title"].map((key) => value || locale[key]), state);

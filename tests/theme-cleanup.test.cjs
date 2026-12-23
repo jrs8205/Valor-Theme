@@ -161,6 +161,7 @@ test("every conditional field and sidebar entry uses a supported type and settin
       if (!("visible_if" in field)) continue;
       checked++;
       const label = owner + "." + (field.id || field.type + "[" + index + "]") + " " + field.visible_if;
+      assert.ok(field.visible_if.length <= 250, label);
       const body = field.visible_if.match(/^{{\s*(.*?)\s*}}$/)?.[1];
       if (!supported.has(field.type) || !body) {
         invalid.push(label);
@@ -179,7 +180,7 @@ test("every conditional field and sidebar entry uses a supported type and settin
     }
   }
   assert.deepEqual(invalid, []);
-  assert.equal(checked, 747);
+  assert.equal(checked, 753);
 });
 
 test("exactly the sections with sized blocks explain where to find their sizes", () => {

@@ -212,7 +212,7 @@
         <div class="valor-collection__main">
           {%- if search.results_count > 0 -%}
             {%- render 'search-grid', items: search.results, options: section.settings, per_page: per_page, view_context: 'search' -%}
-            {%- render 'pagination', paginate: paginate, options: section.settings, small: true -%}
+            {%- render 'pagination', paginate: paginate, options: section.settings -%}
           {%- else -%}
             <p class="valor-search__status valor-search__status--filtered valor-align-{{ section.settings.empty_alignment | default: 'left' }}" role="status">
               {%- assign clear_link = search_clear_url | escape -%}
@@ -243,7 +243,7 @@
             {%- render 'search-grid', items: empty_collection.products, options: section.settings, per_page: per_page, view_context: 'recommendation' -%}
             {%- comment -%}Resolve the page count here, where empty_collection is in scope.{%- endcomment -%}
             {%- if paginate.pages > 1 -%}
-              {%- render 'pagination', paginate: paginate, options: section.settings, small: true -%}
+              {%- render 'pagination', paginate: paginate, options: section.settings -%}
             {%- endif -%}
           {%- endpaginate -%}
         {%- endif -%}

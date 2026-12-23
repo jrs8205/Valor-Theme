@@ -581,12 +581,14 @@ a:hover .valor-action-label--hover .valor-action-label__text {
 :is(.valor-page__content, .valor-password__message, .valor-password__header):is(.valor-align-center, .valor-align-right) {
   --copy-image-start: auto;
 }
-:is(.valor-page__content, .valor-password__message).valor-align-right {
+:is(.valor-page__content, .valor-password__message, .valor-mp__popup-dialog-content).valor-align-right {
   --copy-cell-alignment: end;
+}
+:is(.valor-page__content, .valor-password__message, .valor-password__header, .valor-mp__popup-dialog-content).valor-align-center {
+  --copy-cell-alignment: center;
 }
 :is(.valor-page__content, .valor-password__message, .valor-password__header).valor-align-center {
   --copy-image-end: auto;
-  --copy-cell-alignment: center;
 }
 
 .rte a {
@@ -1045,6 +1047,7 @@ a:hover .valor-action-label--hover .valor-action-label__text {
   overflow-wrap: anywhere;
 }
 .valor-legal-popover {
+  --legal-divider: var(--valor-legal-width, 1px) solid var(--valor-legal-color, var(--valor-border-subtle));
   width: min(48rem, calc(100vw - 2rem));
   max-height: calc(100dvh - 2rem);
   margin: auto;
@@ -1071,10 +1074,12 @@ a:hover .valor-action-label--hover .valor-action-label__text {
   justify-content: space-between;
   gap: 1rem;
   padding: 0.75rem 1rem;
-  border-bottom: 1px solid var(--valor-border-subtle);
+  border-bottom: var(--legal-divider);
   background-color: var(--color-background);
 }
 .valor-legal-popover__title {
+  flex: 1;
+  text-align: var(--legal-title-alignment, start);
   min-width: 0;
   margin: 0;
   font-family: var(--font-body--family);
@@ -1149,7 +1154,7 @@ a:hover .valor-action-label--hover .valor-action-label__text {
   margin-block-start: -1rem;
   margin-inline: -1rem;
   padding: 0.5rem 1rem;
-  border-bottom: 1px solid var(--valor-border-subtle);
+  border-bottom: var(--legal-divider);
   background-color: var(--color-background);
 }
 .valor-legal-popover__zoom-button {
@@ -1255,8 +1260,15 @@ a:hover .valor-action-label--hover .valor-action-label__text {
 .valor-legal-popover__artwork--label .valor-legal-popover__image {
   min-width: 20rem;
 }
+.valor-legal-popover__hint,
+.valor-legal-popover__caption,
+.valor-legal-popover__links,
+.valor-legal-popover__text-version {
+  text-align: var(--legal-body-alignment, start);
+}
 .valor-legal-popover__links {
   display: flex;
+  justify-content: var(--legal-body-alignment, start);
   flex-wrap: wrap;
   gap: 0.5rem 1.25rem;
   margin: 0;
@@ -1272,7 +1284,7 @@ a:hover .valor-action-label--hover .valor-action-label__text {
   margin: 0;
 }
 .valor-legal-popover__text-version {
-  border-top: 1px solid var(--valor-border-subtle);
+  border-top: var(--legal-divider);
   padding-top: 0.75rem;
 }
 .valor-legal-popover__text-version > summary {
@@ -1280,6 +1292,7 @@ a:hover .valor-action-label--hover .valor-action-label__text {
   font-weight: var(--font-body--weight-bold);
 }
 .valor-legal-popover__text {
+  --list-indent: 1.25rem;
   font-size: var(--valor-legal-text-size-mobile, 1rem);
   padding-top: 0.5rem;
 }
@@ -1293,9 +1306,6 @@ a:hover .valor-action-label--hover .valor-action-label__text {
   font-weight: var(--font-body--weight-bold);
   letter-spacing: 0;
   text-transform: uppercase;
-}
-.valor-legal-popover__text :is(ul, ol) {
-  padding-inline-start: 1.25rem;
 }
 .valor-legal-popover__text > :last-child {
   margin-bottom: 0;

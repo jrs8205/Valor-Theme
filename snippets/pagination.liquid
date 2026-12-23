@@ -1,12 +1,11 @@
 {%- comment -%}
   paginate supplies the links and numeric current page. Optional section
-  options supply the wording and sizes. Small uses the product grid size
-  when a range is absent.
+  options supply the wording and sizes.
 {%- endcomment -%}
 
 {%- if paginate.pages > 1 and paginate.parts.size > 0 -%}
   <nav
-    class="valor-pagination{% if small %} valor-pagination--small{% endif %}"
+    class="valor-pagination"
     role="navigation"
     aria-label="{{ 'accessibility.pagination' | t }}"
     {% if options %}
@@ -114,11 +113,8 @@
   .valor-pagination {
     gap: 0.5rem;
     margin-top: 2.5rem;
-    font-size: var(--valor-pagination-size, var(--pagination-default, 1rem));
+    font-size: var(--valor-pagination-size, 1rem);
     overflow-wrap: anywhere;
-  }
-  .valor-pagination--small {
-    --pagination-default: var(--font-size-body-sm);
   }
   .valor-pagination__list {
     gap: 0.25rem;
@@ -178,7 +174,7 @@
   }
   @media not all and (min-width: 750px) {
     .valor-pagination {
-      font-size: var(--valor-pagination-size-mobile, var(--pagination-default, 1rem));
+      font-size: var(--valor-pagination-size-mobile, 1rem);
       /* Leave room for one full letter per direction even at the largest text size. */
       margin-inline: min(0px, 50% - 1em - 0.75rem);
     }

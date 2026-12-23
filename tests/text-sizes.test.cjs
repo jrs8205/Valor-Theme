@@ -503,7 +503,11 @@ test("every stylesheet text size has a producer and every output has a type cons
         consumed.add(key);
         bound = true;
       }
-      for (const alias of aliases.get(key) || []) if (follow(alias, seen)) bound = true;
+      for (const alias of aliases.get(key) || []) {
+        if (/calc\(var\(.*\)\s*\*\s*\d+\s*\//.test(alias))
+          assert.match(alias, /^max\(0\.5rem,/, key + " needs a minimum size");
+        if (follow(alias, seen)) bound = true;
+      }
     }
     return bound;
   }

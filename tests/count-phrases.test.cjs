@@ -65,11 +65,11 @@ test("server counts pass the actual number to the group, including on both facet
 });
 
 const groups = {
-  "en bg-BG da de el fi hu id ja ko nb nl sv th tr vi zh-CN zh-TW": "one other",
-  "cs lt-LT pl ru sk-SK": "one few many other",
+  "en bg da de el fi hu id ja ko nb nl sv th tr vi zh-CN zh-TW": "one other",
+  "cs lt pl ru sk": "one few many other",
   "es fr it pt-BR pt-PT": "one many other",
-  "hr-HR ro-RO": "one few other",
-  "sl-SI": "one two few other",
+  "hr ro": "one few other",
+  sl: "one two few other",
 };
 const writer = read("snippets/count-forms.liquid");
 const codes = Object.keys(groups).join(" ").split(" ");
@@ -204,8 +204,8 @@ test("the planned files expose their exact forms and preserve slots and literal 
   const page = await open(t);
   const examples = {
     pl: [[0, "many"], [1, "one"], [2, "few"], [11, "many"], [22, "few"], [101, "many"], [102, "few"], [1.5, "other"]],
-    "sl-SI": [[2, "two"], [101, "one"], [3, "few"]], "pt-BR": [[0, "one"]], "pt-PT": [[0, "other"]],
-    "hr-HR": [[2, "few"]], "lt-LT": [[2, "few"]], "ro-RO": [[0, "few"]], "sk-SK": [[2, "few"]],
+    sl: [[2, "two"], [101, "one"], [3, "few"]], "pt-BR": [[0, "one"]], "pt-PT": [[0, "other"]],
+    hr: [[2, "few"]], lt: [[2, "few"]], ro: [[0, "few"]], sk: [[2, "few"]],
     ru: [[21, "one"]], fr: [[0, "one"]], ja: [[1, "other"]],
   };
   for (const [languages, list] of Object.entries(groups)) {

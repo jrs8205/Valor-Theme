@@ -259,7 +259,6 @@ test("each size changes only that instance at its breakpoint and the chevrons tr
     const local = { pagination_px: 40, pagination_px_mobile: 8 };
     const content = body(path, states[1], local) + body(path, states[1], {}, {}, "other");
     await page.setContent(html(path, content));
-    await page.locator(nav).last().evaluate((el) => el.removeAttribute("style"));
     for (const width of [390, 749, 750, 990, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       const sizes = await page.locator(nav).evaluateAll((rows) => rows.map((row) => {

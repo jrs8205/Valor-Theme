@@ -1,7 +1,7 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { schemaLabel } = require("./section-render.cjs");
-const { read, schemaOf, stylesheetOf, themeCss } = require("./footer-fixture.cjs");
+const { read, schemaOf, stylesheetOf } = require("./footer-fixture.cjs");
 
 // Pin the platform tags and editor bindings which the local renderer substitutes.
 const bar = () => read("sections", "footer-bar.liquid");
@@ -592,16 +592,9 @@ test("footer: a link written into a folding heading is not put inside the button
   );
 });
 
-test("the test page's size tokens are the theme's own", () => {
-  const variables = read("snippets", "css-variables.liquid");
-  const fixture = themeCss();
-  const tokens = [...variables.matchAll(/(--font-size-[\w-]+):\s*([^;]+);/g)];
-  assert.deepEqual(tokens.map(([, name]) => name), ["--font-size-body-sm"]);
-  for (const [, name, value] of tokens) {
-    const mirrored = fixture.match(new RegExp(`${name}:\\s*([^;]+);`));
-    assert.ok(mirrored, `${name} is on the test page`);
-    assert.equal(mirrored[1].replace(/\s+/g, " ").trim(), value.replace(/\s+/g, " ").trim(), name);
-  }
+test("the shared size tokens have no declarations or pagination fallback", () => {
+  for (const name of ["css-variables", "pagination"])
+    assert.doesNotMatch(read("snippets", name + ".liquid"), /--font-size-/);
 });
 
 // ---------------------------------------------------------------------------

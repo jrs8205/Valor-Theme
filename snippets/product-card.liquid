@@ -192,8 +192,7 @@
               {%- if show_sale_percentage and sale_percent > 0 -%}
                 {{- 'product.save_percent' | t: percent: sale_percent -}}
               {%- else -%}
-                {%- assign default_text = 'product.sale' | t -%}
-                {{- settings.sale_badge_text | default: default_text | escape_once -}}
+                {%- render 'product-button-text', text: settings.sale_badge_text, key: 'product.sale' -%}
               {%- endif -%}
             </span>
           {%- elsif product.available == false and settings.show_soldout_badge -%}

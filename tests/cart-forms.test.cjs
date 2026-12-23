@@ -135,6 +135,18 @@ test("cart field settings and labels follow their owners, with one conditional d
   assert.equal(owners[0].settings.find((f) => f.id === "summary_text_alignment").options[2].value, "right");
 });
 
+test("the message and shipping notice never fall below 8px in either cart", async (t) => {
+  const page = await open(t);
+  const fields = { discount_field_px: 8, discount_field_px_mobile: 8 };
+  await display(page, 390, sections(cart({ codes: [accepted("SHIP")] }), { drawer: fields, discount: fields }));
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    const sizes = await page.locator("[data-discount-message], [data-shipping-discount-notice]")
+      .evaluateAll((nodes) => nodes.map((el) => getComputedStyle(el).fontSize));
+    assert.deepEqual(sizes, Array(4).fill("8px"));
+  }
+});
+
 test("each desktop and mobile choice changes its own field, label and feedback only", async (t) => {
   const page = await open(t);
   const data = cart({ codes: [accepted("SHIP")] });

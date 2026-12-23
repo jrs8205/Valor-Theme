@@ -133,7 +133,7 @@
     >
       <div class="valor-mp__popup-dialog-inner">
         <header class="valor-mp__popup-dialog-header">
-          <h2 id="{{ dialog_id }}-heading" class="valor-mp__popup-dialog-heading">
+          <h2 id="{{ dialog_id }}-heading" class="valor-mp__popup-dialog-heading valor-align-{{ block.settings.heading_alignment | default: 'left' }}">
             {{- trigger_text -}}
           </h2>
           <button
@@ -159,7 +159,8 @@
             </svg>
           </button>
         </header>
-        {%- render 'section-prose', copy: content, copy_class: 'valor-mp__popup-dialog-content', alignment: 'text' -%}
+        {%- assign content_alignment = block.settings.content_alignment | default: 'left' -%}
+        {%- render 'section-prose', copy: content, copy_class: 'valor-mp__popup-dialog-content', alignment: content_alignment -%}
       </div>
     </dialog>
   </div>
