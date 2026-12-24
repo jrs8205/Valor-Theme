@@ -1,6 +1,7 @@
 ## Summary
 
-Describe what changed and why.
+Describe the problem, who it affects and what changes. Link the related
+public issue if there is one.
 
 ## Type
 
@@ -11,16 +12,28 @@ Describe what changed and why.
 - [ ] Feature
 - [ ] Documentation
 
+## Merchant impact
+
+Which pages, blocks, settings or languages change? Describe the defaults
+on a fresh install and any action needed for stores upgrading from 2.x.
+
 ## Validation
 
-- [ ] `npm run format:check` passes
-- [ ] `npm run check:json` passes
-- [ ] Relevant storefront pages were manually checked
-- [ ] Theme Editor behavior was checked if settings or schemas changed
+List the checks you ran, the results and any checks you skipped or could
+not run. Include the browser, device or screen width where relevant.
+
+- [ ] Regression coverage for changed behavior
+- [ ] `npm test`
+- [ ] `npm run format:check`
+- [ ] `npm run check:json`
+- [ ] Affected storefront pages checked on desktop and phone
+- [ ] Editor labels, conditional settings and saved values checked where affected
+- [ ] Affected storefront translations, editor text and sample content checked
 
 ## Safety
 
-- [ ] No secrets, passwords, tokens, private store data, or generated ZIP files
-- [ ] New visible text uses translation keys
-- [ ] No parser-blocking scripts were added
-- [ ] No unused settings, snippets, CSS, or debug code were added
+- [ ] New visible text uses translation keys and preserves placeholders
+- [ ] No parser-blocking scripts, unused settings, snippets, CSS or debug code
+- [ ] No secrets, private store or customer data, or generated ZIP files
+
+Report vulnerabilities [privately](https://valortheme.com/#contact).

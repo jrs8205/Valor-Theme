@@ -5,10 +5,16 @@ contact_links:
     about: Download Valor Theme and read the official documentation.
   - name: Documentation
     url: https://valortheme.com/docs.html
-    about: Installation, updating, and common setup questions.
+    about: Installation, theme settings, product cards, languages and common setup questions.
+  - name: Upgrading from Valor 2.x
+    url: https://valortheme.com/docs.html#upgrade
+    about: Check sizes, saved labels and templates before publishing Valor 3.0.0.
+  - name: Feedback board
+    url: https://valortheme.com/feedback
+    about: Share public bug reports and ideas or vote on existing suggestions.
   - name: License
     url: https://valortheme.com/license.html
     about: Read the canonical Valor Free License.
   - name: Security report
     url: https://valortheme.com/#contact
-    about: Report security issues privately. Do not open public security issues.
+    about: Use the private contact form for vulnerabilities. Keep details off the public board.

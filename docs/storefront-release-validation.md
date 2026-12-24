@@ -1,5 +1,9 @@
 # Storefront standards: repair and validation
 
+> **24 December 2026.** This report covers the Valor 2.1.0 release candidate.
+> The test results, package details and setup notes below apply to that release.
+> For Valor 3.0.0, see the [current setup and upgrade guide](https://valortheme.com/docs.html#upgrade).
+
 Released as **Valor 2.1.0** on 2026-09-27 (this document records the
 pre-release validation of the candidate).
 

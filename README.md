@@ -3,31 +3,59 @@
 [![Latest release](https://img.shields.io/github/v/release/jrs8205/Valor-Theme?label=version)](https://github.com/jrs8205/Valor-Theme/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/jrs8205/Valor-Theme/total?label=downloads)](https://github.com/jrs8205/Valor-Theme/releases)
 
-Valor is a premium Shopify Online Store 2.0 theme for fashion, jewelry,
-accessories, and other visual product brands.
+Valor is a premium Shopify Online Store 2.0 theme for fashion, jewelry and
+accessories. Give a collection its own opening image, choose how a long
+product title wraps and set a smaller headline for phones.
 
-- Official website: [valortheme.com](https://valortheme.com)
-- Live demo: [valor-theme.myshopify.com](https://valor-theme.myshopify.com)
-- Documentation: [valortheme.com/docs.html](https://valortheme.com/docs.html)
-- Wiki: [github.com/jrs8205/Valor-Theme/wiki](https://github.com/jrs8205/Valor-Theme/wiki)
-- Changelog: [valortheme.com/changelog.html](https://valortheme.com/changelog.html)
-- Bug reports and ideas: [valortheme.com/feedback](https://valortheme.com/feedback)
-- License: [Valor Free License](https://valortheme.com/license.html)
+[Website](https://valortheme.com) ·
+[Live demo](https://valor-theme.myshopify.com) ·
+[Setup guide](https://valortheme.com/docs.html) ·
+[Wiki](https://github.com/jrs8205/Valor-Theme/wiki) ·
+[Changelog](https://valortheme.com/changelog.html) ·
+[Feedback](https://valortheme.com/feedback)
 
 ## Current Version
 
-The current release is `3.0.0`.
+The current release is `3.0.0`. **Upgrading from 2.x?** This is a major
+update. [Check your settings](#upgrading-from-2x) before publishing.
 
-Download the release ZIP from
-[GitHub Releases](https://github.com/jrs8205/Valor-Theme/releases/latest) or
-from the official website, [valortheme.com](https://valortheme.com). Both carry
-the same file; its SHA-256 checksum is listed with each release. Upload the ZIP
-in Shopify admin under Online Store > Themes > Add theme > Upload zip file.
-Downloading and using the theme means accepting the
-[Valor Free License](https://valortheme.com/license.html).
+### Install Valor
 
-This repository contains the theme source so issues, fixes, and improvements
-can be reviewed transparently.
+1. Download **`valor-v3.0.0.zip`** from [valortheme.com](https://valortheme.com)
+   or choose that attachment under
+   [Releases](https://github.com/jrs8205/Valor-Theme/releases/latest).
+   Keep it zipped. The source archives include other files. The
+   [changelog](https://valortheme.com/changelog.html) lists the SHA-256 checksum.
+   Downloading and using Valor means accepting the [Valor Free License](LICENSE.md).
+2. In Shopify admin, go to **Online Store → Themes → Add theme → Upload zip file**.
+   Choose the downloaded ZIP. Open the new, unpublished theme in the editor.
+3. Choose fonts, colors, a logo and menus. Replace the home page samples
+   with your images, collections and products. Save.
+4. Preview on a phone and a computer. Try a collection, a product with
+   options and both the cart drawer and cart page. Check each language
+   you sell in. Publish when ready.
+
+### Upgrading from 2.x
+
+Leave the live theme in place. Record your sizes, hidden lines, translations
+and code changes before installing Valor alongside it. A new upload starts
+with its own defaults. Keep the 3.0.0 settings files and templates.
+
+- Set custom sizes again in pixels. The old percentages and Small, Medium
+  and Large choices are gone. Check prices, card titles, button colors and
+  the alignment of **Shop now** on phones. Set **Thickness** to 0 to hide
+  a line in Announcement bar or Footer bar.
+- If you copy in old templates or settings files, saved labels stay as
+  entered. Read the field help. Clear **Size guide** to use the store
+  language. Clearing **Pairs well with** or **Quick links** hides the
+  heading. Keep those headings and translate them in your store’s
+  translation tool.
+- Open a blog post. Copying the empty 2.3.0 `templates/article.json` keeps
+  posts empty. Use the 3.0.0 template or add **Featured image**, **Title**,
+  **Content** and **Share**.
+
+Follow the [upgrade checklist](https://valortheme.com/docs.html#upgrade)
+for saved settings and custom code. Save and preview before publishing.
 
 ## License
 
@@ -48,164 +76,152 @@ See [LICENSE.md](LICENSE.md) and the canonical license page:
 
 ## Features
 
-- Complete Shopify Online Store 2.0 theme structure.
-- Color schemes: reusable background/text schemes defined in Theme settings and
-  applied per section. Four ship out of the box (light, subtle, dark, accent);
-  borders and button fallbacks derive from the chosen scheme automatically. A
-  section's scheme fills its whole row from edge to edge, with the content kept
-  within the page width. A scheme can also carry its own button colours.
-- Page width: Compact, Standard, Wide, or Full width, followed by every section.
-- Product, collection, search, cart, blog, article, policy, password, and gift
-  card templates.
-- Cart drawer with discounts and order notes; a custom Liquid block on the cart
-  page and in blog posts.
-- Cart tax and shipping note that matches the store: VAT-inclusive stores say
-  taxes are included, and the note mentions duties, discounts, fees, and a link
-  to the shipping policy when they apply.
-- Checkout waits for quantity changes that are still saving, and Enter in a
-  cart quantity field saves the quantity instead of starting checkout.
-- AJAX collection filtering and sorting, with settings for the filter bar's
-  line thickness and colour.
-- Collection banner with a video and a separate phone video; each collection
-  can have its own videos through collection metafields.
-- Header with an optional drawer menu on desktop and a bottom border with
-  thickness and colour settings.
-- Predictive search in the header and on the search page.
-- Product cards with in-place colour swatch swap: click a swatch to update the
-  card image and price without leaving the page.
-- Colour swatches in the product page variant picker and collection filters,
-  with theme-wide picker and swatch defaults plus per-section overrides.
-- Custom swatch colours set in Theme settings, including two- and three-colour
-  swatches for multicolour products.
-- Combined listings: choosing a colour or other option that belongs to a sibling
-  product opens that product, on product pages and product cards.
-- Product media gallery for images, video (Shopify-hosted, YouTube, Vimeo) and
-  3D models, with a "View in your space" augmented reality button, lightbox
-  support and a two-column desktop layout.
-- Image focal points: the focal point set for an image in Shopify admin decides
-  which part stays in view where a section crops the image.
-- Product page blocks for title, vendor, SKU, price, unit price, variant
-  picker, quantity, buy buttons with gift card recipient fields, inventory
-  status, description, collapsible rows, popups, text, share, rating,
-  complementary products, product disclosures, EU legal guarantee, custom
-  Liquid, pickup availability, payment terms, and app blocks.
-- Homepage sections including image banner, slideshow, featured collection,
-  featured product, collection list, image with text, icon columns, rich text,
-  newsletter, collapsible content, marquee, testimonials, logo list, countdown
-  timer, video, promo grid, shop the look, lookbook, contact form, recently
-  viewed products, and custom Liquid.
-- Lookbook section: a sideways row of looks, each with the product, or the
-  exact variant, shown in a card under it that adds to the cart.
-- Footer built to your layout: the Footer section's columns plus Footer bar
-  sections above or below it, made of blocks (logo, text, menu, policy links,
-  country and language selectors, payment icons, social icons, legal guarantee
-  link) placed left, centre or right in up to three rows, each for all devices,
-  desktop only or phones only.
-- Button colours per section: optional background, text and border colours in
-  every section with a button, per slide in the slideshow and per card in the
-  promo grid, on top of the theme-wide button settings.
-- Video section with hero-style overlay content: heading, subheading, and
-  buttons over the video, with position, text box, and darkening controls plus
-  a one-click "Video hero" preset.
-- EU price and product information: an optional label for compare-at prices
-  (for example "Lowest price in the last 30 days") and a product safety block
-  for manufacturer, responsible person, identifiers, and warnings (GPSR).
-- EU legal guarantee notice: upload the official European Commission notice in
-  Theme settings and Valor shows it in full from a "Your legal guarantee
-  rights" link in the footer and on product pages, with a text version and a
-  link to the Your Europe page in the shopper's language. The notice opens at a
-  legible size and has zoom buttons, with an overview of the whole notice one
-  tap away. Product pages can
-  also show a producer's GARAN durability guarantee label per product.
-- Product disclosures: safety warnings and regulatory notices added to a
-  product in Shopify admin appear on the product page and, when enabled for
-  the cart, under the cart line item.
-- Shopify standard storefront events and actions: page, product, collection,
-  search, and cart events for apps and integrations, and `Shopify.actions`
-  configured so apps that change or open the cart update the cart drawer,
-  header count, and cart page in place.
-- Shopify account sign-in in the header on desktop and mobile.
-- Country and language selectors that also work with JavaScript turned off.
-- Ordered cart updates: quantity, discount, and note changes are processed in
-  sequence so the cart drawer, cart page, and header count always match the
-  cart, including after returning with the browser Back button.
-- Right-to-left layout for Arabic, Hebrew, and Urdu storefronts: drawers,
-  arrows, sliders, and alignment mirror automatically.
-- Accessibility checked against WCAG 2.2 AA: Lighthouse accessibility 100 on the
-  home, product, and collection pages.
-- Theme Editor controls for typography, color schemes, buttons, sections, and
-  custom CSS.
+### Text, buttons and lines
+
+- Choose fonts in **Theme settings → Typography**. Open a section or block
+  to size its headings, body text and button labels in pixels. Where both
+  fields are available, mobile applies below 750 px and desktop from 750 px.
+  Some elements share a size. App content and payment controls do not
+  have individual theme size settings.
+- Align headings and text left, center or right where offered. Edit button
+  and link labels, such as **Shop now** in Collection list. Use **Show arrow**
+  to switch the arrow on or off. Choose one of six styles under
+  **Theme settings → Buttons → Buttons and links → Arrow style**.
+- Set divider thickness and color, and width where available. Zero thickness
+  hides the line. Use **Separator** for a line between sections.
+- Start with four color schemes. Local button colors take priority,
+  followed by scheme colors, **Theme settings → Buttons** and
+  automatic colors. **Page width** offers Compact, Standard, Wide and
+  Full width. Some sections have a separate full-width choice.
+
+### Languages and accessibility
+
+Valor includes English and 30 storefront translations.
+The editor is fully translated into 19 of them, with translated sample content in the other 11.
+Translate your own product names, option values, pages and saved copy
+separately. Arabic, Hebrew and Urdu have mirrored layouts and require
+separate translations. [See the language lists](https://valortheme.com/docs.html#languages).
+
+The demo store was checked against WCAG 2.2 AA, with accessibility scores
+of 97 to 100 on the home, product and collection pages.
+
+### Products and collections
+
+- **Product cards.** Show one to four lines or the whole title. Set card
+  text sizes under **Theme settings → Products** and choose **Use own text sizes**
+  in individual grids where offered. Turn on **Show quick add on product cards**
+  to edit the card’s button labels.
+- **Swatches.** Turn on **Show color swatches on product cards**. Every value
+  of an option needs a swatch. Cards prefer a complete set for a recognized
+  color option, then the first complete set in product order. Valor checks
+  **Custom swatch colors** first, then Shopify color or image swatches.
+  A variant image can fill a gap only for a recognized color option.
+  Choosing a swatch can update the picture and price or open a sibling product.
+- **Option names.** Valor checks color and size names across all included
+  languages at once. Compound names work too. **Filter gallery images by color**
+  uses a recognized color option. **Minimal text** and **Boxed (segmented)**
+  apply to recognized sizes. Choose the style in **Product information →
+  Variant picker**. The supplied block saves **Pills** and **Default**.
+  Select **Use theme default** for each choice you want to control under
+  **Theme settings → Products**. See [Product cards and swatches](https://github.com/jrs8205/Valor-Theme/wiki/Product-Cards-and-Swatches).
+- **Product media.** Use photos, video and 3D models in four desktop layouts
+  and on phones. Zoom in on photos or choose **View in your space** for a
+  model on supported devices.
+- **Collection banners.** Choose separate images or videos for desktop and
+  phones. A collection with its own banner files replaces the shared set.
+  See [the four collection metafields](https://valortheme.com/docs.html#collection-banner-video).
+- **Product information.** Arrange the variant picker, price, quantity,
+  buy buttons, inventory, pickup, complementary products and app blocks.
+  **Related products** and **Recently viewed products** belong on product pages.
+
+### Navigation, pages and cart
+
+- Arrange home page sections such as Image banner, Slideshow, Featured
+  collection, Video and Shop the look. Pair each Lookbook image with a
+  product or variant. Shoppers who need to choose options can open the product.
+- Use a desktop menu or drawer, account sign-in, predictive search,
+  collection filters and sorting. The country and language selectors also
+  work without JavaScript. Arrange footer columns and place **Footer bar**
+  blocks in up to three desktop rows.
+- Add a **Custom Liquid** block to a blog post or the cart page. Adjust text
+  sizes for policy pages and gift cards.
+- The cart page and optional drawer support discount codes and order notes.
+  To accept notes in the drawer, turn on **Show order note input** under
+  **Theme settings → Cart**. Order discounts appear between subtotal and total.
+  Checkout waits for pending quantity changes. The tax note follows store settings.
+- Apps can use Shopify standard storefront events and cart actions to
+  update the cart page, drawer and header count.
+
+### EU notices and product information
+
+The EU legal guarantee notice uses official wording in 20 languages.
+Upload the official artwork under **Theme settings → EU legal guarantee**.
+The text version follows the storefront language. The uploaded image stays
+the same. Choose footer and product links separately. A product can also
+show a producer’s GARAN durability label.
+
+Add manufacturer details, an EU responsible person and warnings in
+**Product safety**. The supplied product template includes **Product disclosures**
+for notices that apply to the shopper’s location. A
+**Compare-at price label** explains the price you supply.
+[Read the setup guide](https://valortheme.com/docs.html#eu-legal-guarantee).
 
 ## Development
 
-Install dependencies:
+Use your own development store for previews. Keep private store settings
+and credentials out of the repository.
+
+Install the dependencies and browser, then run the test suite.
 
 ```powershell
 npm install
-```
-
-Run the isolated Chromium cart and storefront-event regressions:
-
-```powershell
 npx playwright install chromium
 npm test
 ```
 
-These tests use simulated cart responses and never modify a Shopify store.
-To check the event contract against a downloaded copy of Shopify's
-`https://cdn.shopify.com/storefront/standard-events.js` module, set
-`VALOR_STANDARD_EVENTS` to its local path before running `npm test`.
-The default event tests use an offline contract double.
+Browser tests use Chromium by default. To use another engine, install it
+with `npx playwright install webkit` or `npx playwright install firefox`
+and set `VALOR_BROWSER` to `webkit` or `firefox` before running `npm test`.
 
-The tests run in Chromium by default. Set `VALOR_BROWSER=webkit` (Safari's
-engine) or `VALOR_BROWSER=firefox` to run the same suite in another engine;
-install it first with `npx playwright install webkit` (or `firefox`).
+The cart regression tests simulate cart responses. The event tests use
+an offline substitute by default. To check a local copy of Shopify’s
+`https://cdn.shopify.com/storefront/standard-events.js`, set
+`VALOR_STANDARD_EVENTS` to its path. Preview changes with real products
+and settings in a development store as a separate check.
 
-Run formatting check:
+Check formatting and theme files.
 
 ```powershell
 npm run format:check
-```
-
-Run Shopify Theme Check:
-
-```powershell
 npm run check:json
 ```
 
-Package the theme:
+To package a local copy, run the following command.
 
 ```powershell
 npm run package
 ```
 
-To run the theme against your own development store, authenticate with Shopify
-CLI and use your own store configuration. The included `shopify.theme.toml`
-points to the Valor demo store for project maintainers and is not a credential.
-
 ## Contributing
 
-Bug reports, accessibility findings, compatibility issues, and focused pull
-requests are welcome.
-
-Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
-Use GitHub Issues for reproducible bugs and feature requests. Do not post store
-passwords, private customer data, access tokens, theme access passwords, or API
-keys in issues or pull requests.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for reporting reproducible bugs,
+suggesting changes and submitting focused pull requests. Remove private
+store and customer details from examples and screenshots.
 
 ## Security
 
-Please do not report security issues publicly. Follow
-[SECURITY.md](SECURITY.md) for responsible disclosure.
+Report vulnerabilities privately through the
+[contact form](https://valortheme.com/#contact). See [SECURITY.md](SECURITY.md).
 
 ## Support
 
-There is no guaranteed support for the free version. For questions, use the
-contact form on [valortheme.com](https://valortheme.com/#contact).
+For setup questions, use the [contact form](https://valortheme.com/#contact).
+We reply within a day or two. For public bug reports and ideas, visit the
+[feedback board](https://valortheme.com/feedback).
 
 ## Sponsor
 
-If Valor is useful to you, you can support its development:
+You can support the development of Valor through either of these links.
 
 - [GitHub Sponsors](https://github.com/sponsors/jrs8205) — monthly or one-time
 - [Buy Me a Coffee](https://buymeacoffee.com/jrs8205) — no sign-up needed

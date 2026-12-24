@@ -2,6 +2,22 @@
   "name": "valor-theme",
   "version": "3.0.0",
   "private": true,
+  "description": "Free Shopify Online Store 2.0 theme with English and 30 storefront translations, separate desktop and mobile text sizes, customizable product cards, video and 3D galleries.",
+  "keywords": [
+    "ecommerce",
+    "fashion",
+    "jewelry",
+    "liquid",
+    "localization",
+    "multilingual",
+    "online-store-2-0",
+    "product-gallery",
+    "responsive-design",
+    "shopify",
+    "shopify-theme",
+    "storefront",
+    "theme"
+  ],
   "scripts": {
     "test": "node --test --test-force-exit tests/*.test.cjs",
     "check": "shopify theme check",

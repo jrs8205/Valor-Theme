@@ -6,7 +6,9 @@ body:
   - type: markdown
     attributes:
       value: |
-        Please keep feature requests focused on merchant or shopper value. For broad redesigns, describe the actual workflow problem first.
+        Check the [setup guide](https://valortheme.com/docs.html) for existing settings.
+        Describe one task a merchant or shopper needs to complete. Leave out private store and customer details.
+        Send security reports through the [private contact form](https://valortheme.com/#contact).
 
   - type: textarea
     id: problem
@@ -20,7 +22,7 @@ body:
     id: proposal
     attributes:
       label: Proposed solution
-      description: Describe the behavior, settings, and affected theme areas.
+      description: Which page or editor setting would change? Describe the result you expect on desktop and phone.
     validations:
       required: true
 
@@ -32,10 +34,15 @@ body:
         - Product page
         - Product cards
         - Collection or search
-        - Cart or checkout flow
+        - Cart drawer or cart page
         - Header or navigation
-        - Homepage sections
+        - Home page sections
+        - Footer
+        - Blog, article or page
         - Theme settings
+        - Text sizes, alignment, buttons or lines
+        - Languages and translations
+        - Installation or upgrade
         - Performance
         - Accessibility
         - Other
@@ -46,10 +53,10 @@ body:
     id: alternatives
     attributes:
       label: Alternatives considered
-      description: If you already tried an app, custom Liquid, or CSS workaround, describe it.
+      description: Which settings or workarounds have you tried? What is still missing?
 
   - type: textarea
     id: examples
     attributes:
       label: Examples or references
-      description: Optional screenshots, links, or comparable theme behavior.
+      description: Include relevant languages, example labels or screenshots with private details removed.

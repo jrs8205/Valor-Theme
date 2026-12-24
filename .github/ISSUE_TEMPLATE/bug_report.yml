@@ -6,14 +6,16 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for reporting a bug. Do not include store passwords, access tokens, private customer data, or API keys.
+        This report will be public. Remove private store and customer details, passwords, tokens and API keys.
+        Report vulnerabilities through the [private contact form](https://valortheme.com/#contact).
+        For upgrades, see the [2.x checklist](https://valortheme.com/docs.html#upgrade).
 
   - type: input
     id: version
     attributes:
       label: Valor Theme version
-      description: "Example: 1.3.6"
-      placeholder: "1.3.6"
+      description: Look under Theme settings → Help and feedback.
+      placeholder: "3.0.0"
     validations:
       required: true
 
@@ -24,22 +26,40 @@ body:
       options:
         - Home page
         - Product page
+        - Product cards and swatches
         - Collection page
         - Search page
         - Cart drawer
         - Cart page
         - Header or navigation
         - Footer
+        - Blog, article or page
+        - Languages and translations
         - Theme Editor
+        - Installation or upgrade
+        - Accessibility
         - Other
     validations:
       required: true
+
+  - type: input
+    id: upgrade
+    attributes:
+      label: Installation or upgrade
+      description: If you upgraded, give the previous version and say whether you copied older templates or settings files.
+      placeholder: "Fresh installation or upgrade from 2.3.0"
+
+  - type: input
+    id: languages
+    attributes:
+      label: Storefront and editor languages
+      description: Include the affected language and any language where the same steps work.
 
   - type: textarea
     id: steps
     attributes:
       label: Steps to reproduce
-      description: Include the shortest path that triggers the issue.
+      description: Include the page, section or block and the shortest steps that trigger the issue.
       placeholder: |
         1. Go to ...
         2. Click ...
@@ -65,10 +85,13 @@ body:
     id: browser
     attributes:
       label: Browser and device
-      placeholder: "Chrome 126 on Windows, Safari on iPhone, etc."
+      description: Include the browser version, device and screen width if the layout changes.
 
   - type: textarea
     id: context
     attributes:
       label: Additional context
-      description: Screenshots, console errors, Shopify apps involved, or relevant settings. Remove private data first.
+      description: |
+        For text, include the setting and whether its value is empty, a sample or saved.
+        For swatches, give an example option name, values and swatch sources.
+        Remove private data from screenshots and error messages.
