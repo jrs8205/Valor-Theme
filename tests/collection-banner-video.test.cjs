@@ -389,7 +389,7 @@ for (const width of [390, 1280]) {
       await page.waitForFunction(() => {
         const video = document.querySelector("valor-banner-video video");
         return video && !video.paused && video.currentTime > 0.05 && video.hasAttribute("data-frame");
-      }, null, { timeout: 5000 });
+      }, null, playbackWait);
       const state = await sample(page);
       assert.equal(state.action, "Pause video");
       assert.equal(state.film, movie);

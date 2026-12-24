@@ -447,6 +447,67 @@ test("a pending edit follows a selling plan across a redraw and checkout waits f
   assert.deepEqual(await page.evaluate(() => [posts.length, submitted.length]), [1, 1]);
 });
 
+const continueButton = ".valor-cart-empty .valor-button";
+const allProducts = "/en-fi/collections/all";
+for (const [selector, destination] of [
+  [continueButton, allProducts],
+  [continueButton, "/en-fi/collections/new"],
+  [".valor-cart-item__title", "/shirt"],
+  [".valor-cart-item__media", "/shirt"],
+]) {
+  test(selector + " navigates to " + destination + " with the drawer still open", async (t) => {
+    const { page, root, reply, idle } = await setup(t, 1, bundle(cart()), 1280);
+    if (selector === continueButton) {
+      await reply(bundle(rows(), { extra: {
+        routes: { all_products_collection_url: allProducts },
+        settings: destination === allProducts ? {} : { continue_shopping_collection: { url: destination } },
+      } }));
+      await root.locator("[data-line-remove]").press("Enter");
+      await idle();
+    }
+    // Let the browser request the destination without replacing the departing document.
+    await page.evaluate(() => document.head.insertAdjacentHTML("beforeend", '<base href="https://shop.test/">'));
+    await page.route("https://shop.test/**", (route) => route.fulfill({ status: 204 }));
+    const link = root.locator(selector);
+    const [request] = await Promise.all([
+      page.waitForRequest((req) => req.isNavigationRequest()),
+      link.click(),
+    ]);
+    assert.equal(request.url(), "https://shop.test" + destination);
+    assert.ok(await root.evaluate((el) => el.hasAttribute("data-open") && el.dialog.matches(":modal")
+      && !el.inert && !el.hidden && document.body.classList.contains("valor-cart-drawer-open")));
+    assert.equal(await link.getAttribute("data-cart-drawer-close"), null);
+  });
+}
+
+for (const persisted of [true, false]) {
+  test("Back to a " + (persisted ? "restored" : "rebuilt") + " page leaves the drawer closed and updates the count quietly", async (t) => {
+    const { page, idle } = await setup(t, persisted ? 1 : 0);
+    await page.evaluate(({ persisted, fresh }) => {
+      window.current = fresh;
+      window.focused = [];
+      document.addEventListener("focusin", (event) => focused.push(event.target.localName));
+      if (!persisted) performance.getEntriesByType = (type) => type === "navigation" ? [{ type: "back_forward" }] : [];
+      window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted }));
+      if (!persisted) delete performance.getEntriesByType;
+    }, { persisted, fresh: bundle(rows("A", "B")) });
+    await page.waitForFunction(() => broadcasts.includes(2));
+    await idle();
+    assert.deepEqual(await page.evaluate(() => ({
+      hidden: drawer.hidden, inert: drawer.inert, open: drawer.hasAttribute("data-open"),
+      dialog: drawer.dialog.open, modal: drawer.dialog.matches(":modal"),
+      locked: document.body.classList.contains("valor-cart-drawer-open"),
+    })), { hidden: true, inert: true, open: false, dialog: false, modal: false, locked: false });
+    assert.deepEqual(await page.evaluate(() => [focused, announcements]), [[], []]);
+    assert.equal(await page.locator(".valor-header__cart .valor-cart-count").textContent(), "2");
+    assert.equal((await page.locator("[data-cart-count-text]").textContent()).trim(), "Cart (2)");
+    await page.locator("#outside").focus();
+    assert.equal(await page.evaluate(() => document.activeElement.id), "outside");
+    await page.locator(".valor-header__cart").press("Enter");
+    assert.ok(await page.evaluate(() => drawer.dialog.matches(":modal") && !drawer.inert));
+  });
+}
+
 test("one live update after a removal and back navigation never replays the view", async (t) => {
   const { page, root, idle, reply, status } = await setup(t, 1);
   await reply(bundle(rows()));

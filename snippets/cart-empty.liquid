@@ -5,11 +5,7 @@
 -%}
 <div class="valor-cart-empty valor-stack-{{ alignment }}">
   <p class="valor-cart-empty__text">{{ 'cart.empty' | t }}</p>
-  <a
-    href="{{ url | escape }}"
-    class="valor-button valor-button--primary"
-    {% if drawer %}data-cart-drawer-close{% endif %}
-  >
+  <a href="{{ url | escape }}" class="valor-button valor-button--primary">
     {{- label | escape_once -}}
   </a>
   {%- render 'cart-login', options: options, drawer: drawer -%}

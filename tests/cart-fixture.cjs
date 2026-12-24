@@ -43,7 +43,7 @@ function sections(data, { page = {}, drawer = {}, discount = {}, note = {}, tran
       })),
       ...(split ? [{ id: "custom", type: "custom_liquid", settings: { custom_liquid: '<form id="other"></form>' } }] : []),
     ],
-  }, { cart: i && !data.item_count ? {} : data, translations, ...extra, settings: { ...settings, enable_discount_input: enable, enable_cart_note: enable } }));
+  }, { cart: i && !data.item_count ? {} : data, translations, ...extra, settings: { ...settings, ...extra.settings, enable_discount_input: enable, enable_cart_note: enable } }));
 }
 
 async function display(page, width, parts, openNotes = true) {

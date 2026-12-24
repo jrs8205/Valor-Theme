@@ -28,7 +28,6 @@
     class="valor-cart-item__media"
     aria-hidden="true"
     tabindex="-1"
-    {% if drawer %}data-cart-drawer-close{% endif %}
   >
     {%- if item.image -%}
       {{
@@ -48,11 +47,7 @@
       {%- endif -%}
     {%- endcapture -%}
     <div class="valor-cart-item__header">
-      <a
-        href="{{ item.url | escape }}"
-        class="valor-cart-item__title valor-align-{{ heading_align }}"
-        {% if drawer %}data-cart-drawer-close{% endif %}
-      >
+      <a href="{{ item.url | escape }}" class="valor-cart-item__title valor-align-{{ heading_align }}">
         {{- item.product.title | escape -}}
       </a>
       <div class="valor-cart-item__price-block valor-align-{{ price_align }}">

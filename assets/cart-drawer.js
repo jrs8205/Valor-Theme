@@ -758,9 +758,8 @@
         _bindControls() {
           var self = this;
           this.addEventListener("click", function (event) {
-            var close = event.target.closest("[data-cart-drawer-close]");
-            if (close) {
-              if (close.tagName !== "A") event.preventDefault();
+            if (event.target.closest("[data-cart-drawer-close]")) {
+              event.preventDefault();
               self.close();
               return;
             }
@@ -836,16 +835,21 @@
           this.setAttribute("data-open", "");
         }
 
-        close(detached) {
-          if (!this.hasAttribute("data-open")) return;
+        close(quiet) {
+          if (!quiet && !this.hasAttribute("data-open")) return;
           this.removeAttribute("data-open");
           document.body.classList.remove("valor-cart-drawer-open");
           var opener = this._opener;
           this._opener = null;
-          if (this._passive || detached) {
-            this.dialog.open = false;
+          if (this._passive || quiet) {
             this.hidden = true;
             this.inert = true;
+            // Detaching releases the modal without close() focusing the old opener.
+            if (this.dialog.open && !this._passive) {
+              this.dialog.remove();
+              this.append(this.dialog);
+            }
+            this.dialog.open = false;
             return;
           }
           this.dialog.close();
@@ -1228,6 +1232,9 @@
       navigationType = undefined;
     }
     if (!event.persisted && navigationType !== "back_forward") return;
+    // Keep the drawer visible until navigation commits. Dismiss it quietly on return.
+    var drawer = document.querySelector("valor-cart-drawer");
+    if (drawer && drawer.close) drawer.close(true);
     refreshCartUI().catch(function (err) {
       console.error("[Valor cart] back/forward refresh failed:", err);
     });
