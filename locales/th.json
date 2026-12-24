@@ -1,0 +1,454 @@
+{
+  "404": {
+    "title": "404",
+    "not_found": "ไม่พบหน้า",
+    "back_to_shopping": "กลับไปเลือกซื้อสินค้า"
+  },
+  "accessibility": {
+    "logo": "โลโก้",
+    "open_menu": "เปิดเมนู",
+    "close_menu": "ปิดเมนู",
+    "close": "ปิด",
+    "loading": "กำลังโหลด…",
+    "pagination": "การแบ่งหน้า",
+    "previous_page": "หน้าก่อนหน้า",
+    "next_page": "หน้าถัดไป",
+    "page": "หน้า {{ number }}",
+    "current_page": "หน้า {{ number }} หน้าปัจจุบัน",
+    "skip_to_content": "ข้ามไปยังเนื้อหา",
+    "back_to_top": "กลับไปด้านบน",
+    "back_to_top_short": "ด้านบน",
+    "lightbox": "ตัวดูรูปภาพ",
+    "previous": "รูปก่อนหน้า",
+    "next": "รูปถัดไป",
+    "open_image": "เปิดรูปที่ {{ number }}",
+    "show_image": "แสดงรูปที่ {{ number }}",
+    "show_video": "แสดงวิดีโอที่ {{ number }}",
+    "show_model": "แสดงโมเดล 3 มิติที่ {{ number }}",
+    "play_video": "เล่นวิดีโอ",
+    "load_model": "โหลดโมเดล 3 มิติ",
+    "view_in_space": "ดูในพื้นที่ของคุณ",
+    "product_media_slides": "สไลด์สื่อสินค้า",
+    "go_to_slide": "ไปยังสไลด์ที่ {{ number }}",
+    "error": "ข้อผิดพลาด:",
+    "link_messages": {
+      "new_window": "(เปิดในหน้าต่างใหม่)"
+    }
+  },
+  "blog": {
+    "comment_form_title": "เพิ่มความคิดเห็น",
+    "article": "บทความ",
+    "read_more": "อ่านต่อ",
+    "empty": "ยังไม่มีบทความ โปรดกลับมาดูใหม่เร็วๆ นี้",
+    "facebook": "Facebook",
+    "twitter": "Twitter",
+    "pinterest": "Pinterest",
+    "share_on": "แชร์บน {{ network }}",
+    "comments": "ความคิดเห็น",
+    "comments_count": {
+      "one": "{{ count }} ความคิดเห็น",
+      "other": "{{ count }} ความคิดเห็น"
+    },
+    "comment_added": "เผยแพร่ความคิดเห็นของคุณแล้ว",
+    "comment_pending": "เราได้รับความคิดเห็นของคุณแล้ว บล็อกนี้มีการตรวจสอบความคิดเห็น เราจะเผยแพร่ความคิดเห็นของคุณในอีกสักครู่",
+    "comment_name": "ชื่อ",
+    "comment_email": "อีเมล",
+    "comment_body": "ข้อความ",
+    "comment_post": "ส่งความคิดเห็น",
+    "comment_moderated_html": "ความคิดเห็นต้องได้รับอนุมัติก่อนเผยแพร่"
+  },
+  "cart": {
+    "checkout": "ชำระเงิน",
+    "title": "ตะกร้าสินค้า",
+    "heading": "ตะกร้าสินค้า",
+    "remove": "นำออก",
+    "remove_discount": "นำส่วนลดออก",
+    "empty": "ตะกร้าสินค้าของคุณว่างอยู่",
+    "continue_shopping": "เลือกซื้อสินค้าต่อ",
+    "view_cart": "ดูตะกร้าสินค้า",
+    "subtotal": "ยอดรวมย่อย",
+    "total": "ยอดรวม",
+    "summary_heading": "สรุปคำสั่งซื้อ",
+    "tax_note": {
+      "duties_and_taxes_included": "รวมอากรและภาษีแล้ว",
+      "taxes_included": "รวมภาษีแล้ว",
+      "duties_included": "รวมอากรแล้ว",
+      "at_checkout": {
+        "shipping": "คำนวณเมื่อชำระเงิน: ค่าจัดส่ง",
+        "shipping_html": "คำนวณเมื่อชำระเงิน: <a href=\"{{ link }}\">ค่าจัดส่ง</a>",
+        "shipping_link_html": "คำนวณเมื่อชำระเงิน: {{ link }}",
+        "fees_shipping": "คำนวณเมื่อชำระเงิน: ค่าธรรมเนียมและค่าจัดส่ง",
+        "fees_shipping_html": "คำนวณเมื่อชำระเงิน: ค่าธรรมเนียมและ<a href=\"{{ link }}\">ค่าจัดส่ง</a>",
+        "fees_shipping_link_html": "คำนวณเมื่อชำระเงิน: ค่าธรรมเนียมและ {{ link }}",
+        "discounts_shipping": "คำนวณเมื่อชำระเงิน: ส่วนลดและค่าจัดส่ง",
+        "discounts_shipping_html": "คำนวณเมื่อชำระเงิน: ส่วนลดและ<a href=\"{{ link }}\">ค่าจัดส่ง</a>",
+        "discounts_shipping_link_html": "คำนวณเมื่อชำระเงิน: ส่วนลดและ {{ link }}",
+        "discounts_fees_shipping": "คำนวณเมื่อชำระเงิน: ส่วนลด ค่าธรรมเนียมและค่าจัดส่ง",
+        "discounts_fees_shipping_html": "คำนวณเมื่อชำระเงิน: ส่วนลด ค่าธรรมเนียมและ<a href=\"{{ link }}\">ค่าจัดส่ง</a>",
+        "discounts_fees_shipping_link_html": "คำนวณเมื่อชำระเงิน: ส่วนลด ค่าธรรมเนียมและ {{ link }}",
+        "taxes_shipping": "คำนวณเมื่อชำระเงิน: ภาษีและค่าจัดส่ง",
+        "taxes_shipping_html": "คำนวณเมื่อชำระเงิน: ภาษีและ<a href=\"{{ link }}\">ค่าจัดส่ง</a>",
+        "taxes_shipping_link_html": "คำนวณเมื่อชำระเงิน: ภาษีและ {{ link }}",
+        "taxes_fees_shipping": "คำนวณเมื่อชำระเงิน: ภาษี ค่าธรรมเนียมและค่าจัดส่ง",
+        "taxes_fees_shipping_html": "คำนวณเมื่อชำระเงิน: ภาษี ค่าธรรมเนียมและ<a href=\"{{ link }}\">ค่าจัดส่ง</a>",
+        "taxes_fees_shipping_link_html": "คำนวณเมื่อชำระเงิน: ภาษี ค่าธรรมเนียมและ {{ link }}",
+        "taxes_discounts_shipping": "คำนวณเมื่อชำระเงิน: ภาษี ส่วนลดและค่าจัดส่ง",
+        "taxes_discounts_shipping_html": "คำนวณเมื่อชำระเงิน: ภาษี ส่วนลดและ<a href=\"{{ link }}\">ค่าจัดส่ง</a>",
+        "taxes_discounts_shipping_link_html": "คำนวณเมื่อชำระเงิน: ภาษี ส่วนลดและ {{ link }}",
+        "taxes_discounts_fees_shipping": "คำนวณเมื่อชำระเงิน: ภาษี ส่วนลด ค่าธรรมเนียมและค่าจัดส่ง",
+        "taxes_discounts_fees_shipping_html": "คำนวณเมื่อชำระเงิน: ภาษี ส่วนลด ค่าธรรมเนียมและ<a href=\"{{ link }}\">ค่าจัดส่ง</a>",
+        "taxes_discounts_fees_shipping_link_html": "คำนวณเมื่อชำระเงิน: ภาษี ส่วนลด ค่าธรรมเนียมและ {{ link }}"
+      }
+    },
+    "login_title": "มีบัญชีอยู่แล้วใช่ไหม",
+    "login_text_html": "ชำระเงินได้เร็วขึ้น: <a href=\"{{ link }}\">เข้าสู่ระบบ</a>",
+    "login_text_link_html": "ชำระเงินได้เร็วขึ้น: {{ link }}",
+    "note": "หมายเหตุคำสั่งซื้อ",
+    "note_add": "เพิ่มหมายเหตุคำสั่งซื้อ",
+    "note_placeholder": "คำขอพิเศษถึงผู้ขาย",
+    "note_updated": "บันทึกหมายเหตุแล้ว",
+    "discount_label": "รหัสส่วนลด",
+    "discount_placeholder": "รหัสส่วนลด",
+    "discount_apply": "ใช้",
+    "discount_added": "ใช้ส่วนลดแล้ว",
+    "discount_removed": "นำส่วนลดออกแล้ว",
+    "discount_applied": "ใช้รหัส {{ code }} แล้ว",
+    "discount_invalid": "ไม่สามารถใช้รหัสส่วนลดนี้กับตะกร้าสินค้าของคุณได้",
+    "shipping_discount_notice": "ระบบจะใช้ส่วนลดค่าจัดส่งเมื่อชำระเงิน",
+    "active_discounts": "ส่วนลดที่ใช้อยู่",
+    "discounts": "ส่วนลด",
+    "selling_plan": "การสมัครใช้บริการ",
+    "quantity_label": "จำนวน",
+    "quantity_increase": "เพิ่มจำนวน",
+    "quantity_decrease": "ลดจำนวน",
+    "add_error": "เพิ่มลงในตะกร้าสินค้าไม่ได้",
+    "item_removed": "นำสินค้าออกแล้ว",
+    "item_updated": "อัปเดตตะกร้าสินค้าแล้ว ยอดรวมย่อย: {{ subtotal }}",
+    "error_generic": "เกิดข้อผิดพลาด โปรดลองอีกครั้ง",
+    "line_changed": "ตะกร้าสินค้าเปลี่ยนแปลงก่อนบันทึกการอัปเดตนี้ โปรดตรวจสอบตะกร้าสินค้าแล้วลองอีกครั้ง"
+  },
+  "collection": {
+    "no_products": "ไม่พบสินค้า",
+    "sort_by": "เรียงตาม",
+    "product_count": {
+      "one": "สินค้า {{ count }} รายการ",
+      "other": "สินค้า {{ count }} รายการ"
+    },
+    "filters": {
+      "title": "กรอง",
+      "filter_and_sort": "กรองและเรียงลำดับ",
+      "remove": "นำ {{ filter }} ออก",
+      "clear_all": "ล้างทั้งหมด",
+      "from": "จาก",
+      "to": "ถึง",
+      "filter_by": "ตัวกรอง:"
+    },
+    "grid_view": {
+      "label": "มุมมองตารางสินค้า",
+      "default": "มุมมองเริ่มต้น",
+      "compact": "มุมมองแบบกระชับ",
+      "single": "มุมมองคอลัมน์เดียว"
+    }
+  },
+  "collections": {
+    "title": "คอลเลกชัน",
+    "empty": "ยังไม่มีคอลเลกชัน",
+    "product_count": {
+      "one": "สินค้า {{ count }} รายการ",
+      "other": "สินค้า {{ count }} รายการ"
+    }
+  },
+  "general": {
+    "heading": "หัวเรื่อง",
+    "collapsible_row": "แถวพับได้",
+    "pagination": {
+      "previous": "ก่อนหน้า",
+      "next": "ถัดไป"
+    },
+    "meta": {
+      "tagged": "ติดแท็ก “{{ tags }}”",
+      "page": "หน้า {{ page }}"
+    },
+    "search": {
+      "search": "ค้นหา",
+      "placeholder": "ค้นหาบทความ หน้า หรือสินค้า",
+      "reset": "ล้างคำค้นหา",
+      "suggestions": "คำแนะนำ",
+      "products": "สินค้า",
+      "collections": "คอลเลกชัน",
+      "pages_and_articles": "หน้าและบทความ",
+      "view_all_for_html": "ดูผลลัพธ์ทั้งหมดสำหรับ <strong>{{ terms }}</strong>",
+      "no_results_html": "ไม่พบผลลัพธ์สำหรับ <strong>“{{ terms }}”</strong>",
+      "results_with_count": {
+        "one": "พบ {{ count }} ผลลัพธ์",
+        "other": "พบ {{ count }} ผลลัพธ์"
+      },
+      "from_price_html": "เริ่มต้นที่ {{ price }}"
+    },
+    "legal_guarantee": {
+      "default_label": "สิทธิการรับประกันตามกฎหมายของคุณ",
+      "open_full_size": "เปิดหนังสือแจ้งขนาดเต็ม",
+      "scroll_hint": "เลื่อนไปด้านข้างเพื่ออ่านหนังสือแจ้งทั้งหมด",
+      "show_whole": "แสดงหนังสือแจ้งทั้งหมด",
+      "show_readable": "แสดงในขนาดที่อ่านง่าย",
+      "zoom_in": "ขยาย",
+      "zoom_out": "ย่อ",
+      "open_garan_label": "เปิดฉลากการรับประกันความทนทานเชิงพาณิชย์",
+      "garan_label_title": "การรับประกันความทนทานเชิงพาณิชย์",
+      "editor_heading": "การรับประกันตามกฎหมาย EU",
+      "editor_text": "อัปโหลดหนังสือแจ้งฉบับทางการที่การตั้งค่าธีม > การรับประกันตามกฎหมาย EU หรือเชื่อมโยงฉลากรับประกันความทนทาน (GARAN) กับบล็อกนี้",
+      "info_link": "ข้อมูลเพิ่มเติมเกี่ยวกับสิทธิการรับประกันตามกฎหมายของคุณ (Your Europe)",
+      "text_version": "อ่านหนังสือแจ้งในรูปแบบข้อความ",
+      "garan_info_link": "เกี่ยวกับฉลากรับประกันความทนทานของ EU (Your Europe)",
+      "notice": {
+        "title": "การรับประกันตามกฎหมาย",
+        "intro": "สินค้าที่จำหน่ายในสหภาพยุโรปได้รับการรับประกันตามกฎหมายเป็นเวลาอย่างน้อยสองปี",
+        "claim": "ผู้บริโภคสามารถใช้สิทธิตามการรับประกันตามกฎหมายว่าสินค้าตรงตามสัญญาได้ เช่น เมื่อสินค้า",
+        "claim_description": "ไม่ตรงตามคำอธิบาย",
+        "claim_function": "ไม่ทำงานตามวัตถุประสงค์",
+        "liability": "ผู้ขายต้องรับผิดชอบหากสินค้าไม่ตรงตามสัญญาอยู่แล้วในขณะส่งมอบและปัญหาดังกล่าวปรากฏขึ้นภายในระยะเวลารับประกันตามกฎหมาย ในกรณีนี้ผู้ขายต้องเสนอทางแก้ดังต่อไปนี้",
+        "remedy_repair": "ซ่อมฟรีหรือเปลี่ยนสินค้าให้ฟรี",
+        "remedy_price": "ในบางกรณี ปรับราคาสินค้าลงหรือคืนเงินเต็มจำนวน",
+        "steps_title": "สิ่งที่ควรทำหากได้รับสินค้าที่ไม่ตรงตามสัญญา",
+        "step_contact": "ติดต่อผู้ขายโดยเร็วที่สุดเพื่อแจ้งปัญหา",
+        "step_proof": "แสดงหลักฐานการซื้อ เช่น ใบเสร็จ ใบแจ้งหนี้ หรือรายการเดินบัญชีธนาคาร",
+        "countries": "ในบางประเทศ ระยะเวลารับประกันตามกฎหมายจะนานกว่านี้ สินค้ามือสองอาจมีระยะเวลารับประกันสั้นกว่าแต่ต้องไม่น้อยกว่าหนึ่งปี",
+        "more_information": "หากต้องการข้อมูลเพิ่มเติมเกี่ยวกับสิทธิของคุณในประเทศใดประเทศหนึ่ง ให้สแกนคิวอาร์โค้ดด้านล่างหรือสอบถามผู้ขาย",
+        "commercial": "ผู้ขายและผู้ผลิตอาจเสนอการรับประกันเชิงพาณิชย์ที่มีผลแยกจากการรับประกันตามกฎหมายด้วย เช่น คุณอาจเห็นฉลาก GARAN นี้ซึ่งแสดงว่าผู้ผลิตรับประกันความทนทานเชิงพาณิชย์ให้กับสินค้าทั้งชิ้นโดยไม่คิดค่าใช้จ่ายเพิ่ม"
+      }
+    }
+  },
+  "header": {
+    "view_all": "ดูทั้งหมด: {{ title }}",
+    "account": "บัญชี",
+    "log_in": "เข้าสู่ระบบ",
+    "featured_product": "สินค้าแนะนำ",
+    "featured_collection": "คอลเลกชันแนะนำ"
+  },
+  "localization": {
+    "country_label": "ประเทศ/ภูมิภาค",
+    "language_label": "ภาษา",
+    "search": "ค้นหา",
+    "popular_countries_regions": "ประเทศ/ภูมิภาคยอดนิยม"
+  },
+  "newsletter": {
+    "label": "อีเมล",
+    "button_label": "ลงทะเบียน",
+    "success": "ขอบคุณที่ลงทะเบียน"
+  },
+  "password": {
+    "password": "รหัสผ่าน",
+    "enter": "เข้าสู่ร้านค้า",
+    "opening_soon": "เปิดเร็วๆ นี้",
+    "enter_password": "เข้าสู่ร้านค้าด้วยรหัสผ่าน",
+    "owner_link_html": "คุณเป็นเจ้าของร้านใช่ไหม {{ link }}",
+    "admin_link_html": "คุณเป็นเจ้าของร้านใช่ไหม <a href=\"/admin\">เข้าสู่ระบบที่นี่</a>"
+  },
+  "product": {
+    "description": "คำอธิบาย",
+    "add_to_cart": "เพิ่มลงในตะกร้าสินค้า",
+    "choose_options": "ดูตัวเลือก",
+    "sale": "ลดราคา",
+    "save_percent": "ประหยัด {{ percent }}%",
+    "sold_out": "ขายหมดแล้ว",
+    "from_price": "เริ่มต้นที่ {{ price }}",
+    "regular_price": "ราคาปกติ",
+    "safety": {
+      "heading": "ความปลอดภัยของสินค้า",
+      "manufacturer": "ผู้ผลิต",
+      "responsible_person": "ผู้รับผิดชอบใน EU",
+      "identifiers": "รหัสระบุสินค้า",
+      "brand": "แบรนด์",
+      "sku": "SKU",
+      "barcode": "บาร์โค้ด",
+      "warnings": "คำเตือนและข้อมูลความปลอดภัย",
+      "editor_empty": "หากต้องการแสดงบล็อกนี้ ให้เพิ่มข้อมูลผู้ผลิต ผู้รับผิดชอบ หรือคำเตือน หรือแสดงรหัสระบุสินค้า"
+    },
+    "sale_price": "ราคาหลังลด",
+    "include_taxes": "รวมภาษีแล้ว",
+    "quantity_label": "จำนวน",
+    "size_guide": "คู่มือขนาด",
+    "view_full_details": "ดูรายละเอียดทั้งหมด",
+    "unit_price": "ราคาต่อหน่วย",
+    "sku": "SKU",
+    "variant": "ตัวเลือกสินค้า",
+    "in_stock": "มีสินค้าในสต็อก",
+    "low_stock": "สินค้าใกล้หมด",
+    "low_stock_count": "เหลือในสต็อก {{ count }} ชิ้น",
+    "out_of_stock": "สินค้าหมด",
+    "share": "แชร์",
+    "share_link_copied": "คัดลอกลิงก์แล้ว",
+    "in_cart_count": "ในตะกร้า {{ count }} ชิ้น",
+    "in_cart_of": "ในตะกร้า {{ selected }} จาก {{ total }} ชิ้น",
+    "total_in_cart": "รวมในตะกร้า {{ total }} ชิ้น",
+    "rating": "{{ rating }} จาก {{ scale }} ดาว",
+    "review_count": {
+      "one": "{{ count }} รีวิว",
+      "other": "{{ count }} รีวิว"
+    },
+    "quantity_decrease": "ลดจำนวน",
+    "quantity_increase": "เพิ่มจำนวน",
+    "disclosures": {
+      "label": "ข้อมูลที่ต้องเปิดเผย",
+      "editor_heading": "ข้อมูลที่ต้องเปิดเผย",
+      "editor_text": "ไม่มีข้อมูลที่จะแสดงสำหรับสินค้านี้ ข้อมูลที่ต้องเปิดเผยซึ่งเพิ่มไว้ในส่วนผู้ดูแล Shopify สำหรับสินค้านี้จะแสดงที่นี่เมื่อตั้งค่าให้แสดงในหน้าสินค้า",
+      "cart_label": "ข้อมูลความปลอดภัย"
+    }
+  },
+  "recipient": {
+    "form": {
+      "checkbox": "ส่งเป็นของขวัญ",
+      "email": "อีเมลผู้รับ",
+      "email_label": "อีเมลผู้รับ",
+      "name": "ชื่อผู้รับ",
+      "name_label": "ชื่อผู้รับ (ไม่บังคับ)",
+      "message": "ข้อความ",
+      "message_label": "ข้อความ (ไม่บังคับ)",
+      "send_on": "วันที่ส่ง",
+      "send_on_label": "วันที่ส่ง (ไม่บังคับ)",
+      "max_characters": "ไม่เกิน {{ max_chars }} อักขระ",
+      "error_heading": "โปรดแก้ไขข้อมูลผู้รับ",
+      "expanded": "ขยายช่องข้อมูลผู้รับของขวัญแล้ว",
+      "collapsed": "พับช่องข้อมูลผู้รับของขวัญแล้ว"
+    }
+  },
+  "pickup_availability": {
+    "editor_heading": "การรับสินค้าที่ร้าน",
+    "editor_text": "ไม่มีข้อมูลการรับสินค้าที่ร้านสำหรับตัวเลือกสินค้าที่เลือก",
+    "available_at_html": "รับสินค้าได้ที่: <strong>{{ location_name }}</strong>",
+    "unavailable_at_html": "ขณะนี้รับสินค้าไม่ได้ที่: <strong>{{ location_name }}</strong>",
+    "available": "รับสินค้าที่ร้านได้",
+    "currently_unavailable": "ขณะนี้รับสินค้าที่ร้านไม่ได้",
+    "view_store_info": "ดูข้อมูลร้านค้า",
+    "check_other_stores": "ตรวจสอบสินค้าที่ร้านอื่น",
+    "refresh": "รีเฟรชสถานะการรับสินค้า",
+    "error": "โหลดสถานะการรับสินค้าไม่ได้"
+  },
+  "sections": {
+    "countdown_timer": {
+      "editor_info": "กำหนดวันที่สิ้นสุดเพื่อเริ่มนับถอยหลัง",
+      "summary": "โปรโมชันจะสิ้นสุดในอีก {{ time }}",
+      "under_minute": "ไม่ถึง 1 นาที",
+      "day": {
+        "one": "{{ count }} วัน",
+        "other": "{{ count }} วัน"
+      },
+      "hour": {
+        "one": "{{ count }} ชั่วโมง",
+        "other": "{{ count }} ชั่วโมง"
+      },
+      "minute": {
+        "one": "{{ count }} นาที",
+        "other": "{{ count }} นาที"
+      },
+      "units": {
+        "days": "วัน",
+        "hours": "ชั่วโมง",
+        "minutes": "นาที",
+        "seconds": "วินาที"
+      }
+    },
+    "featured_collection": {
+      "view_all": "ดูทั้งหมด",
+      "example_product": "ตัวอย่างชื่อสินค้า"
+    },
+    "featured_product": {
+      "placeholder": "เลือกสินค้าในการตั้งค่าส่วน"
+    },
+    "collection_list": {
+      "placeholder": "ชื่อคอลเลกชัน",
+      "view_all": "ดูคอลเลกชันทั้งหมด",
+      "shop_now": "เลือกซื้อเลย"
+    },
+    "marquee": {
+      "aria_label": "ประกาศ"
+    },
+    "announcement_bar": {
+      "aria_label": "ประกาศทั้งหมด",
+      "previous": "ประกาศก่อนหน้า",
+      "next": "ประกาศถัดไป"
+    },
+    "recently_viewed_products": {
+      "editor_info": "สินค้าที่ดูล่าสุดจะแสดงที่นี่เมื่อผู้เข้าชมเปิดดูสินค้าอื่นอย่างน้อยหนึ่งรายการ"
+    },
+    "related_products": {
+      "editor_info": "สินค้าที่เกี่ยวข้องจะแสดงที่นี่เมื่อมีรายการสินค้าแนะนำ"
+    },
+    "main_product": {
+      "collapsible_empty_editor": "เพิ่มเนื้อหาแถวหรือเลือกหน้าเพื่อแสดงแถวพับได้นี้ในหน้าสินค้า",
+      "popup_empty_editor": "เพิ่มเนื้อหาป๊อปอัปหรือเลือกหน้าเพื่อแสดงลิงก์ป๊อปอัปนี้ในหน้าสินค้า",
+      "complementary_empty_editor": "สินค้าเสริมจะแสดงที่นี่เมื่อคุณตั้งค่าในแอป Shopify Search and Discovery"
+    },
+    "slideshow": {
+      "aria_label": "สไลด์โชว์",
+      "slides_label": "สไลด์ในสไลด์โชว์",
+      "go_to_slide": "ไปยังสไลด์ที่ {{ number }}",
+      "placeholder_heading": "เพิ่มสไลด์ในสไลด์โชว์"
+    },
+    "promo_grid": {
+      "card_link": "เปิดโปรโมชัน",
+      "placeholder_heading": "โปรโมชัน"
+    },
+    "shop_the_look": {
+      "hotspot": "ซื้อสินค้านี้",
+      "view_product": "ดูสินค้า",
+      "products_heading": "สินค้าในลุคนี้",
+      "placeholder_product": "เลือกสินค้า"
+    },
+    "lookbook": {
+      "label": "ลุคบุ๊ก",
+      "previous": "ลุคก่อนหน้า",
+      "next": "ลุคถัดไป",
+      "add_to_cart": "เพิ่มลงในตะกร้าสินค้า: {{ title }}",
+      "choose_options": "ดูตัวเลือก: {{ title }}",
+      "example_product": "ตัวอย่างชื่อสินค้า",
+      "variant_missing": "ไม่พบตัวเลือกสินค้า โปรดตรวจสอบ ID ตัวเลือกสินค้า"
+    }
+  },
+  "video": {
+    "play": "เล่นวิดีโอ",
+    "pause": "หยุดวิดีโอชั่วคราว"
+  },
+  "search": {
+    "placeholder": "ค้นหาบทความ หน้า หรือสินค้า",
+    "submit": "ค้นหา"
+  },
+  "templates": {
+    "contact": {
+      "form": {
+        "name": "ชื่อ",
+        "email": "อีเมล",
+        "phone": "หมายเลขโทรศัพท์",
+        "comment": "ความคิดเห็น",
+        "send": "ส่ง",
+        "title": "แบบฟอร์มติดต่อ",
+        "post_success": "ขอบคุณที่ติดต่อเรา เราจะตอบกลับโดยเร็วที่สุด",
+        "error_heading": "โปรดแก้ไขรายการต่อไปนี้"
+      }
+    },
+    "search": {
+      "title": "ผลการค้นหา",
+      "page": "หน้า",
+      "no_results_filtered_html": "ไม่มีผลลัพธ์ที่ตรงกับตัวกรองที่เลือก <a href=\"{{ link }}\">ล้างตัวกรองทั้งหมด</a>",
+      "filtered_message_html": "ไม่มีผลลัพธ์ที่ตรงกับตัวกรองที่เลือก {{ link }}",
+      "empty_state_heading": "สินค้าของเรา",
+      "suggestions_heading": "สินค้าที่คุณอาจชอบ"
+    }
+  },
+  "gift_cards": {
+    "issued": {
+      "title": "{{ shop }} – บัตรของขวัญมูลค่า {{ value }}",
+      "subtext": "บัตรของขวัญของคุณ",
+      "how_to_use_gift_card": "คุณสามารถใช้บัตรของขวัญนี้เมื่อชำระเงินออนไลน์ หรือไปที่ร้านแล้วแสดงคิวอาร์โค้ดที่จุดชำระเงิน",
+      "copy_code": "คัดลอกรหัส",
+      "copy_code_success": "คัดลอกรหัสไปยังคลิปบอร์ดแล้ว",
+      "shop_link": "ไปที่ร้านค้า",
+      "qr_image_alt": "คิวอาร์โค้ด – สแกนเพื่อใช้บัตรของขวัญ",
+      "add_to_apple_wallet": "เพิ่มไปยัง Apple Wallet",
+      "expiration_date": "หมดอายุวันที่ {{ expires_on }}",
+      "disabled": "ปิดใช้งานแล้ว",
+      "expired": "หมดอายุแล้ว",
+      "print": "พิมพ์"
+    }
+  }
+}

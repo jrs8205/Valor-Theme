@@ -1,0 +1,454 @@
+{
+  "404": {
+    "title": "404",
+    "not_found": "Az oldal nem található.",
+    "back_to_shopping": "Vissza a vásárláshoz"
+  },
+  "accessibility": {
+    "logo": "Logó",
+    "open_menu": "Menü megnyitása",
+    "close_menu": "Menü bezárása",
+    "close": "Bezárás",
+    "loading": "Betöltés…",
+    "pagination": "Lapozás",
+    "previous_page": "Előző oldal",
+    "next_page": "Következő oldal",
+    "page": "{{ number }}. oldal",
+    "current_page": "{{ number }}. oldal, jelenlegi oldal",
+    "skip_to_content": "Ugrás a tartalomra",
+    "back_to_top": "Vissza az oldal tetejére",
+    "back_to_top_short": "Fel",
+    "lightbox": "Képnézegető",
+    "previous": "Előző kép",
+    "next": "Következő kép",
+    "open_image": "{{ number }}. kép megnyitása",
+    "show_image": "{{ number }}. kép megjelenítése",
+    "show_video": "{{ number }}. videó megjelenítése",
+    "show_model": "{{ number }}. 3D-modell megjelenítése",
+    "play_video": "Videó lejátszása",
+    "load_model": "3D-modell betöltése",
+    "view_in_space": "Megtekintés saját térben",
+    "product_media_slides": "A termék multimédiás diái",
+    "go_to_slide": "Ugrás ide: {{ number }}. dia",
+    "error": "Hiba:",
+    "link_messages": {
+      "new_window": "(Új ablakban nyílik meg)"
+    }
+  },
+  "blog": {
+    "comment_form_title": "Hozzászólás írása",
+    "article": "Cikk",
+    "read_more": "További részletek",
+    "empty": "Még nincsenek cikkek. Nézz vissza hamarosan!",
+    "facebook": "Facebook",
+    "twitter": "Twitter",
+    "pinterest": "Pinterest",
+    "share_on": "Megosztás itt: {{ network }}",
+    "comments": "Hozzászólások",
+    "comments_count": {
+      "one": "{{ count }} hozzászólás",
+      "other": "{{ count }} hozzászólás"
+    },
+    "comment_added": "A hozzászólásod megjelent.",
+    "comment_pending": "Megkaptuk a hozzászólásodat. A blogon a hozzászólásokat ellenőrizzük, ezért a tiéd is csak kis idő múlva jelenik meg.",
+    "comment_name": "Név",
+    "comment_email": "E-mail-cím",
+    "comment_body": "Üzenet",
+    "comment_post": "Hozzászólás elküldése",
+    "comment_moderated_html": "A hozzászólások csak jóváhagyás után jelennek meg."
+  },
+  "cart": {
+    "checkout": "Tovább a pénztárhoz",
+    "title": "Kosár",
+    "heading": "Kosár",
+    "remove": "Eltávolítás",
+    "remove_discount": "Kedvezmény eltávolítása",
+    "empty": "A kosarad üres.",
+    "continue_shopping": "Vásárlás folytatása",
+    "view_cart": "Kosár megtekintése",
+    "subtotal": "Részösszeg",
+    "total": "Összesen",
+    "summary_heading": "Rendelés összesítése",
+    "tax_note": {
+      "duties_and_taxes_included": "Az ár a vámokat és az adókat is tartalmazza.",
+      "taxes_included": "Az ár tartalmazza az adókat.",
+      "duties_included": "Az ár tartalmazza a vámokat.",
+      "at_checkout": {
+        "shipping": "A pénztárnál számítjuk ki: szállítási költség.",
+        "shipping_html": "A pénztárnál számítjuk ki: <a href=\"{{ link }}\">szállítási költség</a>.",
+        "shipping_link_html": "A pénztárnál számítjuk ki: {{ link }}.",
+        "fees_shipping": "A pénztárnál számítjuk ki: díjak és szállítási költség.",
+        "fees_shipping_html": "A pénztárnál számítjuk ki: díjak és <a href=\"{{ link }}\">szállítási költség</a>.",
+        "fees_shipping_link_html": "A pénztárnál számítjuk ki: díjak és {{ link }}.",
+        "discounts_shipping": "A pénztárnál számítjuk ki: kedvezmények és szállítási költség.",
+        "discounts_shipping_html": "A pénztárnál számítjuk ki: kedvezmények és <a href=\"{{ link }}\">szállítási költség</a>.",
+        "discounts_shipping_link_html": "A pénztárnál számítjuk ki: kedvezmények és {{ link }}.",
+        "discounts_fees_shipping": "A pénztárnál számítjuk ki: kedvezmények, díjak és szállítási költség.",
+        "discounts_fees_shipping_html": "A pénztárnál számítjuk ki: kedvezmények, díjak és <a href=\"{{ link }}\">szállítási költség</a>.",
+        "discounts_fees_shipping_link_html": "A pénztárnál számítjuk ki: kedvezmények, díjak és {{ link }}.",
+        "taxes_shipping": "A pénztárnál számítjuk ki: adók és szállítási költség.",
+        "taxes_shipping_html": "A pénztárnál számítjuk ki: adók és <a href=\"{{ link }}\">szállítási költség</a>.",
+        "taxes_shipping_link_html": "A pénztárnál számítjuk ki: adók és {{ link }}.",
+        "taxes_fees_shipping": "A pénztárnál számítjuk ki: adók, díjak és szállítási költség.",
+        "taxes_fees_shipping_html": "A pénztárnál számítjuk ki: adók, díjak és <a href=\"{{ link }}\">szállítási költség</a>.",
+        "taxes_fees_shipping_link_html": "A pénztárnál számítjuk ki: adók, díjak és {{ link }}.",
+        "taxes_discounts_shipping": "A pénztárnál számítjuk ki: adók, kedvezmények és szállítási költség.",
+        "taxes_discounts_shipping_html": "A pénztárnál számítjuk ki: adók, kedvezmények és <a href=\"{{ link }}\">szállítási költség</a>.",
+        "taxes_discounts_shipping_link_html": "A pénztárnál számítjuk ki: adók, kedvezmények és {{ link }}.",
+        "taxes_discounts_fees_shipping": "A pénztárnál számítjuk ki: adók, kedvezmények, díjak és szállítási költség.",
+        "taxes_discounts_fees_shipping_html": "A pénztárnál számítjuk ki: adók, kedvezmények, díjak és <a href=\"{{ link }}\">szállítási költség</a>.",
+        "taxes_discounts_fees_shipping_link_html": "A pénztárnál számítjuk ki: adók, kedvezmények, díjak és {{ link }}."
+      }
+    },
+    "login_title": "Van már fiókod?",
+    "login_text_html": "Gyorsabb fizetés: <a href=\"{{ link }}\">Bejelentkezés</a>.",
+    "login_text_link_html": "Gyorsabb fizetés: {{ link }}.",
+    "note": "Megjegyzés a rendeléshez",
+    "note_add": "Megjegyzés hozzáadása a rendeléshez",
+    "note_placeholder": "Külön kérések az eladónak",
+    "note_updated": "Megjegyzés mentve.",
+    "discount_label": "Kedvezménykód",
+    "discount_placeholder": "Kedvezménykód",
+    "discount_apply": "Érvényesítés",
+    "discount_added": "Kedvezmény érvényesítve.",
+    "discount_removed": "Kedvezmény eltávolítva.",
+    "discount_applied": "Érvényesített kód: {{ code }}",
+    "discount_invalid": "Ez a kedvezménykód nem érvényesíthető a kosaradra.",
+    "shipping_discount_notice": "A szállítási kedvezményt a pénztárnál érvényesítjük.",
+    "active_discounts": "Aktív kedvezmények",
+    "discounts": "Kedvezmények",
+    "selling_plan": "Előfizetés",
+    "quantity_label": "Mennyiség",
+    "quantity_increase": "Mennyiség növelése",
+    "quantity_decrease": "Mennyiség csökkentése",
+    "add_error": "Nem sikerült a kosárba tenni",
+    "item_removed": "Tétel eltávolítva.",
+    "item_updated": "A kosár frissült. Részösszeg: {{ subtotal }}.",
+    "error_generic": "Hiba történt. Próbáld újra!",
+    "line_changed": "A kosarad azelőtt megváltozott, hogy elmenthettük volna a módosítást. Ellenőrizd a kosarad, és próbáld újra!"
+  },
+  "collection": {
+    "no_products": "Nem található termék.",
+    "sort_by": "Rendezés szempontja",
+    "product_count": {
+      "one": "{{ count }} termék",
+      "other": "{{ count }} termék"
+    },
+    "filters": {
+      "title": "Szűrés",
+      "filter_and_sort": "Szűrés és rendezés",
+      "remove": "Szűrő eltávolítása: {{ filter }}",
+      "clear_all": "Összes törlése",
+      "from": "Minimum",
+      "to": "Maximum",
+      "filter_by": "Szűrés:"
+    },
+    "grid_view": {
+      "label": "Termékrács nézete",
+      "default": "Alapértelmezett nézet",
+      "compact": "Kompakt nézet",
+      "single": "Egyoszlopos nézet"
+    }
+  },
+  "collections": {
+    "title": "Kollekciók",
+    "empty": "Még nincsenek kollekciók.",
+    "product_count": {
+      "one": "{{ count }} termék",
+      "other": "{{ count }} termék"
+    }
+  },
+  "general": {
+    "heading": "Címsor",
+    "collapsible_row": "Összecsukható sor",
+    "pagination": {
+      "previous": "Előző",
+      "next": "Következő"
+    },
+    "meta": {
+      "tagged": "címke szerinti szűrés: „{{ tags }}”",
+      "page": "{{ page }}. oldal"
+    },
+    "search": {
+      "search": "Keresés",
+      "placeholder": "Cikkek, oldalak vagy termékek keresése",
+      "reset": "Keresőkifejezés törlése",
+      "suggestions": "Javaslatok",
+      "products": "Termékek",
+      "collections": "Kollekciók",
+      "pages_and_articles": "Oldalak és cikkek",
+      "view_all_for_html": "Összes találat erre: <strong>{{ terms }}</strong>",
+      "no_results_html": "Nincs találat erre: <strong>„{{ terms }}”</strong>.",
+      "results_with_count": {
+        "one": "{{ count }} találat",
+        "other": "{{ count }} találat"
+      },
+      "from_price_html": "Kezdőár: {{ price }}"
+    },
+    "legal_guarantee": {
+      "default_label": "A jogszabályban előírt szavatosságból eredő jogaid",
+      "open_full_size": "Értesítés megnyitása teljes méretben",
+      "scroll_hint": "Görgess oldalra a teljes értesítés elolvasásához.",
+      "show_whole": "Teljes értesítés megjelenítése",
+      "show_readable": "Megjelenítés olvasható méretben",
+      "zoom_in": "Nagyítás",
+      "zoom_out": "Kicsinyítés",
+      "open_garan_label": "A tartósságra vonatkozó kereskedelmi jótállást jelölő címke megnyitása",
+      "garan_label_title": "Tartósságra vonatkozó kereskedelmi jótállás",
+      "editor_heading": "Jogszabályban előírt szavatosság az EU-ban",
+      "editor_text": "Töltsd fel a hivatalos értesítést a „Theme settings > EU legal guarantee” menüpontban, vagy kapcsolj a blokkhoz egy tartóssági jótállást jelölő címkét (GARAN).",
+      "info_link": "További tudnivalók a szavatossági jogaidról (Your Europe)",
+      "text_version": "Az értesítés szöveges változata",
+      "garan_info_link": "Az uniós tartóssági jótállást jelölő címkéről (Your Europe)",
+      "notice": {
+        "title": "Jogszabályban előírt szavatosság",
+        "intro": "Az Európai Unióban értékesített árukra legalább kétéves, jogszabályban előírt szavatosság vonatkozik.",
+        "claim": "A fogyasztók a megfelelőség szavatolására vonatkozó jogszabályi kötelezettség alapján például akkor érvényesíthetik jogaikat, ha az áru:",
+        "claim_description": "nem felel meg a leírásnak;",
+        "claim_function": "nem rendeltetésszerűen működik.",
+        "liability": "Az eladók felelősek minden olyan hibáért, amely az áru átadásakor már fennállt, és a szavatossági időn belül válik felismerhetővé. Ilyenkor az eladók kötelesek felajánlani:",
+        "remedy_repair": "az áru ingyenes javítását vagy ingyenes cseréjét;",
+        "remedy_price": "bizonyos esetekben árleszállítást vagy a teljes vételár visszatérítését.",
+        "steps_title": "Teendők, ha az áru nem felel meg a szerződésnek:",
+        "step_contact": "A lehető leghamarabb jelezd a problémát az eladónak;",
+        "step_proof": "Igazold a vásárlást például nyugtával, számlával vagy bankszámlakivonattal.",
+        "countries": "Egyes országokban hosszabb a szavatossági idő. Használt áruk esetén rövidebb idő is érvényes lehet, de legalább egy évnek kell lennie.",
+        "more_information": "Az adott országban érvényes jogaidról az alábbi QR-kód beolvasásával vagy az eladótól tájékozódhatsz.",
+        "commercial": "Az eladók és a gyártók a jogszabályban előírt szavatosságtól független kereskedelmi jótállást is kínálhatnak. Ilyen például az itt látható GARAN címkével jelölt, tartósságra vonatkozó kereskedelmi jótállás, amelyet a gyártó külön díj nélkül, az áru egészére biztosít."
+      }
+    }
+  },
+  "header": {
+    "view_all": "Összes megtekintése: {{ title }}",
+    "account": "Fiók",
+    "log_in": "Bejelentkezés",
+    "featured_product": "Kiemelt termék",
+    "featured_collection": "Kiemelt kollekció"
+  },
+  "localization": {
+    "country_label": "Ország/régió",
+    "language_label": "Nyelv",
+    "search": "Keresés",
+    "popular_countries_regions": "Népszerű országok és régiók"
+  },
+  "newsletter": {
+    "label": "E-mail-cím",
+    "button_label": "Feliratkozás",
+    "success": "Köszönjük, hogy feliratkoztál!"
+  },
+  "password": {
+    "password": "Jelszó",
+    "enter": "Belépés",
+    "opening_soon": "Hamarosan nyitunk",
+    "enter_password": "Belépés az áruházba jelszóval:",
+    "owner_link_html": "Te vagy az áruház tulajdonosa? {{ link }}",
+    "admin_link_html": "Te vagy az áruház tulajdonosa? <a href=\"/admin\">Bejelentkezés itt</a>"
+  },
+  "product": {
+    "description": "Leírás",
+    "add_to_cart": "Kosárba helyezés",
+    "choose_options": "Opciók kiválasztása",
+    "sale": "Akciós",
+    "save_percent": "Megtakarítás: {{ percent }}%",
+    "sold_out": "Elfogyott",
+    "from_price": "Kezdőár: {{ price }}",
+    "regular_price": "Eredeti ár",
+    "safety": {
+      "heading": "Termékbiztonság",
+      "manufacturer": "Gyártó",
+      "responsible_person": "Uniós felelős személy",
+      "identifiers": "Termékazonosítók",
+      "brand": "Márka",
+      "sku": "SKU",
+      "barcode": "Vonalkód",
+      "warnings": "Figyelmeztetések és biztonsági információk",
+      "editor_empty": "A blokk megjelenítéséhez add meg a gyártó vagy a felelős személy adatait, adj meg figyelmeztetéseket, vagy jelenítsd meg a termékazonosítókat."
+    },
+    "sale_price": "Akciós ár",
+    "include_taxes": "Az ár tartalmazza az adót.",
+    "quantity_label": "Mennyiség",
+    "size_guide": "Mérettáblázat",
+    "view_full_details": "Összes részlet megtekintése",
+    "unit_price": "Egységár",
+    "sku": "SKU",
+    "variant": "Változat",
+    "in_stock": "Készleten",
+    "low_stock": "Kevés van készleten",
+    "low_stock_count": "Még {{ count }} van készleten",
+    "out_of_stock": "Nincs készleten",
+    "share": "Megosztás",
+    "share_link_copied": "Hivatkozás másolva",
+    "in_cart_count": "A kosárban: {{ count }}",
+    "in_cart_of": "A kosárban: {{ selected }} / {{ total }}",
+    "total_in_cart": "Összesen a kosárban: {{ total }}",
+    "rating": "{{ rating }} csillag a lehetséges {{ scale }} csillagból",
+    "review_count": {
+      "one": "{{ count }} értékelés",
+      "other": "{{ count }} értékelés"
+    },
+    "quantity_decrease": "Mennyiség csökkentése",
+    "quantity_increase": "Mennyiség növelése",
+    "disclosures": {
+      "label": "Kötelező terméktájékoztatás",
+      "editor_heading": "Kötelező terméktájékoztatás",
+      "editor_text": "Ehhez a termékhez nincs megjeleníthető információ. A Shopify adminisztrációs felületén a termékhez megadott tájékoztatás akkor jelenik meg itt, ha engedélyezed a megjelenítését a termékoldalon.",
+      "cart_label": "Biztonsági információk"
+    }
+  },
+  "recipient": {
+    "form": {
+      "checkbox": "Küldés ajándékként",
+      "email": "A címzett e-mail-címe",
+      "email_label": "A címzett e-mail-címe",
+      "name": "A címzett neve",
+      "name_label": "A címzett neve (nem kötelező)",
+      "message": "Üzenet",
+      "message_label": "Üzenet (nem kötelező)",
+      "send_on": "Küldés dátuma",
+      "send_on_label": "Küldés dátuma (nem kötelező)",
+      "max_characters": "Legfeljebb {{ max_chars }} karakter",
+      "error_heading": "Javítsd a címzett adatait.",
+      "expanded": "Az ajándék címzettjének mezői kibontva.",
+      "collapsed": "Az ajándék címzettjének mezői összecsukva."
+    }
+  },
+  "pickup_availability": {
+    "editor_heading": "Személyes átvétel",
+    "editor_text": "A kiválasztott változat személyes átvételéről nincs információ.",
+    "available_at_html": "Személyes átvétel lehetséges itt: <strong>{{ location_name }}</strong>",
+    "unavailable_at_html": "Jelenleg nincs lehetőség személyes átvételre itt: <strong>{{ location_name }}</strong>",
+    "available": "Személyesen átvehető",
+    "currently_unavailable": "Jelenleg nem vehető át személyesen",
+    "view_store_info": "Üzlet adatainak megtekintése",
+    "check_other_stores": "Készlet ellenőrzése más üzletekben",
+    "refresh": "Átvételi lehetőségek frissítése",
+    "error": "Nem sikerült betölteni az átvételi lehetőségeket."
+  },
+  "sections": {
+    "countdown_timer": {
+      "editor_info": "A visszaszámlálás indításához adj meg egy befejezési dátumot.",
+      "summary": "A promóció végéig hátralévő idő: {{ time }}.",
+      "under_minute": "kevesebb mint 1 perc",
+      "day": {
+        "one": "{{ count }} nap",
+        "other": "{{ count }} nap"
+      },
+      "hour": {
+        "one": "{{ count }} óra",
+        "other": "{{ count }} óra"
+      },
+      "minute": {
+        "one": "{{ count }} perc",
+        "other": "{{ count }} perc"
+      },
+      "units": {
+        "days": "Nap",
+        "hours": "Óra",
+        "minutes": "Perc",
+        "seconds": "Másodperc"
+      }
+    },
+    "featured_collection": {
+      "view_all": "Összes megtekintése",
+      "example_product": "Minta terméknév"
+    },
+    "featured_product": {
+      "placeholder": "Válassz terméket a szakasz beállításaiban."
+    },
+    "collection_list": {
+      "placeholder": "Kollekció címe",
+      "view_all": "Összes kollekció megtekintése",
+      "shop_now": "Vásárlás most"
+    },
+    "marquee": {
+      "aria_label": "Közlemény"
+    },
+    "announcement_bar": {
+      "aria_label": "Közlemények",
+      "previous": "Előző közlemény",
+      "next": "Következő közlemény"
+    },
+    "recently_viewed_products": {
+      "editor_info": "A legutóbb megtekintett termékek akkor jelennek meg itt, ha a látogató legalább egy másik terméket is megnyitott."
+    },
+    "related_products": {
+      "editor_info": "A kapcsolódó termékek akkor jelennek meg itt, ha már vannak termékajánlások."
+    },
+    "main_product": {
+      "collapsible_empty_editor": "Az összecsukható sor megjelenítéséhez a termékoldalon adj meg tartalmat a sorhoz, vagy válassz egy oldalt.",
+      "popup_empty_editor": "A felugró ablakra mutató hivatkozás megjelenítéséhez a termékoldalon adj meg tartalmat az ablakhoz, vagy válassz egy oldalt.",
+      "complementary_empty_editor": "A kiegészítő termékek akkor jelennek meg itt, ha beállítottad őket a Shopify Search and Discovery alkalmazásban."
+    },
+    "slideshow": {
+      "aria_label": "Diavetítés",
+      "slides_label": "A diavetítés diái",
+      "go_to_slide": "Ugrás ide: {{ number }}. dia",
+      "placeholder_heading": "Diák hozzáadása a diavetítéshez"
+    },
+    "promo_grid": {
+      "card_link": "Promóció megnyitása",
+      "placeholder_heading": "Promóció"
+    },
+    "shop_the_look": {
+      "hotspot": "A termék megvásárlása",
+      "view_product": "Termék megtekintése",
+      "products_heading": "A válogatás termékei",
+      "placeholder_product": "Termék kiválasztása"
+    },
+    "lookbook": {
+      "label": "Ötlettár",
+      "previous": "Előző válogatás",
+      "next": "Következő válogatás",
+      "add_to_cart": "Kosárba helyezés: {{ title }}",
+      "choose_options": "Opciók kiválasztása: {{ title }}",
+      "example_product": "Minta terméknév",
+      "variant_missing": "A változat nem található. Ellenőrizd a változat azonosítóját."
+    }
+  },
+  "video": {
+    "play": "Videó lejátszása",
+    "pause": "Videó szüneteltetése"
+  },
+  "search": {
+    "placeholder": "Cikkek, oldalak vagy termékek keresése",
+    "submit": "Keresés"
+  },
+  "templates": {
+    "contact": {
+      "form": {
+        "name": "Név",
+        "email": "E-mail-cím",
+        "phone": "Telefonszám",
+        "comment": "Üzenet",
+        "send": "Küldés",
+        "title": "Kapcsolatfelvételi űrlap",
+        "post_success": "Köszönjük, hogy írtál! A lehető leghamarabb válaszolunk.",
+        "error_heading": "Javítsd a következőket:"
+      }
+    },
+    "search": {
+      "title": "Keresési találatok",
+      "page": "Oldal",
+      "no_results_filtered_html": "Nincs találat a kiválasztott szűrőkkel. <a href=\"{{ link }}\">Összes szűrő törlése</a>",
+      "filtered_message_html": "Nincs találat a kiválasztott szűrőkkel. {{ link }}",
+      "empty_state_heading": "Termékeink",
+      "suggestions_heading": "Ezek is tetszhetnek"
+    }
+  },
+  "gift_cards": {
+    "issued": {
+      "title": "{{ shop }} – {{ value }} értékű ajándékkártya",
+      "subtext": "Az ajándékkártyád",
+      "how_to_use_gift_card": "Az ajándékkártyát fizetéskor válthatod be. Az üzletben is felhasználhatod, ha a pénztárnál bemutatod a QR-kódot.",
+      "copy_code": "Kód másolása",
+      "copy_code_success": "Kód a vágólapra másolva",
+      "shop_link": "Áruház megnyitása",
+      "qr_image_alt": "QR-kód – olvasd be az ajándékkártya beváltásához.",
+      "add_to_apple_wallet": "Hozzáadás az Apple Wallethez",
+      "expiration_date": "Lejárat: {{ expires_on }}.",
+      "disabled": "Letiltva",
+      "expired": "Lejárt",
+      "print": "Nyomtatás"
+    }
+  }
+}

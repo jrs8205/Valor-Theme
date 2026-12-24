@@ -1,0 +1,454 @@
+{
+  "404": {
+    "title": "404",
+    "not_found": "Halaman tidak ditemukan.",
+    "back_to_shopping": "Kembali berbelanja"
+  },
+  "accessibility": {
+    "logo": "Logo",
+    "open_menu": "Buka menu",
+    "close_menu": "Tutup menu",
+    "close": "Tutup",
+    "loading": "Memuat…",
+    "pagination": "Navigasi halaman",
+    "previous_page": "Halaman sebelumnya",
+    "next_page": "Halaman berikutnya",
+    "page": "Halaman {{ number }}",
+    "current_page": "Halaman {{ number }}, halaman saat ini",
+    "skip_to_content": "Lewati ke konten",
+    "back_to_top": "Kembali ke atas",
+    "back_to_top_short": "Ke atas",
+    "lightbox": "Penampil gambar",
+    "previous": "Gambar sebelumnya",
+    "next": "Gambar berikutnya",
+    "open_image": "Buka gambar {{ number }}",
+    "show_image": "Tampilkan gambar {{ number }}",
+    "show_video": "Tampilkan video {{ number }}",
+    "show_model": "Tampilkan model 3D nomor {{ number }}",
+    "play_video": "Putar video",
+    "load_model": "Muat model 3D",
+    "view_in_space": "Lihat di ruangan Anda",
+    "product_media_slides": "Slide media produk",
+    "go_to_slide": "Buka slide {{ number }}",
+    "error": "Kesalahan:",
+    "link_messages": {
+      "new_window": "(Terbuka di jendela baru)"
+    }
+  },
+  "blog": {
+    "comment_form_title": "Tambahkan komentar",
+    "article": "Artikel",
+    "read_more": "Baca selengkapnya",
+    "empty": "Belum ada artikel. Silakan kembali nanti.",
+    "facebook": "Facebook",
+    "twitter": "Twitter",
+    "pinterest": "Pinterest",
+    "share_on": "Bagikan di {{ network }}",
+    "comments": "Komentar",
+    "comments_count": {
+      "one": "{{ count }} komentar",
+      "other": "{{ count }} komentar"
+    },
+    "comment_added": "Komentar Anda berhasil diterbitkan.",
+    "comment_pending": "Komentar Anda berhasil dikirim. Karena blog ini dimoderasi, kami akan menerbitkan komentar Anda sebentar lagi.",
+    "comment_name": "Nama",
+    "comment_email": "Email",
+    "comment_body": "Pesan",
+    "comment_post": "Kirim komentar",
+    "comment_moderated_html": "Komentar harus disetujui sebelum diterbitkan."
+  },
+  "cart": {
+    "checkout": "Lanjutkan ke pembayaran",
+    "title": "Keranjang",
+    "heading": "Keranjang",
+    "remove": "Hapus",
+    "remove_discount": "Hapus diskon",
+    "empty": "Keranjang Anda kosong.",
+    "continue_shopping": "Lanjutkan belanja",
+    "view_cart": "Lihat keranjang",
+    "subtotal": "Subtotal",
+    "total": "Total",
+    "summary_heading": "Ringkasan pesanan",
+    "tax_note": {
+      "duties_and_taxes_included": "Sudah termasuk bea cukai dan pajak.",
+      "taxes_included": "Sudah termasuk pajak.",
+      "duties_included": "Sudah termasuk bea cukai.",
+      "at_checkout": {
+        "shipping": "Dihitung saat pembayaran: ongkos kirim.",
+        "shipping_html": "Dihitung saat pembayaran: <a href=\"{{ link }}\">ongkos kirim</a>.",
+        "shipping_link_html": "Dihitung saat pembayaran: {{ link }}.",
+        "fees_shipping": "Dihitung saat pembayaran: biaya tambahan dan ongkos kirim.",
+        "fees_shipping_html": "Dihitung saat pembayaran: biaya tambahan dan <a href=\"{{ link }}\">ongkos kirim</a>.",
+        "fees_shipping_link_html": "Dihitung saat pembayaran: biaya tambahan dan {{ link }}.",
+        "discounts_shipping": "Dihitung saat pembayaran: diskon dan ongkos kirim.",
+        "discounts_shipping_html": "Dihitung saat pembayaran: diskon dan <a href=\"{{ link }}\">ongkos kirim</a>.",
+        "discounts_shipping_link_html": "Dihitung saat pembayaran: diskon dan {{ link }}.",
+        "discounts_fees_shipping": "Dihitung saat pembayaran: diskon, biaya tambahan, dan ongkos kirim.",
+        "discounts_fees_shipping_html": "Dihitung saat pembayaran: diskon, biaya tambahan, dan <a href=\"{{ link }}\">ongkos kirim</a>.",
+        "discounts_fees_shipping_link_html": "Dihitung saat pembayaran: diskon, biaya tambahan, dan {{ link }}.",
+        "taxes_shipping": "Dihitung saat pembayaran: pajak dan ongkos kirim.",
+        "taxes_shipping_html": "Dihitung saat pembayaran: pajak dan <a href=\"{{ link }}\">ongkos kirim</a>.",
+        "taxes_shipping_link_html": "Dihitung saat pembayaran: pajak dan {{ link }}.",
+        "taxes_fees_shipping": "Dihitung saat pembayaran: pajak, biaya tambahan, dan ongkos kirim.",
+        "taxes_fees_shipping_html": "Dihitung saat pembayaran: pajak, biaya tambahan, dan <a href=\"{{ link }}\">ongkos kirim</a>.",
+        "taxes_fees_shipping_link_html": "Dihitung saat pembayaran: pajak, biaya tambahan, dan {{ link }}.",
+        "taxes_discounts_shipping": "Dihitung saat pembayaran: pajak, diskon, dan ongkos kirim.",
+        "taxes_discounts_shipping_html": "Dihitung saat pembayaran: pajak, diskon, dan <a href=\"{{ link }}\">ongkos kirim</a>.",
+        "taxes_discounts_shipping_link_html": "Dihitung saat pembayaran: pajak, diskon, dan {{ link }}.",
+        "taxes_discounts_fees_shipping": "Dihitung saat pembayaran: pajak, diskon, biaya tambahan, dan ongkos kirim.",
+        "taxes_discounts_fees_shipping_html": "Dihitung saat pembayaran: pajak, diskon, biaya tambahan, dan <a href=\"{{ link }}\">ongkos kirim</a>.",
+        "taxes_discounts_fees_shipping_link_html": "Dihitung saat pembayaran: pajak, diskon, biaya tambahan, dan {{ link }}."
+      }
+    },
+    "login_title": "Sudah punya akun?",
+    "login_text_html": "Untuk mempercepat pembayaran: <a href=\"{{ link }}\">Masuk</a>.",
+    "login_text_link_html": "Untuk mempercepat pembayaran: {{ link }}.",
+    "note": "Catatan pesanan",
+    "note_add": "Tambahkan catatan pesanan",
+    "note_placeholder": "Petunjuk khusus untuk penjual",
+    "note_updated": "Catatan disimpan.",
+    "discount_label": "Kode diskon",
+    "discount_placeholder": "Kode diskon",
+    "discount_apply": "Terapkan",
+    "discount_added": "Diskon diterapkan.",
+    "discount_removed": "Diskon dihapus.",
+    "discount_applied": "Kode {{ code }} diterapkan",
+    "discount_invalid": "Kode diskon ini tidak dapat diterapkan pada keranjang Anda.",
+    "shipping_discount_notice": "Diskon ongkos kirim akan diterapkan saat pembayaran.",
+    "active_discounts": "Diskon aktif",
+    "discounts": "Diskon",
+    "selling_plan": "Langganan",
+    "quantity_label": "Jumlah",
+    "quantity_increase": "Tambah jumlah",
+    "quantity_decrease": "Kurangi jumlah",
+    "add_error": "Gagal menambahkan ke keranjang",
+    "item_removed": "Produk dihapus.",
+    "item_updated": "Keranjang diperbarui. Subtotal: {{ subtotal }}.",
+    "error_generic": "Terjadi kesalahan. Silakan coba lagi.",
+    "line_changed": "Isi keranjang Anda berubah sebelum pembaruan ini disimpan. Periksa keranjang Anda dan coba lagi."
+  },
+  "collection": {
+    "no_products": "Produk tidak ditemukan.",
+    "sort_by": "Urutkan berdasarkan",
+    "product_count": {
+      "one": "{{ count }} produk",
+      "other": "{{ count }} produk"
+    },
+    "filters": {
+      "title": "Filter",
+      "filter_and_sort": "Filter dan urutkan",
+      "remove": "Hapus {{ filter }}",
+      "clear_all": "Hapus semua",
+      "from": "Dari",
+      "to": "Hingga",
+      "filter_by": "Filter:"
+    },
+    "grid_view": {
+      "label": "Tampilan kisi produk",
+      "default": "Tampilan default",
+      "compact": "Tampilan ringkas",
+      "single": "Tampilan satu kolom"
+    }
+  },
+  "collections": {
+    "title": "Koleksi",
+    "empty": "Belum ada koleksi.",
+    "product_count": {
+      "one": "{{ count }} produk",
+      "other": "{{ count }} produk"
+    }
+  },
+  "general": {
+    "heading": "Judul",
+    "collapsible_row": "Baris lipat",
+    "pagination": {
+      "previous": "Sebelumnya",
+      "next": "Berikutnya"
+    },
+    "meta": {
+      "tagged": "dengan tag “{{ tags }}”",
+      "page": "Halaman {{ page }}"
+    },
+    "search": {
+      "search": "Cari",
+      "placeholder": "Cari artikel, halaman, atau produk",
+      "reset": "Hapus kata pencarian",
+      "suggestions": "Saran",
+      "products": "Produk",
+      "collections": "Koleksi",
+      "pages_and_articles": "Halaman dan artikel",
+      "view_all_for_html": "Lihat semua hasil untuk <strong>{{ terms }}</strong>",
+      "no_results_html": "Tidak ada hasil untuk <strong>“{{ terms }}”</strong>.",
+      "results_with_count": {
+        "one": "{{ count }} hasil tersedia",
+        "other": "{{ count }} hasil tersedia"
+      },
+      "from_price_html": "Mulai {{ price }}"
+    },
+    "legal_guarantee": {
+      "default_label": "Hak Anda berdasarkan jaminan hukum",
+      "open_full_size": "Buka pemberitahuan dalam ukuran penuh",
+      "scroll_hint": "Gulir ke samping untuk membaca seluruh pemberitahuan.",
+      "show_whole": "Tampilkan seluruh pemberitahuan",
+      "show_readable": "Tampilkan dalam ukuran yang mudah dibaca",
+      "zoom_in": "Perbesar",
+      "zoom_out": "Perkecil",
+      "open_garan_label": "Buka label jaminan komersial atas daya tahan",
+      "garan_label_title": "Jaminan komersial atas daya tahan",
+      "editor_heading": "Jaminan hukum Uni Eropa",
+      "editor_text": "Unggah pemberitahuan resmi di “Theme settings > EU legal guarantee” atau hubungkan label jaminan daya tahan (GARAN) ke blok ini.",
+      "info_link": "Selengkapnya tentang hak Anda berdasarkan jaminan hukum (Your Europe)",
+      "text_version": "Baca pemberitahuan dalam bentuk teks",
+      "garan_info_link": "Tentang label jaminan daya tahan Uni Eropa (Your Europe)",
+      "notice": {
+        "title": "Jaminan hukum",
+        "intro": "Barang yang dijual di Uni Eropa dilindungi jaminan hukum selama sekurang-kurangnya dua tahun.",
+        "claim": "Konsumen dapat menuntut hak berdasarkan jaminan hukum atas kesesuaian barang, misalnya jika barang:",
+        "claim_description": "tidak sesuai dengan deskripsi;",
+        "claim_function": "tidak berfungsi sebagaimana mestinya.",
+        "liability": "Penjual bertanggung jawab atas setiap ketidaksesuaian yang sudah ada saat barang diserahkan dan baru diketahui selama masa jaminan hukum. Dalam keadaan ini, penjual wajib menawarkan:",
+        "remedy_repair": "perbaikan gratis atau penggantian gratis;",
+        "remedy_price": "dalam kasus tertentu, pengurangan harga atau pengembalian dana penuh.",
+        "steps_title": "Yang perlu Anda lakukan jika menerima barang yang tidak sesuai:",
+        "step_contact": "Segera hubungi penjual untuk melaporkan masalahnya;",
+        "step_proof": "Tunjukkan bukti pembelian, seperti struk, faktur, atau rekening koran.",
+        "countries": "Masa jaminan hukum di beberapa negara lebih panjang. Untuk barang bekas, masa jaminan bisa lebih pendek, tetapi tidak boleh kurang dari satu tahun.",
+        "more_information": "Untuk informasi lebih lanjut tentang hak Anda di negara tertentu, pindai kode QR di bawah ini atau tanyakan kepada penjual.",
+        "commercial": "Penjual dan produsen juga dapat menawarkan jaminan komersial yang berlaku secara terpisah dari jaminan hukum. Misalnya, Anda mungkin melihat label GARAN ini. Label ini menandakan jaminan komersial atas daya tahan yang diberikan produsen tanpa biaya tambahan dan mencakup keseluruhan barang."
+      }
+    }
+  },
+  "header": {
+    "view_all": "Lihat semua: {{ title }}",
+    "account": "Akun",
+    "log_in": "Masuk",
+    "featured_product": "Produk unggulan",
+    "featured_collection": "Koleksi unggulan"
+  },
+  "localization": {
+    "country_label": "Negara/wilayah",
+    "language_label": "Bahasa",
+    "search": "Cari",
+    "popular_countries_regions": "Negara/wilayah populer"
+  },
+  "newsletter": {
+    "label": "Email",
+    "button_label": "Daftar",
+    "success": "Terima kasih sudah mendaftar"
+  },
+  "password": {
+    "password": "Kata sandi",
+    "enter": "Masuk",
+    "opening_soon": "Segera dibuka",
+    "enter_password": "Masuk ke toko dengan kata sandi:",
+    "owner_link_html": "Apakah Anda pemilik toko? {{ link }}",
+    "admin_link_html": "Apakah Anda pemilik toko? <a href=\"/admin\">Masuk di sini</a>"
+  },
+  "product": {
+    "description": "Deskripsi",
+    "add_to_cart": "Tambahkan ke keranjang",
+    "choose_options": "Pilih opsi",
+    "sale": "Obral",
+    "save_percent": "Hemat {{ percent }}%",
+    "sold_out": "Habis",
+    "from_price": "Mulai {{ price }}",
+    "regular_price": "Harga normal",
+    "safety": {
+      "heading": "Keamanan produk",
+      "manufacturer": "Produsen",
+      "responsible_person": "Penanggung jawab di Uni Eropa",
+      "identifiers": "Identitas produk",
+      "brand": "Merek",
+      "sku": "SKU",
+      "barcode": "Kode batang",
+      "warnings": "Peringatan dan informasi keamanan",
+      "editor_empty": "Untuk menampilkan blok ini, tambahkan data produsen, penanggung jawab, atau peringatan, atau tampilkan identitas produk."
+    },
+    "sale_price": "Harga obral",
+    "include_taxes": "Sudah termasuk pajak.",
+    "quantity_label": "Jumlah",
+    "size_guide": "Panduan ukuran",
+    "view_full_details": "Lihat detail lengkap",
+    "unit_price": "Harga satuan",
+    "sku": "SKU",
+    "variant": "Varian",
+    "in_stock": "Tersedia",
+    "low_stock": "Stok menipis",
+    "low_stock_count": "Stok tersisa {{ count }}",
+    "out_of_stock": "Stok habis",
+    "share": "Bagikan",
+    "share_link_copied": "Tautan disalin",
+    "in_cart_count": "{{ count }} di keranjang",
+    "in_cart_of": "{{ selected }} dari {{ total }} di keranjang",
+    "total_in_cart": "Total di keranjang: {{ total }}",
+    "rating": "{{ rating }} dari {{ scale }} bintang",
+    "review_count": {
+      "one": "{{ count }} ulasan",
+      "other": "{{ count }} ulasan"
+    },
+    "quantity_decrease": "Kurangi jumlah",
+    "quantity_increase": "Tambah jumlah",
+    "disclosures": {
+      "label": "Informasi wajib produk",
+      "editor_heading": "Informasi wajib produk",
+      "editor_text": "Tidak ada informasi untuk produk ini. Informasi wajib yang Anda tambahkan ke produk di admin Shopify muncul di sini jika diatur agar tampil di halaman produk.",
+      "cart_label": "Informasi keamanan"
+    }
+  },
+  "recipient": {
+    "form": {
+      "checkbox": "Kirim sebagai hadiah",
+      "email": "Email penerima",
+      "email_label": "Email penerima",
+      "name": "Nama penerima",
+      "name_label": "Nama penerima (opsional)",
+      "message": "Pesan",
+      "message_label": "Pesan (opsional)",
+      "send_on": "Kirim pada tanggal",
+      "send_on_label": "Kirim pada tanggal (opsional)",
+      "max_characters": "Maksimal {{ max_chars }} karakter",
+      "error_heading": "Perbaiki informasi penerima.",
+      "expanded": "Kolom penerima hadiah dibuka.",
+      "collapsed": "Kolom penerima hadiah ditutup."
+    }
+  },
+  "pickup_availability": {
+    "editor_heading": "Ketersediaan pengambilan",
+    "editor_text": "Tidak ada informasi pengambilan untuk varian yang dipilih.",
+    "available_at_html": "Bisa diambil di: <strong>{{ location_name }}</strong>",
+    "unavailable_at_html": "Saat ini tidak bisa diambil di: <strong>{{ location_name }}</strong>",
+    "available": "Bisa diambil",
+    "currently_unavailable": "Saat ini tidak bisa diambil",
+    "view_store_info": "Lihat informasi toko",
+    "check_other_stores": "Periksa ketersediaan di toko lain",
+    "refresh": "Muat ulang ketersediaan pengambilan",
+    "error": "Gagal memuat informasi ketersediaan pengambilan."
+  },
+  "sections": {
+    "countdown_timer": {
+      "editor_info": "Tetapkan tanggal berakhir untuk memulai hitung mundur.",
+      "summary": "Promo berakhir dalam {{ time }}.",
+      "under_minute": "kurang dari 1 menit",
+      "day": {
+        "one": "{{ count }} hari",
+        "other": "{{ count }} hari"
+      },
+      "hour": {
+        "one": "{{ count }} jam",
+        "other": "{{ count }} jam"
+      },
+      "minute": {
+        "one": "{{ count }} menit",
+        "other": "{{ count }} menit"
+      },
+      "units": {
+        "days": "Hari",
+        "hours": "Jam",
+        "minutes": "Menit",
+        "seconds": "Detik"
+      }
+    },
+    "featured_collection": {
+      "view_all": "Lihat semua",
+      "example_product": "Contoh judul produk"
+    },
+    "featured_product": {
+      "placeholder": "Pilih produk di pengaturan bagian."
+    },
+    "collection_list": {
+      "placeholder": "Judul koleksi",
+      "view_all": "Lihat semua koleksi",
+      "shop_now": "Belanja sekarang"
+    },
+    "marquee": {
+      "aria_label": "Pengumuman"
+    },
+    "announcement_bar": {
+      "aria_label": "Pengumuman",
+      "previous": "Pengumuman sebelumnya",
+      "next": "Pengumuman berikutnya"
+    },
+    "recently_viewed_products": {
+      "editor_info": "Produk yang baru dilihat akan muncul di sini setelah pengunjung membuka setidaknya satu produk lain."
+    },
+    "related_products": {
+      "editor_info": "Produk terkait akan muncul di sini jika rekomendasi produk tersedia."
+    },
+    "main_product": {
+      "collapsible_empty_editor": "Tambahkan isi baris atau pilih halaman untuk menampilkan baris lipat ini di halaman produk.",
+      "popup_empty_editor": "Tambahkan isi jendela pop-up atau pilih halaman untuk menampilkan tautan pop-up ini di halaman produk.",
+      "complementary_empty_editor": "Produk pelengkap akan muncul di sini setelah Anda mengaturnya di aplikasi Shopify Search and Discovery."
+    },
+    "slideshow": {
+      "aria_label": "Tayangan slide",
+      "slides_label": "Slide dalam tayangan",
+      "go_to_slide": "Buka slide {{ number }}",
+      "placeholder_heading": "Tambahkan slide ke tayangan"
+    },
+    "promo_grid": {
+      "card_link": "Buka promo",
+      "placeholder_heading": "Promo"
+    },
+    "shop_the_look": {
+      "hotspot": "Beli produk ini",
+      "view_product": "Lihat produk",
+      "products_heading": "Produk dalam gaya ini",
+      "placeholder_product": "Pilih produk"
+    },
+    "lookbook": {
+      "label": "Katalog inspirasi",
+      "previous": "Gaya sebelumnya",
+      "next": "Gaya berikutnya",
+      "add_to_cart": "Tambahkan ke keranjang: {{ title }}",
+      "choose_options": "Pilih opsi: {{ title }}",
+      "example_product": "Contoh judul produk",
+      "variant_missing": "Varian tidak ditemukan. Periksa ID varian."
+    }
+  },
+  "video": {
+    "play": "Putar video",
+    "pause": "Jeda video"
+  },
+  "search": {
+    "placeholder": "Cari artikel, halaman, atau produk",
+    "submit": "Cari"
+  },
+  "templates": {
+    "contact": {
+      "form": {
+        "name": "Nama",
+        "email": "Email",
+        "phone": "Nomor telepon",
+        "comment": "Komentar",
+        "send": "Kirim",
+        "title": "Formulir kontak",
+        "post_success": "Terima kasih telah menghubungi kami. Kami akan membalas sesegera mungkin.",
+        "error_heading": "Perbaiki hal berikut:"
+      }
+    },
+    "search": {
+      "title": "Hasil pencarian",
+      "page": "Halaman",
+      "no_results_filtered_html": "Tidak ada hasil untuk filter yang dipilih. <a href=\"{{ link }}\">Hapus semua filter</a>",
+      "filtered_message_html": "Tidak ada hasil untuk filter yang dipilih. {{ link }}",
+      "empty_state_heading": "Produk kami",
+      "suggestions_heading": "Anda mungkin juga suka"
+    }
+  },
+  "gift_cards": {
+    "issued": {
+      "title": "{{ shop }} – kartu hadiah senilai {{ value }}",
+      "subtext": "Kartu hadiah Anda",
+      "how_to_use_gift_card": "Gunakan kartu hadiah ini saat pembayaran atau kunjungi toko dan tunjukkan kode QR di kasir.",
+      "copy_code": "Salin kode",
+      "copy_code_success": "Kode disalin ke papan klip",
+      "shop_link": "Kunjungi toko",
+      "qr_image_alt": "Kode QR – pindai untuk menggunakan kartu hadiah.",
+      "add_to_apple_wallet": "Tambahkan ke Apple Wallet",
+      "expiration_date": "Berlaku hingga {{ expires_on }}.",
+      "disabled": "Dinonaktifkan",
+      "expired": "Kedaluwarsa",
+      "print": "Cetak"
+    }
+  }
+}

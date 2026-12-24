@@ -1,0 +1,454 @@
+{
+  "404": {
+    "title": "404",
+    "not_found": "Không tìm thấy trang.",
+    "back_to_shopping": "Quay lại mua sắm"
+  },
+  "accessibility": {
+    "logo": "Logo",
+    "open_menu": "Mở menu",
+    "close_menu": "Đóng menu",
+    "close": "Đóng",
+    "loading": "Đang tải…",
+    "pagination": "Phân trang",
+    "previous_page": "Trang trước",
+    "next_page": "Trang sau",
+    "page": "Trang {{ number }}",
+    "current_page": "Trang {{ number }}, trang hiện tại",
+    "skip_to_content": "Chuyển đến nội dung",
+    "back_to_top": "Về đầu trang",
+    "back_to_top_short": "Lên đầu",
+    "lightbox": "Trình xem ảnh",
+    "previous": "Ảnh trước",
+    "next": "Ảnh sau",
+    "open_image": "Mở ảnh {{ number }}",
+    "show_image": "Hiện ảnh {{ number }}",
+    "show_video": "Hiện video {{ number }}",
+    "show_model": "Hiện mô hình 3D số {{ number }}",
+    "play_video": "Phát video",
+    "load_model": "Tải mô hình 3D",
+    "view_in_space": "Xem trong không gian của bạn",
+    "product_media_slides": "Các trang chiếu đa phương tiện của sản phẩm",
+    "go_to_slide": "Chuyển đến trang chiếu {{ number }}",
+    "error": "Lỗi:",
+    "link_messages": {
+      "new_window": "(Mở trong cửa sổ mới)"
+    }
+  },
+  "blog": {
+    "comment_form_title": "Thêm bình luận",
+    "article": "Bài viết",
+    "read_more": "Đọc thêm",
+    "empty": "Chưa có bài viết nào. Bạn vui lòng quay lại sau.",
+    "facebook": "Facebook",
+    "twitter": "Twitter",
+    "pinterest": "Pinterest",
+    "share_on": "Chia sẻ trên {{ network }}",
+    "comments": "Bình luận",
+    "comments_count": {
+      "one": "{{ count }} bình luận",
+      "other": "{{ count }} bình luận"
+    },
+    "comment_added": "Bình luận của bạn đã được đăng.",
+    "comment_pending": "Chúng tôi đã nhận được bình luận của bạn. Vì blog có kiểm duyệt nên chúng tôi sẽ đăng bình luận sau ít lâu.",
+    "comment_name": "Tên",
+    "comment_email": "Email",
+    "comment_body": "Nội dung",
+    "comment_post": "Gửi bình luận",
+    "comment_moderated_html": "Bình luận cần được duyệt trước khi đăng."
+  },
+  "cart": {
+    "checkout": "Thanh toán",
+    "title": "Giỏ hàng",
+    "heading": "Giỏ hàng",
+    "remove": "Xóa",
+    "remove_discount": "Xóa ưu đãi giảm giá",
+    "empty": "Giỏ hàng của bạn đang trống.",
+    "continue_shopping": "Tiếp tục mua sắm",
+    "view_cart": "Xem giỏ hàng",
+    "subtotal": "Tạm tính",
+    "total": "Tổng cộng",
+    "summary_heading": "Tóm tắt đơn hàng",
+    "tax_note": {
+      "duties_and_taxes_included": "Đã bao gồm thuế nhập khẩu và các loại thuế khác.",
+      "taxes_included": "Đã bao gồm thuế.",
+      "duties_included": "Đã bao gồm thuế nhập khẩu.",
+      "at_checkout": {
+        "shipping": "Được tính khi thanh toán: phí vận chuyển.",
+        "shipping_html": "Được tính khi thanh toán: <a href=\"{{ link }}\">phí vận chuyển</a>.",
+        "shipping_link_html": "Được tính khi thanh toán: {{ link }}.",
+        "fees_shipping": "Được tính khi thanh toán: phụ phí và phí vận chuyển.",
+        "fees_shipping_html": "Được tính khi thanh toán: phụ phí và <a href=\"{{ link }}\">phí vận chuyển</a>.",
+        "fees_shipping_link_html": "Được tính khi thanh toán: phụ phí và {{ link }}.",
+        "discounts_shipping": "Được tính khi thanh toán: khoản giảm giá và phí vận chuyển.",
+        "discounts_shipping_html": "Được tính khi thanh toán: khoản giảm giá và <a href=\"{{ link }}\">phí vận chuyển</a>.",
+        "discounts_shipping_link_html": "Được tính khi thanh toán: khoản giảm giá và {{ link }}.",
+        "discounts_fees_shipping": "Được tính khi thanh toán: khoản giảm giá, phụ phí và phí vận chuyển.",
+        "discounts_fees_shipping_html": "Được tính khi thanh toán: khoản giảm giá, phụ phí và <a href=\"{{ link }}\">phí vận chuyển</a>.",
+        "discounts_fees_shipping_link_html": "Được tính khi thanh toán: khoản giảm giá, phụ phí và {{ link }}.",
+        "taxes_shipping": "Được tính khi thanh toán: thuế và phí vận chuyển.",
+        "taxes_shipping_html": "Được tính khi thanh toán: thuế và <a href=\"{{ link }}\">phí vận chuyển</a>.",
+        "taxes_shipping_link_html": "Được tính khi thanh toán: thuế và {{ link }}.",
+        "taxes_fees_shipping": "Được tính khi thanh toán: thuế, phụ phí và phí vận chuyển.",
+        "taxes_fees_shipping_html": "Được tính khi thanh toán: thuế, phụ phí và <a href=\"{{ link }}\">phí vận chuyển</a>.",
+        "taxes_fees_shipping_link_html": "Được tính khi thanh toán: thuế, phụ phí và {{ link }}.",
+        "taxes_discounts_shipping": "Được tính khi thanh toán: thuế, khoản giảm giá và phí vận chuyển.",
+        "taxes_discounts_shipping_html": "Được tính khi thanh toán: thuế, khoản giảm giá và <a href=\"{{ link }}\">phí vận chuyển</a>.",
+        "taxes_discounts_shipping_link_html": "Được tính khi thanh toán: thuế, khoản giảm giá và {{ link }}.",
+        "taxes_discounts_fees_shipping": "Được tính khi thanh toán: thuế, khoản giảm giá, phụ phí và phí vận chuyển.",
+        "taxes_discounts_fees_shipping_html": "Được tính khi thanh toán: thuế, khoản giảm giá, phụ phí và <a href=\"{{ link }}\">phí vận chuyển</a>.",
+        "taxes_discounts_fees_shipping_link_html": "Được tính khi thanh toán: thuế, khoản giảm giá, phụ phí và {{ link }}."
+      }
+    },
+    "login_title": "Bạn đã có tài khoản?",
+    "login_text_html": "Để thanh toán nhanh hơn: <a href=\"{{ link }}\">Đăng nhập</a>.",
+    "login_text_link_html": "Để thanh toán nhanh hơn: {{ link }}.",
+    "note": "Ghi chú đơn hàng",
+    "note_add": "Thêm ghi chú đơn hàng",
+    "note_placeholder": "Hướng dẫn đặc biệt cho người bán",
+    "note_updated": "Đã lưu ghi chú.",
+    "discount_label": "Mã giảm giá",
+    "discount_placeholder": "Mã giảm giá",
+    "discount_apply": "Áp dụng",
+    "discount_added": "Đã áp dụng ưu đãi giảm giá.",
+    "discount_removed": "Đã xóa ưu đãi giảm giá.",
+    "discount_applied": "Đã áp dụng mã {{ code }}",
+    "discount_invalid": "Không thể áp dụng mã giảm giá này cho giỏ hàng của bạn.",
+    "shipping_discount_notice": "Ưu đãi giảm phí vận chuyển sẽ được áp dụng khi thanh toán.",
+    "active_discounts": "Ưu đãi giảm giá đang áp dụng",
+    "discounts": "Các khoản giảm giá",
+    "selling_plan": "Gói đăng ký định kỳ",
+    "quantity_label": "Số lượng",
+    "quantity_increase": "Tăng số lượng",
+    "quantity_decrease": "Giảm số lượng",
+    "add_error": "Không thể thêm vào giỏ hàng",
+    "item_removed": "Đã xóa sản phẩm.",
+    "item_updated": "Đã cập nhật giỏ hàng. Tạm tính: {{ subtotal }}.",
+    "error_generic": "Đã xảy ra lỗi. Vui lòng thử lại.",
+    "line_changed": "Giỏ hàng đã thay đổi trước khi bản cập nhật này được lưu. Vui lòng kiểm tra giỏ hàng và thử lại."
+  },
+  "collection": {
+    "no_products": "Không tìm thấy sản phẩm.",
+    "sort_by": "Sắp xếp theo",
+    "product_count": {
+      "one": "{{ count }} sản phẩm",
+      "other": "{{ count }} sản phẩm"
+    },
+    "filters": {
+      "title": "Lọc",
+      "filter_and_sort": "Lọc và sắp xếp",
+      "remove": "Xóa {{ filter }}",
+      "clear_all": "Xóa tất cả",
+      "from": "Từ",
+      "to": "Đến",
+      "filter_by": "Bộ lọc:"
+    },
+    "grid_view": {
+      "label": "Chế độ lưới sản phẩm",
+      "default": "Chế độ mặc định",
+      "compact": "Chế độ thu gọn",
+      "single": "Chế độ một cột"
+    }
+  },
+  "collections": {
+    "title": "Bộ sưu tập",
+    "empty": "Chưa có bộ sưu tập nào.",
+    "product_count": {
+      "one": "{{ count }} sản phẩm",
+      "other": "{{ count }} sản phẩm"
+    }
+  },
+  "general": {
+    "heading": "Tiêu đề",
+    "collapsible_row": "Dòng có thể thu gọn",
+    "pagination": {
+      "previous": "Trước",
+      "next": "Sau"
+    },
+    "meta": {
+      "tagged": "gắn thẻ “{{ tags }}”",
+      "page": "Trang {{ page }}"
+    },
+    "search": {
+      "search": "Tìm kiếm",
+      "placeholder": "Tìm bài viết, trang hoặc sản phẩm",
+      "reset": "Xóa cụm từ tìm kiếm",
+      "suggestions": "Gợi ý",
+      "products": "Sản phẩm",
+      "collections": "Bộ sưu tập",
+      "pages_and_articles": "Trang và bài viết",
+      "view_all_for_html": "Xem tất cả kết quả cho <strong>{{ terms }}</strong>",
+      "no_results_html": "Không tìm thấy kết quả cho <strong>“{{ terms }}”</strong>.",
+      "results_with_count": {
+        "one": "Có {{ count }} kết quả",
+        "other": "Có {{ count }} kết quả"
+      },
+      "from_price_html": "Từ {{ price }}"
+    },
+    "legal_guarantee": {
+      "default_label": "Quyền được bảo hành theo luật định của bạn",
+      "open_full_size": "Mở thông báo ở kích thước đầy đủ",
+      "scroll_hint": "Cuộn ngang để đọc toàn bộ thông báo.",
+      "show_whole": "Hiện toàn bộ thông báo",
+      "show_readable": "Hiện ở kích thước dễ đọc",
+      "zoom_in": "Phóng to",
+      "zoom_out": "Thu nhỏ",
+      "open_garan_label": "Mở nhãn bảo hành thương mại về độ bền",
+      "garan_label_title": "Bảo hành thương mại về độ bền",
+      "editor_heading": "Bảo hành theo luật định của EU",
+      "editor_text": "Tải thông báo chính thức lên trong mục “Theme settings > EU legal guarantee” hoặc liên kết nhãn bảo hành độ bền (GARAN) với khối này.",
+      "info_link": "Tìm hiểu thêm về quyền được bảo hành theo luật định (Your Europe)",
+      "text_version": "Đọc thông báo dưới dạng văn bản",
+      "garan_info_link": "Thông tin về nhãn bảo hành độ bền của EU (Your Europe)",
+      "notice": {
+        "title": "Bảo hành theo luật định",
+        "intro": "Hàng hóa bán tại Liên minh châu Âu được bảo hành theo luật định ít nhất hai năm.",
+        "claim": "Người tiêu dùng có thể yêu cầu thực hiện quyền bảo hành theo luật định về sự phù hợp của hàng hóa, chẳng hạn khi hàng hóa:",
+        "claim_description": "không đúng với mô tả;",
+        "claim_function": "không hoạt động đúng như dự kiến.",
+        "liability": "Người bán chịu trách nhiệm về mọi điểm không phù hợp đã tồn tại khi giao hàng và bộc lộ trong thời hạn bảo hành theo luật định. Khi đó, người bán phải đưa ra phương án:",
+        "remedy_repair": "sửa chữa miễn phí hoặc thay thế miễn phí;",
+        "remedy_price": "trong một số trường hợp, giảm giá bán hoặc hoàn lại toàn bộ số tiền.",
+        "steps_title": "Việc cần làm khi nhận hàng không phù hợp với hợp đồng:",
+        "step_contact": "Liên hệ với người bán sớm nhất có thể để thông báo về vấn đề bạn gặp phải;",
+        "step_proof": "Cung cấp bằng chứng mua hàng, chẳng hạn như biên lai, hóa đơn hoặc sao kê ngân hàng.",
+        "countries": "Một số quốc gia quy định thời hạn bảo hành dài hơn. Hàng đã qua sử dụng có thể có thời hạn bảo hành ngắn hơn nhưng không dưới một năm.",
+        "more_information": "Để biết thêm về quyền của bạn tại một quốc gia cụ thể, hãy quét mã QR bên dưới hoặc hỏi người bán.",
+        "commercial": "Người bán và nhà sản xuất cũng có thể cung cấp chế độ bảo hành thương mại độc lập với bảo hành theo luật định. Ví dụ, bạn có thể thấy nhãn GARAN này. Nhãn cho biết nhà sản xuất cung cấp bảo hành thương mại về độ bền cho toàn bộ hàng hóa mà không thu thêm phí."
+      }
+    }
+  },
+  "header": {
+    "view_all": "Xem tất cả: {{ title }}",
+    "account": "Tài khoản",
+    "log_in": "Đăng nhập",
+    "featured_product": "Sản phẩm nổi bật",
+    "featured_collection": "Bộ sưu tập nổi bật"
+  },
+  "localization": {
+    "country_label": "Quốc gia/khu vực",
+    "language_label": "Ngôn ngữ",
+    "search": "Tìm kiếm",
+    "popular_countries_regions": "Quốc gia/khu vực phổ biến"
+  },
+  "newsletter": {
+    "label": "Email",
+    "button_label": "Đăng ký",
+    "success": "Cảm ơn bạn đã đăng ký"
+  },
+  "password": {
+    "password": "Mật khẩu",
+    "enter": "Vào cửa hàng",
+    "opening_soon": "Sắp khai trương",
+    "enter_password": "Vào cửa hàng bằng mật khẩu:",
+    "owner_link_html": "Bạn là chủ cửa hàng? {{ link }}",
+    "admin_link_html": "Bạn là chủ cửa hàng? <a href=\"/admin\">Đăng nhập tại đây</a>"
+  },
+  "product": {
+    "description": "Mô tả",
+    "add_to_cart": "Thêm vào giỏ hàng",
+    "choose_options": "Xem tùy chọn",
+    "sale": "Giảm giá",
+    "save_percent": "Tiết kiệm {{ percent }}%",
+    "sold_out": "Đã bán hết",
+    "from_price": "Từ {{ price }}",
+    "regular_price": "Giá thông thường",
+    "safety": {
+      "heading": "An toàn sản phẩm",
+      "manufacturer": "Nhà sản xuất",
+      "responsible_person": "Người chịu trách nhiệm tại EU",
+      "identifiers": "Mã định danh sản phẩm",
+      "brand": "Thương hiệu",
+      "sku": "SKU",
+      "barcode": "Mã vạch",
+      "warnings": "Cảnh báo và thông tin an toàn",
+      "editor_empty": "Để hiện khối này, hãy thêm thông tin nhà sản xuất, người chịu trách nhiệm hoặc nội dung cảnh báo, hoặc hiện mã định danh sản phẩm."
+    },
+    "sale_price": "Giá đã giảm",
+    "include_taxes": "Đã bao gồm thuế.",
+    "quantity_label": "Số lượng",
+    "size_guide": "Hướng dẫn chọn cỡ",
+    "view_full_details": "Xem đầy đủ thông tin",
+    "unit_price": "Đơn giá",
+    "sku": "SKU",
+    "variant": "Biến thể",
+    "in_stock": "Còn hàng",
+    "low_stock": "Sắp hết hàng",
+    "low_stock_count": "Còn {{ count }} trong kho",
+    "out_of_stock": "Hết hàng",
+    "share": "Chia sẻ",
+    "share_link_copied": "Đã sao chép liên kết",
+    "in_cart_count": "{{ count }} trong giỏ hàng",
+    "in_cart_of": "{{ selected }} trên tổng số {{ total }} trong giỏ hàng",
+    "total_in_cart": "Tổng cộng {{ total }} trong giỏ hàng",
+    "rating": "{{ rating }} trên {{ scale }} sao",
+    "review_count": {
+      "one": "{{ count }} lượt đánh giá",
+      "other": "{{ count }} lượt đánh giá"
+    },
+    "quantity_decrease": "Giảm số lượng",
+    "quantity_increase": "Tăng số lượng",
+    "disclosures": {
+      "label": "Thông tin bắt buộc về sản phẩm",
+      "editor_heading": "Thông tin bắt buộc về sản phẩm",
+      "editor_text": "Không có thông tin để hiển thị cho sản phẩm này. Thông tin bắt buộc bạn thêm vào sản phẩm trong trang quản trị Shopify sẽ hiện ở đây nếu bạn thiết lập để hiển thị trên trang sản phẩm.",
+      "cart_label": "Thông tin an toàn"
+    }
+  },
+  "recipient": {
+    "form": {
+      "checkbox": "Gửi làm quà tặng",
+      "email": "Email người nhận",
+      "email_label": "Email người nhận",
+      "name": "Tên người nhận",
+      "name_label": "Tên người nhận (không bắt buộc)",
+      "message": "Lời nhắn",
+      "message_label": "Lời nhắn (không bắt buộc)",
+      "send_on": "Ngày gửi",
+      "send_on_label": "Ngày gửi (không bắt buộc)",
+      "max_characters": "Tối đa {{ max_chars }} ký tự",
+      "error_heading": "Vui lòng sửa thông tin người nhận.",
+      "expanded": "Đã mở rộng các trường thông tin người nhận quà.",
+      "collapsed": "Đã thu gọn các trường thông tin người nhận quà."
+    }
+  },
+  "pickup_availability": {
+    "editor_heading": "Tình trạng nhận hàng tại cửa hàng",
+    "editor_text": "Không có thông tin nhận hàng tại cửa hàng cho biến thể đã chọn.",
+    "available_at_html": "Có thể nhận hàng tại: <strong>{{ location_name }}</strong>",
+    "unavailable_at_html": "Hiện không thể nhận hàng tại: <strong>{{ location_name }}</strong>",
+    "available": "Có thể nhận hàng tại cửa hàng",
+    "currently_unavailable": "Hiện không thể nhận hàng tại cửa hàng",
+    "view_store_info": "Xem thông tin cửa hàng",
+    "check_other_stores": "Kiểm tra tình trạng hàng ở cửa hàng khác",
+    "refresh": "Cập nhật tình trạng nhận hàng tại cửa hàng",
+    "error": "Không tải được thông tin nhận hàng tại cửa hàng."
+  },
+  "sections": {
+    "countdown_timer": {
+      "editor_info": "Đặt ngày kết thúc để bắt đầu đếm ngược.",
+      "summary": "Thời gian còn lại của chương trình khuyến mãi: {{ time }}.",
+      "under_minute": "chưa đến 1 phút",
+      "day": {
+        "one": "{{ count }} ngày",
+        "other": "{{ count }} ngày"
+      },
+      "hour": {
+        "one": "{{ count }} giờ",
+        "other": "{{ count }} giờ"
+      },
+      "minute": {
+        "one": "{{ count }} phút",
+        "other": "{{ count }} phút"
+      },
+      "units": {
+        "days": "Ngày",
+        "hours": "Giờ",
+        "minutes": "Phút",
+        "seconds": "Giây"
+      }
+    },
+    "featured_collection": {
+      "view_all": "Xem tất cả",
+      "example_product": "Tiêu đề sản phẩm mẫu"
+    },
+    "featured_product": {
+      "placeholder": "Chọn một sản phẩm trong phần cài đặt của mục này."
+    },
+    "collection_list": {
+      "placeholder": "Tiêu đề bộ sưu tập",
+      "view_all": "Xem tất cả bộ sưu tập",
+      "shop_now": "Mua ngay"
+    },
+    "marquee": {
+      "aria_label": "Tin mới"
+    },
+    "announcement_bar": {
+      "aria_label": "Các tin mới",
+      "previous": "Tin trước",
+      "next": "Tin sau"
+    },
+    "recently_viewed_products": {
+      "editor_info": "Các sản phẩm đã xem gần đây sẽ hiện ở đây sau khi khách truy cập mở ít nhất một sản phẩm khác."
+    },
+    "related_products": {
+      "editor_info": "Các sản phẩm liên quan sẽ hiện ở đây khi có đề xuất sản phẩm."
+    },
+    "main_product": {
+      "collapsible_empty_editor": "Thêm nội dung cho dòng hoặc chọn một trang để hiển thị dòng có thể thu gọn này trên trang sản phẩm.",
+      "popup_empty_editor": "Thêm nội dung cửa sổ bật lên hoặc chọn trang để hiện liên kết đến cửa sổ bật lên này trên trang sản phẩm.",
+      "complementary_empty_editor": "Các sản phẩm bổ trợ sẽ hiện ở đây sau khi bạn thiết lập trong ứng dụng Shopify Search and Discovery."
+    },
+    "slideshow": {
+      "aria_label": "Bản trình chiếu",
+      "slides_label": "Các trang chiếu của bản trình chiếu",
+      "go_to_slide": "Chuyển đến trang chiếu {{ number }}",
+      "placeholder_heading": "Thêm trang chiếu"
+    },
+    "promo_grid": {
+      "card_link": "Mở chương trình khuyến mãi",
+      "placeholder_heading": "Chương trình khuyến mãi"
+    },
+    "shop_the_look": {
+      "hotspot": "Mua sản phẩm này",
+      "view_product": "Xem sản phẩm",
+      "products_heading": "Sản phẩm theo phong cách này",
+      "placeholder_product": "Chọn sản phẩm"
+    },
+    "lookbook": {
+      "label": "Cẩm nang phong cách",
+      "previous": "Phong cách trước",
+      "next": "Phong cách sau",
+      "add_to_cart": "Thêm vào giỏ hàng: {{ title }}",
+      "choose_options": "Xem tùy chọn: {{ title }}",
+      "example_product": "Tiêu đề sản phẩm mẫu",
+      "variant_missing": "Không tìm thấy biến thể. Hãy kiểm tra ID biến thể."
+    }
+  },
+  "video": {
+    "play": "Phát video",
+    "pause": "Tạm dừng video"
+  },
+  "search": {
+    "placeholder": "Tìm bài viết, trang hoặc sản phẩm",
+    "submit": "Tìm kiếm"
+  },
+  "templates": {
+    "contact": {
+      "form": {
+        "name": "Tên",
+        "email": "Email",
+        "phone": "Số điện thoại",
+        "comment": "Nội dung",
+        "send": "Gửi",
+        "title": "Biểu mẫu liên hệ",
+        "post_success": "Cảm ơn bạn đã liên hệ. Chúng tôi sẽ trả lời sớm nhất có thể.",
+        "error_heading": "Vui lòng sửa các mục sau:"
+      }
+    },
+    "search": {
+      "title": "Kết quả tìm kiếm",
+      "page": "Trang",
+      "no_results_filtered_html": "Không có kết quả phù hợp với bộ lọc đã chọn. <a href=\"{{ link }}\">Xóa tất cả bộ lọc</a>",
+      "filtered_message_html": "Không có kết quả phù hợp với bộ lọc đã chọn. {{ link }}",
+      "empty_state_heading": "Sản phẩm của chúng tôi",
+      "suggestions_heading": "Bạn cũng có thể thích"
+    }
+  },
+  "gift_cards": {
+    "issued": {
+      "title": "{{ shop }} – thẻ quà tặng trị giá {{ value }}",
+      "subtext": "Thẻ quà tặng của bạn",
+      "how_to_use_gift_card": "Bạn có thể dùng thẻ quà tặng này khi thanh toán trực tuyến hoặc đến cửa hàng và xuất trình mã QR tại quầy thanh toán.",
+      "copy_code": "Sao chép mã",
+      "copy_code_success": "Đã sao chép mã vào bảng nhớ tạm",
+      "shop_link": "Đến cửa hàng",
+      "qr_image_alt": "Mã QR – quét để dùng thẻ quà tặng.",
+      "add_to_apple_wallet": "Thêm vào Ví Apple",
+      "expiration_date": "Hết hạn vào {{ expires_on }}.",
+      "disabled": "Đã vô hiệu hóa",
+      "expired": "Đã hết hạn",
+      "print": "In"
+    }
+  }
+}
