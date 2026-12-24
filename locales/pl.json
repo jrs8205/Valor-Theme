@@ -186,10 +186,10 @@
       "view_all_for_html": "Zobacz wszystkie wyniki dla <strong>{{ terms }}</strong>",
       "no_results_html": "Brak wyników dla <strong>„{{ terms }}”</strong>.",
       "results_with_count": {
-        "one": "{{ count }} dostępny wynik",
-        "few": "{{ count }} dostępne wyniki",
-        "many": "{{ count }} dostępnych wyników",
-        "other": "{{ count }} dostępnego wyniku"
+        "one": "{{ count }} wynik",
+        "few": "{{ count }} wyniki",
+        "many": "{{ count }} wyników",
+        "other": "{{ count }} wyniku"
       },
       "from_price_html": "Od {{ price }}"
     },

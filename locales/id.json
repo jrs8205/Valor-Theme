@@ -180,8 +180,8 @@
       "view_all_for_html": "Lihat semua hasil untuk <strong>{{ terms }}</strong>",
       "no_results_html": "Tidak ada hasil untuk <strong>“{{ terms }}”</strong>.",
       "results_with_count": {
-        "one": "{{ count }} hasil tersedia",
-        "other": "{{ count }} hasil tersedia"
+        "one": "{{ count }} hasil",
+        "other": "{{ count }} hasil"
       },
       "from_price_html": "Mulai {{ price }}"
     },

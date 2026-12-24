@@ -186,10 +186,10 @@
       "view_all_for_html": "Показать все результаты по запросу <strong>{{ terms }}</strong>",
       "no_results_html": "По запросу <strong>«{{ terms }}»</strong> ничего не найдено.",
       "results_with_count": {
-        "one": "{{ count }} доступный результат",
-        "few": "{{ count }} доступных результата",
-        "many": "{{ count }} доступных результатов",
-        "other": "{{ count }} доступного результата"
+        "one": "{{ count }} результат",
+        "few": "{{ count }} результата",
+        "many": "{{ count }} результатов",
+        "other": "{{ count }} результата"
       },
       "from_price_html": "От {{ price }}"
     },

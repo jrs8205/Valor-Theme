@@ -25,14 +25,14 @@ test("the countdown setup instruction is translated once and only drawn in the e
 
 test("group and child calls follow the observed store results, including the missing argument", () => {
   for (const n of [...counts, "1"]) {
-    assert.equal(translate(results, { count: n }), n + (Number(n) === 1 ? " result available" : " results available"));
+    assert.equal(translate(results, { count: n }), n + (Number(n) === 1 ? " result" : " results"));
   }
-  assert.equal(translate(results, { count: "[count]" }), "[count] results available");
-  assert.equal(translate(results + ".one", { count: "[count]" }), "[count] result available");
-  assert.equal(translate(results + ".other"), "{{ count }} results available");
-  assert.equal(translate(results + ".one", { count: '<b>&"x' }), "&lt;b&gt;&amp;&quot;x result available");
+  assert.equal(translate(results, { count: "[count]" }), "[count] results");
+  assert.equal(translate(results + ".one", { count: "[count]" }), "[count] result");
+  assert.equal(translate(results + ".other"), "{{ count }} results");
+  assert.equal(translate(results + ".one", { count: '<b>&"x' }), "&lt;b&gt;&amp;&quot;x result");
   assert.equal(translate(results + ".few", { count: 3 }, {}, "fi"), "Translation missing: fi." + results + ".few");
-  assert.equal(translate(results), "{&quot;one&quot;=&gt;&quot;{{ count }} result available&quot;, &quot;other&quot;=&gt;&quot;{{ count }} results available&quot;}");
+  assert.equal(translate(results), "{&quot;one&quot;=&gt;&quot;{{ count }} result&quot;, &quot;other&quot;=&gt;&quot;{{ count }} results&quot;}");
   assert.equal(translate("collections.product_count", { count: 1234567 }), "1234567 products");
 });
 
@@ -94,7 +94,7 @@ test("server selection follows the dictionary, including the measured Polish and
 test("a missing file uses the English pair and English rules on the server and in the page", async (t) => {
   const page = await open(t);
   const numbers = [1, 0, 2, 21, 101];
-  const expected = ["1 result available", "0 results available", "2 results available", "21 results available", "101 results available"];
+  const expected = ["1 result", "0 results", "2 results", "21 results", "101 results"];
   for (const code of "ja ko zh-CN zh-TW th vi id ru uk hr lt sl fr pt-BR pl ar fi bad_code".split(" ")) {
     if (shipped.includes(code.toLowerCase())) continue;
     const attrs = renderString(writer, context(code));
@@ -161,7 +161,7 @@ test("unregistered dictionaries keep the English rule only on live components", 
     });
     assert.deepEqual(data.names, ["data-results-language", "data-results-one", "data-results-other"]);
     assert.equal(data.language, "en");
-    assert.deepEqual(data.answers, [code === "pl" ? "one 1" : "1 result available", "other 2", "other 5", "other 21"]);
+    assert.deepEqual(data.answers, [code === "pl" ? "one 1" : "1 result", "other 2", "other 5", "other 21"]);
   }
 });
 
@@ -400,7 +400,7 @@ for (const query of ["", "country", "country 1"]) {
     assert.ok(top > 0);
     await page.addScriptTag({ content: read("assets/count-phrase.js") });
     assert.equal(await list.evaluate((node) => node.scrollTop), top);
-    const expected = query === "country 1" ? "1 result available" : query ? "10 results available" : "";
+    const expected = query === "country 1" ? "1 result" : query ? "10 results" : "";
     assert.equal(await picker.locator("[data-locale-filter-status]").textContent(), expected);
   });
 }

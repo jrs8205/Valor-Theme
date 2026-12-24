@@ -186,10 +186,10 @@
       "view_all_for_html": "Zobraziť všetky výsledky pre <strong>{{ terms }}</strong>",
       "no_results_html": "Pre výraz <strong>„{{ terms }}“</strong> sa nenašli žiadne výsledky.",
       "results_with_count": {
-        "one": "{{ count }} dostupný výsledok",
-        "few": "{{ count }} dostupné výsledky",
-        "many": "{{ count }} dostupného výsledku",
-        "other": "{{ count }} dostupných výsledkov"
+        "one": "{{ count }} výsledok",
+        "few": "{{ count }} výsledky",
+        "many": "{{ count }} výsledku",
+        "other": "{{ count }} výsledkov"
       },
       "from_price_html": "Od {{ price }}"
     },

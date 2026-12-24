@@ -180,8 +180,8 @@
       "view_all_for_html": "View all results for <strong>{{ terms }}</strong>",
       "no_results_html": "No results found for <strong>\"{{ terms }}\"</strong>.",
       "results_with_count": {
-        "one": "{{ count }} result available",
-        "other": "{{ count }} results available"
+        "one": "{{ count }} result",
+        "other": "{{ count }} results"
       },
       "from_price_html": "From {{ price }}"
     },

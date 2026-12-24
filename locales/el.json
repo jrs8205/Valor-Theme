@@ -180,8 +180,8 @@
       "view_all_for_html": "Όλα τα αποτελέσματα για <strong>{{ terms }}</strong>",
       "no_results_html": "Δεν βρέθηκαν αποτελέσματα για <strong>«{{ terms }}»</strong>.",
       "results_with_count": {
-        "one": "{{ count }} διαθέσιμο αποτέλεσμα",
-        "other": "{{ count }} διαθέσιμα αποτελέσματα"
+        "one": "{{ count }} αποτέλεσμα",
+        "other": "{{ count }} αποτελέσματα"
       },
       "from_price_html": "Από {{ price }}"
     },

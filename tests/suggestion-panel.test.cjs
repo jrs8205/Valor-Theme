@@ -351,7 +351,7 @@ test("a cached response belongs to each input, with live terms, highlighted choi
   const button = own.getByRole("option", { name: name("hood"), exact: true });
   await own.locator("[role=option]").first().waitFor();
   assert.equal(await button.count(), 1);
-  assert.equal(await own.locator(status).textContent(), "7 results available");
+  assert.equal(await own.locator(status).textContent(), "7 results");
   assert.equal(await own.locator("[role=group]").count(), 4);
   const prices = own.locator(".valor-psearch__product-price");
   assert.deepEqual(await prices.first().locator(".visually-hidden").allTextContents(), ["Sale price", "Regular price"]);
@@ -394,7 +394,7 @@ test("a cached response belongs to each input, with live terms, highlighted choi
   await modal.locator("[role=listbox]").waitFor({ state: "detached" });
   await field.focus();
   assert.equal(await button.count(), 1);
-  assert.equal(await own.locator(status).textContent(), "7 results available");
+  assert.equal(await own.locator(status).textContent(), "7 results");
   assert.equal(await p.evaluate(() => calls.length), 2);
 });
 
@@ -455,7 +455,7 @@ test("an earlier success during the typing pause cannot be shown or cached", asy
   await field.fill("old");
   await answer(p, 3, old);
   await host.locator(".valor-psearch__group").waitFor();
-  assert.equal(await host.locator(status).textContent(), "1 result available");
+  assert.equal(await host.locator(status).textContent(), "1 result");
 });
 
 test("a clamped suggestion keeps its ellipsis, including on narrow screens with larger browser text", async (t) => {

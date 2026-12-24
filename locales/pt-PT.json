@@ -183,9 +183,9 @@
       "view_all_for_html": "Ver todos os resultados para <strong>{{ terms }}</strong>",
       "no_results_html": "Não foram encontrados resultados para <strong>«{{ terms }}»</strong>.",
       "results_with_count": {
-        "one": "{{ count }} resultado disponível",
-        "many": "{{ count }} resultados disponíveis",
-        "other": "{{ count }} resultados disponíveis"
+        "one": "{{ count }} resultado",
+        "many": "{{ count }} resultados",
+        "other": "{{ count }} resultados"
       },
       "from_price_html": "Desde {{ price }}"
     },

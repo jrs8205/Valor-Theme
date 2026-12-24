@@ -243,7 +243,7 @@ for (const name of ["collection", "search"]) {
 test("Search uses result words for the visible count and the heading without controls", async (t) => {
   const p = await open(t);
   for (const count of [1, 14, 0]) {
-    const expected = count === 1 ? "1 result available" : count + " results available";
+    const expected = count === 1 ? "1 result" : count + " results";
     for (const enabled of [false, true]) {
       const local = { enable_filtering: enabled, enable_sorting: enabled };
       await p.setContent(documentHtml(controls("search", local, active, { count })));

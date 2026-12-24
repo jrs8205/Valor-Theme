@@ -183,9 +183,9 @@
       "view_all_for_html": "Vezi toate rezultatele pentru <strong>{{ terms }}</strong>",
       "no_results_html": "Nu s-au găsit rezultate pentru <strong>„{{ terms }}”</strong>.",
       "results_with_count": {
-        "one": "{{ count }} rezultat disponibil",
-        "few": "{{ count }} rezultate disponibile",
-        "other": "{{ count }} de rezultate disponibile"
+        "one": "{{ count }} rezultat",
+        "few": "{{ count }} rezultate",
+        "other": "{{ count }} de rezultate"
       },
       "from_price_html": "De la {{ price }}"
     },

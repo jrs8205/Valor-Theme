@@ -58,7 +58,7 @@ function picker(kind, position, { filter = true } = {}) {
                 <input class="valor-localization__filter-input" id="${position}-filter" type="search" placeholder="Search" autocomplete="off">
                 <button type="button" class="valor-localization__filter-reset hidden" data-locale-filter-reset aria-label="Clear search term">x</button>
               </div>
-              <div class="visually-hidden" role="status" data-locale-filter-status data-results-language="en" data-results-one="[count] result available" data-results-other="[count] results available"></div>`
+              <div class="visually-hidden" role="status" data-locale-filter-status data-results-language="en" data-results-one="[count] result" data-results-other="[count] results"></div>`
             : ""
         }
         <div class="valor-localization__list-wrapper"><ul class="valor-localization__list valor-localization__list--countries">${COUNTRIES.map(
@@ -268,19 +268,19 @@ test("the filter narrows the countries without caring about accents or case, and
 
   await page.fill("#C-filter", "LAND");
   assert.deepEqual(await shown(page), ["FI", "IS", "AX"]);
-  assert.equal(await status.textContent(), "3 results available");
+  assert.equal(await status.textContent(), "3 results");
   assert.equal(await reset.isVisible(), true);
 
   await page.fill("#C-filter", "cote");
   assert.deepEqual(await shown(page), ["CI"], "typed without the accent");
-  assert.equal(await status.textContent(), "1 result available");
+  assert.equal(await status.textContent(), "1 result");
 
   await page.fill("#C-filter", "aland");
   assert.deepEqual(await shown(page), ["AX"], "Å is found with a");
 
   await page.fill("#C-filter", "zzz");
   assert.deepEqual(await shown(page), []);
-  assert.equal(await status.textContent(), "0 results available");
+  assert.equal(await status.textContent(), "0 results");
 
   await reset.click();
   assert.equal((await shown(page)).length, COUNTRIES.length);
