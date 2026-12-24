@@ -210,19 +210,19 @@
       "garan_info_link": "Apie ES patvarumo garantijos ženklą (Your Europe)",
       "notice": {
         "title": "Teisinė garantija",
-        "intro": "Europos Sąjungoje parduodamoms prekėms taikoma bent dvejų metų teisinė garantija.",
-        "claim": "Vartotojai gali pasinaudoti teisėmis pagal teisinę atitikties garantiją, pavyzdžiui, jei prekė:",
+        "intro": "Europos Sąjungoje parduodamoms prekėms taikoma mažiausiai dvejų metų teisinės garantijos apsauga.",
+        "claim": "Vartotojai gali reikalauti savo teisių pagal teisinę atitikties garantiją, pavyzdžiui, jei prekės:",
         "claim_description": "neatitinka aprašymo;",
-        "claim_function": "neveikia taip, kaip turėtų.",
-        "liability": "Pardavėjai atsako už bet kokią neatitiktį, buvusią prekės pristatymo metu ir paaiškėjusią per teisinės garantijos laikotarpį. Tokiu atveju pardavėjai privalo pasiūlyti:",
-        "remedy_repair": "nemokamai pataisyti arba nemokamai pakeisti prekę;",
-        "remedy_price": "kai kuriais atvejais sumažinti kainą arba grąžinti visą sumokėtą sumą.",
-        "steps_title": "Ką daryti, jei gavote reikalavimų neatitinkančią prekę:",
-        "step_contact": "Kuo greičiau susisiekite su pardavėju ir praneškite apie problemą;",
-        "step_proof": "Pateikite pirkimo įrodymą, pavyzdžiui, kvitą, sąskaitą faktūrą ar banko sąskaitos išrašą.",
-        "countries": "Kai kuriose šalyse teisinė garantija galioja ilgiau. Naudotoms prekėms gali būti taikomas trumpesnis laikotarpis, bet ne trumpesnis kaip vieni metai.",
-        "more_information": "Daugiau apie savo teises konkrečioje šalyje sužinosite nuskaitę toliau pateiktą QR kodą arba pasiteiravę pardavėjo.",
-        "commercial": "Pardavėjai ir gamintojai taip pat gali siūlyti komercines garantijas, kurios galioja nepriklausomai nuo teisinės garantijos. Pavyzdžiui, galite pamatyti šį GARAN ženklą. Jis žymi gamintojo be papildomo mokesčio visai prekei suteikiamą komercinę patvarumo garantiją."
+        "claim_function": "neveikia kaip numatyta.",
+        "liability": "Pardavėjai atsako už bet kokį neatitikimą, kuris egzistavo prekių pristatymo metu ir kuris paaiškėja per teisinės garantijos laikotarpį. Tokiu atveju pardavėjai privalo pasiūlyti:",
+        "remedy_repair": "prekę nemokamai sutaisyti arba nemokamai pakeisti;",
+        "remedy_price": "kai kuriais atvejais – sumažinti kainą arba grąžinti visą sumokėtą sumą.",
+        "steps_title": "Ką daryti, jei gavote reikalavimų neatitinkančias prekes:",
+        "step_contact": "kuo greičiau susisiekite su pardavėju ir praneškite apie problemą;",
+        "step_proof": "pateikite pirkimo įrodymą, pavyzdžiui, kvitą, sąskaitą faktūrą arba banko išrašą.",
+        "countries": "Kai kuriose šalyse teisinės garantijos laikotarpis yra ilgesnis. Naudotoms prekėms gali būti taikomas trumpesnis laikotarpis, tačiau jis negali būti trumpesnis kaip vieni metai.",
+        "more_information": "Norėdami gauti daugiau informacijos apie savo teises konkrečioje šalyje, nuskenuokite toliau pateiktą QR kodą arba teiraukitės pardavėjo.",
+        "commercial": "Pardavėjai ir gamintojai taip pat gali teikti komercines garantijas, kurios taikomos nepriklausomai nuo teisinės garantijos. Pavyzdžiui, šiuo GARAN ženklu gamintojas gali pažymėti komercinę patvarumo garantiją, kurią jis suteikia be papildomo mokesčio ir kuri taikoma visai prekei."
       }
     }
   },

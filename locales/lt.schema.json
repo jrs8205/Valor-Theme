@@ -1,0 +1,119 @@
+{
+  "labels": {
+    "text": "Tekstas",
+    "slideshow": "Skaidrių demonstracija",
+    "promotion": "Akcija",
+    "collapsible_row": "Suskleidžiama eilutė",
+    "share": "Bendrinti",
+    "shop_now": "Pirkti dabar",
+    "sample_text_block": "Teksto blokas",
+    "sample_tagline": "Pridėkite šūkį",
+    "sample_contact_us": "Susisiekite su mumis",
+    "sample_subscribe": "Prenumeruokite mūsų naujienlaiškį",
+    "sample_recommendations": "Jums taip pat gali patikti",
+    "sample_secure_checkout": "Saugus atsiskaitymas"
+  },
+  "sections": {
+    "main_product": {
+      "pairs_well": "Puikiai dera kartu"
+    },
+    "featured_product": {
+      "free_shipping_html": "<p>Nemokamas pristatymas, kai užsakymo suma viršija 50 €.</p>"
+    },
+    "slideshow": {
+      "campaign_html": "<p>Pristatykite kampaniją, kolekciją ar savo prekės ženklo istoriją.</p>"
+    },
+    "promo_grid": {
+      "by_story": "Prekės iš mūsų istorijų"
+    },
+    "shop_the_look": {
+      "name": "Šio derinio prekės",
+      "lifestyle_html": "<p>Susiekite kasdienio gyvenimo nuotraukas su jose matomomis prekėmis.</p>"
+    },
+    "lookbook": {
+      "name": "Derinių katalogas"
+    },
+    "announcement_bar": {
+      "welcome": "Sveiki atvykę į mūsų parduotuvę!"
+    },
+    "collapsible_content": {
+      "name": "Suskleidžiamas turinys",
+      "shipping": "Siuntimas ir pristatymas",
+      "returns": "Grąžinimas ir keitimas",
+      "care": "Medžiagos ir priežiūra"
+    },
+    "collection_list": {
+      "by_category": "Prekės pagal kategoriją"
+    },
+    "countdown_timer": {
+      "limited_time": "Riboto laiko pasiūlymas",
+      "promotion_ends": "Akcija netrukus baigsis",
+      "campaign_html": "<p>Pridėkite trumpą reklaminę žinutę apie kampaniją.</p>",
+      "ended": "Ši akcija baigėsi."
+    },
+    "footer": {
+      "about_us": "Apie mus",
+      "contact_html": "<p>Pateikite kontaktinius duomenis, papasakokite klientams apie parduotuvę ir savo prekės ženklą.</p>",
+      "quick_links": "Naudingos nuorodos",
+      "follow_us": "Sekite mus"
+    },
+    "icon_columns": {
+      "column_title": "Stulpelio antraštė",
+      "feature_html": "<p>Pridėkite prie šio stulpelio piktogramą, kad išryškintumėte svarbią ypatybę.</p>",
+      "free_shipping": "Nemokamas pristatymas",
+      "threshold_html": "<p>Kai užsakymo suma viršija 50 €.</p>",
+      "secure_payment": "Saugus mokėjimas",
+      "encryption_html": "<p>Atsiskaitant duomenys šifruojami.</p>",
+      "easy_returns": "Paprastas grąžinimas",
+      "policy_html": "<p>Prekes galite grąžinti per 30 dienų.</p>",
+      "friendly_support": "Draugiškas aptarnavimas",
+      "help_html": "<p>Mielai jums padėsime.</p>"
+    },
+    "image_banner": {
+      "latest": "Naujausios mūsų prekės",
+      "collection_html": "<p>Atraskite naują kolekciją.</p>",
+      "shop_all": "Rodyti visas prekes"
+    },
+    "image_with_text": {
+      "name": "Vaizdas su tekstu",
+      "pair_html": "<p>Vaizdu ir tekstu atkreipkite dėmesį į pasirinktą prekę, kolekciją ar tinklaraščio įrašą.</p>"
+    },
+    "logo_list": {
+      "featured_in": "Apie mus rašo"
+    },
+    "main_cart": {
+      "shipping_html": "<p>Pristatymo kaina ir mokesčiai apskaičiuojami atsiskaitant</p>"
+    },
+    "marquee": {
+      "free_shipping": "Nemokamas pristatymas, kai užsakymo suma viršija 50 €",
+      "shipping_offer": "Perkant už daugiau nei 50 € pristatome nemokamai",
+      "returns": "Grąžinimas per 30 dienų",
+      "delivery": "Pristatymas visame pasaulyje",
+      "quality": "Aukščiausia kokybė"
+    },
+    "newsletter": {
+      "offers_html": "<p>Vieni pirmųjų sužinokite apie naujas kolekcijas ir išskirtinius pasiūlymus.</p>"
+    },
+    "rich_text": {
+      "brand": "Papasakokite apie savo prekės ženklą",
+      "introduction_html": "<p>Pristatykite klientams savo prekės ženklą. Aprašykite prekę, paskelbkite naujieną arba pasveikinkite lankytojus, užsukusius į parduotuvę.</p>"
+    },
+    "testimonials": {
+      "customers": "Ką sako mūsų klientai",
+      "review_html": "<p>Čia pridėkite kliento atsiliepimą. Parodykite, kuo klientams patinka jūsų prekė ar paslauga.</p>",
+      "customer": "Kliento vardas",
+      "buyer": "Patvirtintas pirkėjas"
+    },
+    "video": {
+      "name": "Vaizdo įrašas",
+      "hero": "Pagrindinis vaizdo įrašas",
+      "story_html": "<p>Vaizdo įraše papasakokite savo prekės ženklo istoriją.</p>"
+    },
+    "recently_viewed_products": {
+      "recently_viewed": "Neseniai peržiūrėtos prekės"
+    },
+    "featured_collection": {
+      "products": "Rekomenduojamos prekės"
+    }
+  }
+}

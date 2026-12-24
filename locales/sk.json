@@ -210,19 +210,19 @@
       "garan_info_link": "O označení EÚ pre záruku životnosti (Your Europe)",
       "notice": {
         "title": "Zákonná záruka",
-        "intro": "Na tovar predávaný v Európskej únii sa vzťahuje zákonná záruka v trvaní najmenej dvoch rokov.",
-        "claim": "Spotrebitelia si môžu uplatniť práva zo zákonnej záruky súladu napríklad vtedy, ak tovar:",
-        "claim_description": "nezodpovedá opisu;",
+        "intro": "Minimálne dvojročná zákonná záruka na tovar predávaný v Európskej únii.",
+        "claim": "Spotrebitelia si môžu uplatniť svoje práva na základe zákonnej záruky súladu, napríklad ak tovar:",
+        "claim_description": "nezodpovedá opisu,",
         "claim_function": "nefunguje tak, ako má.",
-        "liability": "Predajcovia zodpovedajú za každý nesúlad, ktorý existoval pri dodaní tovaru a prejavil sa počas zákonnej záručnej doby. V takom prípade sú povinní ponúknuť:",
-        "remedy_repair": "bezplatnú opravu alebo bezplatnú výmenu;",
-        "remedy_price": "v niektorých prípadoch zníženie ceny alebo vrátenie celej sumy.",
-        "steps_title": "Ako postupovať, ak dostanete tovar, ktorý nie je v súlade so zmluvou:",
-        "step_contact": "Čo najskôr sa obráťte na predajcu a oznámte mu problém;",
-        "step_proof": "Predložte doklad o kúpe, napríklad pokladničný blok, faktúru alebo výpis z bankového účtu.",
-        "countries": "V niektorých krajinách je zákonná záručná doba dlhšia. Pri použitom tovare môže byť kratšia, nie však kratšia ako jeden rok.",
-        "more_information": "Ďalšie informácie o svojich právach v konkrétnej krajine získate naskenovaním QR kódu nižšie alebo priamo od predajcu.",
-        "commercial": "Predajcovia a výrobcovia môžu ponúkať aj obchodné záruky, ktoré platia nezávisle od zákonnej záruky. Môžete sa napríklad stretnúť s týmto označením GARAN. Predstavuje obchodnú záruku životnosti, ktorú výrobca poskytuje bez ďalších poplatkov na celý výrobok."
+        "liability": "Predajcovia sú zodpovední za akýkoľvek nesúlad, ktorý existoval v čase dodania tovaru a ktorý sa prejaví v zákonnej záručnej lehote. Predajcovia sú v takejto situácii povinní ponúknuť:",
+        "remedy_repair": "bezplatnú opravu alebo bezplatnú výmenu,",
+        "remedy_price": "v niektorých prípadoch zníženú cenu alebo úplné vrátenie peňazí.",
+        "steps_title": "Čo robiť, ak dostanete tovar, ktorý nie je v súlade so zmluvou:",
+        "step_contact": "čo najskôr kontaktujte predajcu a nahláste chybu;",
+        "step_proof": "poskytnite doklad o kúpe, ako napríklad potvrdenie o zaplatení, faktúru alebo výpis z bankového účtu.",
+        "countries": "Niektoré krajiny majú dlhšiu zákonnú záručnú lehotu. Na použitý tovar sa môže uplatňovať kratšia lehota, nie však kratšia než jeden rok.",
+        "more_information": "Ak sa chcete dozvedieť viac o svojich právach v konkrétnej krajine, naskenujte kód QR uvedený nižšie alebo sa opýtajte predajcu.",
+        "commercial": "Predajcovia a výrobcovia môžu ponúkať aj obchodné záruky, ktoré sa uplatňujú nezávisle od zákonnej záruky. Môžete si napríklad všimnúť toto označenie GARAN. Predstavuje obchodnú záruku životnosti, ktorú ponúka výrobca bez dodatočných nákladov a ktorá sa vzťahuje na celý tovar."
       }
     }
   },

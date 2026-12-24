@@ -1,0 +1,119 @@
+{
+  "labels": {
+    "text": "Szöveg",
+    "slideshow": "Diavetítés",
+    "promotion": "Promóció",
+    "collapsible_row": "Összecsukható sor",
+    "share": "Megosztás",
+    "shop_now": "Vásárlás most",
+    "sample_text_block": "Szövegblokk",
+    "sample_tagline": "Adj hozzá egy szlogent",
+    "sample_contact_us": "Kapcsolat",
+    "sample_subscribe": "Iratkozz fel hírlevelünkre",
+    "sample_recommendations": "Ezek is tetszhetnek",
+    "sample_secure_checkout": "Biztonságos vásárlás"
+  },
+  "sections": {
+    "main_product": {
+      "pairs_well": "Jól illenek egymáshoz"
+    },
+    "featured_product": {
+      "free_shipping_html": "<p>50 € feletti rendelés esetén ingyenes a szállítás.</p>"
+    },
+    "slideshow": {
+      "campaign_html": "<p>Emelj ki egy kampányt, egy kollekciót vagy a márkád történetét.</p>"
+    },
+    "promo_grid": {
+      "by_story": "Termékek történetek szerint"
+    },
+    "shop_the_look": {
+      "name": "A válogatás termékei",
+      "lifestyle_html": "<p>Kapcsold össze az életképeket a rajtuk látható termékekkel.</p>"
+    },
+    "lookbook": {
+      "name": "Ötlettár"
+    },
+    "announcement_bar": {
+      "welcome": "Üdvözlünk az áruházunkban!"
+    },
+    "collapsible_content": {
+      "name": "Összecsukható tartalom",
+      "shipping": "Szállítás és kézbesítés",
+      "returns": "Visszaküldés és csere",
+      "care": "Anyagok és ápolás"
+    },
+    "collection_list": {
+      "by_category": "Termékek kategória szerint"
+    },
+    "countdown_timer": {
+      "limited_time": "Korlátozott ideig",
+      "promotion_ends": "A promóció hamarosan véget ér",
+      "campaign_html": "<p>Írj rövid reklámszöveget a kampányhoz.</p>",
+      "ended": "Ez a promóció véget ért."
+    },
+    "footer": {
+      "about_us": "Rólunk",
+      "contact_html": "<p>Add meg az elérhetőségeidet, és mutasd be az áruházadat és a márkádat a vásárlóknak.</p>",
+      "quick_links": "Gyorshivatkozások",
+      "follow_us": "Kövess minket"
+    },
+    "icon_columns": {
+      "column_title": "Oszlopcím",
+      "feature_html": "<p>Emelj ki egy jellemzőt az oszlophoz adott ikonnal.</p>",
+      "free_shipping": "Ingyenes szállítás",
+      "threshold_html": "<p>50 € feletti rendelés esetén.</p>",
+      "secure_payment": "Biztonságos fizetés",
+      "encryption_html": "<p>A pénztárnál titkosítjuk az adatokat.</p>",
+      "easy_returns": "Egyszerű visszaküldés",
+      "policy_html": "<p>A termékeket 30 napon belül visszaküldheted.</p>",
+      "friendly_support": "Segítőkész ügyfélszolgálat",
+      "help_html": "<p>Szívesen segítünk.</p>"
+    },
+    "image_banner": {
+      "latest": "Legújabb termékeink",
+      "collection_html": "<p>Fedezd fel az új kollekciót!</p>",
+      "shop_all": "Összes termék megtekintése"
+    },
+    "image_with_text": {
+      "name": "Kép szöveggel",
+      "pair_html": "<p>Képpel és szöveggel hívd fel a figyelmet a kiválasztott termékre, kollekcióra vagy blogbejegyzésre.</p>"
+    },
+    "logo_list": {
+      "featured_in": "Rólunk írták"
+    },
+    "main_cart": {
+      "shipping_html": "<p>A szállítási költséget és az adókat a pénztárnál számítjuk ki</p>"
+    },
+    "marquee": {
+      "free_shipping": "Ingyenes szállítás 50 € feletti rendelés esetén",
+      "shipping_offer": "Ingyenes szállítás 50 € felett",
+      "returns": "30 napos visszaküldés",
+      "delivery": "Szállítás világszerte",
+      "quality": "Prémium minőség"
+    },
+    "newsletter": {
+      "offers_html": "<p>Értesülj az elsők között az új kollekciókról és az exkluzív ajánlatokról!</p>"
+    },
+    "rich_text": {
+      "brand": "Mesélj a márkádról",
+      "introduction_html": "<p>Mutasd be a márkádat a vásárlóknak. Ismertess egy terméket, ossz meg híreket, vagy köszöntsd az áruházad látogatóit.</p>"
+    },
+    "testimonials": {
+      "customers": "Vásárlóink véleménye",
+      "review_html": "<p>Illessz be ide egy vásárlói értékelést. Mutasd meg, mit szeretnek a vásárlók a termékedben vagy a szolgáltatásodban.</p>",
+      "customer": "Vásárló neve",
+      "buyer": "Ellenőrzött vásárló"
+    },
+    "video": {
+      "name": "Videó",
+      "hero": "Nyitóvideó",
+      "story_html": "<p>Meséld el a márkád történetét videóban.</p>"
+    },
+    "recently_viewed_products": {
+      "recently_viewed": "Legutóbb megtekintett termékek"
+    },
+    "featured_collection": {
+      "products": "Kiemelt termékek"
+    }
+  }
+}

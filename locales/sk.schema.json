@@ -1,0 +1,119 @@
+{
+  "labels": {
+    "text": "Text",
+    "slideshow": "Prezentácia",
+    "promotion": "Akcia",
+    "collapsible_row": "Zbaliteľný riadok",
+    "share": "Zdieľať",
+    "shop_now": "Nakupovať",
+    "sample_text_block": "Textový blok",
+    "sample_tagline": "Pridajte slogan",
+    "sample_contact_us": "Kontaktujte nás",
+    "sample_subscribe": "Prihláste sa na odber noviniek",
+    "sample_recommendations": "Mohlo by sa vám tiež páčiť",
+    "sample_secure_checkout": "Bezpečný nákup"
+  },
+  "sections": {
+    "main_product": {
+      "pairs_well": "Dobre sa dopĺňajú"
+    },
+    "featured_product": {
+      "free_shipping_html": "<p>Doprava zdarma pri objednávke nad 50 €.</p>"
+    },
+    "slideshow": {
+      "campaign_html": "<p>Predstavte kampaň, kolekciu alebo príbeh svojej značky.</p>"
+    },
+    "promo_grid": {
+      "by_story": "Výber podľa príbehu"
+    },
+    "shop_the_look": {
+      "name": "Produkty zo zostavy",
+      "lifestyle_html": "<p>Prepojte fotografie zo života s produktmi, ktoré sú na nich zobrazené.</p>"
+    },
+    "lookbook": {
+      "name": "Lookbook"
+    },
+    "announcement_bar": {
+      "welcome": "Vitajte v našom obchode"
+    },
+    "collapsible_content": {
+      "name": "Zbaliteľný obsah",
+      "shipping": "Doprava a doručenie",
+      "returns": "Vrátenie a výmena tovaru",
+      "care": "Materiály a starostlivosť"
+    },
+    "collection_list": {
+      "by_category": "Výber podľa kategórie"
+    },
+    "countdown_timer": {
+      "limited_time": "Časovo obmedzená ponuka",
+      "promotion_ends": "Akcia sa čoskoro skončí",
+      "campaign_html": "<p>Pridajte krátky propagačný text ku kampani.</p>",
+      "ended": "Táto akcia sa skončila."
+    },
+    "footer": {
+      "about_us": "O nás",
+      "contact_html": "<p>Uveďte kontaktné údaje a predstavte zákazníkom svoj obchod a značku.</p>",
+      "quick_links": "Rýchle odkazy",
+      "follow_us": "Sledujte nás"
+    },
+    "icon_columns": {
+      "column_title": "Nadpis stĺpca",
+      "feature_html": "<p>Pridajte k tomuto stĺpcu ikonu a zvýraznite tak jednu z vlastností.</p>",
+      "free_shipping": "Doprava zdarma",
+      "threshold_html": "<p>Pri objednávke nad 50 €.</p>",
+      "secure_payment": "Bezpečná platba",
+      "encryption_html": "<p>Údaje pri pokladni sú šifrované.</p>",
+      "easy_returns": "Jednoduché vrátenie tovaru",
+      "policy_html": "<p>Tovar môžete vrátiť do 30 dní.</p>",
+      "friendly_support": "Ochotná podpora",
+      "help_html": "<p>Radi vám pomôžeme.</p>"
+    },
+    "image_banner": {
+      "latest": "Naše najnovšie produkty",
+      "collection_html": "<p>Objavte novú kolekciu.</p>",
+      "shop_all": "Zobraziť všetky produkty"
+    },
+    "image_with_text": {
+      "name": "Obrázok s textom",
+      "pair_html": "<p>Skombinujte text s obrázkom a upriamte pozornosť na vybraný produkt, kolekciu alebo článok na blogu.</p>"
+    },
+    "logo_list": {
+      "featured_in": "Napísali o nás"
+    },
+    "main_cart": {
+      "shipping_html": "<p>Doprava a dane sa vypočítajú pri pokladni</p>"
+    },
+    "marquee": {
+      "free_shipping": "Doprava zdarma pri objednávke nad 50 €",
+      "shipping_offer": "Doprava zdarma nad 50 €",
+      "returns": "Vrátenie do 30 dní",
+      "delivery": "Doručenie do celého sveta",
+      "quality": "Špičková kvalita"
+    },
+    "newsletter": {
+      "offers_html": "<p>O nových kolekciách a exkluzívnych ponukách sa dozviete medzi prvými.</p>"
+    },
+    "rich_text": {
+      "brand": "Predstavte svoju značku",
+      "introduction_html": "<p>Povedzte zákazníkom viac o svojej značke. Opíšte produkt, oznámte novinky alebo ich privítajte vo svojom obchode.</p>"
+    },
+    "testimonials": {
+      "customers": "Čo hovoria naši zákazníci",
+      "review_html": "<p>Pridajte sem recenziu zákazníka. Ukážte, čo zákazníci oceňujú na vašom produkte alebo službe.</p>",
+      "customer": "Meno zákazníka",
+      "buyer": "Overený kupujúci"
+    },
+    "video": {
+      "name": "Video",
+      "hero": "Úvodné video",
+      "story_html": "<p>Vyrozprávajte príbeh svojej značky vo videu.</p>"
+    },
+    "recently_viewed_products": {
+      "recently_viewed": "Nedávno zobrazené produkty"
+    },
+    "featured_collection": {
+      "products": "Odporúčané produkty"
+    }
+  }
+}

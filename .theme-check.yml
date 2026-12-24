@@ -6,6 +6,22 @@ ignore:
   - dist/**
   - .git/**
 
+# These editor files supply only storefront samples. The language test derives
+# their exact keys from setting defaults and presets and checks every value.
+MatchingTranslations:
+  ignore:
+    - locales/sk.schema.json
+    - locales/sl.schema.json
+    - locales/ru.schema.json
+    - locales/lt.schema.json
+    - locales/hr.schema.json
+    - locales/ro.schema.json
+    - locales/bg.schema.json
+    - locales/el.schema.json
+    - locales/hu.schema.json
+    - locales/id.schema.json
+    - locales/vi.schema.json
+
 # Valor 3 lets merchants size each text on desktop and mobile. The paired
 # ranges deliberately exceed the advisory 40-setting limit in large sections.
 ExcessiveSettingsCount:

@@ -1,0 +1,119 @@
+{
+  "labels": {
+    "text": "Text",
+    "slideshow": "Prezentare de diapozitive",
+    "promotion": "Promoție",
+    "collapsible_row": "Rând pliabil",
+    "share": "Distribuie",
+    "shop_now": "Cumpără acum",
+    "sample_text_block": "Bloc de text",
+    "sample_tagline": "Adaugă un slogan",
+    "sample_contact_us": "Contactează-ne",
+    "sample_subscribe": "Primește noutățile noastre pe e-mail",
+    "sample_recommendations": "S-ar putea să-ți placă și",
+    "sample_secure_checkout": "Finalizare securizată a comenzii"
+  },
+  "sections": {
+    "main_product": {
+      "pairs_well": "Se potrivesc de minune"
+    },
+    "featured_product": {
+      "free_shipping_html": "<p>Livrare gratuită la comenzi de peste 50 €.</p>"
+    },
+    "slideshow": {
+      "campaign_html": "<p>Pune în valoare o campanie, o colecție sau povestea mărcii tale.</p>"
+    },
+    "promo_grid": {
+      "by_story": "Produse din poveștile noastre"
+    },
+    "shop_the_look": {
+      "name": "Produse din combinație",
+      "lifestyle_html": "<p>Asociază fotografiile din viața de zi cu zi cu produsele care apar în ele.</p>"
+    },
+    "lookbook": {
+      "name": "Lookbook"
+    },
+    "announcement_bar": {
+      "welcome": "Bine ai venit în magazinul nostru!"
+    },
+    "collapsible_content": {
+      "name": "Conținut pliabil",
+      "shipping": "Expediere și livrare",
+      "returns": "Retururi și schimburi",
+      "care": "Materiale și îngrijire"
+    },
+    "collection_list": {
+      "by_category": "Produse pe categorii"
+    },
+    "countdown_timer": {
+      "limited_time": "Ofertă pe perioadă limitată",
+      "promotion_ends": "Promoția se încheie în curând",
+      "campaign_html": "<p>Adaugă un scurt mesaj promoțional pentru campanie.</p>",
+      "ended": "Această promoție s-a încheiat."
+    },
+    "footer": {
+      "about_us": "Despre noi",
+      "contact_html": "<p>Oferă-le clienților datele de contact și informații despre magazin și despre marca ta.</p>",
+      "quick_links": "Linkuri rapide",
+      "follow_us": "Urmărește-ne"
+    },
+    "icon_columns": {
+      "column_title": "Titlul coloanei",
+      "feature_html": "<p>Adaugă o pictogramă în această coloană pentru a evidenția o caracteristică.</p>",
+      "free_shipping": "Livrare gratuită",
+      "threshold_html": "<p>La comenzi de peste 50 €.</p>",
+      "secure_payment": "Plată sigură",
+      "encryption_html": "<p>Datele sunt criptate la finalizarea comenzii.</p>",
+      "easy_returns": "Retur simplu",
+      "policy_html": "<p>Poți returna produsele în termen de 30 de zile.</p>",
+      "friendly_support": "Asistență prietenoasă",
+      "help_html": "<p>Suntem aici să te ajutăm.</p>"
+    },
+    "image_banner": {
+      "latest": "Cele mai noi produse ale noastre",
+      "collection_html": "<p>Descoperă noua colecție.</p>",
+      "shop_all": "Vezi toate produsele"
+    },
+    "image_with_text": {
+      "name": "Imagine cu text",
+      "pair_html": "<p>Folosește o imagine și un text pentru a scoate în evidență un produs, o colecție sau un articol de pe blog, la alegere.</p>"
+    },
+    "logo_list": {
+      "featured_in": "Apariții în presă"
+    },
+    "main_cart": {
+      "shipping_html": "<p>Livrarea și taxele se calculează la finalizarea comenzii</p>"
+    },
+    "marquee": {
+      "free_shipping": "Livrare gratuită la comenzi de peste 50 €",
+      "shipping_offer": "Livrare gratuită peste 50 €",
+      "returns": "Retur în 30 de zile",
+      "delivery": "Livrare în întreaga lume",
+      "quality": "Calitate superioară"
+    },
+    "newsletter": {
+      "offers_html": "<p>Află printre primii despre noile colecții și ofertele exclusive.</p>"
+    },
+    "rich_text": {
+      "brand": "Prezintă-ți marca",
+      "introduction_html": "<p>Spune-le clienților mai multe despre marca ta. Descrie un produs, anunță noutăți sau urează-le bun venit în magazin.</p>"
+    },
+    "testimonials": {
+      "customers": "Ce spun clienții noștri",
+      "review_html": "<p>Adaugă aici recenzia unui client. Arată ce apreciază clienții la produsul sau serviciul tău.</p>",
+      "customer": "Numele clientului",
+      "buyer": "Cumpărător verificat"
+    },
+    "video": {
+      "name": "Videoclip",
+      "hero": "Videoclip principal",
+      "story_html": "<p>Spune povestea mărcii tale într-un videoclip.</p>"
+    },
+    "recently_viewed_products": {
+      "recently_viewed": "Produse vizualizate recent"
+    },
+    "featured_collection": {
+      "products": "Produse recomandate"
+    }
+  }
+}

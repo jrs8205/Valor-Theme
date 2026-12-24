@@ -1,0 +1,119 @@
+{
+  "labels": {
+    "text": "Teks",
+    "slideshow": "Tayangan slide",
+    "promotion": "Promo",
+    "collapsible_row": "Baris lipat",
+    "share": "Bagikan",
+    "shop_now": "Belanja sekarang",
+    "sample_text_block": "Blok teks",
+    "sample_tagline": "Tambahkan slogan",
+    "sample_contact_us": "Hubungi kami",
+    "sample_subscribe": "Daftar untuk menerima kabar terbaru lewat email",
+    "sample_recommendations": "Anda mungkin juga suka",
+    "sample_secure_checkout": "Pembayaran aman"
+  },
+  "sections": {
+    "main_product": {
+      "pairs_well": "Cocok dipadukan"
+    },
+    "featured_product": {
+      "free_shipping_html": "<p>Gratis ongkos kirim untuk pesanan di atas €50.</p>"
+    },
+    "slideshow": {
+      "campaign_html": "<p>Tonjolkan kampanye, koleksi, atau kisah merek Anda.</p>"
+    },
+    "promo_grid": {
+      "by_story": "Produk berdasarkan cerita"
+    },
+    "shop_the_look": {
+      "name": "Produk dalam gaya ini",
+      "lifestyle_html": "<p>Hubungkan foto keseharian dengan produk yang ditampilkan di dalamnya.</p>"
+    },
+    "lookbook": {
+      "name": "Katalog inspirasi"
+    },
+    "announcement_bar": {
+      "welcome": "Selamat datang di toko kami!"
+    },
+    "collapsible_content": {
+      "name": "Konten lipat",
+      "shipping": "Pengiriman dan pengantaran",
+      "returns": "Pengembalian dan penukaran",
+      "care": "Bahan dan perawatan"
+    },
+    "collection_list": {
+      "by_category": "Produk berdasarkan kategori"
+    },
+    "countdown_timer": {
+      "limited_time": "Waktu terbatas",
+      "promotion_ends": "Promo segera berakhir",
+      "campaign_html": "<p>Tambahkan pesan promosi singkat untuk kampanye ini.</p>",
+      "ended": "Promo ini telah berakhir."
+    },
+    "footer": {
+      "about_us": "Tentang kami",
+      "contact_html": "<p>Bagikan informasi kontak, detail toko, dan cerita tentang merek Anda kepada pelanggan.</p>",
+      "quick_links": "Tautan cepat",
+      "follow_us": "Ikuti kami"
+    },
+    "icon_columns": {
+      "column_title": "Judul kolom",
+      "feature_html": "<p>Tambahkan ikon pada kolom ini untuk menonjolkan salah satu fitur.</p>",
+      "free_shipping": "Gratis ongkos kirim",
+      "threshold_html": "<p>Untuk pesanan di atas €50.</p>",
+      "secure_payment": "Pembayaran terlindungi",
+      "encryption_html": "<p>Data dienkripsi saat pembayaran.</p>",
+      "easy_returns": "Pengembalian mudah",
+      "policy_html": "<p>Produk dapat dikembalikan dalam 30 hari.</p>",
+      "friendly_support": "Layanan pelanggan yang ramah",
+      "help_html": "<p>Kami siap membantu Anda.</p>"
+    },
+    "image_banner": {
+      "latest": "Produk terbaru kami",
+      "collection_html": "<p>Temukan koleksi baru kami.</p>",
+      "shop_all": "Lihat semua produk"
+    },
+    "image_with_text": {
+      "name": "Gambar dengan teks",
+      "pair_html": "<p>Padukan teks dan gambar untuk menonjolkan produk, koleksi, atau artikel blog pilihan Anda.</p>"
+    },
+    "logo_list": {
+      "featured_in": "Liputan media"
+    },
+    "main_cart": {
+      "shipping_html": "<p>Ongkos kirim dan pajak dihitung saat pembayaran</p>"
+    },
+    "marquee": {
+      "free_shipping": "Gratis ongkos kirim untuk pesanan di atas €50",
+      "shipping_offer": "Gratis ongkos kirim di atas €50",
+      "returns": "Pengembalian dalam 30 hari",
+      "delivery": "Pengiriman ke seluruh dunia",
+      "quality": "Kualitas premium"
+    },
+    "newsletter": {
+      "offers_html": "<p>Jadilah yang pertama mengetahui koleksi baru dan penawaran eksklusif kami.</p>"
+    },
+    "rich_text": {
+      "brand": "Ceritakan tentang merek Anda",
+      "introduction_html": "<p>Perkenalkan merek Anda kepada pelanggan. Jelaskan suatu produk, sampaikan pengumuman, atau sambut pengunjung toko Anda.</p>"
+    },
+    "testimonials": {
+      "customers": "Kata pelanggan kami",
+      "review_html": "<p>Tambahkan ulasan pelanggan di sini. Tunjukkan apa yang mereka sukai dari produk atau layanan Anda.</p>",
+      "customer": "Nama pelanggan",
+      "buyer": "Pembeli terverifikasi"
+    },
+    "video": {
+      "name": "Video",
+      "hero": "Video utama",
+      "story_html": "<p>Ceritakan kisah merek Anda melalui video.</p>"
+    },
+    "recently_viewed_products": {
+      "recently_viewed": "Produk yang baru dilihat"
+    },
+    "featured_collection": {
+      "products": "Produk unggulan"
+    }
+  }
+}

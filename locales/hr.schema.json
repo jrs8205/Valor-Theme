@@ -1,0 +1,119 @@
+{
+  "labels": {
+    "text": "Tekst",
+    "slideshow": "Dijaprojekcija",
+    "promotion": "Promocija",
+    "collapsible_row": "Sklopivi redak",
+    "share": "Podijeli",
+    "shop_now": "Kupi odmah",
+    "sample_text_block": "Tekstni blok",
+    "sample_tagline": "Dodajte slogan",
+    "sample_contact_us": "Javite nam se",
+    "sample_subscribe": "Prijavite se na naš bilten",
+    "sample_recommendations": "Možda će vam se svidjeti",
+    "sample_secure_checkout": "Siguran završetak kupnje"
+  },
+  "sections": {
+    "main_product": {
+      "pairs_well": "Odlično se slažu"
+    },
+    "featured_product": {
+      "free_shipping_html": "<p>Besplatna dostava za narudžbe iznad 50 €.</p>"
+    },
+    "slideshow": {
+      "campaign_html": "<p>Istaknite kampanju, kolekciju ili priču o svojoj marki.</p>"
+    },
+    "promo_grid": {
+      "by_story": "Proizvodi iz naših priča"
+    },
+    "shop_the_look": {
+      "name": "Proizvodi iz kombinacije",
+      "lifestyle_html": "<p>Povežite fotografije iz svakodnevnog života s proizvodima koji su na njima prikazani.</p>"
+    },
+    "lookbook": {
+      "name": "Lookbook"
+    },
+    "announcement_bar": {
+      "welcome": "Dobro došli u našu trgovinu!"
+    },
+    "collapsible_content": {
+      "name": "Sklopivi sadržaj",
+      "shipping": "Slanje i dostava",
+      "returns": "Povrati i zamjene",
+      "care": "Materijali i održavanje"
+    },
+    "collection_list": {
+      "by_category": "Proizvodi po kategorijama"
+    },
+    "countdown_timer": {
+      "limited_time": "Vremenski ograničena ponuda",
+      "promotion_ends": "Promocija uskoro završava",
+      "campaign_html": "<p>Dodajte kratku promotivnu poruku za kampanju.</p>",
+      "ended": "Ova je promocija završila."
+    },
+    "footer": {
+      "about_us": "O nama",
+      "contact_html": "<p>Navedite podatke za kontakt i predstavite kupcima svoju trgovinu i marku.</p>",
+      "quick_links": "Brze poveznice",
+      "follow_us": "Pratite nas"
+    },
+    "icon_columns": {
+      "column_title": "Naslov stupca",
+      "feature_html": "<p>Dodajte ikonu ovom stupcu kako biste istaknuli jednu značajku.</p>",
+      "free_shipping": "Besplatna dostava",
+      "threshold_html": "<p>Za narudžbe iznad 50 €.</p>",
+      "secure_payment": "Sigurno plaćanje",
+      "encryption_html": "<p>Podaci se šifriraju pri završetku kupnje.</p>",
+      "easy_returns": "Jednostavan povrat",
+      "policy_html": "<p>Proizvode možete vratiti u roku od 30 dana.</p>",
+      "friendly_support": "Ljubazna podrška",
+      "help_html": "<p>Rado ćemo vam pomoći.</p>"
+    },
+    "image_banner": {
+      "latest": "Naši najnoviji proizvodi",
+      "collection_html": "<p>Otkrijte novu kolekciju.</p>",
+      "shop_all": "Prikaži sve proizvode"
+    },
+    "image_with_text": {
+      "name": "Slika s tekstom",
+      "pair_html": "<p>Slikom i tekstom istaknite odabrani proizvod, kolekciju ili članak na blogu.</p>"
+    },
+    "logo_list": {
+      "featured_in": "O nama u medijima"
+    },
+    "main_cart": {
+      "shipping_html": "<p>Dostava i porezi obračunavaju se pri plaćanju</p>"
+    },
+    "marquee": {
+      "free_shipping": "Besplatna dostava za narudžbe iznad 50 €",
+      "shipping_offer": "Besplatna dostava iznad 50 €",
+      "returns": "Povrat u roku od 30 dana",
+      "delivery": "Dostava diljem svijeta",
+      "quality": "Vrhunska kvaliteta"
+    },
+    "newsletter": {
+      "offers_html": "<p>Među prvima saznajte za nove kolekcije i ekskluzivne ponude.</p>"
+    },
+    "rich_text": {
+      "brand": "Predstavite svoju marku",
+      "introduction_html": "<p>Recite kupcima više o svojoj marki. Opišite proizvod, objavite novosti ili poželite kupcima dobrodošlicu u trgovinu.</p>"
+    },
+    "testimonials": {
+      "customers": "Što kažu naši kupci",
+      "review_html": "<p>Ovdje dodajte recenziju kupca. Istaknite što se kupcima najviše sviđa kod vašeg proizvoda ili usluge.</p>",
+      "customer": "Ime kupca",
+      "buyer": "Provjereni kupac"
+    },
+    "video": {
+      "name": "Videozapis",
+      "hero": "Uvodni videozapis",
+      "story_html": "<p>Ispričajte priču o svojoj marki u videozapisu.</p>"
+    },
+    "recently_viewed_products": {
+      "recently_viewed": "Nedavno pregledani proizvodi"
+    },
+    "featured_collection": {
+      "products": "Istaknuti proizvodi"
+    }
+  }
+}

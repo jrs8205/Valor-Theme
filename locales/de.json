@@ -202,19 +202,19 @@
       "garan_info_link": "Zur EU-Kennzeichnung der Haltbarkeitsgarantie (Your Europe)",
       "notice": {
         "title": "Gesetzliche Gewährleistung",
-        "intro": "Für Waren, die in der Europäischen Union verkauft werden, gilt eine gesetzliche Gewährleistung von mindestens zwei Jahren.",
-        "claim": "Verbraucher können ihre gesetzlichen Gewährleistungsrechte zum Beispiel geltend machen, wenn die Ware",
-        "claim_description": "nicht der Beschreibung entspricht oder",
-        "claim_function": "nicht wie vorgesehen funktioniert.",
-        "liability": "Verkäufer haften für alle Mängel, die bei der Lieferung der Ware bereits vorlagen und innerhalb der gesetzlichen Gewährleistungsfrist erkennbar werden. In diesem Fall müssen sie Folgendes anbieten:",
-        "remedy_repair": "kostenlose Reparatur oder kostenlosen Ersatz oder",
-        "remedy_price": "in bestimmten Fällen einen Preisnachlass oder die vollständige Erstattung des Kaufpreises.",
-        "steps_title": "Was tun, wenn du mangelhafte Ware erhältst?",
-        "step_contact": "Melde den Mangel so bald wie möglich dem Verkäufer.",
-        "step_proof": "Lege einen Kaufnachweis vor, zum Beispiel einen Kassenbon, eine Rechnung oder einen Kontoauszug.",
-        "countries": "In einigen Ländern gilt eine längere gesetzliche Gewährleistungsfrist. Für gebrauchte Waren kann die Frist kürzer sein, sie beträgt jedoch mindestens ein Jahr.",
-        "more_information": "Scanne den QR-Code unten oder frage den Verkäufer, um mehr über deine Rechte in einem bestimmten Land zu erfahren.",
-        "commercial": "Verkäufer und Hersteller können auch gewerbliche Garantien anbieten, die unabhängig von der gesetzlichen Gewährleistung gelten. Zum Beispiel steht diese GARAN-Kennzeichnung für eine gewerbliche Haltbarkeitsgarantie, die der Hersteller ohne zusätzliche Kosten für die gesamte Ware gewährt."
+        "intro": "Mindestens zwei Jahre gesetzliche Gewährleistung der Vertragsmäßigkeit für Waren, die in der Europäischen Union verkauft werden.",
+        "claim": "Verbraucherinnen und Verbraucher können ihre Rechte im Rahmen des gesetzlichen Gewährleistungsrechts geltend machen, z. B. wenn die Waren",
+        "claim_description": "nicht der Beschreibung entsprechen,",
+        "claim_function": "nicht bestimmungsgemäß funktionieren.",
+        "liability": "Verkäufer haften für jede Vertragswidrigkeit, die zum Zeitpunkt der Lieferung der Waren bestand und innerhalb des Zeitraums der gesetzlichen Gewährleistung erkennbar wird. Verkäufer müssen in solchen Fällen Folgendes anbieten:",
+        "remedy_repair": "kostenlose Nachbesserung oder kostenlose Ersatzlieferung,",
+        "remedy_price": "in bestimmten Fällen eine Preisminderung oder eine vollständige Erstattung des Kaufpreises.",
+        "steps_title": "Was ist zu tun, wenn Sie vertragswidrige Waren erhalten?",
+        "step_contact": "Melden Sie dem Verkäufer das Problem so bald wie möglich.",
+        "step_proof": "Legen Sie einen Kaufnachweis vor, z. B. die Quittung, Rechnung oder einen Kontoauszug.",
+        "countries": "In einigen Ländern gilt ein längerer Zeitraum für die gesetzliche Gewährleistung. Für gebrauchte Waren kann ein kürzerer Zeitraum gelten, jedoch nicht weniger als ein Jahr.",
+        "more_information": "Für weitere Informationen zu Ihren Rechten in einem bestimmten Land scannen Sie den nachstehenden QR-Code oder fragen Sie den Verkäufer.",
+        "commercial": "Verkäufer und Hersteller können auch gewerbliche Garantien gewähren, die unabhängig von der gesetzlichen Gewährleistung gelten. Diese GARAN-Kennzeichnung zeigt beispielsweise, dass der Hersteller eine gewerbliche Haltbarkeitsgarantie ohne zusätzliche Kosten gewährt, die die gesamte Ware abdeckt."
       }
     }
   },

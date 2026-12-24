@@ -206,19 +206,19 @@
       "garan_info_link": "Informazioni sull’etichetta UE della garanzia di durabilità (Your Europe)",
       "notice": {
         "title": "Garanzia legale",
-        "intro": "I beni venduti nell’Unione europea sono coperti dalla garanzia legale per almeno due anni.",
-        "claim": "I consumatori possono far valere i propri diritti ai sensi della garanzia legale di conformità, ad esempio se i beni:",
+        "intro": "Garanzia legale minima di due anni per i beni venduti nell’Unione europea.",
+        "claim": "I consumatori possono far valere i loro diritti nell’ambito della garanzia legale di conformità, ad esempio se i beni:",
         "claim_description": "non corrispondono alla descrizione;",
         "claim_function": "non funzionano come previsto.",
-        "liability": "I venditori rispondono di qualsiasi difetto di conformità esistente al momento della consegna dei beni che si manifesti entro il periodo di garanzia legale. In questi casi devono offrire:",
-        "remedy_repair": "la riparazione o la sostituzione gratuita;",
+        "liability": "I venditori sono responsabili di qualsiasi difetto di conformità esistente al momento della consegna dei beni e che si manifesta entro il periodo della garanzia legale. In tal caso i venditori sono tenuti a offrire:",
+        "remedy_repair": "la riparazione o sostituzione gratuita;",
         "remedy_price": "in alcuni casi, una riduzione del prezzo o il rimborso integrale.",
-        "steps_title": "Cosa fare se ricevi beni non conformi:",
-        "step_contact": "Contatta quanto prima il venditore per segnalare il problema;",
-        "step_proof": "Fornisci una prova d’acquisto, ad esempio uno scontrino, una fattura o un estratto conto bancario.",
-        "countries": "In alcuni paesi la garanzia legale dura più a lungo. Per i beni di seconda mano la durata può essere più breve, ma non inferiore a un anno.",
-        "more_information": "Per ulteriori informazioni sui tuoi diritti in un determinato paese, scansiona il codice QR qui sotto o rivolgiti al venditore.",
-        "commercial": "Venditori e produttori possono offrire anche garanzie commerciali indipendenti dalla garanzia legale. Ad esempio, potresti trovare questa etichetta GARAN, che indica una garanzia commerciale di durabilità offerta dal produttore senza costi aggiuntivi e valida per l’intero bene."
+        "steps_title": "Cosa fare se si ricevono beni non conformi:",
+        "step_contact": "contattare quanto prima il venditore per segnalare il problema;",
+        "step_proof": "fornire la prova dell’acquisto, ad esempio una ricevuta, una fattura o un estratto conto bancario.",
+        "countries": "Alcuni paesi prevedono un periodo di garanzia legale più lungo. Per i beni di seconda mano può valere un periodo più breve, ma non inferiore a un anno.",
+        "more_information": "Per saperne di più sui propri diritti in un determinato paese, scansionare il codice QR qui sotto o chiedere informazioni al venditore.",
+        "commercial": "I venditori e i produttori possono anche offrire garanzie commerciali, che si applicano indipendentemente dalla garanzia legale. Ad esempio, questa etichetta GARAN rappresenta una garanzia commerciale di durabilità offerta dal produttore senza costi aggiuntivi, che copre il bene nel suo complesso."
       }
     }
   },

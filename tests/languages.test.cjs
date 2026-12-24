@@ -5,9 +5,9 @@ const path = require("node:path");
 const { files, config } = require("./editor-english.cjs");
 const groups = require("./count-forms.cjs");
 
-// Advance the two lists before adding the next language.
 const storefront = ["fi", "sv", "da", "nb", "de", "nl", "fr", "es", "it", "pt-BR", "pt-PT", "pl", "cs", "sk", "sl", "ru", "lt", "hr", "ro", "bg", "el", "hu", "tr", "id", "vi", "th", "ja", "ko", "zh-CN", "zh-TW"];
 const editor = ["fi", "sv", "da", "nb", "de", "nl", "fr", "es", "it", "pt-BR", "pt-PT", "pl", "cs", "tr", "th", "ja", "ko", "zh-CN", "zh-TW"];
+const samplesOnly = ["sk", "sl", "ru", "lt", "hr", "ro", "bg", "el", "hu", "id", "vi"];
 const unchanged = {
   fi: {
     "shop.404.title": ["404", "Status code"],
@@ -347,6 +347,7 @@ const unchanged = {
     "editor.sections.footer_bar.row_two": ["2", "Numeric choice"],
     "editor.sections.countdown_timer.minutes": ["Minutes", "Same wording in French"],
     "editor.sections.main_cart.note": ["Note", "Same wording in French"],
+    "editor.sections.main_product.garan_label": ["Label", "The French notice calls it a label GARAN"],
     "editor.sections.newsletter.name": ["Newsletter", "Same wording in French"],
     "editor.sections.separator.double": ["Double", "Same wording in French"],
     "editor.sections.article.name": ["Article", "Same wording in French"],
@@ -628,6 +629,9 @@ const unchanged = {
     "shop.product.sku": ["SKU", "Stock identifier"],
     "shop.product.variant": ["Variant", "Same wording in Slovak"],
     "shop.sections.lookbook.label": ["Lookbook", "Same wording in Slovak"],
+    "editor.labels.text": ["Text", "Same wording in Slovak"],
+    "editor.sections.lookbook.name": ["Lookbook", "Same wording in Slovak"],
+    "editor.sections.video.name": ["Video", "Same wording in Slovak"],
   },
   sl: {
     "shop.404.title": ["404", "Status code"],
@@ -637,6 +641,7 @@ const unchanged = {
     "shop.product.safety.sku": ["SKU", "Stock identifier"],
     "shop.product.sku": ["SKU", "Stock identifier"],
     "shop.sections.lookbook.label": ["Lookbook", "Same wording in Slovene"],
+    "editor.sections.lookbook.name": ["Lookbook", "Same wording in Slovene"],
   },
   ru: {
     "shop.404.title": ["404", "Status code"],
@@ -662,6 +667,7 @@ const unchanged = {
     "shop.product.safety.sku": ["SKU", "Stock identifier"],
     "shop.product.sku": ["SKU", "Stock identifier"],
     "shop.sections.lookbook.label": ["Lookbook", "Same wording in Croatian"],
+    "editor.sections.lookbook.name": ["Lookbook", "Same wording in Croatian"],
   },
   ro: {
     "shop.404.title": ["404", "Status code"],
@@ -673,6 +679,8 @@ const unchanged = {
     "shop.product.safety.sku": ["SKU", "Stock identifier"],
     "shop.product.sku": ["SKU", "Stock identifier"],
     "shop.sections.lookbook.label": ["Lookbook", "Same wording in Romanian"],
+    "editor.labels.text": ["Text", "Same wording in Romanian"],
+    "editor.sections.lookbook.name": ["Lookbook", "Same wording in Romanian"],
   },
   bg: {
     "shop.404.title": ["404", "Status code"],
@@ -749,6 +757,7 @@ const unchanged = {
     "shop.product.safety.sku": ["SKU", "Stock identifier"],
     "shop.product.sku": ["SKU", "Stock identifier"],
     "shop.templates.contact.form.email": ["Email", "Same wording in Indonesian"],
+    "editor.sections.video.name": ["Video", "Same wording in Indonesian"],
   },
   vi: {
     "shop.404.title": ["404", "Status code"],
@@ -761,6 +770,7 @@ const unchanged = {
     "shop.product.safety.sku": ["SKU", "Stock identifier"],
     "shop.product.sku": ["SKU", "Stock identifier"],
     "shop.templates.contact.form.email": ["Email", "Same wording in Vietnamese"],
+    "editor.sections.video.name": ["Video", "Same wording in Vietnamese"],
   },
   th: {
     "shop.404.title": ["404", "Status code"],
@@ -900,21 +910,46 @@ const unchanged = {
 const dir = path.join(__dirname, "../locales");
 const exactOne = new Set("bg cs da de el es fi hu it nb nl pl pt-PT ro sk sv tr".split(" "));
 const names = new Set();
-function collectNames(node) {
-  if (!node || typeof node !== "object") return;
-  if (node.name?.startsWith("t:")) names.add(node.name.slice(2));
-  Object.values(node).forEach(collectNames);
+const samples = new Set();
+function sample(value) {
+  if (typeof value === "string" && value.startsWith("t:")) samples.add(value.slice(2));
 }
-for (const [file, tree] of Object.entries(files)) if (file !== config) collectNames(tree);
+function collect(node, checkName, preset = false) {
+  if (!node || typeof node !== "object") return;
+  if (checkName && node.name?.startsWith("t:")) names.add(node.name.slice(2));
+  sample(node.default);
+  if (preset && node.settings) Object.values(node.settings).forEach(sample);
+  for (const [key, value] of Object.entries(node)) collect(value, checkName, preset || key === "presets");
+}
+for (const [file, tree] of Object.entries(files)) collect(tree, file !== config);
+
+// Keep the English order even when a preset reads a key before its section does.
+function sampleTree(node, prefix = "") {
+  const tree = {};
+  for (const [key, value] of Object.entries(node)) {
+    const path = prefix + key;
+    if (typeof value === "string") {
+      if (samples.has(path)) tree[key] = value;
+    } else {
+      const children = sampleTree(value, path + ".");
+      if (Object.keys(children).length) tree[key] = children;
+    }
+  }
+  return tree;
+}
+const sampleSource = sampleTree(require("../locales/en.default.schema.json"));
 
 test("only the expected storefront and editor files ship, with matching live languages", () => {
   const planned = "fi sv da nb de nl fr es it pt-BR pt-PT pl cs sk sl ru lt hr ro bg el hu tr id vi th ja ko zh-CN zh-TW".split(" ");
   const withEditor = "fi sv da nb de nl fr es it pt-BR pt-PT pl cs tr th ja ko zh-CN zh-TW".split(" ");
-  assert.deepEqual(storefront, planned.slice(0, storefront.length));
-  assert.deepEqual(editor, withEditor.filter((code) => storefront.includes(code)));
+  assert.deepEqual(storefront, planned);
+  assert.deepEqual(editor, withEditor);
+  const storefrontOnly = [];
+  assert.deepEqual([...editor, ...samplesOnly, ...storefrontOnly].sort(), [...storefront].sort());
+  for (const key of samples) assert.equal(typeof key.split(".").reduce((o, k) => o?.[k], sampleSource), "string", key);
   assert.deepEqual(Object.keys(unchanged), storefront);
   const expected = ["en.default.json", "en.default.schema.json",
-    ...storefront.map((code) => code + ".json"), ...editor.map((code) => code + ".schema.json")];
+    ...storefront.map((code) => code + ".json"), ...[...editor, ...samplesOnly].map((code) => code + ".schema.json")];
   assert.deepEqual(fs.readdirSync(dir).sort(), expected.sort());
   const writer = fs.readFileSync(path.join(__dirname, "../snippets/count-forms.liquid"), "utf8");
   const shipped = writer.match(/assign shipped = '([^']+)'/)[1].split(",");
@@ -925,6 +960,8 @@ const slots = (text) => (text.match(/{{[^{}]*}}|[{}]|\[[a-z_]+\](?!\()/g) || [])
 const links = (text) => (text.match(/(?<=\]\()[^)]+(?=\))/g) || []).sort();
 const markup = (text) => text.match(/<[^>]*>|{{[^{}]*}}/g) || [];
 
+// "Label" alone can also mean a button's wording. Match the GARAN fields by key.
+const garanLabel = /^(?:labels\.garan_|sections\.main_product\.(?:garan_|durability_guarantee|legal_guarantee_info)|settings_schema\.guarantee\.garan_link_text|general\.legal_guarantee\.(?:open_garan_label|garan_info_link|editor_text|notice\.commercial))/;
 const terms = {
   fi: [
     // Product options can be implicit in help. When named they are “vaihtoehto”.
@@ -934,6 +971,7 @@ const terms = {
     { meaning: /EU responsible person/i, use: /EU-vastuuhenkilö/ },
     { meaning: /\bvendor\b/i, use: /myyjä/i, avoid: /toimittaja/i },
     { meaning: /Online Store >/, use: /Verkkokauppa >/ },
+    { field: garanLabel, use: /merkinn|merkintä/i },
   ],
   sv: [
     { meaning: /(?<!sort )\boptions?\b/i, use: /alternativ/i },
@@ -942,6 +980,8 @@ const terms = {
     { meaning: /EU responsible person/i, use: /ansvarig person i EU/i },
     { meaning: /\bvendor\b/i, use: /säljare/i },
     { meaning: /Online Store >/, use: /Webbshop >/ },
+    { meaning: /legal guarantee/i, avoid: /lagstadgad garanti/i },
+    { meaning: /^Legal guarantee$|^EU legal guarantee$|^Legal guarantee link$/i, use: /reklamationsrätt/i },
   ],
   da: [
     { meaning: /(?<!sort )\boptions?\b/i, use: /valgmulighed/i },
@@ -950,6 +990,7 @@ const terms = {
     { meaning: /EU responsible person/i, use: /ansvarlig person i EU/i },
     { meaning: /\bvendor\b/i, use: /forhandler/i },
     { meaning: /Online Store >/, use: /Webshop >/ },
+    { meaning: /legal guarantee/i, use: /retlige? garanti/i, avoid: /reklamationsret/i },
   ],
   nb: [
     { meaning: /(?<!sort )\boptions?\b/i, use: /alternativ/i },
@@ -974,6 +1015,7 @@ const terms = {
     { meaning: /EU responsible person/i, use: /verantwoordelijke persoon in de EU/i },
     { meaning: /\bvendor\b/i, use: /verkoper/i },
     { meaning: /Online Store >/, use: /Webshop >/ },
+    { meaning: /guarantee of durability/i, use: /levensduurgarantie/i },
   ],
   fr: [
     { meaning: /(?<!sort )\boptions?\b/i, use: /option/i },
@@ -984,6 +1026,7 @@ const terms = {
     { meaning: /Online Store >/, use: /Boutique en ligne >/ },
     { meaning: /\bswatch(?:es)?\b/i, use: /nuancier/i, avoid: /échantillon/i },
     { meaning: /\bdividers?\b/i, use: /lignes? de séparation/i },
+    { field: garanLabel, use: /\blabel\b/i },
   ],
   es: [
     { meaning: /(?<!sort )\boptions?\b/i, use: /opci[oó]n/i },
@@ -1017,6 +1060,7 @@ const terms = {
     { meaning: /EU responsible person/i, use: /responsável na UE/i },
     { meaning: /\bvendor\b/i, use: /fornecedor/i },
     { meaning: /Online Store >/, use: /Loja online >/ },
+    { field: garanLabel, use: /rótulo/i },
   ],
   pl: [
     { meaning: /(?<!sort )\boptions?\b/i, use: /opcj/i },
@@ -1025,15 +1069,16 @@ const terms = {
     { meaning: /EU responsible person/i, use: /osob[ayę] odpowiedzialn(?:a|ej|ą) w UE/i },
     { meaning: /\bvendor\b/i, use: /dostawc/i },
     { meaning: /Online Store >/, use: /Sklep online >/ },
-    { meaning: /legal guarantee of conformity/i, use: /prawn(?:ego|ym) obowiązku zapewnienia zgodności z umową/i },
-    { meaning: /durability.*label|GARAN/i, use: /oznakowani/i },
-    { meaning: /^Label (description|text|width)|^Nested label|^The (official label|compact online version of the label)/i, use: /oznakowani/i },
+    { meaning: /^Legal guarantee$|legal guarantee of conformity/i, use: /prawn(?:y obowiązek|ego obowiązku|ym obowiązku) zapewnienia zgodności towaru z umową/i },
+    { meaning: /^EU legal guarantee$/i, use: /Zgodność towaru z umową/ },
+    { field: garanLabel, use: /etykie(?:t|cie)/i },
   ],
   cs: [
     { meaning: /(?<!sort )\boptions?\b/i, use: /možnost/i },
     { meaning: /\bpolic(?:y|ies)\b/i, use: /zásad/i },
     { meaning: /Shopify admin|in Shopify under/i, use: /administraci Shopify/i },
     { meaning: /legal guarantee of conformity/i, use: /zákonné záru(ky|ce) za soulad zboží se smlouvou/i },
+    { field: garanLabel, use: /znač(?:k[auy]|ce) GARAN/i },
     { meaning: /EU responsible person/i, use: /odpovědn(?:á|é|ou) osob[aěu] v EU/i },
     { meaning: /\bvendor\b/i, use: /dodavatel/i },
     { meaning: /Online Store >/, use: /Internetový obchod >/ },
@@ -1106,6 +1151,7 @@ const terms = {
     { meaning: /\bduties\b/i, use: /vám/i },
     { meaning: /\bfees\b/i, use: /díjak/i },
     { meaning: /legal guarantee of conformity/i, use: /megfelelőség szavatolására vonatkozó jogszabályi kötelezettség/i },
+    { meaning: /^Legal guarantee$|^EU legal guarantee$/i, use: /jogszabályi szavatosság/i },
     { meaning: /commercial guarantee of durability/i, use: /tartósságra vonatkozó kereskedelmi jótállás/i },
     { meaning: /durability.*label|GARAN/i, use: /címk[ée]/i },
   ],
@@ -1236,9 +1282,9 @@ function checkFile(code, suffix, matches, conflicts) {
       return;
     }
     assert.ok(typeof target === "string" && target.trim(), where);
-    for (const { meaning, use, avoid } of terms[code] || []) {
-      if (!meaning.test(source)) continue;
-      if ((use && !use.test(target)) || avoid?.test(target)) conflicts.push(where + " (" + meaning + ") — " + target);
+    for (const { meaning, field, use, avoid } of terms[code] || []) {
+      if (field ? !field.test(key) : !meaning.test(source)) continue;
+      if ((use && !use.test(target)) || avoid?.test(target)) conflicts.push(where + " (" + (field || meaning) + ") — " + target);
     }
     const required = slots(source);
     if (form === "one" && exactOne.has(code) && !target.includes("{{ count }}")) {
@@ -1254,7 +1300,8 @@ function checkFile(code, suffix, matches, conflicts) {
     }
     if (source === target) matches[(schema ? "editor." : "shop.") + key] = source;
   }
-  compare(require("../locales/en.default" + suffix), dictionary, "");
+  const source = schema && samplesOnly.includes(code) ? sampleSource : require("../locales/en.default" + suffix);
+  compare(source, dictionary, "");
   assert.equal(pluralCount, schema ? 0 : 8, filename);
 }
 
@@ -1263,7 +1310,7 @@ for (const code of storefront) {
     const matches = {};
     const conflicts = [];
     checkFile(code, ".json", matches, conflicts);
-    if (editor.includes(code)) checkFile(code, ".schema.json", matches, conflicts);
+    if (editor.includes(code) || samplesOnly.includes(code)) checkFile(code, ".schema.json", matches, conflicts);
     assert.deepEqual(conflicts, []);
     const allowed = {};
     for (const [key, [value, reason]] of Object.entries(unchanged[code])) {

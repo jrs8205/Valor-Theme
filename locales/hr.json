@@ -206,19 +206,19 @@
       "garan_info_link": "O oznaci EU-a za jamstvo trajnosti (Your Europe)",
       "notice": {
         "title": "Zakonsko jamstvo",
-        "intro": "Na robu koja se prodaje u Europskoj uniji primjenjuje se zakonsko jamstvo u trajanju od najmanje dvije godine.",
-        "claim": "Potrošači mogu ostvariti svoja prava na temelju zakonskog jamstva sukladnosti, primjerice ako roba:",
+        "intro": "Roba koja se prodaje u Europskoj uniji zaštićena je zakonskim jamstvom od najmanje dvije godine.",
+        "claim": "Potrošači mogu ostvariti svoja prava na temelju zakonskog jamstva usklađenosti ako roba na primjer:",
         "claim_description": "ne odgovara opisu;",
-        "claim_function": "ne radi kako bi trebala.",
-        "liability": "Prodavatelji odgovaraju za svaku nesukladnost koja je postojala u trenutku isporuke robe i koja se pokaže tijekom razdoblja zakonskog jamstva. U tom slučaju moraju ponuditi:",
+        "claim_function": "ne funkcionira kako je predviđeno.",
+        "liability": "Prodavatelji su odgovorni za svaku neusklađenost koja je postojala u trenutku isporuke robe i koja postane očita dok vrijedi zakonsko jamstvo pa u tom slučaju moraju ponuditi:",
         "remedy_repair": "besplatan popravak ili besplatnu zamjenu;",
-        "remedy_price": "u nekim slučajevima smanjenje cijene ili povrat cjelokupnog iznosa.",
-        "steps_title": "Što učiniti ako primite robu koja nije u skladu s ugovorom:",
-        "step_contact": "Obratite se prodavatelju što prije i prijavite problem;",
-        "step_proof": "Priložite dokaz o kupnji, primjerice račun, fakturu ili bankovni izvod.",
-        "countries": "U nekim zemljama zakonsko jamstvo traje dulje. Za rabljenu robu može vrijediti kraće razdoblje, ali ne kraće od jedne godine.",
-        "more_information": "Više o svojim pravima u pojedinoj zemlji saznajte skeniranjem QR koda u nastavku ili se obratite prodavatelju.",
-        "commercial": "Prodavatelji i proizvođači mogu ponuditi i komercijalna jamstva koja vrijede neovisno o zakonskom jamstvu. Primjerice, možete naići na ovu oznaku GARAN. Ona označuje komercijalno jamstvo trajnosti koje proizvođač bez dodatne naknade daje za cijeli proizvod."
+        "remedy_price": "u nekim slučajevima sniženje cijene ili potpuni povrat plaćenog iznosa.",
+        "steps_title": "Što učiniti ako ste primili neusklađenu robu:",
+        "step_contact": "Što prije prijavite problem prodavatelju.",
+        "step_proof": "Predočite dokaz o kupnji, npr. potvrdu, račun ili bankovni izvod.",
+        "countries": "U nekim je zemljama predviđeno dulje trajanje zakonskog jamstva. Za rabljenu robu može se odrediti kraće trajanje, ali minimum je godina dana.",
+        "more_information": "Ako želite saznati više o svojim pravima u pojedinim zemljama, skenirajte QR kod ili se obratite prodavatelju.",
+        "commercial": "Prodavatelji i proizvođači mogu ponuditi i komercijalno jamstvo, koje se primjenjuje neovisno o zakonskom jamstvu. Na primjer, vaš proizvod može nositi ovu oznaku GARAN, što znači da proizvođač za cijeli proizvod nudi komercijalno jamstvo trajnosti bez dodatnih troškova."
       }
     }
   },

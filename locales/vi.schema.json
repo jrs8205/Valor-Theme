@@ -1,0 +1,119 @@
+{
+  "labels": {
+    "text": "Văn bản",
+    "slideshow": "Bản trình chiếu",
+    "promotion": "Chương trình khuyến mãi",
+    "collapsible_row": "Dòng có thể thu gọn",
+    "share": "Chia sẻ",
+    "shop_now": "Mua ngay",
+    "sample_text_block": "Khối văn bản",
+    "sample_tagline": "Thêm khẩu hiệu",
+    "sample_contact_us": "Liên hệ với chúng tôi",
+    "sample_subscribe": "Đăng ký nhận tin qua email",
+    "sample_recommendations": "Bạn cũng có thể thích",
+    "sample_secure_checkout": "Thanh toán an toàn"
+  },
+  "sections": {
+    "main_product": {
+      "pairs_well": "Gợi ý kết hợp"
+    },
+    "featured_product": {
+      "free_shipping_html": "<p>Miễn phí vận chuyển cho đơn hàng trên 50 €.</p>"
+    },
+    "slideshow": {
+      "campaign_html": "<p>Làm nổi bật một chiến dịch, một bộ sưu tập hoặc câu chuyện thương hiệu của bạn.</p>"
+    },
+    "promo_grid": {
+      "by_story": "Sản phẩm theo câu chuyện"
+    },
+    "shop_the_look": {
+      "name": "Sản phẩm theo phong cách",
+      "lifestyle_html": "<p>Liên kết ảnh đời thường với các sản phẩm xuất hiện trong ảnh.</p>"
+    },
+    "lookbook": {
+      "name": "Cẩm nang phong cách"
+    },
+    "announcement_bar": {
+      "welcome": "Chào mừng bạn đến với cửa hàng của chúng tôi!"
+    },
+    "collapsible_content": {
+      "name": "Nội dung có thể thu gọn",
+      "shipping": "Vận chuyển và giao hàng",
+      "returns": "Đổi và trả hàng",
+      "care": "Chất liệu và cách bảo quản"
+    },
+    "collection_list": {
+      "by_category": "Sản phẩm theo danh mục"
+    },
+    "countdown_timer": {
+      "limited_time": "Ưu đãi có thời hạn",
+      "promotion_ends": "Chương trình khuyến mãi sắp kết thúc",
+      "campaign_html": "<p>Thêm thông điệp quảng bá ngắn cho chiến dịch.</p>",
+      "ended": "Chương trình khuyến mãi này đã kết thúc."
+    },
+    "footer": {
+      "about_us": "Về chúng tôi",
+      "contact_html": "<p>Chia sẻ thông tin liên hệ, thông tin về cửa hàng và nội dung về thương hiệu với khách hàng.</p>",
+      "quick_links": "Liên kết nhanh",
+      "follow_us": "Theo dõi chúng tôi"
+    },
+    "icon_columns": {
+      "column_title": "Tiêu đề cột",
+      "feature_html": "<p>Thêm biểu tượng vào cột này để làm nổi bật một tính năng.</p>",
+      "free_shipping": "Miễn phí vận chuyển",
+      "threshold_html": "<p>Cho đơn hàng trên 50 €.</p>",
+      "secure_payment": "Bảo mật thanh toán",
+      "encryption_html": "<p>Dữ liệu được mã hóa khi thanh toán.</p>",
+      "easy_returns": "Trả hàng dễ dàng",
+      "policy_html": "<p>Bạn có thể trả hàng trong vòng 30 ngày.</p>",
+      "friendly_support": "Hỗ trợ tận tình",
+      "help_html": "<p>Chúng tôi luôn sẵn sàng giúp bạn.</p>"
+    },
+    "image_banner": {
+      "latest": "Sản phẩm mới nhất",
+      "collection_html": "<p>Khám phá bộ sưu tập mới.</p>",
+      "shop_all": "Xem tất cả sản phẩm"
+    },
+    "image_with_text": {
+      "name": "Hình ảnh kèm văn bản",
+      "pair_html": "<p>Kết hợp văn bản với hình ảnh để làm nổi bật sản phẩm, bộ sưu tập hoặc bài viết trên blog mà bạn chọn.</p>"
+    },
+    "logo_list": {
+      "featured_in": "Báo chí nói về chúng tôi"
+    },
+    "main_cart": {
+      "shipping_html": "<p>Phí vận chuyển và thuế được tính khi thanh toán</p>"
+    },
+    "marquee": {
+      "free_shipping": "Miễn phí vận chuyển cho đơn hàng trên 50 €",
+      "shipping_offer": "Miễn phí vận chuyển khi mua trên 50 €",
+      "returns": "Trả hàng trong 30 ngày",
+      "delivery": "Giao hàng toàn cầu",
+      "quality": "Chất lượng cao cấp"
+    },
+    "newsletter": {
+      "offers_html": "<p>Hãy là người đầu tiên biết về các bộ sưu tập mới và ưu đãi độc quyền.</p>"
+    },
+    "rich_text": {
+      "brand": "Giới thiệu thương hiệu của bạn",
+      "introduction_html": "<p>Giúp khách hàng hiểu thêm về thương hiệu của bạn. Hãy mô tả một sản phẩm, đăng thông báo hoặc chào mừng khách đến cửa hàng.</p>"
+    },
+    "testimonials": {
+      "customers": "Khách hàng nói gì về chúng tôi?",
+      "review_html": "<p>Thêm đánh giá của khách hàng tại đây. Cho mọi người biết khách hàng yêu thích điều gì ở sản phẩm hoặc dịch vụ của bạn.</p>",
+      "customer": "Tên khách hàng",
+      "buyer": "Người mua đã xác minh"
+    },
+    "video": {
+      "name": "Video",
+      "hero": "Video nổi bật",
+      "story_html": "<p>Kể câu chuyện thương hiệu của bạn qua video.</p>"
+    },
+    "recently_viewed_products": {
+      "recently_viewed": "Sản phẩm đã xem gần đây"
+    },
+    "featured_collection": {
+      "products": "Sản phẩm nổi bật"
+    }
+  }
+}

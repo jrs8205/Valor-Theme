@@ -210,19 +210,19 @@
       "garan_info_link": "O oznaki EU za garancijo trajnosti (Your Europe)",
       "notice": {
         "title": "Zakonsko jamstvo",
-        "intro": "Za blago, ki se prodaja v Evropski uniji, velja najmanj dveletno zakonsko jamstvo.",
-        "claim": "Potrošniki lahko uveljavljajo pravice iz zakonskega jamstva za skladnost, če blago na primer:",
-        "claim_description": "ne ustreza opisu;",
-        "claim_function": "ne deluje, kot bi moralo.",
-        "liability": "Prodajalci so odgovorni za vsako neskladnost, ki je obstajala ob dobavi blaga in se pokaže v obdobju zakonskega jamstva. V tem primeru morajo ponuditi:",
-        "remedy_repair": "brezplačno popravilo ali brezplačno zamenjavo;",
-        "remedy_price": "v nekaterih primerih znižanje kupnine ali vračilo celotne kupnine.",
+        "intro": "Najmanj dveletno zakonsko jamstvo za blago, ki se prodaja v Evropski uniji.",
+        "claim": "Potrošnik lahko uveljavlja svoje pravice na podlagi zakonskega jamstva za skladnost, na primer če blago:",
+        "claim_description": "ne ustreza opisu,",
+        "claim_function": "ne deluje, kot je predvideno.",
+        "liability": "Prodajalec je odgovoren za vsako neskladnost, ki je obstajala ob dobavi blaga in ki se pokaže v zakonskem jamčevalnem roku. V takem primeru mora prodajalec ponuditi:",
+        "remedy_repair": "brezplačno popravilo ali brezplačno zamenjavo,",
+        "remedy_price": "v nekaterih primerih znižanje kupnine ali celotno vračilo plačanega zneska.",
         "steps_title": "Kaj storiti, če prejmete neskladno blago:",
-        "step_contact": "Čim prej se obrnite na prodajalca in ga obvestite o težavi;",
-        "step_proof": "Predložite dokazilo o nakupu, na primer račun, fakturo ali bančni izpisek.",
-        "countries": "V nekaterih državah zakonsko jamstvo velja dlje. Za rabljeno blago je lahko to obdobje krajše, vendar ne sme biti krajše od enega leta.",
-        "more_information": "Če želite izvedeti več o svojih pravicah v posamezni državi, optično preberite spodnjo kodo QR ali vprašajte prodajalca.",
-        "commercial": "Prodajalci in proizvajalci lahko ponudijo tudi tržne garancije, ki veljajo neodvisno od zakonskega jamstva. Tako lahko na primer opazite to oznako GARAN. Označuje tržno garancijo trajnosti, ki jo proizvajalec brez dodatnih stroškov ponuja za celoten izdelek."
+        "step_contact": "Čim prej stopite v stik s prodajalcem in ga seznanite s težavo",
+        "step_proof": "Predložite dokazilo o nakupu, kot je potrdilo o plačilu, račun ali bančni izpisek.",
+        "countries": "Nekatere države imajo daljši zakonski jamčevalni rok. Za rabljeno blago se lahko uporablja krajši rok, vendar ne sme biti krajši od enega leta.",
+        "more_information": "Za več informacij o svojih pravicah v posamezni državi skenirajte spodnjo kodo QR ali se obrnite na prodajalca.",
+        "commercial": "Prodajalec in proizvajalec lahko ponudita tudi tržne garancije, ki se uporabljajo neodvisno od zakonskega jamstva. Opazite lahko na primer to oznako GARAN, ki predstavlja tržno garancijo trajnosti, ki jo proizvajalec ponuja brez dodatnih stroškov in ki zajema celotno blago."
       }
     }
   },

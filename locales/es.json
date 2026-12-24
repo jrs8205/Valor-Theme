@@ -206,19 +206,19 @@
       "garan_info_link": "Acerca de la etiqueta de garantía de durabilidad de la UE (Your Europe)",
       "notice": {
         "title": "Garantía legal",
-        "intro": "Los bienes vendidos en la Unión Europea cuentan con una garantía legal de al menos dos años.",
-        "claim": "Los consumidores pueden ejercer sus derechos en virtud de la garantía legal de conformidad, por ejemplo, si los bienes:",
-        "claim_description": "no se corresponden con la descripción;",
-        "claim_function": "no funcionan como deberían.",
-        "liability": "Los vendedores son responsables de toda falta de conformidad que exista al entregar los bienes y se manifieste durante el plazo de la garantía legal. En esos casos, deben ofrecer:",
-        "remedy_repair": "la reparación o la sustitución gratuitas;",
-        "remedy_price": "en algunos casos, una reducción del precio o el reembolso íntegro.",
-        "steps_title": "Qué hacer si recibes bienes que no cumplen los requisitos de conformidad:",
-        "step_contact": "Comunica el problema al vendedor lo antes posible;",
-        "step_proof": "Presenta un comprobante de compra, como un recibo, una factura o un extracto bancario.",
-        "countries": "En algunos países, el plazo de la garantía legal es más largo. Para los bienes de segunda mano puede ser más corto, pero nunca inferior a un año.",
-        "more_information": "Para obtener más información sobre tus derechos en un país concreto, escanea el código QR que aparece a continuación o consulta al vendedor.",
-        "commercial": "Los vendedores y los productores también pueden ofrecer garantías comerciales independientes de la garantía legal. Por ejemplo, puedes encontrar esta etiqueta GARAN, que indica que el productor ofrece sin costo adicional una garantía comercial de durabilidad que cubre la totalidad del bien."
+        "intro": "Garantía legal mínima de dos años para los bienes vendidos en la Unión Europea.",
+        "claim": "Los consumidores pueden hacer valer los derechos que les otorga la garantía legal de conformidad, por ejemplo, si los bienes:",
+        "claim_description": "no coinciden con la descripción;",
+        "claim_function": "no funcionan según lo previsto.",
+        "liability": "Los vendedores son responsables de cualquier falta de conformidad que existiera en el momento de la entrega de los bienes y que se ponga de manifiesto dentro del período de garantía legal. Los vendedores que se encuentren en tal situación están obligados a ofrecer:",
+        "remedy_repair": "la reparación o sustitución gratuitas;",
+        "remedy_price": "en algunos casos, una reducción del precio o un reembolso total.",
+        "steps_title": "Qué hacer si recibe bienes no conformes:",
+        "step_contact": "Póngase en contacto con el vendedor lo antes posible para notificar el problema.",
+        "step_proof": "Aporte pruebas de la compra, como un recibo, una factura o un extracto bancario.",
+        "countries": "Algunos países tienen un período de garantía legal más largo. En el caso de los bienes de segunda mano, dicho período puede ser más corto, pero nunca inferior a un año.",
+        "more_information": "Para obtener más información sobre sus derechos en un país específico, escanee el código QR que figura a continuación o consulte al vendedor.",
+        "commercial": "Los vendedores y los productores también pueden ofrecer garantías comerciales, que se aplican independientemente de la garantía legal. Por ejemplo, la etiqueta GARAN representa una garantía comercial de durabilidad ofrecida por el productor sin coste adicional y que cubre la totalidad del bien."
       }
     }
   },
