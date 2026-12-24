@@ -371,6 +371,9 @@ const resize = async (page, width, still) => {
   }, { banner, still });
 };
 const all = { custom: own(set(15)) };
+// The playback tests wait for the video itself once the deferred scripts have run.
+const playbackWait = { timeout: 10000 };
+const reloadForPlayback = (page) => page.reload({ waitUntil: "domcontentloaded", ...playbackWait });
 for (const width of [390, 1280]) {
   test("a delayed MP4 starts without input on repeated cold loads at " + width, async (t) => {
     const requests = [];
@@ -381,7 +384,7 @@ for (const width of [390, 1280]) {
     for (let load = 1; load <= 3; load++) {
       if (load > 1) {
         requests.length = 0;
-        await page.reload();
+        await reloadForPlayback(page);
       }
       await page.waitForFunction(() => {
         const video = document.querySelector("valor-banner-video video");
@@ -411,9 +414,9 @@ test("a late source error from the template cannot cancel a real pending start",
       }, true);
     });
   });
-  await page.reload();
-  await page.waitForFunction(() => window.sentOldError);
-  await page.waitForFunction(() => document.querySelector("video").readyState >= 2);
+  await reloadForPlayback(page);
+  await page.waitForFunction(() => window.sentOldError, null, playbackWait);
+  await page.waitForFunction(() => document.querySelector("video").readyState >= 2, null, playbackWait);
   assert.equal((await sample(page)).action, "Pause video");
   await page.waitForFunction(() => document.querySelector("video").currentTime > 0.05);
 });

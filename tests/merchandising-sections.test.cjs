@@ -86,7 +86,8 @@ test("a missing or invalid date never announces expiry, a running clock expires 
         });
       }
   await screen(page, 390, timers.map((x) => x.html).join(""));
-  await page.clock.install({ time: new Date("2030-06-30T23:59:57.500Z") });
+  await page.clock.install({ time: new Date("2030-06-30T23:59:00Z") });
+  await page.clock.pauseAt(new Date("2030-06-30T23:59:57.500Z"));
   for (const file of ["count-phrase", "countdown-timer"]) await page.addScriptTag({ content: read("assets/" + file + ".js") });
   const readState = () =>
     page.locator("valor-countdown-timer").evaluateAll((all) =>
