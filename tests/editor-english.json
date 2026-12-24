@@ -1810,6 +1810,7 @@
       {"type":"header","content":"Layout"},
       {"type":"checkbox","id":"full_width","label":"Full width","default":false},
       {"type":"range","id":"columns_desktop","label":"Columns on desktop","min":2,"max":4,"step":1,"default":3},
+      {"type":"select","id":"columns_mobile","label":"Columns on mobile","options":[{"value":"1","label":"1 column"},{"value":"2","label":"2 columns"}],"default":"1"},
       {"type":"select","id":"image_ratio","label":"Image ratio","options":[{"value":"portrait","label":"Portrait (4:5)"},{"value":"square","label":"Square (1:1)"},{"value":"landscape","label":"Landscape (16:10)"}],"default":"portrait"},
       {"type":"select","id":"gap","label":"Grid spacing","options":[{"value":"small","label":"Small"},{"value":"medium","label":"Medium"},{"value":"large","label":"Large"}],"default":"medium"},
       {"type":"header","content":"Spacing"},

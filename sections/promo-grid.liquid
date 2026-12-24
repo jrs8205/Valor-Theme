@@ -8,10 +8,56 @@
     assign section_priority = true
   endif
   assign largest_heading = 0
+  assign mobile_letter = 0
+  assign mobile_rich = 0
+  assign row_rich = 0
   for card in section.blocks
-    if card.settings.heading != blank
-      assign size = card.settings.heading_px | default: 38
+    assign fields = card.settings
+    if fields.heading != blank
+      assign size = fields.heading_px | default: 38
       assign largest_heading = largest_heading | at_least: size
+    endif
+    if section.settings.columns_mobile != '2'
+      continue
+    endif
+    # Even a full row needs room for a rich heading or a hanging marker.
+    assign rich_size = 0
+    if fields.text contains '<h1' or fields.text contains '<ol' or fields.text contains '<ul'
+      assign rich_size = fields.text_px_mobile | default: 16
+      assign row_rich = row_rich | at_least: rich_size
+    endif
+    if fields.card_size == 'wide' or fields.card_size == 'large'
+      continue
+    endif
+
+    # Only visible content in single cells sets the track minimum.
+    if fields.heading != blank
+      assign size = fields.heading_px_mobile | default: 24
+      assign mobile_letter = mobile_letter | at_least: size
+    endif
+    if fields.eyebrow != blank
+      assign size = fields.eyebrow_px_mobile | default: 12 | times: 1.1
+      assign mobile_letter = mobile_letter | at_least: size
+    endif
+    if rich_size > 0
+      assign mobile_rich = mobile_rich | at_least: rich_size
+    elsif fields.text != blank
+      assign size = fields.text_px_mobile | default: 16
+      if fields.text contains '<h2'
+        assign size = size | times: 1.5
+      elsif fields.text contains '<h3'
+        assign size = size | times: 1.25
+      elsif fields.text contains '<h4'
+        assign size = size | times: 1.125
+      endif
+      assign mobile_letter = mobile_letter | at_least: size
+    endif
+    if fields.link != blank and fields.show_button and fields.button_label != blank
+      assign size = fields.button_px_mobile | default: 15 | times: 1.02
+      if fields.button_style != 'link'
+        assign size = size | plus: 12
+      endif
+      assign mobile_letter = mobile_letter | at_least: size
     endif
   endfor
 -%}
@@ -44,8 +90,16 @@
 
     {%- if section.blocks.size > 0 or request.design_mode -%}
       <div
-        class="valor-promo-grid__items"
-        style="--promo-largest-heading: {{ largest_heading | divided_by: 16.0 }}rem;{% if largest_heading >= 38 %} --promo-tablet-wide: 1 / -1;{% endif %}"
+        class="valor-promo-grid__items{% if section.settings.columns_mobile == '2' %} valor-promo-grid__items--mobile-2{% endif %}"
+        style="
+          --promo-largest-heading: {{ largest_heading | divided_by: 16.0 }}rem;
+          {% if largest_heading >= 38 %}--promo-tablet-wide: 1 / -1;{% endif %}
+          {% if section.settings.columns_mobile == '2' %}
+            --promo-mobile-letter: {{ mobile_letter | divided_by: 16.0 }}rem;
+            --promo-mobile-rich: {{ mobile_rich | divided_by: 16.0 }}rem;
+            --promo-row-rich: {{ row_rich | divided_by: 16.0 }}rem;
+          {% endif %}
+        "
       >
         {%- if section.blocks.size > 0 -%}
           {%- for block in section.blocks -%}
@@ -180,10 +234,15 @@
     width: 100%;
     max-width: var(--page-width, 75rem);
     margin: 0 auto;
-    padding: 0 clamp(1rem, 4vw, 3rem);
+    --grid-inset: clamp(1rem, 4vw, 3rem);
+    padding: 0 var(--grid-inset);
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--promo-gap, 1rem);
+    --promo-gap: 1rem;
+    --columns: 1;
+    --minimum: 0px;
+    --track: calc((100% + var(--promo-gap)) / var(--columns) - var(--promo-gap));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(var(--minimum), var(--track))), 1fr));
+    gap: var(--promo-gap);
   }
   .valor-promo-grid--gap-small .valor-promo-grid__items {
     --promo-gap: 0.75rem;
@@ -385,8 +444,6 @@
     .valor-promo-grid__items {
       --columns: 3;
       --minimum: 14.4rem;
-      --track: calc((100% + var(--promo-gap)) / var(--columns) - var(--promo-gap));
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, max(var(--minimum), var(--track))), 1fr));
     }
     .valor-promo-grid--columns-2 .valor-promo-grid__items {
       --columns: 2;
@@ -440,7 +497,24 @@
     .valor-promo-grid__header {
       margin-bottom: 1.5rem;
     }
-    .valor-promo-card__content:has(.valor-promo-card__text :is(h1, ol, ul)) {
+    .valor-promo-grid__items--mobile-2 {
+      --columns: 2;
+      /* One letter with normal padding, or a marker and letter with the smaller insets below. */
+      --minimum: max(2rem + var(--promo-mobile-letter), 0.375rem + 2 * var(--promo-mobile-rich));
+      /* Even on one track, a 1.75em heading or a marker can need part of the gutter. */
+      padding-inline: clamp(0px, (100% - 1.75 * var(--promo-row-rich)) / 2 - 0.1875rem, var(--grid-inset));
+    }
+    .valor-promo-grid__items--mobile-2 .valor-promo-card__text {
+      --list-indent-min: 0px;
+    }
+    .valor-promo-grid__items--mobile-2 .valor-promo-card {
+      min-height: 0;
+    }
+    .valor-promo-grid__items--mobile-2 :is(.valor-promo-card--size-wide, .valor-promo-card--size-large) {
+      grid-column: 1 / -1;
+    }
+    .valor-promo-card__content:has(.valor-promo-card__text :is(h1, ol, ul)),
+    .valor-promo-grid__items--mobile-2 .valor-promo-card__content:has(.valor-promo-card__text h2) {
       padding-inline: clamp(0.1875rem, 50% - var(--valor-promo-card-text-size-mobile, 1rem), 1rem);
     }
   }
@@ -587,6 +661,22 @@
       "max": 4,
       "step": 1,
       "default": 3
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "t:labels.columns_on_mobile",
+      "options": [
+        {
+          "value": "1",
+          "label": "t:options.columns.one_column"
+        },
+        {
+          "value": "2",
+          "label": "t:options.columns.two_columns"
+        }
+      ],
+      "default": "1"
     },
     {
       "type": "select",
