@@ -16,12 +16,12 @@ product title wraps and set a smaller headline for phones.
 
 ## Current Version
 
-The current release is `3.0.0`. **Upgrading from 2.x?** This is a major
+The current release is `3.0.1`. **Upgrading from 2.x?** This is a major
 update. [Check your settings](#upgrading-from-2x) before publishing.
 
 ### Install Valor
 
-1. Download **`valor-v3.0.0.zip`** from [valortheme.com](https://valortheme.com)
+1. Download **`valor-v3.0.1.zip`** from [valortheme.com](https://valortheme.com)
    or choose that attachment under
    [Releases](https://github.com/jrs8205/Valor-Theme/releases/latest).
    Keep it zipped. The source archives include other files. The

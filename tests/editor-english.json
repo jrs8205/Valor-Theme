@@ -2245,14 +2245,14 @@
     "presets": [{"name":"Video"},{"name":"Video hero","settings":{"heading":"","width":"full","full_width_mobile":true,"show_play_button":false,"overlay_opacity":30},"blocks":[{"type":"heading"},{"type":"subheading"},{"type":"buttons","settings":{"button_label_1":"Shop now","button_link_1":"shopify://collections/all"}}]}]
   },
   "config/settings_schema.json": [
-    {"name":"theme_info","theme_name":"Valor","theme_version":"3.0.0","theme_author":"Valor","theme_documentation_url":"https://valortheme.com/docs","theme_support_url":"https://valortheme.com/feedback"},
+    {"name":"theme_info","theme_name":"Valor","theme_version":"3.0.1","theme_author":"Valor","theme_documentation_url":"https://valortheme.com/docs","theme_support_url":"https://valortheme.com/feedback"},
     {
       "name": "Help and feedback",
       "settings": [
-        {"type":"header","content":"Valor 3.0.0"},
+        {"type":"header","content":"Valor 3.0.1"},
         {"type":"paragraph","content":"See what's new in each version on the [changelog](https://valortheme.com/changelog)."},
         {"type":"header","content":"Bug reports and ideas"},
-        {"type":"paragraph","content":"[Tell us on the feedback board](https://valortheme.com/feedback/new?v=3.0.0). No account needed, and others can add to it and vote."},
+        {"type":"paragraph","content":"[Tell us on the feedback board](https://valortheme.com/feedback/new?v=3.0.1). No account needed, and others can add to it and vote."},
         {"type":"header","content":"Documentation"},
         {"type":"paragraph","content":"Setup guides and common questions: [valortheme.com/docs](https://valortheme.com/docs)"},
         {"type":"header","content":"Private questions"},

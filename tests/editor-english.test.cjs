@@ -53,7 +53,7 @@ test("every editor text has a key except the reserved name, version and literal 
   assert.deepEqual(literals, {
     // Shopify's metadata discriminator and the release identifier.
     [config + ".0.name"]: "theme_info",
-    [config + ".1.settings.0.content"]: "Valor 3.0.0",
+    [config + ".1.settings.0.content"]: "Valor 3.0.1",
     // The swatch parser's input syntax and the ten example addresses.
     [config + ".9.settings.54.placeholder"]: "Navy/White: #1f2a44, #ffffff",
     [config + ".13.settings.1.info"]: "https://instagram.com/yourstore",

@@ -451,10 +451,10 @@ test("percentages and size selects belong to layout, images, icons and option st
 });
 
 test("no old scales, checkbox or size reads and release metadata moves together", () => {
-  assert.equal(groups[0].theme_version, "3.0.0");
-  assert.match(read("README.md"), /current release is `3\.0\.0`/);
+  assert.equal(groups[0].theme_version, "3.0.1");
+  assert.match(read("README.md"), /current release is `3\.0\.1`/);
   const lock = JSON.parse(read("package-lock.json"));
-  for (const x of [lock, lock.packages[""], JSON.parse(read("package.json"))]) assert.equal(x.version, "3.0.0");
+  for (const x of [lock, lock.packages[""], JSON.parse(read("package.json"))]) assert.equal(x.version, "3.0.1");
   for (const [file, source] of Object.entries(sources)) {
     assert.doesNotMatch(source, /heading_scale|body_scale|--font-(?:body|heading)-scale|\b(?:heading_size|empty_recommendations_heading_size|body_size|text_size|font_size)\b|--font-size-heading-|valor-heading--/, file);
   }

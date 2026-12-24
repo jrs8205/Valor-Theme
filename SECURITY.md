@@ -22,7 +22,7 @@ fixes when the issue is severe and practical to patch.
 
 ## Checking a download
 
-For Valor 3.0.0, use the `valor-v3.0.0.zip` attachment from
+For Valor 3.0.1, use the `valor-v3.0.1.zip` attachment from
 [Releases](https://github.com/jrs8205/Valor-Theme/releases/latest) or
 [valortheme.com](https://valortheme.com). Compare the ZIP’s SHA-256 with
 the value for the same version in the [changelog](https://valortheme.com/changelog.html).

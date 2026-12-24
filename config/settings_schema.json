@@ -2,7 +2,7 @@
   {
     "name": "theme_info",
     "theme_name": "Valor",
-    "theme_version": "3.0.0",
+    "theme_version": "3.0.1",
     "theme_author": "Valor",
     "theme_documentation_url": "https://valortheme.com/docs",
     "theme_support_url": "https://valortheme.com/feedback"
@@ -12,7 +12,7 @@
     "settings": [
       {
         "type": "header",
-        "content": "Valor 3.0.0"
+        "content": "Valor 3.0.1"
       },
       {
         "type": "paragraph",
