@@ -1,0 +1,470 @@
+{
+  "404": {
+    "title": "404",
+    "not_found": "Puslapis nerastas.",
+    "back_to_shopping": "Grįžti į parduotuvę"
+  },
+  "accessibility": {
+    "logo": "Logotipas",
+    "open_menu": "Atidaryti meniu",
+    "close_menu": "Uždaryti meniu",
+    "close": "Uždaryti",
+    "loading": "Įkeliama…",
+    "pagination": "Puslapių naršymas",
+    "previous_page": "Ankstesnis puslapis",
+    "next_page": "Kitas puslapis",
+    "page": "{{ number }} puslapis",
+    "current_page": "{{ number }} puslapis, dabartinis",
+    "skip_to_content": "Pereiti prie turinio",
+    "back_to_top": "Grįžti į viršų",
+    "back_to_top_short": "Į viršų",
+    "lightbox": "Vaizdų peržiūra",
+    "previous": "Ankstesnis vaizdas",
+    "next": "Kitas vaizdas",
+    "open_image": "Atidaryti vaizdą Nr. {{ number }}",
+    "show_image": "Rodyti vaizdą Nr. {{ number }}",
+    "show_video": "Rodyti vaizdo įrašą Nr. {{ number }}",
+    "show_model": "Rodyti 3D modelį Nr. {{ number }}",
+    "play_video": "Leisti vaizdo įrašą",
+    "load_model": "Įkelti 3D modelį",
+    "view_in_space": "Peržiūrėti savo erdvėje",
+    "product_media_slides": "Prekės medijos skaidrės",
+    "go_to_slide": "Pereiti prie skaidrės Nr. {{ number }}",
+    "error": "Klaida:",
+    "link_messages": {
+      "new_window": "(Atidaroma naujame lange)"
+    }
+  },
+  "blog": {
+    "comment_form_title": "Pridėti komentarą",
+    "article": "Straipsnis",
+    "read_more": "Skaityti daugiau",
+    "empty": "Straipsnių dar nėra. Užsukite vėliau.",
+    "facebook": "Facebook",
+    "twitter": "Twitter",
+    "pinterest": "Pinterest",
+    "share_on": "Bendrinti tinkle „{{ network }}“",
+    "comments": "Komentarai",
+    "comments_count": {
+      "one": "{{ count }} komentaras",
+      "few": "{{ count }} komentarai",
+      "many": "{{ count }} komentaro",
+      "other": "{{ count }} komentarų"
+    },
+    "comment_added": "Jūsų komentaras paskelbtas.",
+    "comment_pending": "Gavome jūsų komentarą. Tinklaraščio komentarus peržiūrime, tad jį paskelbsime kiek vėliau.",
+    "comment_name": "Vardas",
+    "comment_email": "El. paštas",
+    "comment_body": "Žinutė",
+    "comment_post": "Siųsti komentarą",
+    "comment_moderated_html": "Prieš skelbiant komentarus reikia patvirtinti."
+  },
+  "cart": {
+    "checkout": "Atsiskaityti",
+    "title": "Krepšelis",
+    "heading": "Pirkinių krepšelis",
+    "remove": "Pašalinti",
+    "remove_discount": "Pašalinti nuolaidą",
+    "empty": "Jūsų krepšelis tuščias.",
+    "continue_shopping": "Tęsti apsipirkimą",
+    "view_cart": "Peržiūrėti krepšelį",
+    "subtotal": "Tarpinė suma",
+    "total": "Iš viso",
+    "summary_heading": "Užsakymo suvestinė",
+    "tax_note": {
+      "duties_and_taxes_included": "Muitas ir mokesčiai įskaičiuoti.",
+      "taxes_included": "Mokesčiai įskaičiuoti.",
+      "duties_included": "Muitas įskaičiuotas.",
+      "at_checkout": {
+        "shipping": "Atsiskaitant apskaičiuojama: pristatymas.",
+        "shipping_html": "Atsiskaitant apskaičiuojama: <a href=\"{{ link }}\">pristatymas</a>.",
+        "shipping_link_html": "Atsiskaitant apskaičiuojama: {{ link }}.",
+        "fees_shipping": "Atsiskaitant apskaičiuojama: rinkliavos ir pristatymas.",
+        "fees_shipping_html": "Atsiskaitant apskaičiuojama: rinkliavos ir <a href=\"{{ link }}\">pristatymas</a>.",
+        "fees_shipping_link_html": "Atsiskaitant apskaičiuojama: rinkliavos ir {{ link }}.",
+        "discounts_shipping": "Atsiskaitant apskaičiuojama: nuolaidos ir pristatymas.",
+        "discounts_shipping_html": "Atsiskaitant apskaičiuojama: nuolaidos ir <a href=\"{{ link }}\">pristatymas</a>.",
+        "discounts_shipping_link_html": "Atsiskaitant apskaičiuojama: nuolaidos ir {{ link }}.",
+        "discounts_fees_shipping": "Atsiskaitant apskaičiuojama: nuolaidos, rinkliavos ir pristatymas.",
+        "discounts_fees_shipping_html": "Atsiskaitant apskaičiuojama: nuolaidos, rinkliavos ir <a href=\"{{ link }}\">pristatymas</a>.",
+        "discounts_fees_shipping_link_html": "Atsiskaitant apskaičiuojama: nuolaidos, rinkliavos ir {{ link }}.",
+        "taxes_shipping": "Atsiskaitant apskaičiuojama: mokesčiai ir pristatymas.",
+        "taxes_shipping_html": "Atsiskaitant apskaičiuojama: mokesčiai ir <a href=\"{{ link }}\">pristatymas</a>.",
+        "taxes_shipping_link_html": "Atsiskaitant apskaičiuojama: mokesčiai ir {{ link }}.",
+        "taxes_fees_shipping": "Atsiskaitant apskaičiuojama: mokesčiai, rinkliavos ir pristatymas.",
+        "taxes_fees_shipping_html": "Atsiskaitant apskaičiuojama: mokesčiai, rinkliavos ir <a href=\"{{ link }}\">pristatymas</a>.",
+        "taxes_fees_shipping_link_html": "Atsiskaitant apskaičiuojama: mokesčiai, rinkliavos ir {{ link }}.",
+        "taxes_discounts_shipping": "Atsiskaitant apskaičiuojama: mokesčiai, nuolaidos ir pristatymas.",
+        "taxes_discounts_shipping_html": "Atsiskaitant apskaičiuojama: mokesčiai, nuolaidos ir <a href=\"{{ link }}\">pristatymas</a>.",
+        "taxes_discounts_shipping_link_html": "Atsiskaitant apskaičiuojama: mokesčiai, nuolaidos ir {{ link }}.",
+        "taxes_discounts_fees_shipping": "Atsiskaitant apskaičiuojama: mokesčiai, nuolaidos, rinkliavos ir pristatymas.",
+        "taxes_discounts_fees_shipping_html": "Atsiskaitant apskaičiuojama: mokesčiai, nuolaidos, rinkliavos ir <a href=\"{{ link }}\">pristatymas</a>.",
+        "taxes_discounts_fees_shipping_link_html": "Atsiskaitant apskaičiuojama: mokesčiai, nuolaidos, rinkliavos ir {{ link }}."
+      }
+    },
+    "login_title": "Turite paskyrą?",
+    "login_text_html": "<a href=\"{{ link }}\">Prisijunkite</a>, kad atsiskaitytumėte greičiau.",
+    "login_text_link_html": "{{ link }}, kad atsiskaitytumėte greičiau.",
+    "note": "Užsakymo pastaba",
+    "note_add": "Pridėti užsakymo pastabą",
+    "note_placeholder": "Specialūs nurodymai pardavėjui",
+    "note_updated": "Pastaba išsaugota.",
+    "discount_label": "Nuolaidos kodas",
+    "discount_placeholder": "Nuolaidos kodas",
+    "discount_apply": "Taikyti",
+    "discount_added": "Nuolaida pritaikyta.",
+    "discount_removed": "Nuolaida pašalinta.",
+    "discount_applied": "Pritaikytas kodas {{ code }}",
+    "discount_invalid": "Šio nuolaidos kodo negalima pritaikyti jūsų krepšeliui.",
+    "shipping_discount_notice": "Pristatymo nuolaida bus pritaikyta atsiskaitant.",
+    "active_discounts": "Taikomos nuolaidos",
+    "discounts": "Nuolaidos",
+    "selling_plan": "Prenumerata",
+    "quantity_label": "Kiekis",
+    "quantity_increase": "Padidinti kiekį",
+    "quantity_decrease": "Sumažinti kiekį",
+    "add_error": "Nepavyko pridėti į krepšelį",
+    "item_removed": "Prekė pašalinta.",
+    "item_updated": "Krepšelis atnaujintas. Tarpinė suma: {{ subtotal }}.",
+    "error_generic": "Įvyko klaida. Bandykite dar kartą.",
+    "line_changed": "Prieš išsaugant pakeitimus krepšelio turinys pasikeitė. Patikrinkite krepšelį ir bandykite dar kartą."
+  },
+  "collection": {
+    "no_products": "Prekių nerasta.",
+    "sort_by": "Rikiuoti pagal",
+    "product_count": {
+      "one": "{{ count }} prekė",
+      "few": "{{ count }} prekės",
+      "many": "{{ count }} prekės",
+      "other": "{{ count }} prekių"
+    },
+    "filters": {
+      "title": "Filtruoti",
+      "filter_and_sort": "Filtruoti ir rikiuoti",
+      "remove": "Pašalinti filtrą „{{ filter }}“",
+      "clear_all": "Išvalyti viską",
+      "from": "Nuo",
+      "to": "Iki",
+      "filter_by": "Filtras:"
+    },
+    "grid_view": {
+      "label": "Prekių tinklelio rodinys",
+      "default": "Numatytasis rodinys",
+      "compact": "Glaustas rodinys",
+      "single": "Vieno stulpelio rodinys"
+    }
+  },
+  "collections": {
+    "title": "Kolekcijos",
+    "empty": "Kolekcijų dar nėra.",
+    "product_count": {
+      "one": "{{ count }} prekė",
+      "few": "{{ count }} prekės",
+      "many": "{{ count }} prekės",
+      "other": "{{ count }} prekių"
+    }
+  },
+  "general": {
+    "heading": "Antraštė",
+    "collapsible_row": "Suskleidžiama eilutė",
+    "pagination": {
+      "previous": "Atgal",
+      "next": "Toliau"
+    },
+    "meta": {
+      "tagged": "pažymėta: „{{ tags }}“",
+      "page": "{{ page }} puslapis"
+    },
+    "search": {
+      "search": "Ieškoti",
+      "placeholder": "Ieškoti straipsnių, puslapių ar prekių",
+      "reset": "Išvalyti paieškos užklausą",
+      "suggestions": "Pasiūlymai",
+      "products": "Prekės",
+      "collections": "Kolekcijos",
+      "pages_and_articles": "Puslapiai ir straipsniai",
+      "view_all_for_html": "Rodyti visus užklausos <strong>„{{ terms }}“</strong> rezultatus",
+      "no_results_html": "Pagal užklausą <strong>„{{ terms }}“</strong> nieko nerasta.",
+      "results_with_count": {
+        "one": "Rasta: {{ count }} rezultatas",
+        "few": "Rasta: {{ count }} rezultatai",
+        "many": "Rasta: {{ count }} rezultato",
+        "other": "Rasta: {{ count }} rezultatų"
+      },
+      "from_price_html": "Nuo {{ price }}"
+    },
+    "legal_guarantee": {
+      "default_label": "Jūsų teisės pagal teisinę garantiją",
+      "open_full_size": "Atidaryti viso dydžio pranešimą",
+      "scroll_hint": "Slinkite į šoną, kad perskaitytumėte visą pranešimą.",
+      "show_whole": "Rodyti visą pranešimą",
+      "show_readable": "Rodyti patogiu skaityti dydžiu",
+      "zoom_in": "Priartinti",
+      "zoom_out": "Atitolinti",
+      "open_garan_label": "Atidaryti komercinės patvarumo garantijos ženklą",
+      "garan_label_title": "Komercinė patvarumo garantija",
+      "editor_heading": "ES teisinė garantija",
+      "editor_text": "Skiltyje „Theme settings > EU legal guarantee“ įkelkite oficialų pranešimą arba susiekite šį bloką su patvarumo garantijos ženklu (GARAN).",
+      "info_link": "Daugiau apie jūsų teises pagal teisinę garantiją (Your Europe)",
+      "text_version": "Skaityti pranešimo tekstą",
+      "garan_info_link": "Apie ES patvarumo garantijos ženklą (Your Europe)",
+      "notice": {
+        "title": "Teisinė garantija",
+        "intro": "Europos Sąjungoje parduodamoms prekėms taikoma bent dvejų metų teisinė garantija.",
+        "claim": "Vartotojai gali pasinaudoti teisėmis pagal teisinę atitikties garantiją, pavyzdžiui, jei prekė:",
+        "claim_description": "neatitinka aprašymo;",
+        "claim_function": "neveikia taip, kaip turėtų.",
+        "liability": "Pardavėjai atsako už bet kokią neatitiktį, buvusią prekės pristatymo metu ir paaiškėjusią per teisinės garantijos laikotarpį. Tokiu atveju pardavėjai privalo pasiūlyti:",
+        "remedy_repair": "nemokamai pataisyti arba nemokamai pakeisti prekę;",
+        "remedy_price": "kai kuriais atvejais sumažinti kainą arba grąžinti visą sumokėtą sumą.",
+        "steps_title": "Ką daryti, jei gavote reikalavimų neatitinkančią prekę:",
+        "step_contact": "Kuo greičiau susisiekite su pardavėju ir praneškite apie problemą;",
+        "step_proof": "Pateikite pirkimo įrodymą, pavyzdžiui, kvitą, sąskaitą faktūrą ar banko sąskaitos išrašą.",
+        "countries": "Kai kuriose šalyse teisinė garantija galioja ilgiau. Naudotoms prekėms gali būti taikomas trumpesnis laikotarpis, bet ne trumpesnis kaip vieni metai.",
+        "more_information": "Daugiau apie savo teises konkrečioje šalyje sužinosite nuskaitę toliau pateiktą QR kodą arba pasiteiravę pardavėjo.",
+        "commercial": "Pardavėjai ir gamintojai taip pat gali siūlyti komercines garantijas, kurios galioja nepriklausomai nuo teisinės garantijos. Pavyzdžiui, galite pamatyti šį GARAN ženklą. Jis žymi gamintojo be papildomo mokesčio visai prekei suteikiamą komercinę patvarumo garantiją."
+      }
+    }
+  },
+  "header": {
+    "view_all": "Rodyti viską: {{ title }}",
+    "account": "Paskyra",
+    "log_in": "Prisijungti",
+    "featured_product": "Rekomenduojama prekė",
+    "featured_collection": "Rekomenduojama kolekcija"
+  },
+  "localization": {
+    "country_label": "Šalis arba regionas",
+    "language_label": "Kalba",
+    "search": "Ieškoti",
+    "popular_countries_regions": "Populiarios šalys ir regionai"
+  },
+  "newsletter": {
+    "label": "El. paštas",
+    "button_label": "Prenumeruoti",
+    "success": "Ačiū, kad užsiprenumeravote naujienlaiškį"
+  },
+  "password": {
+    "password": "Slaptažodis",
+    "enter": "Įeiti",
+    "opening_soon": "Netrukus atsidarysime",
+    "enter_password": "Norėdami patekti į parduotuvę, įveskite slaptažodį:",
+    "owner_link_html": "Ar tai jūsų parduotuvė? {{ link }}",
+    "admin_link_html": "Ar tai jūsų parduotuvė? <a href=\"/admin\">Prisijunkite čia</a>"
+  },
+  "product": {
+    "description": "Aprašymas",
+    "add_to_cart": "Įdėti į krepšelį",
+    "choose_options": "Rinktis savybes",
+    "sale": "Su nuolaida",
+    "save_percent": "Sutaupote {{ percent }} %",
+    "sold_out": "Išparduota",
+    "from_price": "Nuo {{ price }}",
+    "regular_price": "Įprasta kaina",
+    "safety": {
+      "heading": "Prekės sauga",
+      "manufacturer": "Gamintojas",
+      "responsible_person": "Atsakingas asmuo ES",
+      "identifiers": "Prekės identifikatoriai",
+      "brand": "Prekės ženklas",
+      "sku": "SKU",
+      "barcode": "Brūkšninis kodas",
+      "warnings": "Įspėjimai ir saugos informacija",
+      "editor_empty": "Kad šis blokas būtų rodomas, įveskite gamintojo ar atsakingo asmens duomenis, pridėkite įspėjimų arba įjunkite prekės identifikatorių rodymą."
+    },
+    "sale_price": "Kaina su nuolaida",
+    "include_taxes": "Mokestis įskaičiuotas.",
+    "quantity_label": "Kiekis",
+    "size_guide": "Dydžių lentelė",
+    "view_full_details": "Rodyti visą informaciją",
+    "unit_price": "Vieneto kaina",
+    "sku": "SKU",
+    "variant": "Variantas",
+    "in_stock": "Yra sandėlyje",
+    "low_stock": "Liko nedaug",
+    "low_stock_count": "Likutis sandėlyje: {{ count }}",
+    "out_of_stock": "Nėra sandėlyje",
+    "share": "Bendrinti",
+    "share_link_copied": "Nuoroda nukopijuota",
+    "in_cart_count": "Krepšelyje: {{ count }}",
+    "in_cart_of": "Krepšelyje: {{ selected }} iš {{ total }}",
+    "total_in_cart": "Iš viso krepšelyje: {{ total }}",
+    "rating": "Įvertinimas: {{ rating }} iš {{ scale }} žvaigždučių",
+    "review_count": {
+      "one": "{{ count }} atsiliepimas",
+      "few": "{{ count }} atsiliepimai",
+      "many": "{{ count }} atsiliepimo",
+      "other": "{{ count }} atsiliepimų"
+    },
+    "quantity_decrease": "Sumažinti kiekį",
+    "quantity_increase": "Padidinti kiekį",
+    "disclosures": {
+      "label": "Privaloma informacija apie prekę",
+      "editor_heading": "Privaloma informacija apie prekę",
+      "editor_text": "Šios prekės informacijos nėra. Čia bus rodoma „Shopify“ administravimo skydelyje prie prekės pridėta informacija, jei nustatysite, kad ji būtų rodoma prekės puslapyje.",
+      "cart_label": "Saugos informacija"
+    }
+  },
+  "recipient": {
+    "form": {
+      "checkbox": "Siųsti kaip dovaną",
+      "email": "Gavėjo el. paštas",
+      "email_label": "Gavėjo el. paštas",
+      "name": "Gavėjo vardas",
+      "name_label": "Gavėjo vardas (nebūtina)",
+      "message": "Žinutė",
+      "message_label": "Žinutė (nebūtina)",
+      "send_on": "Siuntimo data",
+      "send_on_label": "Siuntimo data (nebūtina)",
+      "max_characters": "Didžiausias ženklų skaičius: {{ max_chars }}",
+      "error_heading": "Patikslinkite gavėjo duomenis.",
+      "expanded": "Dovanos gavėjo laukai išskleisti.",
+      "collapsed": "Dovanos gavėjo laukai suskleisti."
+    }
+  },
+  "pickup_availability": {
+    "editor_heading": "Galimybė atsiimti",
+    "editor_text": "Informacijos apie pasirinkto varianto atsiėmimą nėra.",
+    "available_at_html": "Galima atsiimti: <strong>{{ location_name }}</strong>",
+    "unavailable_at_html": "Šiuo metu atsiimti negalima: <strong>{{ location_name }}</strong>",
+    "available": "Galima atsiimti",
+    "currently_unavailable": "Šiuo metu atsiimti negalima",
+    "view_store_info": "Peržiūrėti parduotuvės informaciją",
+    "check_other_stores": "Patikrinti, ar yra kitose parduotuvėse",
+    "refresh": "Atnaujinti atsiėmimo informaciją",
+    "error": "Nepavyko įkelti atsiėmimo informacijos."
+  },
+  "sections": {
+    "countdown_timer": {
+      "editor_info": "Kad prasidėtų atgalinis skaičiavimas, nustatykite pabaigos datą.",
+      "summary": "Iki akcijos pabaigos liko {{ time }}.",
+      "under_minute": "mažiau nei minutė",
+      "day": {
+        "one": "{{ count }} diena",
+        "few": "{{ count }} dienos",
+        "many": "{{ count }} dienos",
+        "other": "{{ count }} dienų"
+      },
+      "hour": {
+        "one": "{{ count }} valanda",
+        "few": "{{ count }} valandos",
+        "many": "{{ count }} valandos",
+        "other": "{{ count }} valandų"
+      },
+      "minute": {
+        "one": "{{ count }} minutė",
+        "few": "{{ count }} minutės",
+        "many": "{{ count }} minutės",
+        "other": "{{ count }} minučių"
+      },
+      "units": {
+        "days": "Dienos",
+        "hours": "Valandos",
+        "minutes": "Minutės",
+        "seconds": "Sekundės"
+      }
+    },
+    "featured_collection": {
+      "view_all": "Rodyti viską",
+      "example_product": "Prekės pavadinimo pavyzdys"
+    },
+    "featured_product": {
+      "placeholder": "Pasirinkite prekę skilties nustatymuose."
+    },
+    "collection_list": {
+      "placeholder": "Kolekcijos pavadinimas",
+      "view_all": "Rodyti visas kolekcijas",
+      "shop_now": "Pirkti dabar"
+    },
+    "marquee": {
+      "aria_label": "Skelbimas"
+    },
+    "announcement_bar": {
+      "aria_label": "Skelbimai",
+      "previous": "Ankstesnis skelbimas",
+      "next": "Kitas skelbimas"
+    },
+    "recently_viewed_products": {
+      "editor_info": "Neseniai peržiūrėtos prekės čia bus rodomos, kai lankytojas atvers bent vieną kitą prekę."
+    },
+    "related_products": {
+      "editor_info": "Susijusios prekės čia bus rodomos, kai bus prekių rekomendacijų."
+    },
+    "main_product": {
+      "collapsible_empty_editor": "Kad ši suskleidžiama eilutė būtų matoma prekės puslapyje, pridėkite eilutės turinį arba pasirinkite puslapį.",
+      "popup_empty_editor": "Kad prekės puslapyje būtų rodoma nuoroda į šį iškylantįjį langą, pridėkite lango turinį arba pasirinkite puslapį.",
+      "complementary_empty_editor": "Papildančios prekės čia bus rodomos, kai jas nustatysite programėlėje „Shopify Search and Discovery“."
+    },
+    "slideshow": {
+      "aria_label": "Skaidrių demonstracija",
+      "slides_label": "Demonstracijos skaidrės",
+      "go_to_slide": "Pereiti prie skaidrės Nr. {{ number }}",
+      "placeholder_heading": "Pridėti skaidrių"
+    },
+    "promo_grid": {
+      "card_link": "Atidaryti akciją",
+      "placeholder_heading": "Akcija"
+    },
+    "shop_the_look": {
+      "hotspot": "Pirkti šią prekę",
+      "view_product": "Peržiūrėti prekę",
+      "products_heading": "Šio derinio prekės",
+      "placeholder_product": "Pasirinkti prekę"
+    },
+    "lookbook": {
+      "label": "Derinių katalogas",
+      "previous": "Ankstesnis derinys",
+      "next": "Kitas derinys",
+      "add_to_cart": "Įdėti į krepšelį: {{ title }}",
+      "choose_options": "Rinktis savybes: {{ title }}",
+      "example_product": "Prekės pavadinimo pavyzdys",
+      "variant_missing": "Variantas nerastas. Patikrinkite varianto ID."
+    }
+  },
+  "video": {
+    "play": "Leisti vaizdo įrašą",
+    "pause": "Pristabdyti vaizdo įrašą"
+  },
+  "search": {
+    "placeholder": "Ieškoti straipsnių, puslapių ar prekių",
+    "submit": "Ieškoti"
+  },
+  "templates": {
+    "contact": {
+      "form": {
+        "name": "Vardas",
+        "email": "El. paštas",
+        "phone": "Telefono numeris",
+        "comment": "Komentaras",
+        "send": "Siųsti",
+        "title": "Kontaktų forma",
+        "post_success": "Dėkojame, kad susisiekėte. Atsakysime kuo greičiau.",
+        "error_heading": "Ištaisykite šias klaidas:"
+      }
+    },
+    "search": {
+      "title": "Paieškos rezultatai",
+      "page": "Puslapis",
+      "no_results_filtered_html": "Pagal pasirinktus filtrus nieko nerasta. <a href=\"{{ link }}\">Išvalyti visus filtrus</a>",
+      "filtered_message_html": "Pagal pasirinktus filtrus nieko nerasta. {{ link }}",
+      "empty_state_heading": "Peržiūrėkite mūsų prekes",
+      "suggestions_heading": "Jums taip pat gali patikti"
+    }
+  },
+  "gift_cards": {
+    "issued": {
+      "title": "{{ shop }} – dovanų kortelė, kurios vertė {{ value }}",
+      "subtext": "Jūsų dovanų kortelė",
+      "how_to_use_gift_card": "Šia kortele galite atsiskaityti internetu arba parodyti QR kodą parduotuvės kasoje.",
+      "copy_code": "Kopijuoti kodą",
+      "copy_code_success": "Kodas nukopijuotas į iškarpinę",
+      "shop_link": "Apsilankyti parduotuvėje",
+      "qr_image_alt": "QR kodas – nuskaitykite, kad galėtumėte pasinaudoti dovanų kortele.",
+      "add_to_apple_wallet": "Pridėti prie „Apple Wallet“",
+      "expiration_date": "Galioja iki {{ expires_on }}.",
+      "disabled": "Išjungta",
+      "expired": "Nebegalioja",
+      "print": "Spausdinti"
+    }
+  }
+}

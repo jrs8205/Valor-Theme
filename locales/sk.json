@@ -1,0 +1,470 @@
+{
+  "404": {
+    "title": "404",
+    "not_found": "Stránka sa nenašla.",
+    "back_to_shopping": "Späť na nákup"
+  },
+  "accessibility": {
+    "logo": "Logo",
+    "open_menu": "Otvoriť ponuku",
+    "close_menu": "Zavrieť ponuku",
+    "close": "Zavrieť",
+    "loading": "Načítava sa…",
+    "pagination": "Stránkovanie",
+    "previous_page": "Predchádzajúca stránka",
+    "next_page": "Ďalšia stránka",
+    "page": "Stránka {{ number }}",
+    "current_page": "Stránka {{ number }}, aktuálna stránka",
+    "skip_to_content": "Prejsť na obsah",
+    "back_to_top": "Späť hore",
+    "back_to_top_short": "Hore",
+    "lightbox": "Prehliadač obrázkov",
+    "previous": "Predchádzajúci obrázok",
+    "next": "Ďalší obrázok",
+    "open_image": "Otvoriť obrázok č. {{ number }}",
+    "show_image": "Zobraziť obrázok č. {{ number }}",
+    "show_video": "Zobraziť video č. {{ number }}",
+    "show_model": "Zobraziť 3D model č. {{ number }}",
+    "play_video": "Prehrať video",
+    "load_model": "Načítať 3D model",
+    "view_in_space": "Zobraziť vo vašom priestore",
+    "product_media_slides": "Snímky s médiami produktu",
+    "go_to_slide": "Prejsť na snímku č. {{ number }}",
+    "error": "Chyba:",
+    "link_messages": {
+      "new_window": "(Otvorí sa v novom okne)"
+    }
+  },
+  "blog": {
+    "comment_form_title": "Pridať komentár",
+    "article": "Článok",
+    "read_more": "Čítať ďalej",
+    "empty": "Zatiaľ tu nie sú žiadne články. Skúste to neskôr.",
+    "facebook": "Facebook",
+    "twitter": "Twitter",
+    "pinterest": "Pinterest",
+    "share_on": "Zdieľať na sieti {{ network }}",
+    "comments": "Komentáre",
+    "comments_count": {
+      "one": "{{ count }} komentár",
+      "few": "{{ count }} komentáre",
+      "many": "{{ count }} komentára",
+      "other": "{{ count }} komentárov"
+    },
+    "comment_added": "Váš komentár bol zverejnený.",
+    "comment_pending": "Váš komentár sme prijali. Keďže blog moderujeme, zverejníme ho o chvíľu.",
+    "comment_name": "Meno",
+    "comment_email": "E-mail",
+    "comment_body": "Správa",
+    "comment_post": "Odoslať komentár",
+    "comment_moderated_html": "Komentáre musíme pred zverejnením schváliť."
+  },
+  "cart": {
+    "checkout": "Prejsť k pokladni",
+    "title": "Košík",
+    "heading": "Nákupný košík",
+    "remove": "Odstrániť",
+    "remove_discount": "Odstrániť zľavu",
+    "empty": "Váš košík je prázdny.",
+    "continue_shopping": "Pokračovať v nákupe",
+    "view_cart": "Zobraziť košík",
+    "subtotal": "Medzisúčet",
+    "total": "Celkom",
+    "summary_heading": "Súhrn objednávky",
+    "tax_note": {
+      "duties_and_taxes_included": "Cena zahŕňa clo a dane.",
+      "taxes_included": "Cena zahŕňa dane.",
+      "duties_included": "Cena zahŕňa clo.",
+      "at_checkout": {
+        "shipping": "Výpočet pri pokladni: doprava.",
+        "shipping_html": "Výpočet pri pokladni: <a href=\"{{ link }}\">doprava</a>.",
+        "shipping_link_html": "Výpočet pri pokladni: {{ link }}.",
+        "fees_shipping": "Výpočet pri pokladni: poplatky a doprava.",
+        "fees_shipping_html": "Výpočet pri pokladni: poplatky a <a href=\"{{ link }}\">doprava</a>.",
+        "fees_shipping_link_html": "Výpočet pri pokladni: poplatky a {{ link }}.",
+        "discounts_shipping": "Výpočet pri pokladni: zľavy a doprava.",
+        "discounts_shipping_html": "Výpočet pri pokladni: zľavy a <a href=\"{{ link }}\">doprava</a>.",
+        "discounts_shipping_link_html": "Výpočet pri pokladni: zľavy a {{ link }}.",
+        "discounts_fees_shipping": "Výpočet pri pokladni: zľavy, poplatky a doprava.",
+        "discounts_fees_shipping_html": "Výpočet pri pokladni: zľavy, poplatky a <a href=\"{{ link }}\">doprava</a>.",
+        "discounts_fees_shipping_link_html": "Výpočet pri pokladni: zľavy, poplatky a {{ link }}.",
+        "taxes_shipping": "Výpočet pri pokladni: dane a doprava.",
+        "taxes_shipping_html": "Výpočet pri pokladni: dane a <a href=\"{{ link }}\">doprava</a>.",
+        "taxes_shipping_link_html": "Výpočet pri pokladni: dane a {{ link }}.",
+        "taxes_fees_shipping": "Výpočet pri pokladni: dane, poplatky a doprava.",
+        "taxes_fees_shipping_html": "Výpočet pri pokladni: dane, poplatky a <a href=\"{{ link }}\">doprava</a>.",
+        "taxes_fees_shipping_link_html": "Výpočet pri pokladni: dane, poplatky a {{ link }}.",
+        "taxes_discounts_shipping": "Výpočet pri pokladni: dane, zľavy a doprava.",
+        "taxes_discounts_shipping_html": "Výpočet pri pokladni: dane, zľavy a <a href=\"{{ link }}\">doprava</a>.",
+        "taxes_discounts_shipping_link_html": "Výpočet pri pokladni: dane, zľavy a {{ link }}.",
+        "taxes_discounts_fees_shipping": "Výpočet pri pokladni: dane, zľavy, poplatky a doprava.",
+        "taxes_discounts_fees_shipping_html": "Výpočet pri pokladni: dane, zľavy, poplatky a <a href=\"{{ link }}\">doprava</a>.",
+        "taxes_discounts_fees_shipping_link_html": "Výpočet pri pokladni: dane, zľavy, poplatky a {{ link }}."
+      }
+    },
+    "login_title": "Máte účet?",
+    "login_text_html": "<a href=\"{{ link }}\">Prihláste sa</a> a dokončite nákup rýchlejšie.",
+    "login_text_link_html": "{{ link }} a dokončite nákup rýchlejšie.",
+    "note": "Poznámka k objednávke",
+    "note_add": "Pridať poznámku k objednávke",
+    "note_placeholder": "Osobitné pokyny pre predajcu",
+    "note_updated": "Poznámka sa uložila.",
+    "discount_label": "Zľavový kód",
+    "discount_placeholder": "Zľavový kód",
+    "discount_apply": "Uplatniť",
+    "discount_added": "Zľava sa uplatnila.",
+    "discount_removed": "Zľava sa odstránila.",
+    "discount_applied": "Kód {{ code }} sa uplatnil",
+    "discount_invalid": "Tento zľavový kód sa na váš košík nedá uplatniť.",
+    "shipping_discount_notice": "Zľava na dopravu sa uplatní pri pokladni.",
+    "active_discounts": "Aktívne zľavy",
+    "discounts": "Zľavy",
+    "selling_plan": "Predplatné",
+    "quantity_label": "Množstvo",
+    "quantity_increase": "Zvýšiť množstvo",
+    "quantity_decrease": "Znížiť množstvo",
+    "add_error": "Produkt sa nepodarilo pridať do košíka",
+    "item_removed": "Položka sa odstránila.",
+    "item_updated": "Košík sa aktualizoval. Medzisúčet: {{ subtotal }}.",
+    "error_generic": "Niečo sa nepodarilo. Skúste to znova.",
+    "line_changed": "Pred uložením úprav sa obsah košíka zmenil. Skontrolujte košík a skúste to znova."
+  },
+  "collection": {
+    "no_products": "Nenašli sa žiadne produkty.",
+    "sort_by": "Zoradiť podľa",
+    "product_count": {
+      "one": "{{ count }} produkt",
+      "few": "{{ count }} produkty",
+      "many": "{{ count }} produktu",
+      "other": "{{ count }} produktov"
+    },
+    "filters": {
+      "title": "Filtrovať",
+      "filter_and_sort": "Filtrovať a zoradiť",
+      "remove": "Odstrániť filter: {{ filter }}",
+      "clear_all": "Vymazať všetko",
+      "from": "Od",
+      "to": "Do",
+      "filter_by": "Filtrovať:"
+    },
+    "grid_view": {
+      "label": "Zobrazenie produktov v mriežke",
+      "default": "Predvolené zobrazenie",
+      "compact": "Kompaktné zobrazenie",
+      "single": "Zobrazenie v jednom stĺpci"
+    }
+  },
+  "collections": {
+    "title": "Kolekcie",
+    "empty": "Zatiaľ tu nie sú žiadne kolekcie.",
+    "product_count": {
+      "one": "{{ count }} produkt",
+      "few": "{{ count }} produkty",
+      "many": "{{ count }} produktu",
+      "other": "{{ count }} produktov"
+    }
+  },
+  "general": {
+    "heading": "Nadpis",
+    "collapsible_row": "Zbaliteľný riadok",
+    "pagination": {
+      "previous": "Predchádzajúca",
+      "next": "Ďalšia"
+    },
+    "meta": {
+      "tagged": "označené: „{{ tags }}“",
+      "page": "Stránka {{ page }}"
+    },
+    "search": {
+      "search": "Hľadať",
+      "placeholder": "Hľadať články, stránky alebo produkty",
+      "reset": "Vymazať hľadaný výraz",
+      "suggestions": "Návrhy",
+      "products": "Produkty",
+      "collections": "Kolekcie",
+      "pages_and_articles": "Stránky a články",
+      "view_all_for_html": "Zobraziť všetky výsledky pre <strong>{{ terms }}</strong>",
+      "no_results_html": "Pre výraz <strong>„{{ terms }}“</strong> sa nenašli žiadne výsledky.",
+      "results_with_count": {
+        "one": "{{ count }} dostupný výsledok",
+        "few": "{{ count }} dostupné výsledky",
+        "many": "{{ count }} dostupného výsledku",
+        "other": "{{ count }} dostupných výsledkov"
+      },
+      "from_price_html": "Od {{ price }}"
+    },
+    "legal_guarantee": {
+      "default_label": "Vaše práva zo zákonnej záruky",
+      "open_full_size": "Otvoriť oznámenie v plnej veľkosti",
+      "scroll_hint": "Celé oznámenie si prečítate posúvaním do strán.",
+      "show_whole": "Zobraziť celé oznámenie",
+      "show_readable": "Zobraziť v čitateľnej veľkosti",
+      "zoom_in": "Priblížiť",
+      "zoom_out": "Oddialiť",
+      "open_garan_label": "Otvoriť označenie obchodnej záruky životnosti",
+      "garan_label_title": "Obchodná záruka životnosti",
+      "editor_heading": "Zákonná záruka v EÚ",
+      "editor_text": "Nahrajte oficiálne oznámenie v časti „Theme settings > EU legal guarantee“ alebo k tomuto bloku pripojte označenie záruky životnosti (GARAN).",
+      "info_link": "Viac o vašich právach zo zákonnej záruky (Your Europe)",
+      "text_version": "Prečítať si text oznámenia",
+      "garan_info_link": "O označení EÚ pre záruku životnosti (Your Europe)",
+      "notice": {
+        "title": "Zákonná záruka",
+        "intro": "Na tovar predávaný v Európskej únii sa vzťahuje zákonná záruka v trvaní najmenej dvoch rokov.",
+        "claim": "Spotrebitelia si môžu uplatniť práva zo zákonnej záruky súladu napríklad vtedy, ak tovar:",
+        "claim_description": "nezodpovedá opisu;",
+        "claim_function": "nefunguje tak, ako má.",
+        "liability": "Predajcovia zodpovedajú za každý nesúlad, ktorý existoval pri dodaní tovaru a prejavil sa počas zákonnej záručnej doby. V takom prípade sú povinní ponúknuť:",
+        "remedy_repair": "bezplatnú opravu alebo bezplatnú výmenu;",
+        "remedy_price": "v niektorých prípadoch zníženie ceny alebo vrátenie celej sumy.",
+        "steps_title": "Ako postupovať, ak dostanete tovar, ktorý nie je v súlade so zmluvou:",
+        "step_contact": "Čo najskôr sa obráťte na predajcu a oznámte mu problém;",
+        "step_proof": "Predložte doklad o kúpe, napríklad pokladničný blok, faktúru alebo výpis z bankového účtu.",
+        "countries": "V niektorých krajinách je zákonná záručná doba dlhšia. Pri použitom tovare môže byť kratšia, nie však kratšia ako jeden rok.",
+        "more_information": "Ďalšie informácie o svojich právach v konkrétnej krajine získate naskenovaním QR kódu nižšie alebo priamo od predajcu.",
+        "commercial": "Predajcovia a výrobcovia môžu ponúkať aj obchodné záruky, ktoré platia nezávisle od zákonnej záruky. Môžete sa napríklad stretnúť s týmto označením GARAN. Predstavuje obchodnú záruku životnosti, ktorú výrobca poskytuje bez ďalších poplatkov na celý výrobok."
+      }
+    }
+  },
+  "header": {
+    "view_all": "Zobraziť všetko: {{ title }}",
+    "account": "Účet",
+    "log_in": "Prihlásiť sa",
+    "featured_product": "Odporúčaný produkt",
+    "featured_collection": "Odporúčaná kolekcia"
+  },
+  "localization": {
+    "country_label": "Krajina alebo región",
+    "language_label": "Jazyk",
+    "search": "Hľadať",
+    "popular_countries_regions": "Obľúbené krajiny a regióny"
+  },
+  "newsletter": {
+    "label": "E-mail",
+    "button_label": "Prihlásiť sa na odber",
+    "success": "Ďakujeme za prihlásenie na odber"
+  },
+  "password": {
+    "password": "Heslo",
+    "enter": "Vstúpiť",
+    "opening_soon": "Čoskoro otvárame",
+    "enter_password": "Na vstup do obchodu zadajte heslo:",
+    "owner_link_html": "Patrí vám tento obchod? {{ link }}",
+    "admin_link_html": "Patrí vám tento obchod? <a href=\"/admin\">Prihláste sa tu</a>"
+  },
+  "product": {
+    "description": "Opis",
+    "add_to_cart": "Pridať do košíka",
+    "choose_options": "Vybrať možnosti",
+    "sale": "Zľava",
+    "save_percent": "Ušetríte {{ percent }} %",
+    "sold_out": "Vypredané",
+    "from_price": "Od {{ price }}",
+    "regular_price": "Bežná cena",
+    "safety": {
+      "heading": "Bezpečnosť produktu",
+      "manufacturer": "Výrobca",
+      "responsible_person": "Zodpovedná osoba v EÚ",
+      "identifiers": "Identifikátory produktu",
+      "brand": "Značka",
+      "sku": "SKU",
+      "barcode": "Čiarový kód",
+      "warnings": "Upozornenia a bezpečnostné informácie",
+      "editor_empty": "Ak chcete zobraziť tento blok, pridajte údaje o výrobcovi, zodpovednej osobe alebo upozornenia, prípadne zobrazte identifikátory produktu."
+    },
+    "sale_price": "Cena po zľave",
+    "include_taxes": "Cena zahŕňa daň.",
+    "quantity_label": "Množstvo",
+    "size_guide": "Tabuľka veľkostí",
+    "view_full_details": "Zobraziť všetky podrobnosti",
+    "unit_price": "Jednotková cena",
+    "sku": "SKU",
+    "variant": "Variant",
+    "in_stock": "Na sklade",
+    "low_stock": "Posledné kusy",
+    "low_stock_count": "Zostáva na sklade: {{ count }}",
+    "out_of_stock": "Nie je na sklade",
+    "share": "Zdieľať",
+    "share_link_copied": "Odkaz sa skopíroval",
+    "in_cart_count": "V košíku: {{ count }}",
+    "in_cart_of": "V košíku: {{ selected }} z {{ total }}",
+    "total_in_cart": "Celkom v košíku: {{ total }}",
+    "rating": "Hodnotenie: {{ rating }} z {{ scale }} hviezdičiek",
+    "review_count": {
+      "one": "{{ count }} recenzia",
+      "few": "{{ count }} recenzie",
+      "many": "{{ count }} recenzie",
+      "other": "{{ count }} recenzií"
+    },
+    "quantity_decrease": "Znížiť množstvo",
+    "quantity_increase": "Zvýšiť množstvo",
+    "disclosures": {
+      "label": "Povinné údaje o produkte",
+      "editor_heading": "Povinné údaje o produkte",
+      "editor_text": "Pre tento produkt nie sú k dispozícii žiadne údaje. Údaje pridané k produktu v správe obchodu Shopify sa tu zobrazia, ak nastavíte ich zobrazenie na stránke produktu.",
+      "cart_label": "Bezpečnostné informácie"
+    }
+  },
+  "recipient": {
+    "form": {
+      "checkbox": "Poslať ako darček",
+      "email": "E-mail príjemcu",
+      "email_label": "E-mail príjemcu",
+      "name": "Meno príjemcu",
+      "name_label": "Meno príjemcu (nepovinné)",
+      "message": "Správa",
+      "message_label": "Správa (nepovinné)",
+      "send_on": "Dátum odoslania",
+      "send_on_label": "Dátum odoslania (nepovinné)",
+      "max_characters": "Maximálny počet znakov: {{ max_chars }}",
+      "error_heading": "Opravte údaje príjemcu.",
+      "expanded": "Polia pre príjemcu darčeka sú rozbalené.",
+      "collapsed": "Polia pre príjemcu darčeka sú zbalené."
+    }
+  },
+  "pickup_availability": {
+    "editor_heading": "Dostupnosť vyzdvihnutia",
+    "editor_text": "Pre vybraný variant nie sú k dispozícii informácie o vyzdvihnutí.",
+    "available_at_html": "Vyzdvihnutie je možné na mieste <strong>{{ location_name }}</strong>",
+    "unavailable_at_html": "Vyzdvihnutie momentálne nie je možné na mieste <strong>{{ location_name }}</strong>",
+    "available": "Vyzdvihnutie je možné",
+    "currently_unavailable": "Vyzdvihnutie momentálne nie je možné",
+    "view_store_info": "Zobraziť informácie o predajni",
+    "check_other_stores": "Overiť dostupnosť v iných predajniach",
+    "refresh": "Aktualizovať dostupnosť vyzdvihnutia",
+    "error": "Dostupnosť vyzdvihnutia sa nepodarilo načítať."
+  },
+  "sections": {
+    "countdown_timer": {
+      "editor_info": "Odpočet spustíte nastavením dátumu ukončenia.",
+      "summary": "Akcia sa skončí o {{ time }}.",
+      "under_minute": "menej ako minútu",
+      "day": {
+        "one": "{{ count }} deň",
+        "few": "{{ count }} dni",
+        "many": "{{ count }} dňa",
+        "other": "{{ count }} dní"
+      },
+      "hour": {
+        "one": "{{ count }} hodinu",
+        "few": "{{ count }} hodiny",
+        "many": "{{ count }} hodiny",
+        "other": "{{ count }} hodín"
+      },
+      "minute": {
+        "one": "{{ count }} minútu",
+        "few": "{{ count }} minúty",
+        "many": "{{ count }} minúty",
+        "other": "{{ count }} minút"
+      },
+      "units": {
+        "days": "Dni",
+        "hours": "Hodiny",
+        "minutes": "Minúty",
+        "seconds": "Sekundy"
+      }
+    },
+    "featured_collection": {
+      "view_all": "Zobraziť všetko",
+      "example_product": "Príklad názvu produktu"
+    },
+    "featured_product": {
+      "placeholder": "Vyberte produkt v nastaveniach sekcie."
+    },
+    "collection_list": {
+      "placeholder": "Názov kolekcie",
+      "view_all": "Zobraziť všetky kolekcie",
+      "shop_now": "Nakupovať"
+    },
+    "marquee": {
+      "aria_label": "Oznam"
+    },
+    "announcement_bar": {
+      "aria_label": "Oznamy",
+      "previous": "Predchádzajúci oznam",
+      "next": "Ďalší oznam"
+    },
+    "recently_viewed_products": {
+      "editor_info": "Nedávno zobrazené produkty sa tu objavia, keď si návštevník otvorí aspoň jeden ďalší produkt."
+    },
+    "related_products": {
+      "editor_info": "Súvisiace produkty sa tu zobrazia, keď budú k dispozícii odporúčania produktov."
+    },
+    "main_product": {
+      "collapsible_empty_editor": "Ak chcete zobraziť tento zbaliteľný riadok na stránke produktu, pridajte obsah riadka alebo vyberte stránku.",
+      "popup_empty_editor": "Ak chcete zobraziť odkaz na toto kontextové okno na stránke produktu, pridajte obsah okna alebo vyberte stránku.",
+      "complementary_empty_editor": "Doplnkové produkty sa tu zobrazia, keď ich nastavíte v aplikácii Shopify Search and Discovery."
+    },
+    "slideshow": {
+      "aria_label": "Prezentácia",
+      "slides_label": "Snímky prezentácie",
+      "go_to_slide": "Prejsť na snímku č. {{ number }}",
+      "placeholder_heading": "Pridať snímky prezentácie"
+    },
+    "promo_grid": {
+      "card_link": "Otvoriť akciu",
+      "placeholder_heading": "Akcia"
+    },
+    "shop_the_look": {
+      "hotspot": "Kúpiť tento produkt",
+      "view_product": "Zobraziť produkt",
+      "products_heading": "Produkty v tejto zostave",
+      "placeholder_product": "Vybrať produkt"
+    },
+    "lookbook": {
+      "label": "Lookbook",
+      "previous": "Predchádzajúca zostava",
+      "next": "Ďalšia zostava",
+      "add_to_cart": "Pridať do košíka: {{ title }}",
+      "choose_options": "Vybrať možnosti: {{ title }}",
+      "example_product": "Príklad názvu produktu",
+      "variant_missing": "Variant sa nenašiel. Skontrolujte ID variantu."
+    }
+  },
+  "video": {
+    "play": "Prehrať video",
+    "pause": "Pozastaviť video"
+  },
+  "search": {
+    "placeholder": "Hľadať články, stránky alebo produkty",
+    "submit": "Hľadať"
+  },
+  "templates": {
+    "contact": {
+      "form": {
+        "name": "Meno",
+        "email": "E-mail",
+        "phone": "Telefónne číslo",
+        "comment": "Komentár",
+        "send": "Odoslať",
+        "title": "Kontaktný formulár",
+        "post_success": "Ďakujeme za správu. Ozveme sa vám čo najskôr.",
+        "error_heading": "Opravte nasledujúce chyby:"
+      }
+    },
+    "search": {
+      "title": "Výsledky hľadania",
+      "page": "Stránka",
+      "no_results_filtered_html": "Pre vybrané filtre sa nenašli žiadne výsledky. <a href=\"{{ link }}\">Vymazať všetky filtre</a>",
+      "filtered_message_html": "Pre vybrané filtre sa nenašli žiadne výsledky. {{ link }}",
+      "empty_state_heading": "Naše produkty",
+      "suggestions_heading": "Mohlo by sa vám tiež páčiť"
+    }
+  },
+  "gift_cards": {
+    "issued": {
+      "title": "{{ shop }} – darčeková karta v hodnote {{ value }}",
+      "subtext": "Vaša darčeková karta",
+      "how_to_use_gift_card": "Darčekovú kartu môžete uplatniť pri nákupe online alebo v predajni ukázať QR kód pri pokladni.",
+      "copy_code": "Kopírovať kód",
+      "copy_code_success": "Kód sa skopíroval do schránky",
+      "shop_link": "Navštíviť obchod",
+      "qr_image_alt": "QR kód – naskenujte ho a uplatnite darčekovú kartu.",
+      "add_to_apple_wallet": "Pridať do Apple Peňaženky",
+      "expiration_date": "Platí do {{ expires_on }}.",
+      "disabled": "Deaktivovaná",
+      "expired": "Platnosť vypršala",
+      "print": "Vytlačiť"
+    }
+  }
+}

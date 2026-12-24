@@ -1,0 +1,470 @@
+{
+  "404": {
+    "title": "404",
+    "not_found": "Strani ni bilo mogoče najti.",
+    "back_to_shopping": "Nazaj k nakupovanju"
+  },
+  "accessibility": {
+    "logo": "Logotip",
+    "open_menu": "Odpri meni",
+    "close_menu": "Zapri meni",
+    "close": "Zapri",
+    "loading": "Nalaganje…",
+    "pagination": "Oštevilčenje strani",
+    "previous_page": "Prejšnja stran",
+    "next_page": "Naslednja stran",
+    "page": "Stran {{ number }}",
+    "current_page": "Stran {{ number }}, trenutna stran",
+    "skip_to_content": "Preskoči na vsebino",
+    "back_to_top": "Nazaj na vrh",
+    "back_to_top_short": "Na vrh",
+    "lightbox": "Pregledovalnik slik",
+    "previous": "Prejšnja slika",
+    "next": "Naslednja slika",
+    "open_image": "Odpri sliko št. {{ number }}",
+    "show_image": "Prikaži sliko št. {{ number }}",
+    "show_video": "Prikaži videoposnetek št. {{ number }}",
+    "show_model": "Prikaži 3D-model št. {{ number }}",
+    "play_video": "Predvajaj videoposnetek",
+    "load_model": "Naloži 3D-model",
+    "view_in_space": "Oglej si v svojem prostoru",
+    "product_media_slides": "Diapozitivi z medijsko vsebino izdelka",
+    "go_to_slide": "Pojdi na diapozitiv št. {{ number }}",
+    "error": "Napaka:",
+    "link_messages": {
+      "new_window": "(Odpre se v novem oknu)"
+    }
+  },
+  "blog": {
+    "comment_form_title": "Dodaj komentar",
+    "article": "Članek",
+    "read_more": "Preberi več",
+    "empty": "Člankov še ni. Kmalu spet preverite.",
+    "facebook": "Facebook",
+    "twitter": "Twitter",
+    "pinterest": "Pinterest",
+    "share_on": "Deli v omrežju {{ network }}",
+    "comments": "Komentarji",
+    "comments_count": {
+      "one": "{{ count }} komentar",
+      "two": "{{ count }} komentarja",
+      "few": "{{ count }} komentarji",
+      "other": "{{ count }} komentarjev"
+    },
+    "comment_added": "Vaš komentar je objavljen.",
+    "comment_pending": "Vaš komentar smo prejeli. Ker komentarje na blogu pregledujemo, ga bomo objavili čez nekaj časa.",
+    "comment_name": "Ime",
+    "comment_email": "E-pošta",
+    "comment_body": "Sporočilo",
+    "comment_post": "Pošlji komentar",
+    "comment_moderated_html": "Komentarje je treba pred objavo odobriti."
+  },
+  "cart": {
+    "checkout": "Na blagajno",
+    "title": "Košarica",
+    "heading": "Nakupovalna košarica",
+    "remove": "Odstrani",
+    "remove_discount": "Odstrani popust",
+    "empty": "Vaša košarica je prazna.",
+    "continue_shopping": "Nadaljuj nakupovanje",
+    "view_cart": "Prikaži košarico",
+    "subtotal": "Vmesni seštevek",
+    "total": "Skupaj",
+    "summary_heading": "Povzetek naročila",
+    "tax_note": {
+      "duties_and_taxes_included": "Cena vključuje carino in davke.",
+      "taxes_included": "Cena vključuje davke.",
+      "duties_included": "Cena vključuje carino.",
+      "at_checkout": {
+        "shipping": "Obračun na blagajni: dostava.",
+        "shipping_html": "Obračun na blagajni: <a href=\"{{ link }}\">dostava</a>.",
+        "shipping_link_html": "Obračun na blagajni: {{ link }}.",
+        "fees_shipping": "Obračun na blagajni: pristojbine in dostava.",
+        "fees_shipping_html": "Obračun na blagajni: pristojbine in <a href=\"{{ link }}\">dostava</a>.",
+        "fees_shipping_link_html": "Obračun na blagajni: pristojbine in {{ link }}.",
+        "discounts_shipping": "Obračun na blagajni: popusti in dostava.",
+        "discounts_shipping_html": "Obračun na blagajni: popusti in <a href=\"{{ link }}\">dostava</a>.",
+        "discounts_shipping_link_html": "Obračun na blagajni: popusti in {{ link }}.",
+        "discounts_fees_shipping": "Obračun na blagajni: popusti, pristojbine in dostava.",
+        "discounts_fees_shipping_html": "Obračun na blagajni: popusti, pristojbine in <a href=\"{{ link }}\">dostava</a>.",
+        "discounts_fees_shipping_link_html": "Obračun na blagajni: popusti, pristojbine in {{ link }}.",
+        "taxes_shipping": "Obračun na blagajni: davki in dostava.",
+        "taxes_shipping_html": "Obračun na blagajni: davki in <a href=\"{{ link }}\">dostava</a>.",
+        "taxes_shipping_link_html": "Obračun na blagajni: davki in {{ link }}.",
+        "taxes_fees_shipping": "Obračun na blagajni: davki, pristojbine in dostava.",
+        "taxes_fees_shipping_html": "Obračun na blagajni: davki, pristojbine in <a href=\"{{ link }}\">dostava</a>.",
+        "taxes_fees_shipping_link_html": "Obračun na blagajni: davki, pristojbine in {{ link }}.",
+        "taxes_discounts_shipping": "Obračun na blagajni: davki, popusti in dostava.",
+        "taxes_discounts_shipping_html": "Obračun na blagajni: davki, popusti in <a href=\"{{ link }}\">dostava</a>.",
+        "taxes_discounts_shipping_link_html": "Obračun na blagajni: davki, popusti in {{ link }}.",
+        "taxes_discounts_fees_shipping": "Obračun na blagajni: davki, popusti, pristojbine in dostava.",
+        "taxes_discounts_fees_shipping_html": "Obračun na blagajni: davki, popusti, pristojbine in <a href=\"{{ link }}\">dostava</a>.",
+        "taxes_discounts_fees_shipping_link_html": "Obračun na blagajni: davki, popusti, pristojbine in {{ link }}."
+      }
+    },
+    "login_title": "Že imate račun?",
+    "login_text_html": "<a href=\"{{ link }}\">Prijavite se</a> za hitrejši zaključek nakupa.",
+    "login_text_link_html": "{{ link }} za hitrejši zaključek nakupa.",
+    "note": "Opomba k naročilu",
+    "note_add": "Dodaj opombo k naročilu",
+    "note_placeholder": "Posebna navodila za prodajalca",
+    "note_updated": "Opomba je shranjena.",
+    "discount_label": "Koda za popust",
+    "discount_placeholder": "Koda za popust",
+    "discount_apply": "Uveljavi",
+    "discount_added": "Popust je uveljavljen.",
+    "discount_removed": "Popust je odstranjen.",
+    "discount_applied": "Koda {{ code }} je uveljavljena",
+    "discount_invalid": "Te kode za popust ni mogoče uveljaviti za vašo košarico.",
+    "shipping_discount_notice": "Popust pri dostavi se bo upošteval na blagajni.",
+    "active_discounts": "Aktivni popusti",
+    "discounts": "Popusti",
+    "selling_plan": "Naročnina",
+    "quantity_label": "Količina",
+    "quantity_increase": "Povečaj količino",
+    "quantity_decrease": "Zmanjšaj količino",
+    "add_error": "Izdelka ni bilo mogoče dodati v košarico",
+    "item_removed": "Izdelek je odstranjen.",
+    "item_updated": "Košarica je posodobljena. Vmesni seštevek: {{ subtotal }}.",
+    "error_generic": "Prišlo je do napake. Poskusite znova.",
+    "line_changed": "Vsebina košarice se je spremenila, preden so se spremembe shranile. Preverite košarico in poskusite znova."
+  },
+  "collection": {
+    "no_products": "Ni najdenih izdelkov.",
+    "sort_by": "Razvrsti po",
+    "product_count": {
+      "one": "{{ count }} izdelek",
+      "two": "{{ count }} izdelka",
+      "few": "{{ count }} izdelki",
+      "other": "{{ count }} izdelkov"
+    },
+    "filters": {
+      "title": "Filtriraj",
+      "filter_and_sort": "Filtriraj in razvrsti",
+      "remove": "Odstrani filter: {{ filter }}",
+      "clear_all": "Počisti vse",
+      "from": "Od",
+      "to": "Do",
+      "filter_by": "Filtriraj:"
+    },
+    "grid_view": {
+      "label": "Mrežni prikaz izdelkov",
+      "default": "Privzeti prikaz",
+      "compact": "Strnjeni prikaz",
+      "single": "Prikaz v enem stolpcu"
+    }
+  },
+  "collections": {
+    "title": "Kolekcije",
+    "empty": "Kolekcij še ni.",
+    "product_count": {
+      "one": "{{ count }} izdelek",
+      "two": "{{ count }} izdelka",
+      "few": "{{ count }} izdelki",
+      "other": "{{ count }} izdelkov"
+    }
+  },
+  "general": {
+    "heading": "Naslov",
+    "collapsible_row": "Strnljiva vrstica",
+    "pagination": {
+      "previous": "Prejšnja",
+      "next": "Naslednja"
+    },
+    "meta": {
+      "tagged": "označeno: »{{ tags }}«",
+      "page": "Stran {{ page }}"
+    },
+    "search": {
+      "search": "Išči",
+      "placeholder": "Iščite članke, strani ali izdelke",
+      "reset": "Počisti iskalni niz",
+      "suggestions": "Predlogi",
+      "products": "Izdelki",
+      "collections": "Kolekcije",
+      "pages_and_articles": "Strani in članki",
+      "view_all_for_html": "Prikaži vse rezultate za <strong>{{ terms }}</strong>",
+      "no_results_html": "Za <strong>»{{ terms }}«</strong> ni bilo rezultatov.",
+      "results_with_count": {
+        "one": "{{ count }} rezultat na voljo",
+        "two": "{{ count }} rezultata na voljo",
+        "few": "{{ count }} rezultati na voljo",
+        "other": "{{ count }} rezultatov na voljo"
+      },
+      "from_price_html": "Od {{ price }}"
+    },
+    "legal_guarantee": {
+      "default_label": "Vaše pravice iz zakonskega jamstva",
+      "open_full_size": "Odpri obvestilo v polni velikosti",
+      "scroll_hint": "Za ogled celotnega obvestila se pomaknite vstran.",
+      "show_whole": "Prikaži celotno obvestilo",
+      "show_readable": "Prikaži v velikosti za branje",
+      "zoom_in": "Povečaj",
+      "zoom_out": "Pomanjšaj",
+      "open_garan_label": "Odpri oznako tržne garancije trajnosti",
+      "garan_label_title": "Tržna garancija trajnosti",
+      "editor_heading": "Zakonsko jamstvo v EU",
+      "editor_text": "Naložite uradno obvestilo v razdelku »Theme settings > EU legal guarantee« ali s tem blokom povežite oznako garancije trajnosti (GARAN).",
+      "info_link": "Več o vaših pravicah iz zakonskega jamstva (Your Europe)",
+      "text_version": "Preberi besedilo obvestila",
+      "garan_info_link": "O oznaki EU za garancijo trajnosti (Your Europe)",
+      "notice": {
+        "title": "Zakonsko jamstvo",
+        "intro": "Za blago, ki se prodaja v Evropski uniji, velja najmanj dveletno zakonsko jamstvo.",
+        "claim": "Potrošniki lahko uveljavljajo pravice iz zakonskega jamstva za skladnost, če blago na primer:",
+        "claim_description": "ne ustreza opisu;",
+        "claim_function": "ne deluje, kot bi moralo.",
+        "liability": "Prodajalci so odgovorni za vsako neskladnost, ki je obstajala ob dobavi blaga in se pokaže v obdobju zakonskega jamstva. V tem primeru morajo ponuditi:",
+        "remedy_repair": "brezplačno popravilo ali brezplačno zamenjavo;",
+        "remedy_price": "v nekaterih primerih znižanje kupnine ali vračilo celotne kupnine.",
+        "steps_title": "Kaj storiti, če prejmete neskladno blago:",
+        "step_contact": "Čim prej se obrnite na prodajalca in ga obvestite o težavi;",
+        "step_proof": "Predložite dokazilo o nakupu, na primer račun, fakturo ali bančni izpisek.",
+        "countries": "V nekaterih državah zakonsko jamstvo velja dlje. Za rabljeno blago je lahko to obdobje krajše, vendar ne sme biti krajše od enega leta.",
+        "more_information": "Če želite izvedeti več o svojih pravicah v posamezni državi, optično preberite spodnjo kodo QR ali vprašajte prodajalca.",
+        "commercial": "Prodajalci in proizvajalci lahko ponudijo tudi tržne garancije, ki veljajo neodvisno od zakonskega jamstva. Tako lahko na primer opazite to oznako GARAN. Označuje tržno garancijo trajnosti, ki jo proizvajalec brez dodatnih stroškov ponuja za celoten izdelek."
+      }
+    }
+  },
+  "header": {
+    "view_all": "Prikaži vse: {{ title }}",
+    "account": "Račun",
+    "log_in": "Prijava",
+    "featured_product": "Izpostavljeni izdelek",
+    "featured_collection": "Izpostavljena kolekcija"
+  },
+  "localization": {
+    "country_label": "Država/regija",
+    "language_label": "Jezik",
+    "search": "Išči",
+    "popular_countries_regions": "Priljubljene države in regije"
+  },
+  "newsletter": {
+    "label": "E-pošta",
+    "button_label": "Prijavi se na e-novice",
+    "success": "Hvala za prijavo na e-novice"
+  },
+  "password": {
+    "password": "Geslo",
+    "enter": "Vstopi",
+    "opening_soon": "Kmalu odpiramo",
+    "enter_password": "Za vstop v trgovino vnesite geslo:",
+    "owner_link_html": "Ste lastnik trgovine? {{ link }}",
+    "admin_link_html": "Ste lastnik trgovine? <a href=\"/admin\">Prijavite se tukaj</a>"
+  },
+  "product": {
+    "description": "Opis",
+    "add_to_cart": "Dodaj v košarico",
+    "choose_options": "Izberi možnosti",
+    "sale": "Znižano",
+    "save_percent": "Prihranite {{ percent }} %",
+    "sold_out": "Razprodano",
+    "from_price": "Od {{ price }}",
+    "regular_price": "Redna cena",
+    "safety": {
+      "heading": "Varnost izdelka",
+      "manufacturer": "Proizvajalec",
+      "responsible_person": "Odgovorna oseba v EU",
+      "identifiers": "Identifikatorji izdelka",
+      "brand": "Blagovna znamka",
+      "sku": "SKU",
+      "barcode": "Črtna koda",
+      "warnings": "Opozorila in varnostne informacije",
+      "editor_empty": "Za prikaz bloka dodajte podatke o proizvajalcu ali odgovorni osebi, dodajte opozorila ali prikažite identifikatorje izdelka."
+    },
+    "sale_price": "Znižana cena",
+    "include_taxes": "Davek je vključen.",
+    "quantity_label": "Količina",
+    "size_guide": "Vodnik po velikostih",
+    "view_full_details": "Prikaži vse podrobnosti",
+    "unit_price": "Cena na enoto",
+    "sku": "SKU",
+    "variant": "Različica",
+    "in_stock": "Na zalogi",
+    "low_stock": "Zadnji kosi",
+    "low_stock_count": "Še na zalogi: {{ count }}",
+    "out_of_stock": "Ni na zalogi",
+    "share": "Deli",
+    "share_link_copied": "Povezava je kopirana",
+    "in_cart_count": "V košarici: {{ count }}",
+    "in_cart_of": "V košarici: {{ selected }} od {{ total }}",
+    "total_in_cart": "Skupaj v košarici: {{ total }}",
+    "rating": "Ocena: {{ rating }} od {{ scale }} zvezdic",
+    "review_count": {
+      "one": "{{ count }} mnenje",
+      "two": "{{ count }} mnenji",
+      "few": "{{ count }} mnenja",
+      "other": "{{ count }} mnenj"
+    },
+    "quantity_decrease": "Zmanjšaj količino",
+    "quantity_increase": "Povečaj količino",
+    "disclosures": {
+      "label": "Obvezne informacije o izdelku",
+      "editor_heading": "Obvezne informacije o izdelku",
+      "editor_text": "Za ta izdelek ni informacij za prikaz. Tukaj se prikažejo informacije, ki jih izdelku dodate v skrbniškem vmesniku Shopify in nastavite za prikaz na strani izdelka.",
+      "cart_label": "Varnostne informacije"
+    }
+  },
+  "recipient": {
+    "form": {
+      "checkbox": "Pošlji kot darilo",
+      "email": "E-poštni naslov prejemnika",
+      "email_label": "E-poštni naslov prejemnika",
+      "name": "Ime prejemnika",
+      "name_label": "Ime prejemnika (neobvezno)",
+      "message": "Sporočilo",
+      "message_label": "Sporočilo (neobvezno)",
+      "send_on": "Datum pošiljanja",
+      "send_on_label": "Datum pošiljanja (neobvezno)",
+      "max_characters": "Največje število znakov: {{ max_chars }}",
+      "error_heading": "Popravite podatke o prejemniku.",
+      "expanded": "Polja za prejemnika darila so razširjena.",
+      "collapsed": "Polja za prejemnika darila so strnjena."
+    }
+  },
+  "pickup_availability": {
+    "editor_heading": "Možnost prevzema",
+    "editor_text": "Za izbrano različico ni podatkov o prevzemu.",
+    "available_at_html": "Prevzem je mogoč na lokaciji <strong>{{ location_name }}</strong>",
+    "unavailable_at_html": "Prevzem trenutno ni mogoč na lokaciji <strong>{{ location_name }}</strong>",
+    "available": "Prevzem je mogoč",
+    "currently_unavailable": "Prevzem trenutno ni mogoč",
+    "view_store_info": "Prikaži podatke o trgovini",
+    "check_other_stores": "Preveri razpoložljivost v drugih trgovinah",
+    "refresh": "Osveži podatke o možnosti prevzema",
+    "error": "Podatkov o možnosti prevzema ni bilo mogoče naložiti."
+  },
+  "sections": {
+    "countdown_timer": {
+      "editor_info": "Za začetek odštevanja nastavite končni datum.",
+      "summary": "Do konca akcije: {{ time }}.",
+      "under_minute": "manj kot minuta",
+      "day": {
+        "one": "{{ count }} dan",
+        "two": "{{ count }} dneva",
+        "few": "{{ count }} dnevi",
+        "other": "{{ count }} dni"
+      },
+      "hour": {
+        "one": "{{ count }} ura",
+        "two": "{{ count }} uri",
+        "few": "{{ count }} ure",
+        "other": "{{ count }} ur"
+      },
+      "minute": {
+        "one": "{{ count }} minuta",
+        "two": "{{ count }} minuti",
+        "few": "{{ count }} minute",
+        "other": "{{ count }} minut"
+      },
+      "units": {
+        "days": "Dnevi",
+        "hours": "Ure",
+        "minutes": "Minute",
+        "seconds": "Sekunde"
+      }
+    },
+    "featured_collection": {
+      "view_all": "Prikaži vse",
+      "example_product": "Primer imena izdelka"
+    },
+    "featured_product": {
+      "placeholder": "Izberite izdelek v nastavitvah razdelka."
+    },
+    "collection_list": {
+      "placeholder": "Naslov kolekcije",
+      "view_all": "Prikaži vse kolekcije",
+      "shop_now": "Nakupuj zdaj"
+    },
+    "marquee": {
+      "aria_label": "Objava"
+    },
+    "announcement_bar": {
+      "aria_label": "Objave",
+      "previous": "Prejšnja objava",
+      "next": "Naslednja objava"
+    },
+    "recently_viewed_products": {
+      "editor_info": "Nedavno ogledani izdelki se tukaj prikažejo, ko obiskovalec odpre vsaj še en izdelek."
+    },
+    "related_products": {
+      "editor_info": "Sorodni izdelki se tukaj prikažejo, ko so na voljo priporočila za izdelke."
+    },
+    "main_product": {
+      "collapsible_empty_editor": "Če želite prikazati to strnljivo vrstico na strani izdelka, dodajte vsebino vrstice ali izberite stran.",
+      "popup_empty_editor": "Če želite prikazati povezavo do tega pojavnega okna na strani izdelka, dodajte vsebino okna ali izberite stran.",
+      "complementary_empty_editor": "Dopolnilni izdelki se tukaj prikažejo, ko jih nastavite v aplikaciji Shopify Search and Discovery."
+    },
+    "slideshow": {
+      "aria_label": "Diaprojekcija",
+      "slides_label": "Diapozitivi",
+      "go_to_slide": "Pojdi na diapozitiv št. {{ number }}",
+      "placeholder_heading": "Dodaj diapozitive"
+    },
+    "promo_grid": {
+      "card_link": "Odpri akcijo",
+      "placeholder_heading": "Akcija"
+    },
+    "shop_the_look": {
+      "hotspot": "Kupi ta izdelek",
+      "view_product": "Prikaži izdelek",
+      "products_heading": "Izdelki v tej kombinaciji",
+      "placeholder_product": "Izberi izdelek"
+    },
+    "lookbook": {
+      "label": "Lookbook",
+      "previous": "Prejšnja kombinacija",
+      "next": "Naslednja kombinacija",
+      "add_to_cart": "Dodaj v košarico: {{ title }}",
+      "choose_options": "Izberi možnosti: {{ title }}",
+      "example_product": "Primer imena izdelka",
+      "variant_missing": "Različice ni bilo mogoče najti. Preverite ID različice."
+    }
+  },
+  "video": {
+    "play": "Predvajaj videoposnetek",
+    "pause": "Začasno ustavi videoposnetek"
+  },
+  "search": {
+    "placeholder": "Iščite članke, strani ali izdelke",
+    "submit": "Išči"
+  },
+  "templates": {
+    "contact": {
+      "form": {
+        "name": "Ime",
+        "email": "E-pošta",
+        "phone": "Telefonska številka",
+        "comment": "Komentar",
+        "send": "Pošlji",
+        "title": "Kontaktni obrazec",
+        "post_success": "Hvala za sporočilo. Odgovorili vam bomo v najkrajšem možnem času.",
+        "error_heading": "Popravite naslednje:"
+      }
+    },
+    "search": {
+      "title": "Rezultati iskanja",
+      "page": "Stran",
+      "no_results_filtered_html": "Za izbrane filtre ni rezultatov. <a href=\"{{ link }}\">Počisti vse filtre</a>",
+      "filtered_message_html": "Za izbrane filtre ni rezultatov. {{ link }}",
+      "empty_state_heading": "Oglejte si naše izdelke",
+      "suggestions_heading": "Morda vam bo všeč tudi"
+    }
+  },
+  "gift_cards": {
+    "issued": {
+      "title": "{{ shop }} – darilna kartica v vrednosti {{ value }}",
+      "subtext": "Vaša darilna kartica",
+      "how_to_use_gift_card": "Darilno kartico lahko unovčite ob zaključku spletnega nakupa ali pa na blagajni v trgovini pokažete kodo QR.",
+      "copy_code": "Kopiraj kodo",
+      "copy_code_success": "Koda je kopirana v odložišče",
+      "shop_link": "Obišči trgovino",
+      "qr_image_alt": "Koda QR – optično jo preberite za unovčenje darilne kartice.",
+      "add_to_apple_wallet": "Dodaj v Apple Wallet",
+      "expiration_date": "Velja do {{ expires_on }}.",
+      "disabled": "Onemogočena",
+      "expired": "Veljavnost je potekla",
+      "print": "Natisni"
+    }
+  }
+}

@@ -904,8 +904,8 @@
     "arrow_style": {
       "solid": "Sólido",
       "regular": "Normal",
-      "bold": "Negrito",
-      "long": "Longa",
+      "bold": "Espesso",
+      "long": "Longo",
       "chevron": "Divisa",
       "circle": "Círculo"
     },
