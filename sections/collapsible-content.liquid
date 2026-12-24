@@ -52,6 +52,10 @@
             if forloop.first and section.settings.open_first
               assign is_open = true
             endif
+            assign heading = block.settings.heading
+            if heading == blank
+              assign heading = 'general.collapsible_row' | t
+            endif
             assign row_content = block.settings.row_content
             if row_content == blank and block.settings.page != blank
               assign row_content = block.settings.page.content
@@ -71,11 +75,7 @@
                 </span>
               {%- endif -%}
               <span class="valor-collapsible-row__heading">
-                {%- if block.settings.heading == blank -%}
-                  {{- 'general.collapsible_row' | t -}}
-                {%- else -%}
-                  {{- block.settings.heading | escape_once -}}
-                {%- endif -%}
+                {{- heading | escape_once -}}
               </span>
               <span class="valor-collapsible-row__chevron" aria-hidden="true">
                 <svg

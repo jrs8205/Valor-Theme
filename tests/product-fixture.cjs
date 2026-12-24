@@ -38,17 +38,21 @@ function sample(index = 0, title = "Wool coat") {
 
 function section(name, { id = name, product = sample(), types, initial = false, local = {}, fields = {}, extra = {}, attributes, editor } = {}) {
   const schema = schemas[name];
-  const defaultsOnly = name === main ? template.block_order.map((key) => template.blocks[key]) : preset.blocks;
+  const instance = name === main ? template : preset;
+  const values = (fields, saved) => name === main
+    ? defaults(fields, saved, { editor })
+    : defaults(fields, {}, { editor, preset: saved });
+  const defaultsOnly = instance.block_order?.map((key) => instance.blocks[key]) ?? instance.blocks;
   const source = initial ? defaultsOnly : (types || all[name].split(" ")).map((type) => ({ type }));
   const blocks = source.map(({ type, settings }, i) => {
     const def = schema.blocks.find((b) => b.type === type);
     const fill = initial ? {} : { content: "<p>Check the fit.</p>", custom_liquid: "Made in Finland" };
     return {
       type, id: "b" + i, shopify_attributes: attributes ? attributes(id, { type, id: "b" + i }) : 'data-test="' + type + '"',
-      settings: { ...defaults(def.settings, {}, { editor }), ...settings, ...fill, ...fields[type], ...fields["b" + i] },
+      settings: { ...values(def.settings, settings), ...fill, ...fields[type], ...fields["b" + i] },
     };
   });
-  const options = { ...defaults(schema.settings), ...(initial && name === main ? template.settings : {}), ...local };
+  const options = { ...values(schema.settings, initial ? instance.settings : undefined), ...local };
   if (name === featured) options.product = product;
   return markup(name, { id, settings: options, blocks }, {
     settings: { ...settings, ...theme }, product, product_form: {}, form: null, request: { design_mode: false },

@@ -989,7 +989,7 @@
       "show_full_details": "Visa länken ”Visa alla detaljer”",
       "show_full_details_info": "Länkar till hela produktsidan. Tillgänglig i båda visningsstilarna.",
       "name": "Utvald produkt",
-      "free_shipping_html": "<p>Fri frakt på beställningar över 50 €.</p>"
+      "free_shipping_html": "<p>Fri frakt på order över 50 €.</p>"
     },
     "custom_liquid": {
       "inheritance_info": "Textstorlek och justering gäller innehåll som ärver dem. Stilar i din kod har företräde."
@@ -1263,7 +1263,7 @@
       "column_title": "Kolumnrubrik",
       "feature_html": "<p>Lyft fram en egenskap med en ikon i kolumnen.</p>",
       "free_shipping": "Fri frakt",
-      "threshold_html": "<p>På beställningar över 50 €.</p>",
+      "threshold_html": "<p>På order över 50 €.</p>",
       "secure_payment": "Säker betalning",
       "encryption_html": "<p>Krypterad kommunikation i kassan.</p>",
       "easy_returns": "Enkla returer",
@@ -1328,7 +1328,7 @@
       "duration_info": "Högre värde ger långsammare rullning. Pausar vid hovring.",
       "item": "Post",
       "separator_heading": "Skiljetecken",
-      "free_shipping": "Fri frakt på beställningar över 50 €",
+      "free_shipping": "Fri frakt på order över 50 €",
       "shipping_offer": "Fri frakt över 50 €",
       "returns": "30 dagars returrätt",
       "delivery": "Leverans till hela världen",
@@ -1409,7 +1409,7 @@
       "width_small": "Liten",
       "width_medium": "Mellan",
       "width_large": "Stor",
-      "story_html": "<p>Berätta om ditt varumärkes historia med en video.</p>"
+      "story_html": "<p>Lyft fram berättelsen om ditt varumärke med en video.</p>"
     },
     "collections": {
       "name": "Sida för produktserier",

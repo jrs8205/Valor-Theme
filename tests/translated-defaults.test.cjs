@@ -225,10 +225,12 @@ function instance(name, source, editor, preset = false) {
 
 test("a fresh home page, footer and product use the editor defaults in English and Finnish", async (t) => {
   const page = await open(t);
-  for (const [editor, words] of [
-    [undefined, ["Browse our latest products", "Discover the new collection.", "Shop all", "Shop by category", "Featured products", "About us", "Collapsible row"]],
-    [fi, ["Selaa uusimpia tuotteitamme", "Tutustu uuteen kokoelmaan.", "Katso kaikki", "Osta tuoteryhmittäin", "Esiteltävät tuotteet", "Tietoa meistä", "Avattava rivi"]],
-  ]) {
+  for (const editor of [undefined, fi]) {
+    const words = [
+      "sections.image_banner.latest", "sections.image_banner.collection_html", "sections.image_banner.shop_all",
+      "sections.collection_list.by_category", "sections.featured_collection.products", "sections.footer.about_us",
+      "labels.collapsible_row",
+    ].map((key) => schemaLabel("t:" + key, editor).replace(/^<p>|<\/p>$/g, ""));
     const sections = [...Object.values(json("templates/index.json").sections), json("sections/footer-group.json").sections.footer];
     const html = sections.map((s) => markup(s.type, instance(s.type, s, editor))).join("");
     await page.setContent(html + productSection("main-product", { initial: true, editor, extra: { request: { design_mode: true } } }));
@@ -251,7 +253,7 @@ test("preset blocks resolve whole paragraphs and actions, including a deliberate
     }
     const video = instance("video", schemas.video.presets[1], editor, true);
     assert.equal(video.settings.heading, "");
-    assert.equal(video.blocks[2].settings.button_label_1, editor ? "Ostoksille" : "Shop now");
+    assert.equal(video.blocks[2].settings.button_label_1, schemaLabel("t:labels.shop_now", editor));
     assert.equal(video.blocks[2].settings.button_link_1, "shopify://collections/all");
   }
 });
@@ -471,7 +473,7 @@ test("cart defaults translate in both states, rich text stays rich and clearing 
     const title = value || (state === "english" ? "Shopping cart" : translations["cart.heading"]);
     assert.deepEqual(await text(".valor-cart__heading"), [title, title], state);
     const expected = {
-      unsaved: ["Saatat pitää myös näistä", "Toimituskulut ja verot lasketaan kassalla", "Turvallinen maksu"],
+      unsaved: [fi.labels.sample_recommendations, fi.sections.main_cart.shipping_html.slice(3, -4), fi.labels.sample_secure_checkout],
       own: [own, own, own],
       localized: [localized, localized, localized],
     }[state] || ["You may also like", "Shipping and taxes calculated at checkout", "Secure checkout"];

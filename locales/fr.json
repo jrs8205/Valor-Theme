@@ -1,0 +1,462 @@
+{
+  "404": {
+    "title": "404",
+    "not_found": "Page introuvable.",
+    "back_to_shopping": "Retour à la boutique"
+  },
+  "accessibility": {
+    "logo": "Logo",
+    "open_menu": "Ouvrir le menu",
+    "close_menu": "Fermer le menu",
+    "close": "Fermer",
+    "loading": "Chargement…",
+    "pagination": "Pagination",
+    "previous_page": "Page précédente",
+    "next_page": "Page suivante",
+    "page": "Page {{ number }}",
+    "current_page": "Page {{ number }}, page actuelle",
+    "skip_to_content": "Aller au contenu",
+    "back_to_top": "Retour en haut",
+    "back_to_top_short": "Haut",
+    "lightbox": "Visionneuse d’images",
+    "previous": "Image précédente",
+    "next": "Image suivante",
+    "open_image": "Ouvrir l’image {{ number }}",
+    "show_image": "Afficher l’image {{ number }}",
+    "show_video": "Afficher la vidéo {{ number }}",
+    "show_model": "Afficher le modèle 3D {{ number }}",
+    "play_video": "Lire la vidéo",
+    "load_model": "Charger le modèle 3D",
+    "view_in_space": "Voir chez vous",
+    "product_media_slides": "Diapositives des médias du produit",
+    "go_to_slide": "Aller à la diapositive {{ number }}",
+    "error": "Erreur :",
+    "link_messages": {
+      "new_window": "(S’ouvre dans une nouvelle fenêtre)"
+    }
+  },
+  "blog": {
+    "comment_form_title": "Ajouter un commentaire",
+    "article": "Article",
+    "read_more": "Lire la suite",
+    "empty": "Aucun article pour le moment. Revenez bientôt !",
+    "facebook": "Facebook",
+    "twitter": "Twitter",
+    "pinterest": "Pinterest",
+    "share_on": "Partager sur {{ network }}",
+    "comments": "Commentaires",
+    "comments_count": {
+      "one": "{{ count }} commentaire",
+      "many": "{{ count }} commentaires",
+      "other": "{{ count }} commentaires"
+    },
+    "comment_added": "Votre commentaire a bien été publié.",
+    "comment_pending": "Votre commentaire a bien été envoyé. Ce blog est modéré, nous le publierons sous peu.",
+    "comment_name": "Nom",
+    "comment_email": "Adresse e-mail",
+    "comment_body": "Message",
+    "comment_post": "Publier le commentaire",
+    "comment_moderated_html": "Les commentaires doivent être approuvés avant leur publication."
+  },
+  "cart": {
+    "checkout": "Passer au paiement",
+    "title": "Panier",
+    "heading": "Votre panier",
+    "remove": "Supprimer",
+    "remove_discount": "Supprimer la réduction",
+    "empty": "Votre panier est vide.",
+    "continue_shopping": "Continuer mes achats",
+    "view_cart": "Voir le panier",
+    "subtotal": "Sous-total",
+    "total": "Total",
+    "summary_heading": "Récapitulatif de la commande",
+    "tax_note": {
+      "duties_and_taxes_included": "Droits de douane et taxes inclus.",
+      "taxes_included": "Taxes incluses.",
+      "duties_included": "Droits de douane inclus.",
+      "at_checkout": {
+        "shipping": "Frais d’expédition calculés lors du paiement.",
+        "shipping_html": "<a href=\"{{ link }}\">Frais d’expédition</a> calculés lors du paiement.",
+        "shipping_link_html": "Calcul lors du paiement : {{ link }}.",
+        "fees_shipping": "Frais et livraison calculés lors du paiement.",
+        "fees_shipping_html": "Frais et <a href=\"{{ link }}\">livraison</a> calculés lors du paiement.",
+        "fees_shipping_link_html": "Calcul lors du paiement : frais et {{ link }}.",
+        "discounts_shipping": "Réductions et frais d’expédition calculés lors du paiement.",
+        "discounts_shipping_html": "Réductions et <a href=\"{{ link }}\">frais d’expédition</a> calculés lors du paiement.",
+        "discounts_shipping_link_html": "Calcul lors du paiement : réductions et {{ link }}.",
+        "discounts_fees_shipping": "Réductions, frais et livraison calculés lors du paiement.",
+        "discounts_fees_shipping_html": "Réductions, frais et <a href=\"{{ link }}\">livraison</a> calculés lors du paiement.",
+        "discounts_fees_shipping_link_html": "Calcul lors du paiement : réductions, frais et {{ link }}.",
+        "taxes_shipping": "Taxes et frais d’expédition calculés lors du paiement.",
+        "taxes_shipping_html": "Taxes et <a href=\"{{ link }}\">frais d’expédition</a> calculés lors du paiement.",
+        "taxes_shipping_link_html": "Calcul lors du paiement : taxes et {{ link }}.",
+        "taxes_fees_shipping": "Taxes, frais et livraison calculés lors du paiement.",
+        "taxes_fees_shipping_html": "Taxes, frais et <a href=\"{{ link }}\">livraison</a> calculés lors du paiement.",
+        "taxes_fees_shipping_link_html": "Calcul lors du paiement : taxes, frais et {{ link }}.",
+        "taxes_discounts_shipping": "Taxes, réductions et frais d’expédition calculés lors du paiement.",
+        "taxes_discounts_shipping_html": "Taxes, réductions et <a href=\"{{ link }}\">frais d’expédition</a> calculés lors du paiement.",
+        "taxes_discounts_shipping_link_html": "Calcul lors du paiement : taxes, réductions et {{ link }}.",
+        "taxes_discounts_fees_shipping": "Taxes, réductions, frais et livraison calculés lors du paiement.",
+        "taxes_discounts_fees_shipping_html": "Taxes, réductions, frais et <a href=\"{{ link }}\">livraison</a> calculés lors du paiement.",
+        "taxes_discounts_fees_shipping_link_html": "Calcul lors du paiement : taxes, réductions, frais et {{ link }}."
+      }
+    },
+    "login_title": "Vous avez un compte ?",
+    "login_text_html": "<a href=\"{{ link }}\">Connectez-vous</a> pour payer plus rapidement.",
+    "login_text_link_html": "{{ link }} pour payer plus rapidement.",
+    "note": "Note de commande",
+    "note_add": "Ajouter une note à la commande",
+    "note_placeholder": "Instructions particulières pour le vendeur",
+    "note_updated": "Note enregistrée.",
+    "discount_label": "Code de réduction",
+    "discount_placeholder": "Code de réduction",
+    "discount_apply": "Appliquer",
+    "discount_added": "Réduction appliquée.",
+    "discount_removed": "Réduction supprimée.",
+    "discount_applied": "Code {{ code }} appliqué",
+    "discount_invalid": "Ce code de réduction ne peut pas être appliqué à votre panier.",
+    "shipping_discount_notice": "La réduction sur les frais d’expédition sera appliquée lors du paiement.",
+    "active_discounts": "Réductions actives",
+    "discounts": "Réductions",
+    "selling_plan": "Abonnement",
+    "quantity_label": "Quantité",
+    "quantity_increase": "Augmenter la quantité",
+    "quantity_decrease": "Réduire la quantité",
+    "add_error": "Impossible d’ajouter au panier",
+    "item_removed": "Article supprimé.",
+    "item_updated": "Panier mis à jour. Sous-total : {{ subtotal }}.",
+    "error_generic": "Une erreur s’est produite. Veuillez réessayer.",
+    "line_changed": "Votre panier a changé avant l’enregistrement de cette modification. Vérifiez votre panier et réessayez."
+  },
+  "collection": {
+    "no_products": "Aucun produit trouvé.",
+    "sort_by": "Trier par",
+    "product_count": {
+      "one": "{{ count }} produit",
+      "many": "{{ count }} produits",
+      "other": "{{ count }} produits"
+    },
+    "filters": {
+      "title": "Filtrer",
+      "filter_and_sort": "Filtrer et trier",
+      "remove": "Supprimer {{ filter }}",
+      "clear_all": "Tout effacer",
+      "from": "De",
+      "to": "À",
+      "filter_by": "Filtrer :"
+    },
+    "grid_view": {
+      "label": "Affichage des produits en grille",
+      "default": "Affichage par défaut",
+      "compact": "Affichage compact",
+      "single": "Affichage sur une colonne"
+    }
+  },
+  "collections": {
+    "title": "Collections",
+    "empty": "Aucune collection pour le moment.",
+    "product_count": {
+      "one": "{{ count }} produit",
+      "many": "{{ count }} produits",
+      "other": "{{ count }} produits"
+    }
+  },
+  "general": {
+    "heading": "Titre",
+    "collapsible_row": "Ligne repliable",
+    "pagination": {
+      "previous": "Précédent",
+      "next": "Suivant"
+    },
+    "meta": {
+      "tagged": "filtre par étiquette : « {{ tags }} »",
+      "page": "Page {{ page }}"
+    },
+    "search": {
+      "search": "Rechercher",
+      "placeholder": "Rechercher des articles, des pages ou des produits",
+      "reset": "Effacer la recherche",
+      "suggestions": "Suggestions",
+      "products": "Produits",
+      "collections": "Collections",
+      "pages_and_articles": "Pages et articles",
+      "view_all_for_html": "Voir tous les résultats pour <strong>{{ terms }}</strong>",
+      "no_results_html": "Aucun résultat pour <strong>« {{ terms }} »</strong>.",
+      "results_with_count": {
+        "one": "{{ count }} résultat disponible",
+        "many": "{{ count }} résultats disponibles",
+        "other": "{{ count }} résultats disponibles"
+      },
+      "from_price_html": "À partir de {{ price }}"
+    },
+    "legal_guarantee": {
+      "default_label": "Vos droits au titre de la garantie légale",
+      "open_full_size": "Ouvrir l’avis en taille réelle",
+      "scroll_hint": "Faites défiler horizontalement pour lire tout l’avis.",
+      "show_whole": "Afficher tout l’avis",
+      "show_readable": "Afficher en taille lisible",
+      "zoom_in": "Zoom avant",
+      "zoom_out": "Zoom arrière",
+      "open_garan_label": "Ouvrir l’étiquette de garantie commerciale de durabilité",
+      "garan_label_title": "Garantie commerciale de durabilité",
+      "editor_heading": "Garantie légale de l’UE",
+      "editor_text": "Importez l’avis officiel dans Paramètres du thème > Garantie légale de l’UE ou associez une étiquette de garantie de durabilité (GARAN) à ce bloc.",
+      "info_link": "En savoir plus sur vos droits au titre de la garantie légale (Your Europe)",
+      "text_version": "Lire la version texte de l’avis",
+      "garan_info_link": "À propos de l’étiquette de garantie de durabilité de l’UE (Your Europe)",
+      "notice": {
+        "title": "Garantie légale",
+        "intro": "Les biens vendus dans l’Union européenne bénéficient d’une garantie légale d’au moins deux ans.",
+        "claim": "Les consommateurs peuvent faire valoir leurs droits au titre de la garantie légale de conformité, par exemple si les biens :",
+        "claim_description": "ne correspondent pas à leur description ;",
+        "claim_function": "ne fonctionnent pas comme prévu.",
+        "liability": "Le vendeur répond de tout défaut de conformité présent lors de la livraison du bien et qui se manifeste pendant la période de garantie légale. Dans ce cas, il doit proposer :",
+        "remedy_repair": "une réparation ou un remplacement sans frais ;",
+        "remedy_price": "dans certains cas, une réduction du prix ou un remboursement intégral.",
+        "steps_title": "Que faire si vous recevez un bien non conforme ?",
+        "step_contact": "Contactez le vendeur dès que possible pour lui signaler le problème ;",
+        "step_proof": "Fournissez une preuve d’achat, par exemple un ticket de caisse, une facture ou un relevé bancaire.",
+        "countries": "Dans certains pays, la garantie légale dure plus longtemps. Pour les biens d’occasion, elle peut être plus courte, sans être inférieure à un an.",
+        "more_information": "Pour en savoir plus sur vos droits dans un pays donné, scannez le code QR ci-dessous ou renseignez-vous auprès du vendeur.",
+        "commercial": "Les vendeurs et les producteurs peuvent aussi proposer des garanties commerciales qui s’appliquent indépendamment de la garantie légale. Par exemple, vous pouvez voir cette étiquette GARAN qui indique que le producteur offre sans frais supplémentaires une garantie commerciale de durabilité couvrant le bien dans son intégralité."
+      }
+    }
+  },
+  "header": {
+    "view_all": "Tout voir : {{ title }}",
+    "account": "Compte",
+    "log_in": "Se connecter",
+    "featured_product": "Produit en vedette",
+    "featured_collection": "Collection en vedette"
+  },
+  "localization": {
+    "country_label": "Pays/région",
+    "language_label": "Langue",
+    "search": "Rechercher",
+    "popular_countries_regions": "Pays/régions populaires"
+  },
+  "newsletter": {
+    "label": "Adresse e-mail",
+    "button_label": "S’inscrire",
+    "success": "Merci pour votre inscription"
+  },
+  "password": {
+    "password": "Mot de passe",
+    "enter": "Entrer",
+    "opening_soon": "Ouverture prochaine",
+    "enter_password": "Saisissez le mot de passe pour accéder à la boutique :",
+    "owner_link_html": "Vous êtes propriétaire de la boutique ? {{ link }}",
+    "admin_link_html": "Vous êtes propriétaire de la boutique ? <a href=\"/admin\">Connectez-vous ici</a>"
+  },
+  "product": {
+    "description": "Description",
+    "add_to_cart": "Ajouter au panier",
+    "choose_options": "Choisir les options",
+    "sale": "En promotion",
+    "save_percent": "Économisez {{ percent }} %",
+    "sold_out": "Épuisé",
+    "from_price": "À partir de {{ price }}",
+    "regular_price": "Prix habituel",
+    "safety": {
+      "heading": "Sécurité du produit",
+      "manufacturer": "Fabricant",
+      "responsible_person": "Personne responsable dans l’UE",
+      "identifiers": "Identifiants du produit",
+      "brand": "Marque",
+      "sku": "SKU",
+      "barcode": "Code-barres",
+      "warnings": "Avertissements et informations de sécurité",
+      "editor_empty": "Pour afficher ce bloc, ajoutez des informations sur le fabricant ou la personne responsable, indiquez des avertissements ou affichez les identifiants du produit."
+    },
+    "sale_price": "Prix promotionnel",
+    "include_taxes": "Taxes incluses.",
+    "quantity_label": "Quantité",
+    "size_guide": "Guide des tailles",
+    "view_full_details": "Voir tous les détails",
+    "unit_price": "Prix unitaire",
+    "sku": "SKU",
+    "variant": "Variante",
+    "in_stock": "En stock",
+    "low_stock": "Stock limité",
+    "low_stock_count": "En stock : {{ count }}",
+    "out_of_stock": "En rupture de stock",
+    "share": "Partager",
+    "share_link_copied": "Lien copié",
+    "in_cart_count": "{{ count }} dans le panier",
+    "in_cart_of": "{{ selected }} sur {{ total }} dans le panier",
+    "total_in_cart": "{{ total }} au total dans le panier",
+    "rating": "Note : {{ rating }} sur {{ scale }} étoiles",
+    "review_count": {
+      "one": "{{ count }} avis",
+      "many": "{{ count }} avis",
+      "other": "{{ count }} avis"
+    },
+    "quantity_decrease": "Réduire la quantité",
+    "quantity_increase": "Augmenter la quantité",
+    "disclosures": {
+      "label": "Mentions obligatoires",
+      "editor_heading": "Mentions obligatoires",
+      "editor_text": "Aucune information à afficher pour ce produit. Les mentions ajoutées au produit dans l’interface administrateur Shopify apparaissent ici si vous avez choisi de les afficher sur la page produit.",
+      "cart_label": "Informations de sécurité"
+    }
+  },
+  "recipient": {
+    "form": {
+      "checkbox": "Envoyer en cadeau",
+      "email": "Adresse e-mail du destinataire",
+      "email_label": "Adresse e-mail du destinataire",
+      "name": "Nom du destinataire",
+      "name_label": "Nom du destinataire (facultatif)",
+      "message": "Message",
+      "message_label": "Message (facultatif)",
+      "send_on": "Envoyer le",
+      "send_on_label": "Envoyer le (facultatif)",
+      "max_characters": "{{ max_chars }} caractères maximum",
+      "error_heading": "Veuillez corriger les informations du destinataire.",
+      "expanded": "Champs du destinataire du cadeau développés.",
+      "collapsed": "Champs du destinataire du cadeau repliés."
+    }
+  },
+  "pickup_availability": {
+    "editor_heading": "Disponibilité du retrait",
+    "editor_text": "Aucune information sur le retrait pour la variante sélectionnée.",
+    "available_at_html": "Retrait disponible : <strong>{{ location_name }}</strong>",
+    "unavailable_at_html": "Retrait actuellement indisponible : <strong>{{ location_name }}</strong>",
+    "available": "Retrait disponible",
+    "currently_unavailable": "Retrait actuellement indisponible",
+    "view_store_info": "Voir les informations du magasin",
+    "check_other_stores": "Vérifier la disponibilité dans les autres magasins",
+    "refresh": "Actualiser la disponibilité du retrait",
+    "error": "Impossible de charger la disponibilité du retrait."
+  },
+  "sections": {
+    "countdown_timer": {
+      "editor_info": "Définissez une date de fin pour lancer le compte à rebours.",
+      "summary": "La promotion se termine dans {{ time }}.",
+      "under_minute": "moins d’une minute",
+      "day": {
+        "one": "{{ count }} jour",
+        "many": "{{ count }} jours",
+        "other": "{{ count }} jours"
+      },
+      "hour": {
+        "one": "{{ count }} heure",
+        "many": "{{ count }} heures",
+        "other": "{{ count }} heures"
+      },
+      "minute": {
+        "one": "{{ count }} minute",
+        "many": "{{ count }} minutes",
+        "other": "{{ count }} minutes"
+      },
+      "units": {
+        "days": "Jours",
+        "hours": "Heures",
+        "minutes": "Minutes",
+        "seconds": "Secondes"
+      }
+    },
+    "featured_collection": {
+      "view_all": "Tout voir",
+      "example_product": "Exemple de titre de produit"
+    },
+    "featured_product": {
+      "placeholder": "Sélectionnez un produit dans les paramètres de la section."
+    },
+    "collection_list": {
+      "placeholder": "Titre de la collection",
+      "view_all": "Voir toutes les collections",
+      "shop_now": "Acheter maintenant"
+    },
+    "marquee": {
+      "aria_label": "Annonce"
+    },
+    "announcement_bar": {
+      "aria_label": "Annonces",
+      "previous": "Annonce précédente",
+      "next": "Annonce suivante"
+    },
+    "recently_viewed_products": {
+      "editor_info": "Les produits récemment consultés apparaîtront ici dès qu’un visiteur aura ouvert au moins un autre produit."
+    },
+    "related_products": {
+      "editor_info": "Les produits associés apparaîtront ici lorsque des recommandations de produits seront disponibles."
+    },
+    "main_product": {
+      "collapsible_empty_editor": "Ajoutez du contenu à la ligne ou sélectionnez une page pour afficher cette ligne repliable sur la page produit.",
+      "popup_empty_editor": "Ajoutez du contenu à la fenêtre contextuelle ou sélectionnez une page pour afficher le lien sur la page produit.",
+      "complementary_empty_editor": "Les produits complémentaires apparaîtront ici une fois configurés dans l’application Shopify Search and Discovery."
+    },
+    "slideshow": {
+      "aria_label": "Diaporama",
+      "slides_label": "Diapositives du diaporama",
+      "go_to_slide": "Aller à la diapositive {{ number }}",
+      "placeholder_heading": "Ajouter des diapositives"
+    },
+    "promo_grid": {
+      "card_link": "Ouvrir la promotion",
+      "placeholder_heading": "Promotion"
+    },
+    "shop_the_look": {
+      "hotspot": "Acheter ce produit",
+      "view_product": "Voir le produit",
+      "products_heading": "Produits de ce look",
+      "placeholder_product": "Sélectionner un produit"
+    },
+    "lookbook": {
+      "label": "Lookbook",
+      "previous": "Look précédent",
+      "next": "Look suivant",
+      "add_to_cart": "Ajouter au panier : {{ title }}",
+      "choose_options": "Choisir les options : {{ title }}",
+      "example_product": "Exemple de titre de produit",
+      "variant_missing": "Variante introuvable. Vérifiez l’identifiant de la variante."
+    }
+  },
+  "video": {
+    "play": "Lire la vidéo",
+    "pause": "Mettre la vidéo en pause"
+  },
+  "search": {
+    "placeholder": "Rechercher des articles, des pages ou des produits",
+    "submit": "Rechercher"
+  },
+  "templates": {
+    "contact": {
+      "form": {
+        "name": "Nom",
+        "email": "Adresse e-mail",
+        "phone": "Numéro de téléphone",
+        "comment": "Commentaire",
+        "send": "Envoyer",
+        "title": "Formulaire de contact",
+        "post_success": "Merci pour votre message. Nous vous répondrons dès que possible.",
+        "error_heading": "Veuillez corriger les points suivants :"
+      }
+    },
+    "search": {
+      "title": "Résultats de recherche",
+      "page": "Page",
+      "no_results_filtered_html": "Aucun résultat avec les filtres sélectionnés. <a href=\"{{ link }}\">Effacer tous les filtres</a>",
+      "filtered_message_html": "Aucun résultat avec les filtres sélectionnés. {{ link }}",
+      "empty_state_heading": "Parcourir nos produits",
+      "suggestions_heading": "Vous aimerez aussi"
+    }
+  },
+  "gift_cards": {
+    "issued": {
+      "title": "{{ shop }} — Carte-cadeau de {{ value }}",
+      "subtext": "Votre carte-cadeau",
+      "how_to_use_gift_card": "Utilisez cette carte-cadeau lors du paiement en ligne ou présentez le code QR à la caisse en magasin.",
+      "copy_code": "Copier le code",
+      "copy_code_success": "Code copié dans le presse-papiers",
+      "shop_link": "Visiter la boutique",
+      "qr_image_alt": "Code QR à scanner pour utiliser la carte-cadeau.",
+      "add_to_apple_wallet": "Ajouter à Apple Wallet",
+      "expiration_date": "Expire le {{ expires_on }}.",
+      "disabled": "Désactivée",
+      "expired": "Expirée",
+      "print": "Imprimer"
+    }
+  }
+}

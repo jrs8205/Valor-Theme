@@ -66,7 +66,9 @@
     {{- links -}}
   {%- endif -%}
 {%- else -%}
-  {%- assign share_fallback = 'product.share' | t -%}
+  {%- if share_label == blank -%}
+    {%- assign share_label = 'product.share' | t -%}
+  {%- endif -%}
   <div
     class="valor-mp__share"
     style="{% render 'text-size', name: 'product-share', desktop: block.settings.share_px, mobile: block.settings.share_px_mobile %}{% render 'text-size', name: 'product-share-message', desktop: block.settings.share_message_px, mobile: block.settings.share_message_px_mobile %}"
@@ -95,7 +97,7 @@
           <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
         </svg>
       </span>
-      <span>{{ share_label | default: share_fallback }}</span>
+      <span>{{ share_label }}</span>
     </button>
     <span class="valor-mp__share-message" data-share-message hidden role="status"></span>
   </div>
