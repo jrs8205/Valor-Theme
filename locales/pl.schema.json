@@ -479,7 +479,7 @@
     "show_quick_add": "Pokaż szybkie dodawanie na kartach produktów",
     "show_quick_add_info": "Produkty bez opcji trafiają od razu do koszyka. Przy produktach z opcjami link prowadzi do strony produktu.",
     "show_color_swatches": "Pokaż próbki kolorów na kartach produktów",
-    "show_color_swatches_info": "Używa wyłącznie wbudowanych próbek kolorów lub obrazów Shopify.",
+    "show_color_swatches_info": "Każda wartość musi mieć próbkę. Karty produktów najpierw korzystają z ustawienia „Własne kolory próbek”, a następnie z próbek kolorów lub obrazów Shopify. Jeśli nazwa opcji wskazuje na kolor, brakującą próbkę może zastąpić obraz wariantu.",
     "show_product_card_rating": "Pokaż oceny na kartach produktów",
     "show_product_card_rating_info": "Pobiera dane ze standardowych metapól opinii. Jeśli ich nie ma, ocena pozostaje ukryta.",
     "show_product_card_subtitle": "Pokaż metapole podtytułu na kartach produktów",

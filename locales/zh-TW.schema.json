@@ -479,7 +479,7 @@
     "show_quick_add": "在商品卡片上顯示快速加入功能",
     "show_quick_add_info": "沒有選項的商品會直接加入購物車。有選項的商品則會連至商品頁面。",
     "show_color_swatches": "在商品卡片上顯示顏色色樣",
-    "show_color_swatches_info": "只使用 Shopify 內建的顏色或圖片色樣。",
+    "show_color_swatches_info": "每個值都必須有色樣。商品卡片會優先使用「自訂色樣顏色」中的顏色，再使用 Shopify 的顏色或圖片色樣。若能從名稱判斷這是顏色選項，就能用子類圖片替代缺少的色樣。",
     "show_product_card_rating": "在商品卡片上顯示評分",
     "show_product_card_rating_info": "讀取標準評論中繼欄位。沒有評論資料時會隱藏。",
     "show_product_card_subtitle": "在商品卡片上顯示副標題中繼欄位",

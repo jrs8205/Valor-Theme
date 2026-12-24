@@ -479,7 +479,7 @@
     "show_quick_add": "Snel toevoegen op productkaarten tonen",
     "show_quick_add_info": "Producten zonder opties worden direct aan de winkelwagen toegevoegd. Producten met opties linken naar de productpagina.",
     "show_color_swatches": "Kleurstalen op productkaarten tonen",
-    "show_color_swatches_info": "Gebruikt alleen de ingebouwde kleur- en afbeeldingsstalen van Shopify.",
+    "show_color_swatches_info": "Elke waarde moet een staal hebben. Productkaarten gebruiken eerst de kleuren uit ‘Aangepaste kleuren voor stalen’ en daarna de kleur- of afbeeldingsstalen van Shopify. Bij herkende kleuropties kan een variantafbeelding een ontbrekend staal vervangen.",
     "show_product_card_rating": "Beoordelingen op productkaarten tonen",
     "show_product_card_rating_info": "Leest de standaardmetavelden voor beoordelingen en blijft verborgen als beoordelingsgegevens ontbreken.",
     "show_product_card_subtitle": "Metaveld voor ondertitel op productkaarten tonen",

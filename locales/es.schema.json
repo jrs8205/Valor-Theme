@@ -479,7 +479,7 @@
     "show_quick_add": "Mostrar la opción de agregar rápidamente en las tarjetas de producto",
     "show_quick_add_info": "Los productos simples se agregan directamente al carrito. Para los productos con opciones, el enlace lleva a la página del producto.",
     "show_color_swatches": "Mostrar muestras de color en las tarjetas de producto",
-    "show_color_swatches_info": "Solo se usan las muestras de color o imagen integradas en Shopify.",
+    "show_color_swatches_info": "Cada valor necesita una muestra. Las tarjetas de producto usan primero los colores de «Colores personalizados de las muestras» y después las muestras de color o imagen de Shopify. Si se reconoce la opción de color, la imagen de una variante puede sustituir una muestra que falte.",
     "show_product_card_rating": "Mostrar calificaciones en las tarjetas de producto",
     "show_product_card_rating_info": "Usa los metacampos estándar de reseñas. Si no hay datos de reseñas, la calificación queda oculta.",
     "show_product_card_subtitle": "Mostrar metacampo del subtítulo en las tarjetas de producto",

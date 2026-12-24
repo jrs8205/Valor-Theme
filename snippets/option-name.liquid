@@ -1,0 +1,49 @@
+{%- comment -%}
+  Output true for a matching option name, otherwise nothing. A translated
+  product may still use the original names, so check all languages together.
+  Thai, Japanese, Korean and Chinese terms can join the surrounding text.
+{%- endcomment -%}
+{%- liquid
+  if kind == 'color'
+    assign words = 'color,colour,väri,färg,farve,farge,farbe,kleur,couleur,colore,cor,kolor,barva,farba,цвет,spalva,boja,culoare,цвят,χρώμα,χρωμα,szín,szin,renk,warna,màu,màu sắc,색' | split: ','
+    assign joined = 'สี,カラー,色,색상,컬러,색깔,颜色,顏色' | split: ','
+  else
+    assign words = 'size,koko,storlek,størrelse,storrelse,größe,grösse,grosse,maat,taille,talla,tamaño,tamano,taglia,misura,tamanho,rozmiar,velikost,veľkosť,velkost,размер,dydis,veličina,velicina,mărime,marime,dimensiune,μέγεθος,μεγεθος,méret,meret,beden,boyut,ebat,ukuran,kích thước,kích cỡ,cỡ' | split: ','
+    assign joined = 'ขนาด,ไซส์,サイズ,大きさ,사이즈,크기,尺寸,尺码,尺碼,大小' | split: ','
+  endif
+
+  # Uppercase Greek sigma can fold to σ instead of final ς.
+  assign normalized = name | downcase | strip | replace: 'οσ', 'ος'
+  if words contains normalized or joined contains normalized
+    echo true
+  else
+    assign matched = false
+    for term in joined
+      if normalized contains term
+        assign matched = true
+        break
+      endif
+    endfor
+    unless matched
+      # Require only the trailing boundary so a compound can end with the term.
+      assign separators = '-‐‑–—_/.,:;()[]{}+&|·!?#“”«»’ ' | split: ''
+      assign padded = normalized | replace: "'", ' ' | replace: '"', ' '
+      for separator in separators
+        if padded contains separator
+          assign padded = padded | replace: separator, ' '
+        endif
+      endfor
+      assign padded = padded | split: ' ' | join: ' ' | append: ' '
+      for word in words
+        assign phrase = word | append: ' '
+        if padded contains phrase
+          assign matched = true
+          break
+        endif
+      endfor
+    endunless
+    if matched
+      echo true
+    endif
+  endif
+-%}

@@ -4,7 +4,7 @@
   Visual styles:
     - pills:       text radio buttons
     - dropdown:    native selects
-    - swatches:    Shopify native swatches with variant-image fallback for color options
+    - swatches:    custom or Shopify swatches with variant-image fallback for color options
     - size_text:   minimalist or boxed choices for size-named options
 
   The minimalist size style is option-specific, so a product can use
@@ -54,31 +54,9 @@
     {%- for option in product.options_with_values -%}
       {%- liquid
         assign option_index = forloop.index0
-        assign option_idx0 = option.position | minus: 1
-        assign normalized_option = option.name | strip | downcase
-
-        assign is_color_option = false
-        if normalized_option contains 'color'
-          assign is_color_option = true
-        endif
-        if normalized_option contains 'colour'
-          assign is_color_option = true
-        endif
-        if normalized_option contains 'väri'
-          assign is_color_option = true
-        endif
-        if normalized_option contains 'färg'
-          assign is_color_option = true
-        endif
-        if normalized_option contains 'farbe'
-          assign is_color_option = true
-        endif
-        if normalized_option contains 'couleur'
-          assign is_color_option = true
-        endif
-        if normalized_option contains 'colore'
-          assign is_color_option = true
-        endif
+        capture color_name
+          render 'option-name', name: option.name, kind: 'color'
+        endcapture
 
         assign position = option.position | append: ''
         assign is_size_option = false
@@ -106,40 +84,19 @@
           assign render_select = true
         endif
 
-        assign render_swatches = false
+        assign swatches = nil
         if resolved_picker_style == 'swatches' and render_size_custom == false
-          assign all_have_swatch = true
-          for value in option.values
-            assign has_swatch = false
-            capture custom_swatch_check
-              render 'swatch-custom-background', value: value.name
-            endcapture
-            if custom_swatch_check != blank
-              assign has_swatch = true
-            elsif value.swatch.color or value.swatch.image
-              assign has_swatch = true
-            elsif is_color_option
-              for variant in product.variants
-                assign variant_option = variant.options[option_idx0]
-                if variant_option == value and variant.featured_media
-                  assign has_swatch = true
-                  break
-                endif
-              endfor
-            endif
-            unless has_swatch
-              assign all_have_swatch = false
-              break
-            endunless
-          endfor
-          if all_have_swatch and option.values.size > 0
-            assign render_swatches = true
+          capture styles
+            render 'option-swatches', product: product, option: option, option_index: option_index, color_name: color_name
+          endcapture
+          if styles != blank
+            assign swatches = styles | split: '|'
           endif
         endif
 
         assign values_modifier = 'pills'
         assign value_label_class = 'valor-mp__option-pill'
-        if render_swatches
+        if swatches
           assign values_modifier = 'swatches'
           assign value_label_class = 'valor-mp__option-swatch'
         elsif render_size_text
@@ -167,7 +124,7 @@
             class="valor-mp__option-select{% if prefix == 'valor-fp' %} valor-fp__option-select{% endif %}"
             data-option-position="{{ option.position }}"
             data-option-name="{{ option.name | escape }}"
-            {% if is_color_option %}
+            {% if color_name != blank %}
               data-option-color="true"
             {% endif %}
             {% if prefix == 'valor-fp' %}
@@ -223,8 +180,8 @@
           </legend>
 
           <div
-            class="valor-mp__option-values valor-mp__option-values--{{ values_modifier }}{% if render_swatches %} valor-mp__option-values--swatches-{{ resolved_swatch_shape }}{% endif %}"
-            {% if render_swatches %}
+            class="valor-mp__option-values valor-mp__option-values--{{ values_modifier }}{% if swatches %} valor-mp__option-values--swatches-{{ resolved_swatch_shape }}{% endif %}"
+            {% if swatches %}
               style="--valor-swatch-size: {{ resolved_swatch_size }}px;"
             {% endif %}
           >
@@ -234,32 +191,6 @@
                 assign is_selected = false
                 if option.selected_value == value
                   assign is_selected = true
-                endif
-
-                assign swatch_color = null
-                assign swatch_image_url = null
-                assign swatch_gradient = null
-                if render_swatches
-                  capture custom_swatch
-                    render 'swatch-custom-background', value: value.name
-                  endcapture
-                  if custom_swatch contains 'gradient'
-                    assign swatch_gradient = custom_swatch
-                  elsif custom_swatch != blank
-                    assign swatch_color = custom_swatch
-                  elsif value.swatch.color
-                    assign swatch_color = 'rgb(' | append: value.swatch.color.rgb | append: ')'
-                  elsif value.swatch.image
-                    assign swatch_image_url = value.swatch.image | image_url: width: 100
-                  elsif is_color_option
-                    for variant in product.variants
-                      assign variant_option = variant.options[option_idx0]
-                      if variant_option == value and variant.featured_media
-                        assign swatch_image_url = variant.featured_media.preview_image | image_url: width: 100
-                        break
-                      endif
-                    endfor
-                  endif
                 endif
               -%}
               <input
@@ -281,7 +212,7 @@
                   data-product-url="{{ value.product_url }}"
                 {% endif %}
                 data-option-display="option-{{ section_id }}-{{ option_index }}"
-                {% if is_color_option %}
+                {% if color_name != blank %}
                   data-option-color="true"
                 {% endif %}
                 {% if prefix == 'valor-fp' %}
@@ -291,18 +222,12 @@
               <label
                 for="{{ input_id }}"
                 class="{{ value_label_class }}"
-                {% if render_swatches and swatch_color %}
-                  style="--valor-swatch-color: {{ swatch_color }};"
-                {% elsif render_swatches and swatch_gradient %}
-                  style="--valor-swatch-image: {{ swatch_gradient }};"
-                {% elsif render_swatches and swatch_image_url %}
-                  style="--valor-swatch-image: url('{{ swatch_image_url }}');"
-                {% endif %}
-                {% if render_swatches %}
+                {% if swatches %}
+                  style="{{ swatches[forloop.index0] }}"
                   title="{{ value | escape }}"
                 {% endif %}
               >
-                {%- if render_swatches -%}
+                {%- if swatches -%}
                   <span class="visually-hidden">{{ value | escape }}</span>
                 {%- else -%}
                   <span>{{ value | escape }}</span>

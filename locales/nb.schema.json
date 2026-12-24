@@ -479,7 +479,7 @@
     "show_quick_add": "Vis hurtigkjøp på produktkort",
     "show_quick_add_info": "Produkter uten alternativer legges rett i handlekurven. Produkter med alternativer lenker til produktsiden.",
     "show_color_swatches": "Vis fargeprøver på produktkort",
-    "show_color_swatches_info": "Bruker bare Shopifys egne farge- eller bildeprøver.",
+    "show_color_swatches_info": "Hver verdi må ha en prøve. Produktkortet bruker først fargene under «Egne farger for fargeprøver» og deretter Shopifys farge- eller bildeprøver. Hvis navnet gjenkjennes som et fargealternativ, kan et variantbilde erstatte en manglende prøve.",
     "show_product_card_rating": "Vis vurderinger på produktkort",
     "show_product_card_rating_info": "Henter vurderinger fra standardmetafeltene for anmeldelser. Skjules når det ikke finnes data.",
     "show_product_card_subtitle": "Vis metafeltet for undertittel på produktkort",

@@ -479,7 +479,7 @@
     "show_quick_add": "Näytä pikalisäys tuotekorteissa",
     "show_quick_add_info": "Jos tuotteella ei ole vaihtoehtoja, sen voi lisätä suoraan ostoskoriin. Muussa tapauksessa linkki vie tuotesivulle.",
     "show_color_swatches": "Näytä värimallit tuotekorteissa",
-    "show_color_swatches_info": "Vain Shopifyn omat väri- ja kuvamallit näkyvät.",
+    "show_color_swatches_info": "Jokaisella arvolla on oltava värimalli. Tuotekortti käyttää ensin asetuksen ”Omat värimallien värit” värejä ja sitten Shopifyn väri- tai kuvamalleja. Jos värivaihtoehto tunnistetaan nimestä, puuttuvan mallin tilalla voidaan käyttää version kuvaa.",
     "show_product_card_rating": "Näytä arviot tuotekorteissa",
     "show_product_card_rating_info": "Arviot haetaan arvostelujen vakiometakentistä. Jos tietoja ei ole, arvio piilotetaan.",
     "show_product_card_subtitle": "Näytä alaotsikon metakenttä tuotekorteissa",

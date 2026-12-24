@@ -479,7 +479,7 @@
     "show_quick_add": "Mostrar adição rápida nos cartões de produto",
     "show_quick_add_info": "Produtos simples vão direto para o carrinho. Produtos com opções têm um link para a página do produto.",
     "show_color_swatches": "Mostrar amostras de cor nos cartões de produto",
-    "show_color_swatches_info": "Usa apenas amostras de cor ou imagem nativas da Shopify.",
+    "show_color_swatches_info": "Cada valor precisa de uma amostra. Os cartões de produto usam primeiro as cores de “Cores personalizadas das amostras” e depois as amostras de cor ou imagem da Shopify. Se a opção de cor for reconhecida, a imagem de uma variante pode substituir uma amostra que faltar.",
     "show_product_card_rating": "Mostrar classificações nos cartões de produto",
     "show_product_card_rating_info": "Lê os metacampos padrão de avaliações. A classificação fica oculta quando não há dados de avaliações.",
     "show_product_card_subtitle": "Mostrar metacampo do subtítulo nos cartões de produto",

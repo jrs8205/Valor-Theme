@@ -479,7 +479,7 @@
     "show_quick_add": "Visa snabbköp på produktkort",
     "show_quick_add_info": "Produkter utan alternativ läggs direkt i varukorgen. För produkter med alternativ leder länken till produktsidan.",
     "show_color_swatches": "Visa färgprover på produktkort",
-    "show_color_swatches_info": "Använder bara Shopifys egna färg- eller bildprover.",
+    "show_color_swatches_info": "Varje värde måste ha ett prov. Produktkortet använder först färgerna i ”Egna färger för färgprover” och sedan Shopifys färg- eller bildprover. Om namnet anger ett färgalternativ kan en variantbild ersätta ett prov som saknas.",
     "show_product_card_rating": "Visa betyg på produktkort",
     "show_product_card_rating_info": "Hämtar betyg från standardmetafälten för recensioner. Döljs när uppgifter saknas.",
     "show_product_card_subtitle": "Visa metafältet för underrubrik på produktkort",

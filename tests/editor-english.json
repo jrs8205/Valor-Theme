@@ -2392,7 +2392,7 @@
         {"type":"header","content":"Product cards"},
         {"type":"paragraph","content":"These settings apply to product cards throughout the store. A section can use its own text sizes."},
         {"type":"checkbox","id":"show_quick_add","label":"Show quick add on product cards","default":false,"info":"Simple products add directly to cart. Products with options link to the product page."},
-        {"type":"checkbox","id":"show_color_swatches","label":"Show color swatches on product cards","default":false,"info":"Uses native Shopify color or image swatches only."},
+        {"type":"checkbox","id":"show_color_swatches","label":"Show color swatches on product cards","default":false,"info":"Every value needs a swatch. Cards use Custom swatch colors first, then Shopify color or image swatches. For recognized color options, a variant image can fill in for a missing swatch."},
         {"type":"checkbox","id":"show_product_card_rating","label":"Show ratings on product cards","default":false,"info":"Reads standard reviews metafields and stays hidden when review data is missing."},
         {"type":"checkbox","id":"show_product_card_subtitle","label":"Show subtitle metafield on product cards","default":false,"info":"Uses product.metafields.descriptors.subtitle when it exists."},
         {"type":"checkbox","id":"show_sale_percentage","label":"Show sale percentage badge","default":false,"info":"Replaces the sale badge text with a calculated discount percentage."},

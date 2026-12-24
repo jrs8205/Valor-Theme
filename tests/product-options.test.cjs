@@ -173,6 +173,52 @@ test("option button sizes follow the rendered picker across all overrides and th
   assert.deepEqual(errors, []);
 });
 
+const colorNames = "Color,Colour,Väri,Färg,Farve,Farge,Farbe,Kleur,Couleur,Colore,Cor,Kolor,Barva,Farba,Цвет,Spalva,Boja,Culoare,Цвят,Χρώμα,ΧΡΩΜΑ,Szín,Szin,Renk,Warna,Màu,Màu sắc,สี,カラー,色,색,색상,컬러,색깔,颜色,顏色".split(",");
+const sizeNames = "Size,Koko,Storlek,Størrelse,Storrelse,Größe,Grösse,Grosse,Maat,Taille,Talla,Tamaño,Tamano,Taglia,Misura,Tamanho,Rozmiar,Velikost,Veľkosť,Velkost,Размер,Dydis,Veličina,Velicina,Mărime,Marime,Dimensiune,Μέγεθος,ΜΕΓΕΘΟΣ,Méret,Meret,Beden,Boyut,Ebat,Ukuran,Kích thước,Kích cỡ,Cỡ,ขนาด,ไซส์,サイズ,大きさ,사이즈,크기,尺寸,尺码,尺碼,大小".split(",");
+
+test("the card, picker and guide delegate option names to one vocabulary", () => {
+  for (const [file, kind] of [["product-card", "color"], ["product-variant-picker", "color"], ["product-options", "size"]]) {
+    const source = read("snippets/" + file + ".liquid");
+    assert.ok(source.includes("render 'option-name'"), file);
+    const local = source.replace(/render 'option-name'.*/g, "");
+    for (const word of kind === "color" ? colorNames : sizeNames)
+      assert.doesNotMatch(local, new RegExp("['\",|]" + word + "['\",|]", "i"), file + ": " + word);
+  }
+});
+
+test("picture fallback follows color words, compounds and joined names in both product sections", () => {
+  const cases = [
+    ...colorNames, "Frame COLOR", "cor (exterior)", "Frame-Colour", "Band / Color: main", "MÀU SẮC",
+    "Rahmenfarbe", "Runkoväri", "Ramfärg", "Rahmenfarbe (matt)", "本体色", "สินค้า/สีเสื้อ", "鞋子颜色", "제품색상",
+  ];
+  for (const [i, label] of [...cases, "Corte", "Decoração", "Colorway", "Discoloration", "Colorful", "Finish"].entries()) {
+    const product = sample();
+    product.options_with_values[0].name = label;
+    for (const v of product.variants) v.featured_media = product.featured_media;
+    const rendered = example(names[i % 2], { product, choice: choices[4], types: ["variant_picker"] });
+    const expected = cases.includes(label) ? 3 : 0;
+    assert.equal(rendered.match(/data-option-color="true"/g)?.length || 0, expected, label);
+    assert.equal(rendered.match(/--valor-swatch-image: url\(/g)?.length || 0, expected, label);
+  }
+});
+
+test("translated size words and compounds bring the requested style and inline guide to the right option", () => {
+  const cases = [
+    ...sizeNames, "Shoe SIZE", "Shoe (size)", "Frame-size (cm)", "Kích thước giày",
+    "Ringgröße", "Schuhgröße", "Konfektionsgröße", "Sormuskoko", "Ringstorlek", "Ringmaat", "Skostørrelse",
+    "Größe (EU)", "Ring-Größe", "Ringgröße (EU)", "Oversize", "靴のサイズ", "ขนาดรองเท้า", "鞋子尺碼", "신발사이즈",
+  ];
+  for (const [i, label] of [...cases, "Sizes", "Größen", "Kokoelma", "Maatwerk", "Sizeless", "Kokoonpano", "Tagliatelle"].entries()) {
+    for (const [choice, style] of [[choices[2], "size-text"], [choices[3], "size-boxed"]]) {
+      const product = sample();
+      product.options_with_values[0].name = label;
+      const rendered = example(names[i % 2], { product, choice, types: ["variant_picker", "popup"] });
+      assert.equal(rendered.includes("valor-mp__option-values--" + style), cases.includes(label), label + " " + style);
+      assert.equal(rendered.includes("valor-mp__option-size-guide"), cases.includes(label), label);
+    }
+  }
+});
+
 test("the first populated guide alone moves, even when Size and the picker are inherited", async (t) => {
   const page = await open(t);
   for (const name of names) {

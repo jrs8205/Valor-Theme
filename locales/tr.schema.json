@@ -479,7 +479,7 @@
     "show_quick_add": "Ürün kartlarında hızlı eklemeyi göster",
     "show_quick_add_info": "Basit ürünler doğrudan sepete eklenir. Seçenekleri olan ürünler için ürün sayfasına bağlantı verilir.",
     "show_color_swatches": "Ürün kartlarında renk numunelerini göster",
-    "show_color_swatches_info": "Yalnızca Shopify’ın kendi renk veya görsel numunelerini kullanır.",
+    "show_color_swatches_info": "Her değerin bir numunesi olmalıdır. Ürün kartlarında önce “Özel numune renkleri” ayarındaki renkler, ardından Shopify’ın renk veya görsel numuneleri kullanılır. Seçeneğin adından renk belirttiği anlaşılırsa eksik numunenin yerine varyasyon görseli kullanılabilir.",
     "show_product_card_rating": "Ürün kartlarında puanları göster",
     "show_product_card_rating_info": "Standart değerlendirme meta alanlarını okur. Değerlendirme verisi yoksa gizlenir.",
     "show_product_card_subtitle": "Ürün kartlarında alt başlık meta alanını göster",

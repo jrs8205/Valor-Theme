@@ -479,7 +479,7 @@
     "show_quick_add": "Afficher l’ajout rapide sur les cartes de produits",
     "show_quick_add_info": "Les produits simples s’ajoutent directement au panier. Pour les produits avec options, le lien ouvre la page produit.",
     "show_color_swatches": "Afficher les nuanciers de couleurs sur les cartes de produits",
-    "show_color_swatches_info": "Utilise uniquement les nuanciers de couleurs ou d’images intégrés à Shopify.",
+    "show_color_swatches_info": "Chaque valeur doit avoir un nuancier. Les cartes de produits utilisent d’abord les couleurs définies sous « Couleurs personnalisées des nuanciers », puis les nuanciers de couleurs ou d’images de Shopify. Pour les options de couleur reconnues, l’image d’une variante peut remplacer un nuancier manquant.",
     "show_product_card_rating": "Afficher les notes sur les cartes de produits",
     "show_product_card_rating_info": "Utilise les champs méta standard des avis. Les notes restent masquées en l’absence de données.",
     "show_product_card_subtitle": "Afficher le champ méta du sous-titre sur les cartes de produits",

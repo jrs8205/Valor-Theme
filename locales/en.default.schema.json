@@ -479,7 +479,7 @@
     "show_quick_add": "Show quick add on product cards",
     "show_quick_add_info": "Simple products add directly to cart. Products with options link to the product page.",
     "show_color_swatches": "Show color swatches on product cards",
-    "show_color_swatches_info": "Uses native Shopify color or image swatches only.",
+    "show_color_swatches_info": "Every value needs a swatch. Cards use Custom swatch colors first, then Shopify color or image swatches. For recognized color options, a variant image can fill in for a missing swatch.",
     "show_product_card_rating": "Show ratings on product cards",
     "show_product_card_rating_info": "Reads standard reviews metafields and stays hidden when review data is missing.",
     "show_product_card_subtitle": "Show subtitle metafield on product cards",

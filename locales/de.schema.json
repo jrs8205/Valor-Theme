@@ -479,7 +479,7 @@
     "show_quick_add": "Schnelles Hinzufügen auf Produktkarten anzeigen",
     "show_quick_add_info": "Produkte ohne Optionen landen direkt im Warenkorb. Produkte mit Optionen verlinken auf die Produktseite.",
     "show_color_swatches": "Farbfelder auf Produktkarten anzeigen",
-    "show_color_swatches_info": "Verwendet nur die integrierten Farb- und Bildfelder von Shopify.",
+    "show_color_swatches_info": "Jeder Wert braucht ein Farbfeld. Produktkarten verwenden zuerst die Farben unter „Eigene Farben für Farbfelder“, dann die Farb- oder Bildfelder von Shopify. Bei erkannten Farboptionen kann ein Variantenbild ein fehlendes Farbfeld ersetzen.",
     "show_product_card_rating": "Bewertungen auf Produktkarten anzeigen",
     "show_product_card_rating_info": "Liest die Standard-Metafelder für Bewertungen aus. Ohne Bewertungsdaten bleibt die Anzeige ausgeblendet.",
     "show_product_card_subtitle": "Metafeld für Untertitel auf Produktkarten anzeigen",

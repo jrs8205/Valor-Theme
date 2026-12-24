@@ -479,7 +479,7 @@
     "show_quick_add": "Mostra aggiunta rapida sulle schede prodotto",
     "show_quick_add_info": "I prodotti semplici vengono aggiunti direttamente al carrello. Per i prodotti con opzioni, il link porta alla pagina del prodotto.",
     "show_color_swatches": "Mostra campioni di colore sulle schede prodotto",
-    "show_color_swatches_info": "Usa solo campioni di colore o immagine nativi di Shopify.",
+    "show_color_swatches_info": "Ogni valore deve avere un campione. Le schede prodotto usano prima i colori di «Colori personalizzati dei campioni», poi i campioni di colore o immagine di Shopify. Per le opzioni di colore riconosciute, l’immagine di una variante può sostituire un campione mancante.",
     "show_product_card_rating": "Mostra valutazioni sulle schede prodotto",
     "show_product_card_rating_info": "Legge i metafield standard delle recensioni. La valutazione resta nascosta in assenza di dati.",
     "show_product_card_subtitle": "Mostra metafield del sottotitolo sulle schede prodotto",

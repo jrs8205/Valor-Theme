@@ -62,50 +62,28 @@
       assign rating_percent = rating_value | times: 100 | divided_by: rating_scale
     endif
 
-    assign color_option = blank
-    assign color_option_index = 0
+    assign color_option = nil
     if show_card_swatches
       for option in product.options_with_values
-        assign normalized_option = option.name | downcase | strip
-        assign is_color_option = false
-        if normalized_option == 'color' or normalized_option == 'colour' or normalized_option == 'väri' or normalized_option == 'färg' or normalized_option == 'farbe' or normalized_option == 'couleur' or normalized_option == 'colore'
-          assign is_color_option = true
+        capture color_name
+          render 'option-name', name: option.name, kind: 'color'
+        endcapture
+        # Keep the first complete set unless a named color qualifies later.
+        if color_option and color_name == blank
+          continue
         endif
-        if is_color_option
+        capture styles
+          render 'option-swatches', product: product, option: option, option_index: forloop.index0, color_name: color_name, card: true
+        endcapture
+        if styles != blank
           assign color_option = option
           assign color_option_index = forloop.index0
-          break
+          assign card_swatches = styles | split: '|'
+          if color_name != blank
+            break
+          endif
         endif
       endfor
-    endif
-
-    assign render_card_swatches = false
-    if color_option != blank and color_option.values.size > 0
-      assign all_card_values_have_swatch = true
-      for value in color_option.values
-        assign value_has_swatch = false
-        capture custom_swatch_check
-          render 'swatch-custom-background', value: value.name
-        endcapture
-        if custom_swatch_check != blank or value.swatch.color or value.swatch.image
-          assign value_has_swatch = true
-        else
-          for variant in product.variants
-            assign variant_color = variant.options[color_option_index]
-            if variant_color == value and variant.featured_media
-              assign value_has_swatch = true
-              break
-            endif
-          endfor
-        endif
-        unless value_has_swatch
-          assign all_card_values_have_swatch = false
-          break
-        endunless
-      endfor
-      if all_card_values_have_swatch
-        assign render_card_swatches = true
-      endif
     endif
 
     assign has_quantity_rules = false
@@ -122,7 +100,7 @@
   endif
 -%}
 
-{%- if render_card_swatches -%}<valor-product-card>{%- endif -%}
+{%- if color_option -%}<valor-product-card>{%- endif -%}
 <article class="valor-card valor-card--ratio-{{ image_ratio }}{% if example %} valor-card--placeholder{% endif %}{% if show_secondary_image and product.media.size > 1 %} valor-card--swap-image{% endif %}">
   {%- unless example -%}
     {%- comment -%}
@@ -272,7 +250,7 @@
       {%- endunless -%}
     {%- endif -%}
 
-    {%- if render_card_swatches -%}
+    {%- if color_option -%}
       <div
         class="valor-card__swatches valor-card__swatches--{{ card_swatch_shape }}"
         aria-label="{{ color_option.name | escape }}"
@@ -281,42 +259,18 @@
         {%- assign selected_color = card_variant.options[color_option_index] -%}
         {%- for value in color_option.values -%}
           {%- liquid
-            assign swatch_color = null
-            assign swatch_image_url = null
-            assign swatch_gradient = null
-            capture custom_swatch
-              render 'swatch-custom-background', value: value.name
-            endcapture
-            if custom_swatch contains 'gradient'
-              assign swatch_gradient = custom_swatch
-            elsif custom_swatch != blank
-              assign swatch_color = custom_swatch
-            elsif value.swatch.color
-              assign swatch_color = 'rgb(' | append: value.swatch.color.rgb | append: ')'
-            elsif value.swatch.image
-              assign swatch_image_url = value.swatch.image | image_url: width: 96
-            endif
-
             assign swatch_variant_url = product.url
             assign swatch_available = false
             assign swatch_variant = null
-            assign swatch_variant_image = null
             for variant in product.variants
               assign variant_option = variant.options[color_option_index]
-              if variant_option == value
+              if variant_option == value or variant_option == value.name
                 assign swatch_variant = variant
                 assign swatch_variant_url = product.url | append: '?variant=' | append: variant.id
                 assign swatch_available = variant.available
-                if variant.featured_media
-                  assign swatch_variant_image = variant.featured_media.preview_image | image_url: width: 96
-                endif
                 break
               endif
             endfor
-
-            if swatch_color == null and swatch_gradient == null and swatch_image_url == null and swatch_variant_image
-              assign swatch_image_url = swatch_variant_image
-            endif
 
             # Combined listings: a colour that belongs to another product of
             # the listing links there and navigates instead of swapping in place.
@@ -350,29 +304,21 @@
               assign swatch_unit_price = swatch_variant.unit_price | unit_price_with_measurement: swatch_variant.unit_price_measurement
             endif
           -%}
-          {%- if swatch_color or swatch_gradient or swatch_image_url -%}
-            {%- capture swatch_price_html -%}{%- if colour_price_varies -%}{%- assign colour_from_price = colour_prices.first | money -%}<span class="valor-card__price-current">{{ 'product.from_price' | t: price: colour_from_price }}</span>{%- elsif swatch_variant.compare_at_price > swatch_variant.price and swatch_variant.compare_at_price > 0 -%}<span class="valor-card__price-current valor-card__price-current--sale"><span class="visually-hidden">{{ 'product.sale_price' | t }}</span>{{ swatch_variant.price | money }}</span><span class="valor-card__price-compare">{%- render 'price-compare-label' -%}<s>{{ swatch_variant.compare_at_price | money }}</s></span>{%- else -%}<span class="valor-card__price-current">{{ swatch_variant.price | money }}</span>{%- endif -%}{%- endcapture -%}
-            <a
-              href="{{ swatch_variant_url }}"
-              class="valor-card__swatch{% if selected_color == value %} is-active{% endif %}{% unless swatch_available %} is-unavailable{% endunless %}"
-              aria-label="{{ color_option.name | escape }}: {{ value | escape }}"
-              data-swatch-swap
-              {%- if swatch_variant and swatch_sibling == false %} data-price="{{ swatch_price_html | escape }}" data-unit-price="{{ swatch_unit_price | escape }}"{%- endif -%}
-              {%- if swatch_media_image %} data-media-focal="{{ swatch_media_image.presentation.focal_point }}" data-media-src="{{ swatch_media_image | image_url: width: 600 }}" data-media-srcset="{{ swatch_media_image | image_url: width: 250 }} 250w, {{ swatch_media_image | image_url: width: 400 }} 400w, {{ swatch_media_image | image_url: width: 600 }} 600w, {{ swatch_media_image | image_url: width: 800 }} 800w, {{ swatch_media_image | image_url: width: 1100 }} 1100w" data-media-alt="{{ swatch_media_alt | escape }}" data-media-width="{{ swatch_media_image.width }}" data-media-height="{{ swatch_media_image.height }}"{%- endif -%}
-              {% if selected_color == value %}
-                aria-current="true"
-              {% endif %}
-              {% if swatch_color %}
-                style="--valor-card-swatch-color: {{ swatch_color }};"
-              {% elsif swatch_gradient %}
-                style="--valor-card-swatch-image: {{ swatch_gradient }};"
-              {% elsif swatch_image_url %}
-                style="--valor-card-swatch-image: url('{{ swatch_image_url }}');"
-              {% endif %}
-            >
-              <span class="visually-hidden">{{ value }}</span>
-            </a>
-          {%- endif -%}
+          {%- capture swatch_price_html -%}{%- if colour_price_varies -%}{%- assign colour_from_price = colour_prices.first | money -%}<span class="valor-card__price-current">{{ 'product.from_price' | t: price: colour_from_price }}</span>{%- elsif swatch_variant.compare_at_price > swatch_variant.price and swatch_variant.compare_at_price > 0 -%}<span class="valor-card__price-current valor-card__price-current--sale"><span class="visually-hidden">{{ 'product.sale_price' | t }}</span>{{ swatch_variant.price | money }}</span><span class="valor-card__price-compare">{%- render 'price-compare-label' -%}<s>{{ swatch_variant.compare_at_price | money }}</s></span>{%- else -%}<span class="valor-card__price-current">{{ swatch_variant.price | money }}</span>{%- endif -%}{%- endcapture -%}
+          <a
+            href="{{ swatch_variant_url }}"
+            class="valor-card__swatch{% if selected_color == value %} is-active{% endif %}{% unless swatch_available %} is-unavailable{% endunless %}"
+            aria-label="{{ color_option.name | escape }}: {{ value | escape }}"
+            data-swatch-swap
+            {%- if swatch_variant and swatch_sibling == false %} data-price="{{ swatch_price_html | escape }}" data-unit-price="{{ swatch_unit_price | escape }}"{%- endif -%}
+            {%- if swatch_media_image %} data-media-focal="{{ swatch_media_image.presentation.focal_point }}" data-media-src="{{ swatch_media_image | image_url: width: 600 }}" data-media-srcset="{{ swatch_media_image | image_url: width: 250 }} 250w, {{ swatch_media_image | image_url: width: 400 }} 400w, {{ swatch_media_image | image_url: width: 600 }} 600w, {{ swatch_media_image | image_url: width: 800 }} 800w, {{ swatch_media_image | image_url: width: 1100 }} 1100w" data-media-alt="{{ swatch_media_alt | escape }}" data-media-width="{{ swatch_media_image.width }}" data-media-height="{{ swatch_media_image.height }}"{%- endif -%}
+            {% if selected_color == value %}
+              aria-current="true"
+            {% endif %}
+            style="{{ card_swatches[forloop.index0] }}"
+          >
+            <span class="visually-hidden">{{ value }}</span>
+          </a>
         {%- endfor -%}
       </div>
     {%- endif -%}
@@ -403,4 +349,4 @@
     {%- endif -%}
   </div>
 </article>
-{%- if render_card_swatches -%}</valor-product-card>{%- endif -%}
+{%- if color_option -%}</valor-product-card>{%- endif -%}

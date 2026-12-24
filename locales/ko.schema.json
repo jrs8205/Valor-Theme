@@ -479,7 +479,7 @@
     "show_quick_add": "제품 카드에 빠른 추가 표시",
     "show_quick_add_info": "옵션이 없는 제품은 카트에 바로 추가되고 옵션이 있는 제품은 제품 페이지로 연결됩니다.",
     "show_color_swatches": "제품 카드에 색상 견본 표시",
-    "show_color_swatches_info": "Shopify 기본 색상 또는 이미지 견본만 사용합니다.",
+    "show_color_swatches_info": "모든 값에 견본이 있어야 합니다. 제품 카드는 ‘사용자 지정 견본 색상’을 먼저 사용한 다음 Shopify의 색상 또는 이미지 견본을 사용합니다. 이름으로 색상 옵션을 식별할 수 있으면 견본이 없는 값에 이형 상품 이미지를 사용할 수 있습니다.",
     "show_product_card_rating": "제품 카드에 평점 표시",
     "show_product_card_rating_info": "표준 리뷰 메타 필드를 사용합니다. 리뷰 데이터가 없으면 숨겨집니다.",
     "show_product_card_subtitle": "제품 카드에 부제목 메타 필드 표시",

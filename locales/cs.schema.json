@@ -479,7 +479,7 @@
     "show_quick_add": "Zobrazit rychlé přidání na kartách produktů",
     "show_quick_add_info": "Jednoduché produkty se přidají přímo do košíku. U produktů s možnostmi vede odkaz na stránku produktu.",
     "show_color_swatches": "Zobrazit vzorky barev na kartách produktů",
-    "show_color_swatches_info": "Použijí se jen integrované vzorky barev nebo obrázků Shopify.",
+    "show_color_swatches_info": "Každá hodnota musí mít vzorek. Karty produktů nejdřív použijí barvy z nastavení „Vlastní barvy vzorků“ a potom vzorky barev nebo obrázků Shopify. Pokud název možnosti označuje barvu, chybějící vzorek může nahradit obrázek varianty.",
     "show_product_card_rating": "Zobrazit hodnocení na kartách produktů",
     "show_product_card_rating_info": "Používá standardní metapole recenzí. Pokud údaje o recenzích chybí, hodnocení se nezobrazí.",
     "show_product_card_subtitle": "Zobrazit na kartách produktů metapole podtitulu",

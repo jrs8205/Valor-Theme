@@ -7,17 +7,15 @@
   assign size_style = section.settings.size_option_style | default: picker.settings.size_option_style | default: settings.product_size_option_style
   if picker and product.has_only_default_variant == false
     if size_style == 'minimal' or size_style == 'boxed'
-      assign size_names = 'size,koko,storlek,størrelse,storrelse,größe,grösse,grosse,taille,talla,taglia,maat,tamanho' | split: ','
       capture positions
         for option in product.options_with_values
-          assign normalized = option.name | downcase
-          for name in size_names
-            if normalized contains name
-              echo option.position
-              echo ','
-              break
-            endif
-          endfor
+          capture size_name
+            render 'option-name', name: option.name, kind: 'size'
+          endcapture
+          if size_name != blank
+            echo option.position
+            echo ','
+          endif
         endfor
       endcapture
       if positions != blank

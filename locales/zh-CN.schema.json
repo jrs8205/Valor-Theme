@@ -479,7 +479,7 @@
     "show_quick_add": "在产品卡片上显示快速添加",
     "show_quick_add_info": "无选项的产品会直接添加到购物车。有选项的产品会链接至产品页面。",
     "show_color_swatches": "在产品卡片上显示颜色样本",
-    "show_color_swatches_info": "仅使用 Shopify 原生颜色或图片样本。",
+    "show_color_swatches_info": "每个值都需要样本。产品卡片优先使用“自定义样本颜色”中的颜色，其次使用 Shopify 的颜色或图片样本。如果根据名称识别出颜色选项，可以用多属性图片补上缺少的样本。",
     "show_product_card_rating": "在产品卡片上显示评分",
     "show_product_card_rating_info": "读取标准评价元字段。没有评价数据时隐藏。",
     "show_product_card_subtitle": "在产品卡片上显示副标题元字段",

@@ -112,6 +112,87 @@ for (const own of [false, true]) {
   });
 }
 
+function swatchCard(name, source) {
+  const product = goods(1)[0];
+  const option = product.options_with_values[0];
+  option.name = name;
+  for (const [i, value] of option.values.entries()) {
+    if (source !== "native") delete value.swatch;
+    else if (i === 1) value.swatch = { image: { src: "/rust.png" } };
+    if (source === "pictures") product.variants[i].featured_media = { preview_image: { src: "/picture-" + i } };
+  }
+  return product;
+}
+
+const swatchTheme = { show_color_swatches: true };
+const custom = { ...swatchTheme, swatch_custom_colors: "Slate: #111111\nRust: #222222\nMoss: #333333" };
+const card = (product, theme = swatchTheme) => host("featured-collection", { items: [product], theme });
+
+for (const name of ["Цвет", "颜色", "Kolor", "Frame color", "Rahmenfarbe", "Runkoväri", "Ramfärg"]) {
+  test("a card shows " + name + " from custom colors, native swatches and variant pictures", async (t) => {
+    const page = await open(t);
+    await page.setContent(card(swatchCard(name, "custom"), custom) + card(swatchCard(name, "native")) +
+      card(swatchCard(name, "pictures")));
+    const rows = await page.locator(".valor-card__swatches").evaluateAll((groups) => groups.map((group) => [
+      group.getAttribute("aria-label"),
+      ...[...group.querySelectorAll("[data-swatch-swap]")].map((link) =>
+        (link.style.getPropertyValue("--valor-card-swatch-color") || link.style.getPropertyValue("--valor-card-swatch-image"))
+          .trim().replace(/['"]/g, "")),
+    ]));
+    assert.deepEqual(rows, [
+      [name, "#111111", "#222222", "#333333"],
+      [name, "rgb(64 73 80)", "url(/rust.png)", "rgb(96 113 88)"],
+      [name, "url(/picture-0)", "url(/picture-1)", "url(/picture-2)"],
+    ]);
+  });
+}
+
+test("any complete swatch set qualifies, but only a color name permits pictures", () => {
+  for (const name of ["Finish", "Corte", "Decoração", "Colorway", "Discoloration"]) {
+    const product = swatchCard(name, "native");
+    assert.equal(card(product).match(/data-swatch-swap/g)?.length, 3, name);
+    assert.doesNotMatch(card(product, { show_color_swatches: false }), /data-swatch-swap/);
+    delete product.options_with_values[0].values[1].swatch;
+    product.variants[1].featured_media = product.featured_media;
+    assert.doesNotMatch(card(product), /valor-product-card|data-swatch-swap/);
+    const mixed = card(product, { ...swatchTheme, swatch_custom_colors: "Rust: #cc4400" });
+    assert.equal(mixed.match(/data-swatch-swap/g)?.length, 3);
+    assert.match(mixed, /--valor-card-swatch-color: #cc4400/);
+    assert.doesNotMatch(card(swatchCard(name, "pictures")), /data-swatch-swap/);
+    assert.doesNotMatch(card(swatchCard(name, "none")), /data-swatch-swap/);
+  }
+});
+
+test("cards prefer a complete named color, otherwise the first complete option in product order", () => {
+  const product = swatchCard("Finish", "native");
+  const second = swatchCard("Pattern", "native").options_with_values[0];
+  product.options_with_values.push(second);
+  product.variants.forEach((v, i) => v.options.push(second.values[i]));
+  const chosen = () => card(product).match(/class="valor-card__swatches [^"]+"\s+aria-label="([^"]+)"/)?.[1];
+  assert.equal(chosen(), "Finish");
+  second.name = "Frame COLOUR";
+  assert.equal(chosen(), second.name);
+  const override = card(product, { ...swatchTheme, swatch_custom_colors: "Rust: #ccc, #eee" });
+  assert.match(override, /--valor-card-swatch-image: linear-gradient\(135deg, #ccc 50%, #eee 50%\)/);
+  assert.doesNotMatch(override, /rust\.png/);
+  delete second.values[0].swatch;
+  assert.equal(chosen(), "Finish");
+  product.options_with_values.reverse();
+  product.variants.forEach((v) => v.options.reverse());
+  assert.equal(chosen(), "Finish");
+});
+
+test("a later picture can fill a swatch without changing the first variant link or its image swap", () => {
+  const product = swatchCard("Color", "pictures");
+  const first = product.variants[0];
+  product.variants.unshift({ ...first, id: 501, featured_media: null });
+  const result = card(product);
+  assert.equal(result.match(/data-swatch-swap/g)?.length, 3);
+  const link = result.match(/<a\s+href="[^"]+\?variant=501"[^>]+>/)?.[0];
+  assert.match(link, /--valor-card-swatch-image: url\('\/picture-0'\)/);
+  assert.doesNotMatch(link, /data-media-src=/);
+});
+
 test("a recently viewed card with no swatches still inserts its article", async (t) => {
   const body = host("recently-viewed-products");
   const page = await storefront(t, body, {}, () => ({ contentType: "text/html", body }));

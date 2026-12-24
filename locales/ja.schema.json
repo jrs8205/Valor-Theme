@@ -479,7 +479,7 @@
     "show_quick_add": "商品カードにクイック追加を表示",
     "show_quick_add_info": "オプションのない商品は直接カートに追加されます。オプションがある場合は商品ページに移動します。",
     "show_color_swatches": "商品カードに色見本を表示",
-    "show_color_swatches_info": "Shopify標準の色または画像の見本のみを使用します。",
+    "show_color_swatches_info": "すべての値に見本が必要です。商品カードでは「見本のカスタム色」を優先し、次にShopifyの色または画像の見本を使います。名前から色のオプションと判別できる場合は、見本のない値にバリエーション画像を使えます。",
     "show_product_card_rating": "商品カードに評価を表示",
     "show_product_card_rating_info": "標準のレビューメタフィールドを使用します。レビューデータがない場合は表示されません。",
     "show_product_card_subtitle": "商品カードにサブタイトルのメタフィールドを表示",

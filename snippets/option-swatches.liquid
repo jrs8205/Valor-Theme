@@ -1,0 +1,63 @@
+{%- comment -%}
+  One style per value in option order, or nothing if the set is incomplete.
+  The custom color reader strips pipes. Encode them in image URLs as well
+  so callers can split the result without looking up each swatch twice.
+{%- endcomment -%}
+{%- liquid
+  if card
+    assign color_property = '--valor-card-swatch-color: '
+    assign image_property = '--valor-card-swatch-image: '
+    assign width = 96
+  else
+    assign color_property = '--valor-swatch-color: '
+    assign image_property = '--valor-swatch-image: '
+    assign width = 100
+  endif
+
+  assign complete = true
+  capture styles
+    for value in option.values
+      assign value_name = value.name | default: value
+      if settings.swatch_custom_colors != blank
+        capture custom
+          render 'swatch-custom-background', value: value_name
+        endcapture
+      endif
+      unless forloop.first
+        echo '|'
+      endunless
+      if custom contains 'gradient'
+        echo image_property | append: custom
+      elsif custom != blank
+        echo color_property | append: custom
+      elsif value.swatch.color
+        echo color_property | append: 'rgb(' | append: value.swatch.color.rgb | append: ')'
+      else
+        assign image = value.swatch.image
+        if image == blank and color_name != blank
+          for variant in product.variants
+            assign choice = variant.options[option_index]
+            if choice == value or choice == value_name
+              if variant.featured_media.preview_image
+                assign image = variant.featured_media.preview_image
+                break
+              endif
+            endif
+          endfor
+        endif
+        if image == blank
+          assign complete = false
+          break
+        endif
+        echo image_property
+        echo "url('"
+        echo image | image_url: width: width | replace: '|', '%7C'
+        echo "')"
+      endif
+      echo ';'
+    endfor
+  endcapture
+  if complete
+    echo styles
+  endif
+-%}
