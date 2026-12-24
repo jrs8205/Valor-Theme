@@ -1,0 +1,454 @@
+{
+  "404": {
+    "title": "404",
+    "not_found": "ページが見つかりません。",
+    "back_to_shopping": "買い物に戻る"
+  },
+  "accessibility": {
+    "logo": "ロゴ",
+    "open_menu": "メニューを開く",
+    "close_menu": "メニューを閉じる",
+    "close": "閉じる",
+    "loading": "読み込み中…",
+    "pagination": "ページ送り",
+    "previous_page": "前のページ",
+    "next_page": "次のページ",
+    "page": "{{ number }}ページ目",
+    "current_page": "{{ number }}ページ目（現在のページ）",
+    "skip_to_content": "本文へ移動",
+    "back_to_top": "ページ上部に戻る",
+    "back_to_top_short": "上へ",
+    "lightbox": "画像ビューア",
+    "previous": "前の画像",
+    "next": "次の画像",
+    "open_image": "画像{{ number }}を開く",
+    "show_image": "画像{{ number }}を表示",
+    "show_video": "動画{{ number }}を表示",
+    "show_model": "3Dモデル{{ number }}を表示",
+    "play_video": "動画を再生",
+    "load_model": "3Dモデルを読み込む",
+    "view_in_space": "スペースに表示する",
+    "product_media_slides": "商品メディアのスライド",
+    "go_to_slide": "スライド{{ number }}に移動",
+    "error": "エラー：",
+    "link_messages": {
+      "new_window": "（新しいウィンドウで開きます）"
+    }
+  },
+  "blog": {
+    "comment_form_title": "コメントを追加",
+    "article": "記事",
+    "read_more": "続きを読む",
+    "empty": "記事はまだありません。しばらくしてからまたお越しください。",
+    "facebook": "Facebook",
+    "twitter": "Twitter",
+    "pinterest": "Pinterest",
+    "share_on": "{{ network }}でシェア",
+    "comments": "コメント",
+    "comments_count": {
+      "one": "コメント{{ count }}件",
+      "other": "コメント{{ count }}件"
+    },
+    "comment_added": "コメントを投稿しました。",
+    "comment_pending": "コメントを受け付けました。このブログでは内容を確認してから公開するため、しばらくお待ちください。",
+    "comment_name": "お名前",
+    "comment_email": "メールアドレス",
+    "comment_body": "メッセージ",
+    "comment_post": "コメントを投稿",
+    "comment_moderated_html": "コメントは承認後に公開されます。"
+  },
+  "cart": {
+    "checkout": "購入手続きに進む",
+    "title": "カート",
+    "heading": "カート",
+    "remove": "削除",
+    "remove_discount": "割引を削除",
+    "empty": "カートに商品がありません。",
+    "continue_shopping": "買い物を続ける",
+    "view_cart": "カートを見る",
+    "subtotal": "小計",
+    "total": "合計",
+    "summary_heading": "ご注文内容",
+    "tax_note": {
+      "duties_and_taxes_included": "関税と税金を含みます。",
+      "taxes_included": "税込みです。",
+      "duties_included": "関税を含みます。",
+      "at_checkout": {
+        "shipping": "購入手続き時に計算される項目：送料",
+        "shipping_html": "購入手続き時に計算される項目：<a href=\"{{ link }}\">送料</a>",
+        "shipping_link_html": "購入手続き時に計算される項目：{{ link }}",
+        "fees_shipping": "購入手続き時に計算される項目：手数料、送料",
+        "fees_shipping_html": "購入手続き時に計算される項目：手数料、<a href=\"{{ link }}\">送料</a>",
+        "fees_shipping_link_html": "購入手続き時に計算される項目：手数料、{{ link }}",
+        "discounts_shipping": "購入手続き時に計算される項目：割引、送料",
+        "discounts_shipping_html": "購入手続き時に計算される項目：割引、<a href=\"{{ link }}\">送料</a>",
+        "discounts_shipping_link_html": "購入手続き時に計算される項目：割引、{{ link }}",
+        "discounts_fees_shipping": "購入手続き時に計算される項目：割引、手数料、送料",
+        "discounts_fees_shipping_html": "購入手続き時に計算される項目：割引、手数料、<a href=\"{{ link }}\">送料</a>",
+        "discounts_fees_shipping_link_html": "購入手続き時に計算される項目：割引、手数料、{{ link }}",
+        "taxes_shipping": "購入手続き時に計算される項目：税金、送料",
+        "taxes_shipping_html": "購入手続き時に計算される項目：税金、<a href=\"{{ link }}\">送料</a>",
+        "taxes_shipping_link_html": "購入手続き時に計算される項目：税金、{{ link }}",
+        "taxes_fees_shipping": "購入手続き時に計算される項目：税金、手数料、送料",
+        "taxes_fees_shipping_html": "購入手続き時に計算される項目：税金、手数料、<a href=\"{{ link }}\">送料</a>",
+        "taxes_fees_shipping_link_html": "購入手続き時に計算される項目：税金、手数料、{{ link }}",
+        "taxes_discounts_shipping": "購入手続き時に計算される項目：税金、割引、送料",
+        "taxes_discounts_shipping_html": "購入手続き時に計算される項目：税金、割引、<a href=\"{{ link }}\">送料</a>",
+        "taxes_discounts_shipping_link_html": "購入手続き時に計算される項目：税金、割引、{{ link }}",
+        "taxes_discounts_fees_shipping": "購入手続き時に計算される項目：税金、割引、手数料、送料",
+        "taxes_discounts_fees_shipping_html": "購入手続き時に計算される項目：税金、割引、手数料、<a href=\"{{ link }}\">送料</a>",
+        "taxes_discounts_fees_shipping_link_html": "購入手続き時に計算される項目：税金、割引、手数料、{{ link }}"
+      }
+    },
+    "login_title": "アカウントをお持ちですか？",
+    "login_text_html": "<a href=\"{{ link }}\">ログイン</a>すると、購入手続きがスムーズになります。",
+    "login_text_link_html": "購入手続きをスムーズに進めるには：{{ link }}",
+    "note": "注文メモ",
+    "note_add": "注文メモを追加",
+    "note_placeholder": "販売者へのご要望",
+    "note_updated": "メモを保存しました。",
+    "discount_label": "割引コード",
+    "discount_placeholder": "割引コード",
+    "discount_apply": "適用",
+    "discount_added": "割引を適用しました。",
+    "discount_removed": "割引を削除しました。",
+    "discount_applied": "{{ code }}を適用しました",
+    "discount_invalid": "このカートにはこの割引コードを適用できません。",
+    "shipping_discount_notice": "送料割引は購入手続き時に適用されます。",
+    "active_discounts": "適用中の割引",
+    "discounts": "割引",
+    "selling_plan": "定期購入",
+    "quantity_label": "数量",
+    "quantity_increase": "数量を増やす",
+    "quantity_decrease": "数量を減らす",
+    "add_error": "カートに追加できませんでした",
+    "item_removed": "商品を削除しました。",
+    "item_updated": "カートを更新しました。小計は{{ subtotal }}です。",
+    "error_generic": "エラーが発生しました。もう一度お試しください。",
+    "line_changed": "更新内容を保存する前にカートの中身が変わりました。カートを確認して、もう一度お試しください。"
+  },
+  "collection": {
+    "no_products": "商品が見つかりませんでした。",
+    "sort_by": "並べ替え",
+    "product_count": {
+      "one": "商品{{ count }}点",
+      "other": "商品{{ count }}点"
+    },
+    "filters": {
+      "title": "絞り込み",
+      "filter_and_sort": "絞り込みと並べ替え",
+      "remove": "「{{ filter }}」を解除",
+      "clear_all": "すべて解除",
+      "from": "最低価格",
+      "to": "最高価格",
+      "filter_by": "絞り込み："
+    },
+    "grid_view": {
+      "label": "商品グリッドの表示形式",
+      "default": "標準表示",
+      "compact": "コンパクト表示",
+      "single": "1列表示"
+    }
+  },
+  "collections": {
+    "title": "コレクション",
+    "empty": "コレクションはまだありません。",
+    "product_count": {
+      "one": "商品{{ count }}点",
+      "other": "商品{{ count }}点"
+    }
+  },
+  "general": {
+    "heading": "見出し",
+    "collapsible_row": "折りたたみ行",
+    "pagination": {
+      "previous": "前へ",
+      "next": "次へ"
+    },
+    "meta": {
+      "tagged": "タグ：「{{ tags }}」",
+      "page": "{{ page }}ページ目"
+    },
+    "search": {
+      "search": "検索",
+      "placeholder": "記事、ページ、商品を検索",
+      "reset": "検索語を消去",
+      "suggestions": "検索候補",
+      "products": "商品",
+      "collections": "コレクション",
+      "pages_and_articles": "ページと記事",
+      "view_all_for_html": "<strong>{{ terms }}</strong>の検索結果をすべて表示",
+      "no_results_html": "<strong>「{{ terms }}」</strong>に一致する結果はありません。",
+      "results_with_count": {
+        "one": "検索結果は{{ count }}件です",
+        "other": "検索結果は{{ count }}件です"
+      },
+      "from_price_html": "{{ price }}から"
+    },
+    "legal_guarantee": {
+      "default_label": "法定保証に基づくお客様の権利",
+      "open_full_size": "告知書を原寸で開く",
+      "scroll_hint": "告知書の全体を読むには横にスクロールしてください。",
+      "show_whole": "告知書全体を表示",
+      "show_readable": "読みやすい大きさで表示",
+      "zoom_in": "拡大",
+      "zoom_out": "縮小",
+      "open_garan_label": "耐久性に関する商業保証のラベルを開く",
+      "garan_label_title": "耐久性に関する商業保証",
+      "editor_heading": "EUの法定保証",
+      "editor_text": "「テーマ設定 > EUの法定保証」で公式の告知書をアップロードするか、このブロックに耐久性保証ラベル（GARAN）を関連付けてください。",
+      "info_link": "法定保証に基づく権利について詳しく見る（Your Europe）",
+      "text_version": "告知書をテキストで読む",
+      "garan_info_link": "EUの耐久性保証ラベルについて（Your Europe）",
+      "notice": {
+        "title": "法定保証",
+        "intro": "欧州連合で販売される商品には、最低2年間の法定保証が適用されます。",
+        "claim": "消費者は、例えば商品が次のいずれかに該当する場合、契約適合性に関する法定保証に基づいて権利を行使できます。",
+        "claim_description": "説明と異なる",
+        "claim_function": "本来の用途どおりに機能しない",
+        "liability": "販売者は、商品の引き渡し時にすでに存在し、法定保証期間内に明らかになった契約不適合について責任を負います。その場合、販売者は次の対応を提供しなければなりません。",
+        "remedy_repair": "無償での修理または交換",
+        "remedy_price": "場合によっては、代金の減額または全額返金",
+        "steps_title": "契約に適合しない商品が届いたときの手順",
+        "step_contact": "できるだけ早く販売者に連絡し、問題を伝えてください。",
+        "step_proof": "レシート、請求書、銀行の取引明細書など、購入を証明するものを提示してください。",
+        "countries": "国によっては法定保証期間がより長い場合があります。中古品にはより短い期間が適用される場合がありますが、1年を下回ることはありません。",
+        "more_information": "各国での権利について詳しくは、下のQRコードを読み取るか、販売者にお問い合わせください。",
+        "commercial": "販売者や生産者は、法定保証とは別に商業保証を提供することもあります。例えば、このGARANラベルは、生産者が追加料金なしで商品全体を対象に提供する、耐久性に関する商業保証を示します。"
+      }
+    }
+  },
+  "header": {
+    "view_all": "{{ title }}をすべて見る",
+    "account": "アカウント",
+    "log_in": "ログイン",
+    "featured_product": "注目の商品",
+    "featured_collection": "注目のコレクション"
+  },
+  "localization": {
+    "country_label": "国・地域",
+    "language_label": "言語",
+    "search": "検索",
+    "popular_countries_regions": "よく選ばれる国・地域"
+  },
+  "newsletter": {
+    "label": "メールアドレス",
+    "button_label": "登録",
+    "success": "ご登録ありがとうございます"
+  },
+  "password": {
+    "password": "パスワード",
+    "enter": "ストアに入る",
+    "opening_soon": "まもなくオープンします",
+    "enter_password": "パスワードを入力して入店してください。",
+    "owner_link_html": "ストアオーナーの方はこちら：{{ link }}",
+    "admin_link_html": "ストアオーナーの方は<a href=\"/admin\">こちらからログイン</a>してください。"
+  },
+  "product": {
+    "description": "説明",
+    "add_to_cart": "カートに追加",
+    "choose_options": "オプションを選択",
+    "sale": "セール",
+    "save_percent": "{{ percent }}%お得",
+    "sold_out": "売り切れ",
+    "from_price": "{{ price }}から",
+    "regular_price": "通常価格",
+    "safety": {
+      "heading": "商品の安全性",
+      "manufacturer": "製造者",
+      "responsible_person": "EU域内の責任者",
+      "identifiers": "商品識別情報",
+      "brand": "ブランド",
+      "sku": "SKU",
+      "barcode": "バーコード",
+      "warnings": "警告と安全情報",
+      "editor_empty": "このブロックを表示するには、製造者、責任者、警告のいずれかの情報を追加するか、商品識別情報を表示してください。"
+    },
+    "sale_price": "セール価格",
+    "include_taxes": "税込みです。",
+    "quantity_label": "数量",
+    "size_guide": "サイズガイド",
+    "view_full_details": "詳細をすべて見る",
+    "unit_price": "単価",
+    "sku": "SKU",
+    "variant": "バリエーション",
+    "in_stock": "在庫あり",
+    "low_stock": "残りわずか",
+    "low_stock_count": "残り{{ count }}点",
+    "out_of_stock": "在庫なし",
+    "share": "シェア",
+    "share_link_copied": "リンクをコピーしました",
+    "in_cart_count": "カート内に{{ count }}点",
+    "in_cart_of": "カート内の計{{ total }}点中{{ selected }}点",
+    "total_in_cart": "カート内に計{{ total }}点",
+    "rating": "星{{ scale }}つ中{{ rating }}",
+    "review_count": {
+      "one": "レビュー{{ count }}件",
+      "other": "レビュー{{ count }}件"
+    },
+    "quantity_decrease": "数量を減らす",
+    "quantity_increase": "数量を増やす",
+    "disclosures": {
+      "label": "商品の開示情報",
+      "editor_heading": "商品の開示情報",
+      "editor_text": "表示する情報がありません。Shopify管理画面で商品に追加した開示情報のうち、商品ページに表示する設定のものがここに表示されます。",
+      "cart_label": "安全情報"
+    }
+  },
+  "recipient": {
+    "form": {
+      "checkbox": "ギフトとして送る",
+      "email": "受取人のメールアドレス",
+      "email_label": "受取人のメールアドレス",
+      "name": "受取人のお名前",
+      "name_label": "受取人のお名前（任意）",
+      "message": "メッセージ",
+      "message_label": "メッセージ（任意）",
+      "send_on": "送信日",
+      "send_on_label": "送信日（任意）",
+      "max_characters": "最大{{ max_chars }}文字",
+      "error_heading": "受取人の情報を修正してください。",
+      "expanded": "ギフトの受取人の入力欄を開きました。",
+      "collapsed": "ギフトの受取人の入力欄を閉じました。"
+    }
+  },
+  "pickup_availability": {
+    "editor_heading": "店舗受取の可否",
+    "editor_text": "選択したバリエーションの店舗受取情報はありません。",
+    "available_at_html": "受取可能な店舗：<strong>{{ location_name }}</strong>",
+    "unavailable_at_html": "現在受け取れない店舗：<strong>{{ location_name }}</strong>",
+    "available": "店舗受取が可能です",
+    "currently_unavailable": "現在、店舗受取はできません",
+    "view_store_info": "店舗情報を見る",
+    "check_other_stores": "他の店舗での受取可否を確認",
+    "refresh": "店舗受取情報を更新",
+    "error": "店舗受取情報を読み込めませんでした。"
+  },
+  "sections": {
+    "countdown_timer": {
+      "editor_info": "カウントダウンを開始するには終了日を設定してください。",
+      "summary": "キャンペーン終了まであと{{ time }}です。",
+      "under_minute": "1分未満",
+      "day": {
+        "one": "{{ count }}日",
+        "other": "{{ count }}日"
+      },
+      "hour": {
+        "one": "{{ count }}時間",
+        "other": "{{ count }}時間"
+      },
+      "minute": {
+        "one": "{{ count }}分",
+        "other": "{{ count }}分"
+      },
+      "units": {
+        "days": "日",
+        "hours": "時間",
+        "minutes": "分",
+        "seconds": "秒"
+      }
+    },
+    "featured_collection": {
+      "view_all": "すべて見る",
+      "example_product": "商品名の例"
+    },
+    "featured_product": {
+      "placeholder": "セクションの設定で商品を選択してください。"
+    },
+    "collection_list": {
+      "placeholder": "コレクション名",
+      "view_all": "すべてのコレクションを見る",
+      "shop_now": "今すぐチェック"
+    },
+    "marquee": {
+      "aria_label": "お知らせ"
+    },
+    "announcement_bar": {
+      "aria_label": "お知らせ一覧",
+      "previous": "前のお知らせ",
+      "next": "次のお知らせ"
+    },
+    "recently_viewed_products": {
+      "editor_info": "訪問者が他の商品を1点以上開くと、最近見た商品がここに表示されます。"
+    },
+    "related_products": {
+      "editor_info": "おすすめ商品がある場合、関連商品がここに表示されます。"
+    },
+    "main_product": {
+      "collapsible_empty_editor": "この折りたたみ行を商品ページに表示するには、行の内容を追加するか、ページを選択してください。",
+      "popup_empty_editor": "このポップアップのリンクを商品ページに表示するには、ポップアップの内容を追加するか、ページを選択してください。",
+      "complementary_empty_editor": "Shopify Search and Discoveryアプリで付属商品を設定すると、ここに表示されます。"
+    },
+    "slideshow": {
+      "aria_label": "スライドショー",
+      "slides_label": "スライドショーのスライド",
+      "go_to_slide": "スライド{{ number }}に移動",
+      "placeholder_heading": "スライドショーにスライドを追加"
+    },
+    "promo_grid": {
+      "card_link": "キャンペーンを開く",
+      "placeholder_heading": "キャンペーン"
+    },
+    "shop_the_look": {
+      "hotspot": "この商品をチェック",
+      "view_product": "商品を見る",
+      "products_heading": "このスタイルの商品",
+      "placeholder_product": "商品を選択"
+    },
+    "lookbook": {
+      "label": "スタイルブック",
+      "previous": "前のスタイル",
+      "next": "次のスタイル",
+      "add_to_cart": "カートに追加：{{ title }}",
+      "choose_options": "オプションを選択：{{ title }}",
+      "example_product": "商品名の例",
+      "variant_missing": "バリエーションが見つかりません。バリエーションIDを確認してください。"
+    }
+  },
+  "video": {
+    "play": "動画を再生",
+    "pause": "動画を一時停止"
+  },
+  "search": {
+    "placeholder": "記事、ページ、商品を検索",
+    "submit": "検索"
+  },
+  "templates": {
+    "contact": {
+      "form": {
+        "name": "お名前",
+        "email": "メールアドレス",
+        "phone": "電話番号",
+        "comment": "お問い合わせ内容",
+        "send": "送信",
+        "title": "お問い合わせフォーム",
+        "post_success": "お問い合わせありがとうございます。できるだけ早くお返事いたします。",
+        "error_heading": "次の項目を修正してください。"
+      }
+    },
+    "search": {
+      "title": "検索結果",
+      "page": "ページ",
+      "no_results_filtered_html": "選択した条件に一致する結果がありません。<a href=\"{{ link }}\">絞り込みをすべて解除</a>",
+      "filtered_message_html": "選択した条件に一致する結果がありません。{{ link }}",
+      "empty_state_heading": "商品一覧",
+      "suggestions_heading": "こちらもおすすめの商品"
+    }
+  },
+  "gift_cards": {
+    "issued": {
+      "title": "{{ shop }}のギフトカード（{{ value }}）",
+      "subtext": "お客様のギフトカード",
+      "how_to_use_gift_card": "オンラインでの購入手続き時に利用するか、店舗でのお会計時にQRコードをご提示ください。",
+      "copy_code": "コードをコピー",
+      "copy_code_success": "コードをクリップボードにコピーしました",
+      "shop_link": "ストアに移動",
+      "qr_image_alt": "ギフトカードを利用するには、このQRコードを読み取ってください。",
+      "add_to_apple_wallet": "Apple Walletに追加",
+      "expiration_date": "有効期限：{{ expires_on }}",
+      "disabled": "無効",
+      "expired": "期限切れ",
+      "print": "印刷"
+    }
+  }
+}
