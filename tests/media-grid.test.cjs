@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const { read, stylesheetOf, schemaOf } = require("./footer-fixture.cjs");
 const { sectionPages, markup, render, defaults, settings, sampleImage } = require("./section-render.cjs");
 const { clipPage } = require("./video-server.cjs");
+const { swipe, checkLoop, checkReopen, imageUrl: viewerUrl, localViewer, checkTapHighlight } = require("./media-fixture.cjs");
 
 const open = sectionPages(6000, false);
 const openWithScrollbars = sectionPages(6000);
@@ -254,15 +255,49 @@ for (const touch of [false, true]) {
   });
 }
 
-async function swipe(locator) {
-  await locator.evaluate((el) => {
-    for (const [type, x] of [["touchstart", 230], ["touchend", 40]]) {
-      const e = new Event(type, { bubbles: true });
-      const p = [{ clientX: x, clientY: 100 }];
-      el.dispatchEvent(Object.assign(e, { touches: p, changedTouches: p }));
-    }
+test("picture and video taps leave no highlight over the viewer", async (t) => {
+  const { page, show } = await setup(t, 390, { hasTouch: true });
+  await show(mixed("/"));
+  await checkTapHighlight(page, stylesheetOf(file), page.locator(tile));
+});
+
+function photos() {
+  const items = blocks(3);
+  items.forEach((b, i) => { b.settings.image.alt = "Photo " + (i + 1); });
+  return section({}, items, "grid", { imageUrl: viewerUrl });
+}
+
+for (const dir of ["ltr", "rtl"]) {
+  test("Media grid wraps by button, arrow key and swipe in " + dir, async (t) => {
+    const { page, show } = await setup(t);
+    await show(photos(), dir, true);
+    await page.locator(tile).first().click();
+    await checkLoop(page, dir);
   });
 }
+
+test("wrapping from a playing last item stops it and returns to the first picture", async (t) => {
+  const { page, show } = await setup(t, 390, { reducedMotion: "no-preference" });
+  const items = blocks(2);
+  items[1].settings.video = { src: await clipPage(t) + "last.mp4", preview_image: image(3) };
+  await show(section({}, items), "ltr", true);
+  await page.locator(tile).last().click();
+  await page.waitForFunction(() => document.querySelector("dialog video")?.currentTime > 0);
+  const video = await page.locator("dialog video").elementHandle();
+  await page.keyboard.press("ArrowRight");
+  assert.equal(await page.locator(counter).textContent(), "1 / 2");
+  assert.ok(await video.evaluate((v) => v.paused && !v.isConnected));
+  await swipe(page.locator("[data-lightbox-viewport]"), true);
+  assert.equal(await page.locator(counter).textContent(), "2 / 2");
+  assert.equal(await page.locator("dialog video").count(), 1);
+});
+
+test("reopening from another tile paints no previous picture while the new one loads", async (t) => {
+  const { page, show } = await setup(t, 1920);
+  await localViewer(page);
+  await show(photos(), "ltr", true);
+  await checkReopen(page, page.locator(tile));
+});
 
 test("mixed media includes hidden items, returns focus and resets the gallery labels", async (t) => {
   const { page, show } = await setup(t);

@@ -218,6 +218,9 @@
     height: calc(100% + 2px);
     object-fit: cover;
   }
+  .valor-video-slider__slide video:not(.is-ready) {
+    opacity: 0;
+  }
   .valor-video-slider__select,
   .valor-video-slider__link {
     position: absolute;
@@ -329,6 +332,9 @@
   .valor-video-slider__toggle.is-playing svg:first-child,
   .valor-video-slider__toggle:not(.is-playing) svg:last-child {
     display: none;
+  }
+  .valor-video-slider :is(button, a, .valor-video-slider__slide[aria-hidden]) {
+    -webkit-tap-highlight-color: transparent;
   }
   .valor-video-slider :is(button, a):focus-visible {
     outline: 2px solid var(--color-foreground);

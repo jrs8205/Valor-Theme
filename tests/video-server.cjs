@@ -10,7 +10,8 @@ async function clipPage(t, { delay = 0, requests = [] } = {}) {
       return;
     }
     requests.push(request.url);
-    if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
+    if (typeof delay === "function") await delay(request.url);
+    else if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
     response.setHeader("Cache-Control", "no-store");
     const range = /^bytes=(\d+)-(\d*)$/.exec(request.headers.range || "");
     const start = range ? Number(range[1]) : 0;

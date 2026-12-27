@@ -241,10 +241,13 @@ if (!customElements.get("valor-video-slider")) {
 
     release() {
       if (!this.video) return;
-      const video = this.video;
+      this.pauseVideo();
+      this.video.remove();
       this.video = null;
-      video.pause();
-      video.remove();
+    }
+
+    pauseVideo() {
+      this.video?.pause();
       this.setPlaying(false);
     }
 
@@ -254,8 +257,7 @@ if (!customElements.get("valor-video-slider")) {
 
     sync() {
       if (!this.canPlay()) {
-        this.video?.pause();
-        this.setPlaying(false);
+        this.pauseVideo();
         return;
       }
       if (!this.video) {
@@ -266,19 +268,28 @@ if (!customElements.get("valor-video-slider")) {
         video.disablePictureInPicture = true;
         video.setAttribute("aria-hidden", "true");
         video.addEventListener("volumechange", () => { if (!video.muted) video.muted = true; });
+        // Wait just once per player. Once a frame has been presented it
+        // stays on screen, even while the shopper or the viewport pauses it.
+        if (video.requestVideoFrameCallback) {
+          video.requestVideoFrameCallback(() => video.classList.add("is-ready"));
+        }
         video.addEventListener("playing", () => {
-          if (video !== this.video || !this.canPlay()) video.pause();
-          else this.setPlaying(true);
+          if (video !== this.video || !this.canPlay()) return video.pause();
+          if (video.paused || video.readyState < video.HAVE_CURRENT_DATA) return;
+          if (!video.requestVideoFrameCallback) video.classList.add("is-ready");
+          this.setPlaying(true);
         });
         this.video = video;
         slide.append(video);
       }
       const video = this.video;
       if (!video.paused) return;
+      // Buffered playback can resume without a new playing event.
+      if (video.classList.contains("is-ready")) this.setPlaying(true);
       video.play().catch(() => {
         if (this.video !== video || !this.canPlay() || !video.paused) return;
         this.wantsPlay = false;
-        this.setPlaying(false);
+        this.pauseVideo();
       });
     }
   }

@@ -78,6 +78,12 @@ class ValorLightbox extends HTMLElement {
     this.items = items;
     this.index = Math.max(0, Math.min(detail.index || 0, items.length - 1));
     this.dialog.setAttribute("data-single", items.length <= 1 ? "true" : "false");
+    if (this.prevBtn) this.prevBtn.disabled = items.length === 1;
+    if (this.nextBtn) this.nextBtn.disabled = items.length === 1;
+    // A reused image can still paint its old bitmap during the new request.
+    // Reuse it only for steps within this opening, even if close is pending.
+    this.imgEl?.remove();
+    this.imgEl = null;
     for (const [el, label] of this.imageLabels) {
       el.setAttribute("aria-label", detail.items ? el.dataset.mediaLabel : label);
     }
@@ -129,8 +135,6 @@ class ValorLightbox extends HTMLElement {
     if (this.counterEl) {
       this.counterEl.textContent = this.index + 1 + " / " + this.items.length;
     }
-    if (this.prevBtn) this.prevBtn.toggleAttribute("disabled", this.index === 0);
-    if (this.nextBtn) this.nextBtn.toggleAttribute("disabled", this.index === this.items.length - 1);
   }
 
   renderImage(img) {
@@ -168,18 +172,19 @@ class ValorLightbox extends HTMLElement {
     else imgEl.addEventListener("load", setDims, { once: true });
   }
 
+  step(delta) {
+    const count = this.items.length;
+    if (count < 2) return;
+    this.index = (this.index + delta + count) % count;
+    this.render();
+  }
+
   prev() {
-    if (this.index > 0) {
-      this.index -= 1;
-      this.render();
-    }
+    this.step(-1);
   }
 
   next() {
-    if (this.index < this.items.length - 1) {
-      this.index += 1;
-      this.render();
-    }
+    this.step(1);
   }
 
   onClick(e) {

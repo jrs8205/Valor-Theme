@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const { markup, render, schemaLabel, settings, sectionPages, themeSettings } = require("./section-render.cjs");
 const { read } = require("./footer-fixture.cjs");
 const { main, featured, names, sample, schemas, section, pageHtml } = require("./product-fixture.cjs");
+const { checkLoop, checkReopen, imageUrl, localViewer } = require("./media-fixture.cjs");
 const open = sectionPages(5000, false);
 const widths = [390, 750, 800, 990, 1280, 1440];
 
@@ -175,7 +176,38 @@ test("one viewer counts only images from either gallery and resizes while open w
     detail: { images: [{ src: "single.jpg" }] },
   })));
   assert.equal(await counter.isVisible(), false);
+  assert.equal(await page.locator("dialog button:visible").count(), 1);
+  await page.keyboard.press("ArrowLeft");
+  assert.equal(await counter.textContent(), "1 / 1");
   assert.equal(await page.locator("[data-lightbox-close]").isVisible(), true);
+});
+
+async function pictures(t, dir, width = 1280) {
+  const page = await open(t, { viewport: { width, height: 900 } });
+  if (width === 1920) await localViewer(page);
+  const product = sample();
+  product.media = [1, 2, 3].map((id) => ({
+    id, media_type: "image", preview_image: { ...product.featured_media.preview_image, alt: "Photo " + id },
+  }));
+  product.featured_media = product.media[0];
+  await setup(page, section(main, {
+    product, types: ["title"], local: { desktop_gallery_layout: "stacked" }, extra: { imageUrl },
+  }) + viewer());
+  await page.evaluate((dir) => { document.documentElement.dir = dir; }, dir);
+  return { page, triggers: page.locator("[data-gallery-grid-item]") };
+}
+
+for (const dir of ["ltr", "rtl"]) {
+  test("product viewer wraps by button, arrow key and swipe in " + dir, async (t) => {
+    const { page, triggers } = await pictures(t, dir);
+    await triggers.first().click();
+    await checkLoop(page, dir);
+  });
+}
+
+test("reopening from the gallery never paints the last opening's picture", async (t) => {
+  const { page, triggers } = await pictures(t, "ltr", 1920);
+  await checkReopen(page, triggers);
 });
 
 async function startPickup(page, html, replies) {

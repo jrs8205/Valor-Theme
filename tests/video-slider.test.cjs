@@ -5,6 +5,7 @@ const { read, schemaOf, stylesheetOf } = require("./footer-fixture.cjs");
 const { sectionPages, renderString, render, markup, defaults, settings, products, sampleImage } = require("./section-render.cjs");
 const { editorMarkup, trackEditor } = require("./editor-fixture.cjs");
 const { clipPage } = require("./video-server.cjs");
+const { checkTapHighlight } = require("./media-fixture.cjs");
 
 const open = sectionPages(7000, false);
 const file = "sections/video-slider.liquid";
@@ -245,6 +246,155 @@ test("reduced motion waits for play and has no glide, with a working corner cont
   await root.locator(next).click();
   await at(root, 2, false);
   assert.deepEqual([...new Set(requests)], ["/1.mp4"]);
+});
+
+test("the slide controls, product link and both arrows suppress the tap highlight", async (t) => {
+  const { page, root } = await setup(t, { width: 390, touch: true, reduce: true });
+  assert.equal(await root.locator("button:visible, a:visible").count(), 9);
+  const controls = root.locator("button:visible, a:visible, " + slide + "[aria-hidden]");
+  await checkTapHighlight(page, stylesheetOf(file), controls);
+});
+
+test("only the chosen cover paints until the first presented frame", async (t) => {
+  let release;
+  const held = new Promise((resolve) => { release = resolve; });
+  const { root, page } = await setup(t, { width: 390, delay: (url) => url === "/1.mp4" && held });
+  await at(root, 0);
+  const target = root.locator(original).nth(1);
+  await target.locator(".valor-video-slider__cover").evaluate((img) => img.decode());
+  // Give an unmasked, empty desktop player an unmistakable paint, like the
+  // system placeholder. Once playing, black distinguishes it from the cover.
+  await page.addStyleTag({ content: slide + " video { background: black; filter: brightness(0) }" });
+  await target.evaluate((el) => {
+    const cover = el.querySelector("img");
+    const source = cover.currentSrc;
+    const shown = (node) => {
+      const style = getComputedStyle(node);
+      return node.offsetWidth && style.visibility === "visible" && Number(style.opacity) > 0;
+    };
+    // On each animation frame the cover must remain exposed and the
+    // player must have no paint until its first presentation callback.
+    // Without that API, playing with current data is the earliest signal.
+    const watch = window.paint = { held: 0, exposed: 0, presented: false, playing: false };
+    let watching = false;
+    function sample() {
+      const video = el.querySelector("video");
+      if (video && !watching) {
+        watching = true;
+        if (video.requestVideoFrameCallback) {
+          video.requestVideoFrameCallback(() => { watch.presented = true; });
+        } else {
+          video.addEventListener("playing", () => { watch.presented = video.readyState >= 2; }, { once: true });
+        }
+      }
+      if (video && watch.presented) {
+        if (shown(video) && !video.paused) {
+          watch.playing = true;
+          return;
+        }
+      } else if (el.hasAttribute("aria-current") && video) {
+        watch.held++;
+        if (shown(video) || !shown(cover) || cover.currentSrc !== source) watch.exposed++;
+      }
+      requestAnimationFrame(sample);
+    }
+    sample();
+  });
+  await root.locator(next).click();
+  let waiting, still, clip;
+  try {
+    await page.waitForFunction(() => paint.held >= 5);
+    const box = await target.boundingBox();
+    clip = { x: Math.ceil(box.x + 5), y: Math.ceil(box.y + 45),
+      width: Math.floor(box.width - 10), height: Math.floor(box.height - 50) };
+    // Compare the actual composited pixels with the same slide showing
+    // the still alone while every byte range of the video is held.
+    waiting = await page.screenshot({ clip });
+    still = await page.screenshot({ clip, style: "video { visibility: hidden !important }" });
+    assert.equal(await page.evaluate(() => paint.presented), false);
+  } finally {
+    release();
+  }
+  await page.waitForFunction(() => paint.playing);
+  assert.equal(await page.evaluate(() => paint.exposed), 0);
+  // The playing event can precede the first composite. Wait for the
+  // media clock and a paint before sampling the black video pixels.
+  await at(root, 1);
+  await frames(page);
+  const area = { x: clip.x + 10, y: clip.y + 10, width: 4, height: 4 };
+  const color = await pixels(page, area);
+  assert.ok(color(area.x, area.y) <= 4, "the running video must cover the still");
+  assert.ok(waiting.equals(still), "a player covered the still before the first frame");
+});
+
+test("pause holds the stopped frame through resume and scrolling away and back", async (t) => {
+  const { page, root } = await setup(t, { width: 390, count: 1, reduce: true });
+  const current = root.locator(active);
+  const button = current.locator(toggle);
+  await current.locator(".valor-video-slider__cover").evaluate((img) => img.decode());
+  // Keep the changing button and the product outside the pixel comparison.
+  const box = await current.boundingBox();
+  const clip = { x: Math.ceil(box.x + 8), y: Math.ceil(box.y + 50),
+    width: Math.floor(box.width - 16), height: Math.floor(box.height - 170) };
+  const cover = await page.screenshot({ clip });
+  await button.click();
+  await at(root, 0);
+  const video = await current.locator("video").elementHandle();
+  await page.waitForFunction((v) => getComputedStyle(v).opacity === "1", video);
+  // Watch the original video continuously, including the first frame after
+  // each restart. A hidden or translucent player would expose the cover.
+  await video.evaluate((v) => {
+    window.paint = { paused: 0, exposed: 0 };
+    function sample() {
+      const style = getComputedStyle(v);
+      if (!v.isConnected || !v.offsetWidth || style.visibility !== "visible" || style.opacity !== "1") paint.exposed++;
+      if (v.paused) paint.paused++;
+      paint.frame = requestAnimationFrame(sample);
+    }
+    sample();
+  });
+  await button.click();
+  await page.waitForFunction(() => paint.paused >= 5);
+  assert.equal(await button.getAttribute("aria-label"), "Play video");
+  const stopped = await video.evaluate((v) => v.currentTime);
+  const paused = await page.screenshot({ clip });
+  // Use the very same decoded frame as the reference, with the player forced opaque.
+  const frame = await page.screenshot({ clip, style: "video { opacity: 1 !important }" });
+  assert.equal(await video.evaluate((v) => v.currentTime), stopped);
+  const resumed = (time) => page.waitForFunction(([v, time]) => !v.paused && v.currentTime !== time, [video, time]);
+  await button.click();
+  await resumed(stopped);
+  await frames(page);
+  assert.equal(await button.getAttribute("aria-label"), "Pause video");
+  await page.evaluate(() => scrollTo(0, 1500));
+  await page.waitForFunction((v) => v.paused, video);
+  const away = await video.evaluate((v) => {
+    // Buffered playback sometimes resumes without a second playing event.
+    v.addEventListener("playing", (event) => event.stopImmediatePropagation(), { capture: true });
+    return v.currentTime;
+  });
+  await page.evaluate(() => scrollTo(0, 0));
+  await resumed(away);
+  await frames(page);
+  assert.equal(await button.getAttribute("aria-label"), "Pause video");
+  const exposed = await page.evaluate(() => {
+    cancelAnimationFrame(paint.frame);
+    return paint.exposed;
+  });
+  assert.deepEqual({ exposed, stoppedFrame: paused.equals(frame), cover: paused.equals(cover) },
+    { exposed: 0, stoppedFrame: true, cover: false });
+});
+
+test("a failed film leaves the merchant's cover in place", async (t) => {
+  const { page, root } = await setup(t, {
+    count: 1, modify(s) { s.blocks[0].settings.video.src += ".missing"; },
+  });
+  await page.waitForFunction(() => document.querySelector("video")?.error);
+  await frames(page);
+  const cover = root.locator(".valor-video-slider__cover");
+  await cover.evaluate((img) => img.decode());
+  assert.ok(await cover.isVisible());
+  assert.equal(await root.locator("video").evaluate((v) => getComputedStyle(v).opacity), "0");
 });
 
 test("leaving the viewport and hiding the page resume the same player unless paused by the shopper", async (t) => {
