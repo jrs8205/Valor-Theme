@@ -85,6 +85,10 @@
     margin-inline-end: calc(-1 * clamp(1rem, 4vw, 3rem));
     padding-inline-start: var(--valor-card-swipe-start, 0px);
     padding-inline-end: clamp(1rem, 4vw, 3rem);
+    /* Extend the scrollport past the last swatch's 2px outline and 3px
+       offset. Give back the same space so the next section stays put. */
+    padding-block-end: 5px;
+    margin-block-end: -5px;
     scroll-padding-left: var(--valor-card-swipe-start, 0px);
     scroll-padding-right: var(--valor-card-swipe-start, clamp(1rem, 4vw, 3rem));
     -webkit-overflow-scrolling: touch;

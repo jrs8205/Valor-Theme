@@ -7,6 +7,7 @@ const { owners, schemas, styles } = require("./theme-sources.cjs");
 const { sectionPages, settings, schemaLabel, defaults, sampleImage, model, markup, screen } = require("./section-render.cjs");
 const { section: productSection, sample } = require("./product-fixture.cjs");
 const { hosts, host, goods, rich, html, sizes } = require("./card-fixture.cjs");
+const { read, pixel } = require("./footer-fixture.cjs");
 
 const open = sectionPages(6000, false);
 const columns = [2, 3, 4, 5];
@@ -435,15 +436,16 @@ test("a rating moves below its stars before splitting words and keeps the chosen
   assert.deepEqual(failures, []);
 });
 
+const swipeHosts = ["featured-collection", "main-cart", "related-products", "recently-viewed-products"];
+
 test("only Left in edge-to-edge mobile rows adds the page margin to the first card and snap points", async (t) => {
   const page = await open(t);
-  const rows = ["featured-collection", "main-cart", "related-products", "recently-viewed-products"];
   const failures = [];
   for (const align of ["left", "center", "right"]) {
-    for (const [width, margin] of [[390, 16], [600, 28]]) {
+    for (const [width, margin] of [[390, 0], [390, 16], [600, 28]]) {
       await page.setViewportSize({ width, height: 900 });
       const theme = { ...rich, card_alignment_mobile: align, min_page_margin_mobile: margin };
-      const body = rows.flatMap((name) => [true, false].map((swipe) => host(name, {
+      const body = swipeHosts.flatMap((name) => [true, false].map((swipe) => host(name, {
         theme, id: name + (swipe ? "-swipe" : "-grid"),
         local: { swipe_on_mobile: swipe, empty_recommendations_swipe_on_mobile: swipe },
       }))).join("");
@@ -458,14 +460,16 @@ test("only Left in edge-to-edge mobile rows adds the page margin to the first ca
               return document.dir === "rtl" ? innerWidth - rect.right : rect.left;
             };
             const initial = start(first);
+            const swatch = start(first.querySelector(".valor-card__swatch.is-active"));
             const id = grid.closest(".shopify-section").id;
-            if (!id.endsWith("-swipe")) return [id, initial];
+            if (!id.endsWith("-swipe")) return [id, initial, swatch];
             next.scrollIntoView({ block: "nearest", inline: "start", behavior: "instant" });
-            return [id, initial, start(next)];
+            return [id, initial, swatch, start(next)];
           }));
-        assert.equal(result.length, rows.length * 2);
+        assert.equal(result.length, swipeHosts.length * 2);
         const gutter = Math.max(16, width * 0.04);
-        for (const [id, first, next] of result) {
+        for (const [id, first, swatch, next] of result) {
+          if (align === "left" && swatch !== first) failures.push([id, dir, "swatch", first, swatch]);
           if (id.endsWith("-grid")) {
             const expected = margin + (/featured-collection|main-cart/.test(id) ? gutter : 0);
             if (Math.abs(first - expected) > 1) failures.push([id, width, dir, align, expected, first]);
@@ -480,4 +484,116 @@ test("only Left in edge-to-edge mobile rows adds the page margin to the first ca
     }
   }
   assert.deepEqual(failures.slice(0, 10), []);
+});
+
+test("swipe rows keep the released layout and show the whole swatch ring and keyboard outline", async (t) => {
+  const page = await open(t, { viewport: { width: 390, height: 900 } });
+  const file = "assets/featured-collection.css";
+  const current = read(file);
+  // With history, compare the complete released stylesheet. In a source archive
+  // use the original zero block margins and padding as the layout control.
+  const base = process.env.VALOR_SWIPE_BASE;
+  if (base) assert.match(base, /^[0-9a-f]{7,40}$/);
+  const control = base ? require("node:child_process").execFileSync("git", ["show", base + ":" + file],
+    { cwd: path.resolve(__dirname, ".."), encoding: "utf8" }) :
+    current + "\n.valor-featured-collection__grid--swipe-mobile { margin-block: 0; padding-block: 0; }";
+  const failures = [];
+  for (const shape of ["circle", "square", "none"]) for (const quick of [false, true]) {
+    for (const align of ["left", "center", "right"]) for (const margin of [0, 16]) {
+      const theme = {
+        card_alignment_mobile: align, min_page_margin_mobile: margin, show_quick_add: quick,
+        show_color_swatches: shape !== "none", product_swatch_shape: shape === "square" ? "square" : "circle",
+      };
+      const local = { swipe_on_mobile: true, empty_recommendations_swipe_on_mobile: true };
+      const body = swipeHosts.map((name) => host(name, { theme, local })).join("") +
+        '<section class="shopify-section"><p>After the row</p></section>';
+      const source = html(body, theme).replace(current, '</style><style id="row"></style><style>');
+      for (const dir of ["ltr", "rtl"]) {
+        const label = [shape, quick, align, margin, dir].join(" ");
+        await page.setContent(source.replace("<html>", '<html dir="' + dir + '">'));
+        await page.evaluate(showRecentCards);
+        await page.keyboard.press("Tab");
+        const result = await page.evaluate(({ current, control, shape, quick }) => {
+          const issues = [];
+          const sheet = document.getElementById("row");
+          const grids = [...document.querySelectorAll(".valor-featured-collection__grid--swipe-mobile")];
+          const rect = (el) => el.getBoundingClientRect();
+          // The scrollport itself may grow. Everything in it and following it must stay put.
+          const boxes = (css) => {
+            sheet.textContent = css;
+            return [...document.querySelectorAll(".shopify-section, .valor-card, .valor-card__swatches, " +
+              ".valor-card__swatch, .valor-card__quick-add, .valor-card__quick-add-button")].map((el) => {
+              const { left, top, width, height } = rect(el);
+              return [left, top, width, height];
+            });
+          };
+          const before = boxes(control);
+          const after = boxes(current);
+          const moved = after.findIndex((box, i) => box.some((n, j) => n !== before[i][j]));
+          if (moved >= 0) issues.push(["moved", moved, before[moved], after[moved]]);
+          for (const grid of grids) {
+            const name = grid.closest(".shopify-section").id;
+            const cards = grid.querySelectorAll(".valor-card");
+            if (grid.scrollHeight !== grid.clientHeight) issues.push([name, "vertical scroll"]);
+            if (grid.scrollWidth <= grid.clientWidth || cards.length < 3) issues.push([name, "missing row"]);
+            for (const card of [cards[0], cards[1], cards[cards.length - 1]]) {
+              if (card !== cards[0]) card.scrollIntoView({ block: "nearest", inline: "start", behavior: "instant" });
+              const clip = rect(grid);
+              if (rect(card).left < clip.left - 1 || rect(card).right > clip.right + 1) issues.push([name, "partial card"]);
+              if (!!card.querySelector(".valor-card__quick-add") !== quick) issues.push([name, "quick add"]);
+              const active = card.querySelector(".valor-card__swatch.is-active");
+              if (shape === "none") {
+                if (card.querySelector(".valor-card__swatches")) issues.push([name, "unexpected swatches"]);
+                continue;
+              }
+              if (!active || !active.closest(".valor-card__swatches--" + shape)) {
+                issues.push([name, "missing selection", shape]);
+                continue;
+              }
+              // Only the window itself may cut off ink at its very edge.
+              const check = (el, reach) => {
+                const r = rect(el);
+                if (r.top - reach < clip.top || r.bottom + reach > clip.bottom ||
+                    Math.max(0, r.left - reach) < clip.left || Math.min(innerWidth, r.right + reach) > clip.right)
+                  issues.push([name, reach, r.left, r.right, r.bottom, clip.left, clip.right, clip.bottom]);
+              };
+              if (!getComputedStyle(active).boxShadow.endsWith("0px 0px 0px 2px")) issues.push([name, "ring"]);
+              check(active, 2);
+              for (const swatch of card.querySelectorAll(".valor-card__swatch")) {
+                swatch.focus({ preventScroll: true });
+                const css = getComputedStyle(swatch);
+                if (!swatch.matches(":focus-visible") || css.outlineWidth !== "2px" || css.outlineOffset !== "3px")
+                  issues.push([name, "focus", css.outline]);
+                check(swatch, 5);
+              }
+            }
+          }
+          return { count: grids.length, issues };
+        }, { current, control, shape, quick });
+        assert.equal(result.count, swipeHosts.length);
+        if (result.issues.length) failures.push([label, ...result.issues.slice(0, 2)]);
+      }
+    }
+  }
+  assert.deepEqual(failures.slice(0, 4), [], failures.length + " combinations failed");
+});
+
+test("the lower edge of the selected swatch paints the same two pixels with and without swipe", async (t) => {
+  const page = await open(t, { viewport: { width: 390, height: 900 } });
+  for (const shape of ["circle", "square"]) {
+    const theme = { show_color_swatches: true, product_swatch_shape: shape, show_quick_add: false };
+    const samples = [];
+    for (const swipe of [false, true]) {
+      await page.setContent(html(host("recently-viewed-products", { theme, local: { swipe_on_mobile: swipe } }), theme));
+      await page.evaluate(showRecentCards);
+      const box = await page.locator(".valor-card__swatch.is-active").first().boundingBox();
+      const x = Math.round(box.x + box.width / 2), y = Math.round(box.y + box.height);
+      samples.push([await pixel(page, x, y), await pixel(page, x, y + 1), await pixel(page, x, y + 2)]);
+    }
+    // The antialiased edge can be a lighter shade of the ring colour.
+    const [inner, outer, background] = samples[0];
+    assert.notEqual(inner, background, shape);
+    assert.notEqual(outer, background, shape);
+    assert.deepEqual(samples[1], samples[0], shape);
+  }
 });
