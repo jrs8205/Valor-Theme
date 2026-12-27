@@ -89,6 +89,7 @@ function pages() {
     if (name === "media-grid") s.blocks.push({ id: "film", type: "tile", settings: {
       image: s.blocks[0].settings.image, video: { src: "film.mp4" },
     } });
+    if (name === "video-slider") s.blocks.push({ ...s.blocks[0], id: "second" });
     if (name === "shop-the-look") {
       s.settings.show_view_product = true;
       Object.assign(s.blocks[0].settings, { label: "", product: null });
@@ -194,6 +195,8 @@ test("all rendered sections and snippets decode each text and attribute exactly 
     "buttons accessibility.back_to_top", "buttons accessibility.back_to_top_short",
     "promo-grid sections.promo_grid.card_link", "testimonials product.rating",
     "media-grid accessibility.open_image", "media-grid accessibility.open_video",
+    "video-slider accessibility.show_video", "video-slider accessibility.previous_item",
+    "video-slider accessibility.next_item", "video-slider video.play", "video-slider video.pause",
     "lightbox accessibility.media_viewer", "lightbox accessibility.previous_item", "lightbox accessibility.next_item",
     "shop-the-look sections.shop_the_look.hotspot", "shop-the-look sections.shop_the_look.placeholder_product",
     "shop-the-look sections.shop_the_look.view_product", "notice general.legal_guarantee.default_label",

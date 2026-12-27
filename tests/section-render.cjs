@@ -30,6 +30,7 @@ const sections = [
   "slideshow",
   "promo-grid",
   "media-grid",
+  "video-slider",
   "video",
   "countdown-timer",
   "shop-the-look",
@@ -326,7 +327,9 @@ liquid.registerFilter("video_tag", (video, ...args) => {
   const flags = ["muted", "autoplay", "controls", "playsinline", "loop"].filter((key) => options[key]);
   return `<video class="${options.class}" ${flags.join(" ")}${video.src ? ' src="' + video.src + '"' : ""}></video>`;
 });
-liquid.registerFilter("placeholder_svg_tag", (_, cls) => '<svg class="' + cls + '" aria-hidden="true"></svg>');
+// The platform supplies a viewBox but no intrinsic width or height.
+liquid.registerFilter("placeholder_svg_tag", (_, cls) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1052 400"${cls ? ' class="' + cls + '"' : ""}></svg>`);
 registerStorefrontFilters(liquid);
 function renderString(text, ctx = {}) {
   return liquid.parseAndRenderSync(source(text), { ...globals, ...ctx });
@@ -362,6 +365,7 @@ function model(name) {
   const promo = { eyebrow: "Selected", text: "<p>New for winter.</p>", link: "#shop", button_label: "Shop now" };
   const blockSets = {
     "media-grid": [["tile", { image: sampleImage(0) }]],
+    "video-slider": [["video", { video: { preview_image: sampleImage(1) }, product: products[1] }]],
     "shop-the-look": [0, 1, 2].map((i) => [
       "hotspot",
       { product: lookProduct(i), x_position: [55, 5, 92][i], y_position: [32, 95, 20][i] },
@@ -487,7 +491,7 @@ function model(name) {
         ? intro
         : name === "promo-grid"
           ? { text: "<p>Our latest collections.</p>" }
-          : name === "media-grid"
+          : name === "media-grid" || name === "video-slider"
             ? { heading: "Our collection" }
             : name === "header"
               ? { menu, show_menu_view_all: true }

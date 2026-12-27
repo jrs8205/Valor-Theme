@@ -3662,5 +3662,38 @@
     ],
     "blocks": [{"type":"tile","name":"Image or video","settings":[{"type":"image_picker","id":"image","label":"Image"},{"type":"video","id":"video","label":"Shopify-hosted video"}]}],
     "presets": [{"name":"Media grid","blocks":[{"type":"tile"},{"type":"tile"},{"type":"tile"},{"type":"tile"},{"type":"tile"},{"type":"tile"},{"type":"tile"},{"type":"tile"},{"type":"tile"},{"type":"tile"},{"type":"tile"},{"type":"tile"},{"type":"tile"},{"type":"tile"},{"type":"tile"},{"type":"tile"}]}]
+  },
+  "sections/video-slider.liquid": {
+    "name": "Video slider",
+    "tag": "section",
+    "class": "valor-section-video-slider",
+    "settings": [
+      {"type":"header","content":"Colors"},
+      {"type":"color_scheme","id":"color_scheme","label":"Color scheme","default":"scheme-1"},
+      {"type":"header","content":"Heading"},
+      {"type":"inline_richtext","id":"heading","label":"Heading"},
+      {"type":"range","id":"heading_px","label":"Heading size (desktop)","min":8,"max":108,"step":1,"unit":"px","default":32},
+      {"type":"range","id":"heading_px_mobile","label":"Heading size (mobile)","min":8,"max":108,"step":1,"unit":"px","default":25},
+      {"type":"select","id":"heading_alignment","label":"Heading alignment","options":[{"value":"left","label":"Left"},{"value":"center","label":"Center"},{"value":"right","label":"Right"}],"default":"center"},
+      {"type":"header","content":"Layout"},
+      {"type":"checkbox","id":"full_width","label":"Full width","default":true},
+      {"type":"range","id":"video_width","label":"Video width (desktop)","min":190,"max":420,"step":10,"unit":"px","default":210},
+      {"type":"range","id":"video_width_mobile","label":"Video width (mobile)","min":190,"max":420,"step":10,"unit":"px","default":210},
+      {"type":"range","id":"enlargement","label":"Selected video enlargement","min":5,"max":40,"step":1,"unit":"%","default":15},
+      {"type":"range","id":"gap","label":"Grid spacing","min":0,"max":40,"step":1,"unit":"px","default":16},
+      {"type":"select","id":"media_aspect_ratio","label":"Media aspect ratio","options":[{"value":"9-16","label":"Vertical (9:16)"},{"value":"4-5","label":"Portrait (4:5)"},{"value":"1-1","label":"Square (1:1)"},{"value":"16-9","label":"Landscape (16:9)"}],"default":"9-16"},
+      {"type":"range","id":"corner_radius","label":"Corner radius","min":0,"max":40,"step":1,"unit":"px","default":12},
+      {"type":"checkbox","id":"show_arrows","label":"Show navigation arrows","default":true},
+      {"type":"header","content":"Product"},
+      {"type":"range","id":"product_name_px","label":"Product name size (desktop)","min":8,"max":108,"step":1,"unit":"px","default":14},
+      {"type":"range","id":"product_name_px_mobile","label":"Product name size (mobile)","min":8,"max":108,"step":1,"unit":"px","default":14},
+      {"type":"range","id":"price_px","label":"Price size (desktop)","min":8,"max":108,"step":1,"unit":"px","default":14},
+      {"type":"range","id":"price_px_mobile","label":"Price size (mobile)","min":8,"max":108,"step":1,"unit":"px","default":14},
+      {"type":"header","content":"Spacing"},
+      {"type":"range","id":"padding_top","label":"Top padding","min":0,"max":120,"step":4,"unit":"px","default":56},
+      {"type":"range","id":"padding_bottom","label":"Bottom padding","min":0,"max":120,"step":4,"unit":"px","default":56}
+    ],
+    "blocks": [{"type":"video","name":"Video","settings":[{"type":"video","id":"video","label":"Shopify-hosted video"},{"type":"image_picker","id":"cover_image","label":"Cover image"},{"type":"product","id":"product","label":"Product"}]}],
+    "presets": [{"name":"Video slider","blocks":[{"type":"video"},{"type":"video"},{"type":"video"},{"type":"video"},{"type":"video"}]}]
   }
 }

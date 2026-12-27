@@ -1018,6 +1018,12 @@
       "rows_mobile": "Righe su mobile",
       "rows_info": "Imposta 0 per mostrare tutte le righe. I riquadri che non entrano in queste righe vengono nascosti e si possono aprire solo nel visualizzatore multimediale."
     },
+    "video_slider": {
+      "name": "Carosello di video",
+      "video_width": "Larghezza del video (desktop)",
+      "video_width_mobile": "Larghezza del video (mobile)",
+      "enlargement": "Ingrandimento del video selezionato"
+    },
     "promo_grid": {
       "name": "Griglia promozionale",
       "link_info": "Il link si applica all’intera scheda. Aggiungi un link per mostrare il pulsante.",

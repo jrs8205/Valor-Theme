@@ -1018,6 +1018,12 @@
       "rows_mobile": "Rows on mobile",
       "rows_info": "Set to 0 to show all rows. Tiles that do not fit in these rows are hidden and open only in the viewer."
     },
+    "video_slider": {
+      "name": "Video slider",
+      "video_width": "Video width (desktop)",
+      "video_width_mobile": "Video width (mobile)",
+      "enlargement": "Selected video enlargement"
+    },
     "promo_grid": {
       "name": "Promo grid",
       "link_info": "Links the whole card. Add a link to show the button.",

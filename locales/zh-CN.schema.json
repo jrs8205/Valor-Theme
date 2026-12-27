@@ -1018,6 +1018,12 @@
       "rows_mobile": "移动端行数",
       "rows_info": "设为 0 可显示所有行。这些行中放不下的图片和视频会被隐藏，只能在媒体查看器中打开。"
     },
+    "video_slider": {
+      "name": "视频轮播",
+      "video_width": "视频宽度（桌面端）",
+      "video_width_mobile": "视频宽度（移动端）",
+      "enlargement": "所选视频的放大比例"
+    },
     "promo_grid": {
       "name": "促销活动网格",
       "link_info": "为整张卡片添加链接。添加链接后才会显示按钮。",

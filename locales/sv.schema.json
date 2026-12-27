@@ -1018,6 +1018,12 @@
       "rows_mobile": "Rader på mobil",
       "rows_info": "Välj 0 för att visa alla rader. Rutor som inte får plats på de här raderna döljs och kan bara öppnas i medievisaren."
     },
+    "video_slider": {
+      "name": "Videokarusell",
+      "video_width": "Videobredd (dator)",
+      "video_width_mobile": "Videobredd (mobil)",
+      "enlargement": "Förstoring av vald video"
+    },
     "promo_grid": {
       "name": "Kampanjrutnät",
       "link_info": "Länkar hela kortet. Lägg till en länk för att visa knappen.",

@@ -1018,6 +1018,12 @@
       "rows_mobile": "行動版列數",
       "rows_info": "設為 0 即可顯示所有列。這些列放不下的圖片和影片會隱藏起來，只能在媒體檢視器中開啟。"
     },
+    "video_slider": {
+      "name": "影片輪播",
+      "video_width": "影片寬度（電腦版）",
+      "video_width_mobile": "影片寬度（行動版）",
+      "enlargement": "所選影片的放大比例"
+    },
     "promo_grid": {
       "name": "優惠活動格線",
       "link_info": "整張卡片都可點選。新增連結後才會顯示按鈕。",

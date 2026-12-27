@@ -1,0 +1,624 @@
+{%- liquid
+  assign count = 0
+  for block in section.blocks
+    if block.settings.video != blank
+      assign count = count | plus: 1
+    endif
+  endfor
+-%}
+
+{%- if count > 0 -%}
+  {%- liquid
+    assign scale = section.settings.enlargement | divided_by: 100.0 | plus: 1
+    assign mobile = section.settings.video_width_mobile
+    assign desktop = section.settings.video_width
+    assign ratio = section.settings.media_aspect_ratio | replace: '-', ' / '
+  -%}
+  {%- capture play -%}
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+      <path d="M8 5v14l11-7z"/>
+    </svg>
+  {%- endcapture -%}
+  {{ 'product-card.css' | asset_url | stylesheet_tag }}
+  <valor-video-slider
+    class="color-{{ section.settings.color_scheme }} valor-video-slider{% if section.settings.full_width %} valor-full-width{% endif %}"
+    style="
+      {% render 'text-size', name: 'video-slider-heading', desktop: section.settings.heading_px, mobile: section.settings.heading_px_mobile %}
+      {% render 'text-size', name: 'video-slider-name', desktop: section.settings.product_name_px, mobile: section.settings.product_name_px_mobile %}
+      {% render 'text-size', name: 'video-slider-price', desktop: section.settings.price_px, mobile: section.settings.price_px_mobile %}
+      --valor-section-padding-top: {{ section.settings.padding_top }}px;
+      --valor-section-padding-bottom: {{ section.settings.padding_bottom }}px;
+      --film-desktop: {{ desktop }}px;
+      --film-mobile: {{ mobile }}px;
+      --film-scale: {{ scale }};
+      --film-gap: {{ section.settings.gap }}px;
+      --film-radius: {{ section.settings.corner_radius }}px;
+      --film-ratio: {{ ratio }};
+      --film-arrow: {{ settings.gallery_arrow_size | default: 40 }}px;
+    "
+    data-play="{{ 'video.play' | t }}"
+    data-pause="{{ 'video.pause' | t }}"
+  >
+    {%- if section.settings.heading != blank -%}
+      <h2 class="valor-video-slider__heading valor-heading valor-align-{{ section.settings.heading_alignment }}">
+        {{ section.settings.heading }}
+      </h2>
+    {%- endif -%}
+
+    <div class="valor-video-slider__row">
+      <div class="valor-video-slider__window">
+        <div class="valor-video-slider__track">
+          {%- assign number = 0 -%}
+          {%- for block in section.blocks -%}
+            {%- liquid
+              assign film = block.settings.video
+              if film == blank
+                continue
+              endif
+              assign number = number | plus: 1
+              assign cover = block.settings.cover_image | default: film.preview_image
+              assign item = block.settings.product
+              assign thumbnail = item.featured_image | default: item.featured_media.preview_image
+            -%}
+            <div class="valor-video-slider__slide" {% if number == 1 %}aria-current="true"{% endif %} {{ block.shopify_attributes }}>
+              <div class="valor-video-slider__still">
+                {%- if cover != blank -%}
+                  <img
+                    class="valor-video-slider__cover valor-focal"
+                    style="{% render 'focal-point', image: cover %}"
+                    src="{{ cover | image_url: width: 480 | escape }}"
+                    srcset="{{ cover | image_url: width: 180 | escape }} 180w, {{ cover | image_url: width: 240 | escape }} 240w, {{ cover | image_url: width: 320 | escape }} 320w, {{ cover | image_url: width: 480 | escape }} 480w, {{ cover | image_url: width: 640 | escape }} 640w, {{ cover | image_url: width: 960 | escape }} 960w, {{ cover | image_url: width: 1280 | escape }} 1280w"
+                    sizes="auto, (max-width: 749px) min(100vw, {{ mobile | times: scale | ceil }}px), {{ desktop | times: scale | ceil }}px"
+                    width="{{ cover.width }}"
+                    height="{{ cover.height }}"
+                    alt=""
+                    loading="lazy"
+                  >
+                {%- endif -%}
+                <span class="valor-video-slider__mark" aria-hidden="true">{{ play }}</span>
+                {%- if item != blank and item.url != blank -%}
+                  <div class="valor-video-slider__product">
+                    {%- if thumbnail != blank -%}
+                      <img
+                        class="valor-focal"
+                        style="{% render 'focal-point', image: thumbnail %}"
+                        src="{{ thumbnail | image_url: width: 80 | escape }}"
+                        srcset="{{ thumbnail | image_url: width: 40 | escape }} 40w, {{ thumbnail | image_url: width: 80 | escape }} 80w, {{ thumbnail | image_url: width: 120 | escape }} 120w"
+                        sizes="auto, 40px"
+                        width="{{ thumbnail.width }}"
+                        height="{{ thumbnail.height }}"
+                        loading="lazy"
+                        alt=""
+                      >
+                    {%- endif -%}
+                    <div class="valor-video-slider__details">
+                      <div class="valor-video-slider__name">{{ item.title | escape }}</div>
+                      {%- render 'card-price', product: item -%}
+                    </div>
+                  </div>
+                {%- endif -%}
+              </div>
+
+              <button type="button" class="valor-video-slider__select" aria-label="{{ 'accessibility.show_video' | t: number: number }}"></button>
+              {%- if item != blank and item.url != blank -%}
+                <a class="valor-video-slider__link" href="{{ item.url | escape }}" aria-label="{{ item.title | escape }}" draggable="false"></a>
+              {%- endif -%}
+              <button type="button" class="valor-video-slider__toggle" aria-label="{{ 'video.play' | t }}">
+                {{ play }}
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+                  <path d="M6 5h4v14H6zM14 5h4v14h-4z"/>
+                </svg>
+              </button>
+              <template>
+                {{ film | video_tag: autoplay: false, muted: true, loop: true, playsinline: true, controls: false, preload: 'none' }}
+              </template>
+            </div>
+          {%- endfor -%}
+        </div>
+      </div>
+    </div>
+    {%- if count > 1 and section.settings.show_arrows -%}
+      <div class="valor-video-slider__arrows">
+        <button type="button" class="valor-video-slider__prev" aria-label="{{ 'accessibility.previous_item' | t }}">
+          {{- 'icon-chevron-down.svg' | inline_asset_content -}}
+        </button>
+        <button type="button" class="valor-video-slider__next" aria-label="{{ 'accessibility.next_item' | t }}">
+          {{- 'icon-chevron-down.svg' | inline_asset_content -}}
+        </button>
+      </div>
+    {%- endif -%}
+  </valor-video-slider>
+  <script src="{{ 'video-slider.js' | asset_url }}" defer></script>
+{%- elsif request.design_mode -%}
+  <div class="valor-video-slider__empty color-{{ section.settings.color_scheme }}" {{ section.blocks.first.shopify_attributes }}>
+    {{ 'lifestyle-1' | placeholder_svg_tag: 'valor-video-slider__placeholder-svg' }}
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .valor-video-slider {
+    display: block;
+    min-width: 0;
+    padding: var(--valor-section-padding-top) clamp(1rem, 4vw, 3rem) var(--valor-section-padding-bottom);
+    background: var(--color-background);
+    color: var(--color-foreground);
+    --film-width: min(var(--film-mobile), 100% / var(--film-scale));
+  }
+  .valor-video-slider.valor-full-width {
+    padding-inline: 0;
+  }
+  .valor-video-slider__empty {
+    width: min(100%, 24rem);
+    margin-inline: auto;
+    background: var(--color-background);
+    color: var(--color-foreground);
+  }
+  .valor-video-slider__placeholder-svg {
+    width: 100%;
+    height: auto;
+    fill: currentColor;
+  }
+  .valor-video-slider__heading {
+    margin: 0 0 2rem;
+    overflow-wrap: anywhere;
+    font-size: var(--valor-video-slider-heading-size-mobile, 1.5625rem);
+  }
+  .valor-video-slider.valor-full-width .valor-video-slider__heading {
+    padding-inline: clamp(1rem, 4vw, 3rem);
+  }
+  .valor-video-slider__window {
+    overflow: clip;
+    position: relative;
+    touch-action: pan-y pinch-zoom;
+    user-select: none;
+  }
+  /* Reserve the largest frame even while two neighbours share the enlargement. */
+  .valor-video-slider__window::before {
+    content: "";
+    display: block;
+    width: calc(var(--film-width) * var(--film-scale));
+    aspect-ratio: var(--film-ratio);
+  }
+  .valor-video-slider__track {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--film-gap);
+    transform: translateX(calc(var(--film-direction, 1) * (50% - var(--film-width) * var(--film-scale) / 2 - var(--film-offset, 0) * (var(--film-width) + var(--film-gap)))));
+  }
+  .valor-video-slider__track:dir(rtl) {
+    --film-direction: -1;
+  }
+  .valor-video-slider__slide {
+    position: relative;
+    flex: none;
+    width: calc(var(--film-width) * var(--film-zoom, 1));
+    aspect-ratio: var(--film-ratio);
+    container-type: size;
+    border-radius: var(--film-radius);
+    /* Composite the media and gradient together, then round the result once.
+       Both paint past the clip so fractional widths cannot expose the still. */
+    mask-image: linear-gradient(black, black);
+    mask-clip: no-clip;
+    clip-path: inset(0 round var(--film-radius));
+  }
+  .valor-video-slider__slide[aria-current] {
+    --film-zoom: var(--film-scale);
+  }
+  .valor-video-slider__slide[aria-hidden] {
+    cursor: pointer;
+  }
+  .valor-video-slider__cover,
+  .valor-video-slider__slide video {
+    position: absolute;
+    inset: -1px;
+    width: calc(100% + 2px);
+    max-width: none;
+    height: calc(100% + 2px);
+    object-fit: cover;
+  }
+  .valor-video-slider__select,
+  .valor-video-slider__link {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    z-index: 2;
+  }
+  .valor-video-slider__still,
+  .valor-video-slider__slide video {
+    pointer-events: none;
+  }
+  .valor-video-slider__product {
+    /* Short landscape frames leave less room for the fade above the text. */
+    --film-fade: clamp(0.5rem, 100cqh - 6.5rem, 3rem);
+    position: absolute;
+    inset-inline: -1px;
+    bottom: -1px;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: var(--film-fade) max(0.5rem, var(--film-radius) / 2) 0.5rem;
+    color: #fff;
+    background: linear-gradient(transparent, rgb(0 0 0 / 64%) var(--film-fade), rgb(0 0 0 / 82%));
+    max-height: calc(100% - 32px - 0.375rem);
+    overflow: hidden;
+  }
+  .valor-video-slider__product img {
+    width: 40px;
+    height: 40px;
+    flex: none;
+    object-fit: cover;
+  }
+  .valor-video-slider__details {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    line-height: 1.2;
+  }
+  .valor-video-slider__name {
+    font-size: var(--valor-video-slider-name-size-mobile, 0.875rem);
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .valor-video-slider__product :is(.valor-card__price, .valor-card__price-compare, .valor-card__unit-price) {
+    font-size: var(--valor-video-slider-price-size-mobile, 0.875rem);
+  }
+  .valor-video-slider__product .valor-card__price {
+    gap: 0 0.375rem;
+  }
+  .valor-video-slider__product :is(.valor-card__price-current, .valor-card__price-compare, .valor-card__unit-price) {
+    color: inherit;
+  }
+  .valor-video-slider__row button {
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+  .valor-video-slider__toggle,
+  .valor-video-slider__mark {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    color: var(--color-background);
+    background: var(--color-foreground);
+    z-index: 3;
+    top: 0.375rem;
+    inset-inline-end: max(0.375rem, var(--film-radius) / 4);
+    width: 32px;
+    height: 32px;
+  }
+  .valor-video-slider__arrows {
+    display: flex;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+  .valor-video-slider__arrows button {
+    display: grid;
+    place-items: center;
+    width: var(--film-arrow);
+    height: var(--film-arrow);
+    padding: 0;
+    border: 1px solid var(--valor-border-default);
+    border-radius: 50%;
+    background: var(--color-background);
+    color: var(--color-foreground);
+    cursor: pointer;
+  }
+  .valor-video-slider__row svg {
+    width: 60%;
+    height: 60%;
+  }
+  .valor-video-slider__arrows svg {
+    width: 50%;
+    height: 50%;
+    transform: rotate(-90deg);
+  }
+  .valor-video-slider__prev:dir(ltr) svg,
+  .valor-video-slider__next:dir(rtl) svg {
+    transform: rotate(90deg);
+  }
+  .valor-video-slider__slide[aria-current] :is(.valor-video-slider__select, .valor-video-slider__mark),
+  .valor-video-slider__slide:not([aria-current]) :is(.valor-video-slider__toggle, .valor-video-slider__link),
+  .valor-video-slider__toggle.is-playing svg:first-child,
+  .valor-video-slider__toggle:not(.is-playing) svg:last-child {
+    display: none;
+  }
+  .valor-video-slider :is(button, a):focus-visible {
+    outline: 2px solid var(--color-foreground);
+    outline-offset: -3px;
+    box-shadow: inset 0 0 0 5px var(--color-background);
+  }
+  @media (min-width: 750px) {
+    .valor-video-slider {
+      --film-width: min(var(--film-desktop), 100% / var(--film-scale));
+    }
+    .valor-video-slider__heading {
+      font-size: var(--valor-video-slider-heading-size, 2rem);
+    }
+    .valor-video-slider__name {
+      font-size: var(--valor-video-slider-name-size, 0.875rem);
+    }
+    .valor-video-slider__product :is(.valor-card__price, .valor-card__price-compare, .valor-card__unit-price) {
+      font-size: var(--valor-video-slider-price-size, 0.875rem);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.video_slider.name",
+  "tag": "section",
+  "class": "valor-section-video-slider",
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:general.colors"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:labels.color_scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.heading"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "t:labels.heading"
+    },
+    {
+      "type": "range",
+      "id": "heading_px",
+      "label": "t:labels.heading_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "heading_px_mobile",
+      "label": "t:labels.heading_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 25
+    },
+    {
+      "type": "select",
+      "id": "heading_alignment",
+      "label": "t:labels.heading_alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        },
+        {
+          "value": "right",
+          "label": "t:options.alignment.right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "header",
+      "content": "t:general.layout"
+    },
+    {
+      "type": "checkbox",
+      "id": "full_width",
+      "label": "t:labels.full_width",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "video_width",
+      "label": "t:sections.video_slider.video_width",
+      "min": 190,
+      "max": 420,
+      "step": 10,
+      "unit": "px",
+      "default": 210
+    },
+    {
+      "type": "range",
+      "id": "video_width_mobile",
+      "label": "t:sections.video_slider.video_width_mobile",
+      "min": 190,
+      "max": 420,
+      "step": 10,
+      "unit": "px",
+      "default": 210
+    },
+    {
+      "type": "range",
+      "id": "enlargement",
+      "label": "t:sections.video_slider.enlargement",
+      "min": 5,
+      "max": 40,
+      "step": 1,
+      "unit": "%",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "t:labels.grid_gap",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "select",
+      "id": "media_aspect_ratio",
+      "label": "t:labels.media_aspect_ratio",
+      "options": [
+        {
+          "value": "9-16",
+          "label": "t:options.ratio.vertical_9_16"
+        },
+        {
+          "value": "4-5",
+          "label": "t:options.ratio.portrait_4_5"
+        },
+        {
+          "value": "1-1",
+          "label": "t:options.ratio.square"
+        },
+        {
+          "value": "16-9",
+          "label": "t:options.ratio.landscape_16_9"
+        }
+      ],
+      "default": "9-16"
+    },
+    {
+      "type": "range",
+      "id": "corner_radius",
+      "label": "t:labels.corner_radius",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "t:labels.show_navigation_arrows",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:labels.product"
+    },
+    {
+      "type": "range",
+      "id": "product_name_px",
+      "label": "t:labels.sheet_heading_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "product_name_px_mobile",
+      "label": "t:labels.sheet_heading_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "price_px",
+      "label": "t:labels.price_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "price_px_mobile",
+      "label": "t:labels.price_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "header",
+      "content": "t:labels.spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "t:labels.padding_top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "t:labels.padding_bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 56
+    }
+  ],
+  "blocks": [
+    {
+      "type": "video",
+      "name": "t:sections.video.name",
+      "settings": [
+        {
+          "type": "video",
+          "id": "video",
+          "label": "t:sections.video.video"
+        },
+        {
+          "type": "image_picker",
+          "id": "cover_image",
+          "label": "t:sections.video.cover"
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "t:labels.product"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.video_slider.name",
+      "blocks": [
+        {
+          "type": "video"
+        },
+        {
+          "type": "video"
+        },
+        {
+          "type": "video"
+        },
+        {
+          "type": "video"
+        },
+        {
+          "type": "video"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

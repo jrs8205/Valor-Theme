@@ -1018,6 +1018,12 @@
       "rows_mobile": "Lignes sur mobile",
       "rows_info": "Choisissez 0 pour afficher toutes les lignes. Les vignettes qui ne tiennent pas dans ces lignes sont masquées et ne peuvent être ouvertes que dans la visionneuse multimédia."
     },
+    "video_slider": {
+      "name": "Carrousel de vidéos",
+      "video_width": "Largeur de la vidéo (ordinateur)",
+      "video_width_mobile": "Largeur de la vidéo (mobile)",
+      "enlargement": "Agrandissement de la vidéo sélectionnée"
+    },
     "promo_grid": {
       "name": "Grille de promotions",
       "link_info": "Le lien s’applique à toute la carte. Ajoutez un lien pour afficher le bouton.",

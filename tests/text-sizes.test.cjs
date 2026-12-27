@@ -96,6 +96,11 @@ const inventory = {
     button_2: [15, "[data-slide-index='0'] a[href='#story']"],
   },
   "media-grid": { heading: [32, ".valor-media-grid__heading", 25] },
+  "video-slider": {
+    heading: [32, ".valor-video-slider__heading", 25],
+    product_name: [14, ".valor-video-slider__name"],
+    price: [14, ".valor-video-slider__product .valor-card__price-current"],
+  },
   "promo-grid": { heading: [32, ".valor-promo-grid__heading", 25], text: [16, ".valor-promo-grid__text p"] },
   "promo-grid.promo": {
     eyebrow: [12, "article:first-child .valor-promo-card__eyebrow"],
@@ -426,7 +431,7 @@ test("all theme, section and block text ranges have exactly their expected owner
   }
   for (const key of new Set([...expected.keys(), ...found.keys()])) assert.deepEqual(found.get(key), expected.get(key), key);
   const single = [...found.keys()].filter((id) => !found.has(id.endsWith("_mobile") ? id.slice(0, -7) : id + "_mobile"));
-  assert.deepEqual([found.size, single.length], [932, 16]);
+  assert.deepEqual([found.size, single.length], [938, 16]);
 });
 
 test("percentages and size selects belong to layout, images, icons and option styles", () => {
@@ -442,7 +447,7 @@ test("percentages and size selects belong to layout, images, icons and option st
     "main-cart.empty_recommendations_mobile_card_width", "promo-grid.promo.overlay_opacity",
     "recently-viewed-products.mobile_card_width", "related-products.mobile_card_width", "separator.custom_width",
     "shop-the-look.hotspot.x_position", "shop-the-look.hotspot.y_position", "slideshow.slide.overlay_opacity",
-    "theme.Layout.max_page_width", "video.overlay_opacity",
+    "theme.Layout.max_page_width", "video-slider.enlargement", "video.overlay_opacity",
   ]);
   assert.deepEqual(selects.sort(), [
     "featured-product.image_size_mobile", "featured-product.size_option_style", "footer-bar.logo.size",
@@ -519,7 +524,7 @@ test("every stylesheet text size has a producer and every output has a type cons
   }
   assert.deepEqual([...produced].filter((name) => !consumed.has(name)), []);
   assert.deepEqual(exceptions.sort(), require("./type-exceptions.cjs").slice().sort());
-  assert.equal(fonts.length, 607);
+  assert.equal(fonts.length, 613);
 });
 
 // Open the branches under test without changing typography. Use the actual
@@ -621,6 +626,7 @@ for (const name of [...sections, ...themeBlocks, "buttons"]) {
         "collapsible-content",
         "promo-grid",
         "media-grid",
+        "video-slider",
         "image-banner",
         "slideshow",
         "video",

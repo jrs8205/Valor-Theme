@@ -181,6 +181,8 @@
     }
     const look = target.closest("[data-look]");
     if (active && look) look.closest("valor-lookbook")?.goTo?.(look, { instant: true });
+    const film = target.closest(".valor-video-slider__slide");
+    if (active && film) film.closest("valor-video-slider")?.goTo?.(film);
     const slide = target.closest("[data-slide], .valor-announcement-bar__item");
     const host = slide?.closest("valor-slideshow, valor-announcements");
     const index = host?.slides?.indexOf(slide);

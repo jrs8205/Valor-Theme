@@ -1018,6 +1018,12 @@
       "rows_mobile": "Linhas no celular",
       "rows_info": "Defina como 0 para mostrar todas as linhas. As imagens e os vídeos que não couberem nessas linhas ficam ocultos e só podem ser abertos no visualizador de mídia."
     },
+    "video_slider": {
+      "name": "Carrossel de vídeos",
+      "video_width": "Largura do vídeo (computador)",
+      "video_width_mobile": "Largura do vídeo (celular)",
+      "enlargement": "Ampliação do vídeo selecionado"
+    },
     "promo_grid": {
       "name": "Grade de promoções",
       "link_info": "O link vale para todo o cartão. Adicione um link para mostrar o botão.",

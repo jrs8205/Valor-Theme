@@ -1018,6 +1018,12 @@
       "rows_mobile": "Rivejä mobiilissa",
       "rows_info": "Valitse 0, jos haluat näyttää kaikki rivit. Ruudut, jotka eivät mahdu näille riveille, jäävät piiloon ja avautuvat vain median katselussa."
     },
+    "video_slider": {
+      "name": "Videokaruselli",
+      "video_width": "Videon leveys (tietokone)",
+      "video_width_mobile": "Videon leveys (mobiili)",
+      "enlargement": "Valitun videon suurennus"
+    },
     "promo_grid": {
       "name": "Kampanjaruudukko",
       "link_info": "Koko kortti toimii linkkinä. Painike näkyy, kun lisäät linkin.",

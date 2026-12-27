@@ -1018,6 +1018,12 @@
       "rows_mobile": "Filas en móvil",
       "rows_info": "Elige 0 para mostrar todas las filas. Las imágenes y los videos que no caben en estas filas se ocultan y solo se pueden abrir en el visor multimedia."
     },
+    "video_slider": {
+      "name": "Carrusel de videos",
+      "video_width": "Ancho del video (escritorio)",
+      "video_width_mobile": "Ancho del video (móvil)",
+      "enlargement": "Ampliación del video seleccionado"
+    },
     "promo_grid": {
       "name": "Cuadrícula de promociones",
       "link_info": "El enlace se aplica a toda la tarjeta. Agrega un enlace para mostrar el botón.",

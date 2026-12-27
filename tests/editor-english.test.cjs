@@ -11,15 +11,15 @@ test("the same picker, checkbox or width choice shares one key, distinct from ot
   const choices = (text) => fields.flatMap((f) =>
     (f.options || []).filter((o) => schemaLabel(o.label) === text).map((o) => o.label));
   const same = (values, key, count) => assert.deepEqual(values, Array(count).fill("t:" + key), key);
-  same(labels("product", "Product"), "labels.product", 3);
+  same(labels("product", "Product"), "labels.product", 4);
   same(labels("image_picker", "Mobile image"), "labels.mobile_image", 4);
-  same(labels("checkbox", "Full width"), "labels.full_width", 9);
+  same(labels("checkbox", "Full width"), "labels.full_width", 10);
   same(labels("page", "Page"), "labels.page", 4);
   same(choices("Page"), "options.line_length.page", 11);
   assert.equal(schemas.page.name, "t:general.page");
   same(labels("richtext", "Content"), "sections.main_cart.trust_badges_content", 1);
   same(choices("Square"), "options.swatch_shape.square", 3);
-  same(choices("Square (1:1)"), "options.ratio.square", 14);
+  same(choices("Square (1:1)"), "options.ratio.square", 15);
   same(labels("range", "Products to show"), "labels.products_to_show", 4);
   same(labels("text", "Button text"), "labels.signup_button_text", 2);
   same(labels("text", "Collapsible heading"), "labels.collapsible_heading", 2);
@@ -348,7 +348,7 @@ test("every direction and Full width choice belongs to the group for its owner a
       "theme.Products.card_alignment", "theme.Products.card_alignment_mobile",
       "theme.Search.suggestion_action_alignment", "theme.Search.suggestion_empty_alignment",
       "theme.Search.suggestion_heading_alignment", "theme.Search.suggestion_text_alignment",
-      "video.desktop_content_alignment", "video.heading.desktop_heading_alignment",
+      "video-slider.heading_alignment", "video.desktop_content_alignment", "video.heading.desktop_heading_alignment",
       "video.heading.mobile_heading_alignment", "video.heading_alignment", "video.mobile_content_alignment",
     ],
     page_width: [

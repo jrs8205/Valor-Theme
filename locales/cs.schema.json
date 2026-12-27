@@ -1018,6 +1018,12 @@
       "rows_mobile": "Řádky na mobilu",
       "rows_info": "Nastavením na 0 zobrazíte všechny řádky. Dlaždice, které se do těchto řádků nevejdou, se skryjí a lze je otevřít jen v prohlížeči médií."
     },
+    "video_slider": {
+      "name": "Karusel videí",
+      "video_width": "Šířka videa (počítač)",
+      "video_width_mobile": "Šířka videa (mobil)",
+      "enlargement": "Zvětšení vybraného videa"
+    },
     "promo_grid": {
       "name": "Mřížka akcí",
       "link_info": "Odkaz platí pro celou kartu. Po přidání odkazu se zobrazí tlačítko.",

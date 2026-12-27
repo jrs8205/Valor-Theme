@@ -1018,6 +1018,12 @@
       "rows_mobile": "Wiersze na telefonie",
       "rows_info": "Ustaw 0, aby wyświetlić wszystkie wiersze. Kafelki, które nie mieszczą się w tych wierszach, są ukryte i można je otworzyć tylko w przeglądarce multimediów."
     },
+    "video_slider": {
+      "name": "Karuzela filmów",
+      "video_width": "Szerokość filmu (komputer)",
+      "video_width_mobile": "Szerokość filmu (telefon)",
+      "enlargement": "Powiększenie wybranego filmu"
+    },
     "promo_grid": {
       "name": "Siatka promocji",
       "link_info": "Link obejmuje całą kartę. Dodaj link, aby pokazać przycisk.",

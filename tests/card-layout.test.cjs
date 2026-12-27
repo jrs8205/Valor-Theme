@@ -33,6 +33,7 @@ test("every ratio choice describes the drawn box or the base of an overlay", asy
     "media-grid.image_ratio": ".valor-media-grid__tile",
     "main-product.media_aspect_ratio": ".valor-product-media__main",
     "video.mobile_aspect": ".valor-video__frame--mobile",
+    "video-slider.media_aspect_ratio": ".valor-video-slider__slide",
   };
   for (const name of hosts) {
     const field = name === "main-cart" ? "empty_recommendations_image_ratio" : "image_ratio";
@@ -57,7 +58,7 @@ test("every ratio choice describes the drawn box or the base of an overlay", asy
         if (hosts.includes(name)) {
           await page.setContent(html(host(name, { items: goods(1), local })));
           if (name === "recently-viewed-products") await page.evaluate(showRecentCards);
-        } else if (id === "media_aspect_ratio") {
+        } else if (id === "media_aspect_ratio" && name !== "video-slider") {
           const product = sample();
           Object.assign(product.featured_media, { media_type: "image", id: 501 });
           await page.setViewportSize({ width: 390, height: 900 });

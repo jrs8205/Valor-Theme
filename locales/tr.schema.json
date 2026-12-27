@@ -1018,6 +1018,12 @@
       "rows_mobile": "Mobilde satır sayısı",
       "rows_info": "Tüm satırları göstermek için 0 olarak ayarlayın. Bu satırlara sığmayan görseller ve videolar gizlenir ve yalnızca medya görüntüleyicide açılabilir."
     },
+    "video_slider": {
+      "name": "Video kaydırıcısı",
+      "video_width": "Video genişliği (masaüstü)",
+      "video_width_mobile": "Video genişliği (mobil)",
+      "enlargement": "Seçili videonun büyütme oranı"
+    },
     "promo_grid": {
       "name": "Kampanya ızgarası",
       "link_info": "Kartın tamamını bağlantıya dönüştürür. Düğmeyi göstermek için bağlantı ekleyin.",

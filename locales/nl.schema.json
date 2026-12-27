@@ -1018,6 +1018,12 @@
       "rows_mobile": "Rijen op mobiel",
       "rows_info": "Kies 0 om alle rijen weer te geven. Tegels die niet in deze rijen passen, worden verborgen en kunnen alleen in de mediaweergave worden geopend."
     },
+    "video_slider": {
+      "name": "Videocarrousel",
+      "video_width": "Videobreedte (desktop)",
+      "video_width_mobile": "Videobreedte (mobiel)",
+      "enlargement": "Vergroting van de geselecteerde video"
+    },
     "promo_grid": {
       "name": "Actieraster",
       "link_info": "Maakt van de hele kaart een link. Voeg een link toe om de knop te tonen.",

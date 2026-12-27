@@ -203,7 +203,13 @@ test("blank blocks leave no store controls, editor placeholders stay selectable,
   assert.equal(await page.locator("valor-media-grid").count(), 0);
   const editor = { request: { design_mode: true } };
   await show(section({}, [], "empty", editor) + section({}, [empty], "one", editor));
-  assert.equal(await page.locator("valor-media-grid svg").count(), 2);
+  const pictures = page.locator("valor-media-grid svg");
+  assert.equal(await pictures.count(), 2);
+  for (const picture of await pictures.all()) {
+    const box = await picture.boundingBox();
+    assert.ok(box?.width > 0 && box.height > 0, JSON.stringify(box));
+    assert.deepEqual(box, await picture.locator("..").boundingBox());
+  }
   assert.equal(await page.locator("valor-media-grid [data-test-editor]").count(), 1);
   await show(section({}, [block(1), empty, block(2)]) +
     section({ rows_mobile: 1 }, blocks(8), "other"), "ltr", true);

@@ -1018,6 +1018,12 @@
       "rows_mobile": "Rader på mobil",
       "rows_info": "Velg 0 for å vise alle radene. Ruter som ikke får plass i disse radene, skjules og kan bare åpnes i medieviseren."
     },
+    "video_slider": {
+      "name": "Videokarusell",
+      "video_width": "Videobredde (datamaskin)",
+      "video_width_mobile": "Videobredde (mobil)",
+      "enlargement": "Forstørrelse av valgt video"
+    },
     "promo_grid": {
       "name": "Kampanjerutenett",
       "link_info": "Gjør hele kortet til en lenke. Legg til en lenke for å vise knappen.",

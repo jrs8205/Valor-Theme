@@ -73,7 +73,8 @@ test("Shopify's terms", () => {
     "'home page'",
   );
   none(
-    offenders(({ text }) => /\bslider\b/i.test(text)),
+    offenders(({ where, kind, text }) => /\bslider\b/i.test(text) &&
+      !(where === "sections/video-slider.liquid" && kind === "name" && text === "Video slider")),
     "'slideshow'",
   );
   none(

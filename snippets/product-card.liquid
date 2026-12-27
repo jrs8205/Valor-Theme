@@ -221,33 +221,7 @@
   </div>
   <div>
     {%- if show_price -%}
-      <div class="valor-card__price">
-        {%- if example -%}
-          <span class="valor-card__price-current">$19.99</span>
-        {%- elsif is_on_sale -%}
-          <span class="valor-card__price-current valor-card__price-current--sale"><span class="visually-hidden">{{ 'product.sale_price' | t }}</span>{{ product.price | money }}</span>
-          {%- comment -%}
-            Hide the compare-at strikethrough when every variant shares the same
-            price but only some carry a compare-at (price_varies == false,
-            compare_at_price_varies == true). Showing "$20 was $30" then implies
-            the whole product was reduced, when only one variant actually has
-            that former price.
-          {%- endcomment -%}
-          {%- unless product.price_varies == false and product.compare_at_price_varies -%}
-            <span class="valor-card__price-compare"
-              >{%- render 'price-compare-label' -%}<s>{{ product.compare_at_price | money }}</s></span
-            >
-          {%- endunless -%}
-        {%- elsif product.price_varies -%}
-          {%- assign from_price = product.price | money -%}
-          <span class="valor-card__price-current">{{ 'product.from_price' | t: price: from_price }}</span>
-        {%- else -%}
-          <span class="valor-card__price-current">{{ product.price | money }}</span>
-        {%- endif -%}
-      </div>
-      {%- unless example -%}
-        {%- render 'product-unit-price', variant: card_variant, class_name: 'valor-card__unit-price' -%}
-      {%- endunless -%}
+      {%- render 'card-price', product: product, example: example -%}
     {%- endif -%}
 
     {%- if color_option -%}
