@@ -131,7 +131,7 @@
               >
             </picture>
             {%- if video != blank -%}
-              {% render 'product-media-icon', icon: 'play' %}
+              {% render 'product-media-icon', icon: 'play', size: 'badge' %}
             {%- endif -%}
           </button>
         {%- elsif request.design_mode -%}
@@ -217,15 +217,16 @@
   }
   button.valor-media-grid__tile svg {
     margin: auto;
-    width: min(60%, 3.75rem);
-    height: auto;
+    width: 1.25rem;
+    height: 1.25rem;
     border-radius: 50%;
     background: var(--color-background);
     color: var(--color-foreground);
+    opacity: 0;
   }
   @media (hover: hover) {
-    button.valor-media-grid__tile:not(:hover, :focus-visible) svg {
-      opacity: 0;
+    button.valor-media-grid__tile:is(:hover, :focus-visible) svg {
+      opacity: 1;
     }
   }
 {% endstylesheet %}

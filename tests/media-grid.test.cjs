@@ -228,31 +228,92 @@ function mixed(base) {
   return section({}, items);
 }
 
-for (const touch of [false, true]) {
-  test("play mark follows pointer and keyboard capabilities, touch " + touch, async (t) => {
-    const { page, show, requested } = await setup(t, touch ? 1200 : 390, { hasTouch: touch });
-    await show(mixed("/"));
-    const buttons = page.locator(tile);
-    const video = buttons.nth(1);
-    const mark = video.locator("svg");
-    assert.equal(await buttons.first().locator("svg").count(), 0);
-    assert.equal(await mark.count(), 1);
-    const opacity = () => mark.evaluate((svg) => getComputedStyle(svg).opacity);
-    assert.equal(await opacity(), touch ? "1" : "0");
-    if (!touch) {
-      await video.hover();
-      assert.equal(await opacity(), "1");
-      await page.mouse.move(1, 1);
+for (const [width, columns] of [[390, 2], [1920, 8]]) {
+  for (const touch of [false, true]) {
+    test("small centred play mark with " + columns + " columns and " + (touch ? "no hover" : "hover"), async (t) => {
+      const { page, show, requested } = await setup(t, width, { hasTouch: touch });
+      await show(mixed("/"), "ltr", true);
+      assert.equal(await page.evaluate(() => matchMedia("(hover: hover)").matches), !touch);
+      await layout(page, width, columns === 2 ? 6 : 8, columns);
+      const buttons = page.locator(tile);
+      const picture = buttons.first();
+      const video = buttons.nth(1);
+      const mark = video.locator("svg");
+      const check = async (step, size = 20) => {
+        assert.equal(await picture.locator("svg").count(), 0);
+        const { opacity, hovered, focusVisible } = await mark.evaluate((svg) => {
+          const button = svg.closest("button");
+          const style = getComputedStyle(svg);
+          return {
+            opacity: svg.getClientRects().length && style.visibility === "visible" ? Number(style.opacity) : 0,
+            hovered: button.matches(":hover"),
+            focusVisible: button.matches(":focus-visible"),
+          };
+        });
+        // Closing the viewer can restore :focus-visible even after a pointer activation.
+        const shown = !touch && (hovered || focusVisible);
+        assert.equal(opacity, shown ? 1 : 0, step + " (hover=" + hovered + ", focus-visible=" + focusVisible + ")");
+        const box = await video.boundingBox();
+        const icon = await mark.boundingBox();
+        assert.deepEqual([icon.width, icon.height], [size, size]);
+        assert.ok(Math.abs(icon.x + icon.width / 2 - box.x - box.width / 2) < 1);
+        assert.ok(Math.abs(icon.y + icon.height / 2 - box.y - box.height / 2) < 1);
+      };
+      assert.equal(await page.getByRole("button", { name: "Open video 2" }).count(), 1);
+      assert.equal(await mark.count(), 1);
+      await check("at rest");
+      assert.equal(await video.locator("img").getAttribute("loading"), "lazy");
+      assert.ok(await video.locator("img").getAttribute("sizes"));
+      assert.equal(requested.has("/21.jpg"), false);
+      assert.match(await video.locator("img").getAttribute("src"), /\/2\.jpg/);
+      assert.match(await buttons.nth(6).locator("img").getAttribute("src"), /\/26\.jpg/);
+      if (touch) {
+        for (const button of [video, picture]) {
+          await button.tap();
+          await page.locator("dialog[open]").waitFor();
+          await check("tap");
+          await page.locator("[data-lightbox-close]").tap();
+          await frames(page);
+          assert.ok(await button.evaluate((el) => el === document.activeElement));
+          await check("close by tap");
+        }
+      } else {
+        await video.hover();
+        assert.ok(await video.evaluate((el) => el.matches(":hover")));
+        await check("hover video");
+        await picture.hover();
+        await check("hover picture");
+        await video.click();
+        await check("click");
+        await page.locator("[data-lightbox-close]").click();
+        await frames(page);
+        assert.ok(await video.evaluate((el) => el === document.activeElement));
+        await check("close by click");
+        await video.hover();
+        await check("hover video again");
+        await picture.hover();
+        await check("hover picture again");
+      }
+      await picture.focus();
+      await check("focus picture");
       await page.keyboard.press("Tab");
-      await video.focus();
-      assert.equal(await opacity(), "1");
-    }
-    assert.equal(await video.locator("img").getAttribute("loading"), "lazy");
-    assert.ok(await video.locator("img").getAttribute("sizes"));
-    assert.equal(requested.has("/21.jpg"), false);
-    assert.match(await video.locator("img").getAttribute("src"), /\/2\.jpg/);
-    assert.match(await buttons.nth(6).locator("img").getAttribute("src"), /\/26\.jpg/);
-  });
+      assert.ok(await video.evaluate((el) => el.matches(":focus-visible")));
+      await check("Tab to video");
+      assert.equal(await mark.getAttribute("viewBox"), "0 0 26 26");
+      await page.keyboard.press("Enter");
+      await page.locator("dialog[open]").waitFor();
+      await check("Enter");
+      await page.keyboard.press("Escape");
+      await page.locator("dialog[open]").waitFor({ state: "detached" });
+      assert.ok(await video.evaluate((el) => el === document.activeElement));
+      await check("Escape");
+      await page.addStyleTag({ content: "html { font-size: 20px }" });
+      await check("larger root size", 25);
+      await page.keyboard.press("Shift+Tab");
+      assert.ok(await picture.evaluate((el) => el.matches(":focus-visible")));
+      await check("Shift+Tab to picture", 25);
+    });
+  }
 }
 
 test("picture and video taps leave no highlight over the viewer", async (t) => {
