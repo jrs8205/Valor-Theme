@@ -275,6 +275,7 @@
     "button_hover_border": "Knappens kantlinje vid hovring",
     "button_border_width": "Tjocklek på knappens kantlinje",
     "button_corner_radius": "Hörnradie för knapp",
+    "corner_radius": "Hörnradie",
     "grid_gap": "Avstånd i rutnät",
     "input_corner_radius": "Hörnradie för inmatningsfält",
     "menu": "Meny",
@@ -915,7 +916,8 @@
     },
     "columns": {
       "one_column": "1 kolumn",
-      "two_columns": "2 kolumner"
+      "two_columns": "2 kolumner",
+      "three_columns": "3 kolumner"
     },
     "button_style": {
       "solid": "Fylld",
@@ -1008,6 +1010,13 @@
       "slide": "Bild i bildspel",
       "desktop_image": "Bild på dator",
       "campaign_html": "<p>Lyft fram en kampanj, en produktserie eller berättelsen om ditt varumärke.</p>"
+    },
+    "media_grid": {
+      "name": "Medierutnät",
+      "tile": "Bild eller video",
+      "rows_desktop": "Rader på dator",
+      "rows_mobile": "Rader på mobil",
+      "rows_info": "Välj 0 för att visa alla rader. Rutor som inte får plats på de här raderna döljs och kan bara öppnas i medievisaren."
     },
     "promo_grid": {
       "name": "Kampanjrutnät",

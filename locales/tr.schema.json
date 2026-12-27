@@ -275,6 +275,7 @@
     "button_hover_border": "Üzerine gelindiğinde düğme kenarlığı",
     "button_border_width": "Düğme kenarlık kalınlığı",
     "button_corner_radius": "Düğme köşe yarıçapı",
+    "corner_radius": "Köşe yarıçapı",
     "grid_gap": "Izgara aralığı",
     "input_corner_radius": "Giriş alanı köşe yarıçapı",
     "menu": "Menü",
@@ -915,7 +916,8 @@
     },
     "columns": {
       "one_column": "1 sütun",
-      "two_columns": "2 sütun"
+      "two_columns": "2 sütun",
+      "three_columns": "3 sütun"
     },
     "button_style": {
       "solid": "Dolgulu",
@@ -1008,6 +1010,13 @@
       "slide": "Slayt",
       "desktop_image": "Masaüstü görseli",
       "campaign_html": "<p>Bir kampanyayı, koleksiyonu veya marka hikâyesini öne çıkarın.</p>"
+    },
+    "media_grid": {
+      "name": "Medya ızgarası",
+      "tile": "Görsel veya video",
+      "rows_desktop": "Masaüstünde satır sayısı",
+      "rows_mobile": "Mobilde satır sayısı",
+      "rows_info": "Tüm satırları göstermek için 0 olarak ayarlayın. Bu satırlara sığmayan görseller ve videolar gizlenir ve yalnızca medya görüntüleyicide açılabilir."
     },
     "promo_grid": {
       "name": "Kampanya ızgarası",

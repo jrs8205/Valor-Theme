@@ -275,6 +275,7 @@
     "button_hover_border": "Button border on hover",
     "button_border_width": "Button border thickness",
     "button_corner_radius": "Button corner radius",
+    "corner_radius": "Corner radius",
     "grid_gap": "Grid spacing",
     "input_corner_radius": "Input corner radius",
     "menu": "Menu",
@@ -915,7 +916,8 @@
     },
     "columns": {
       "one_column": "1 column",
-      "two_columns": "2 columns"
+      "two_columns": "2 columns",
+      "three_columns": "3 columns"
     },
     "button_style": {
       "solid": "Solid",
@@ -1008,6 +1010,13 @@
       "slide": "Slide",
       "desktop_image": "Desktop image",
       "campaign_html": "<p>Highlight a campaign, collection, or brand story.</p>"
+    },
+    "media_grid": {
+      "name": "Media grid",
+      "tile": "Image or video",
+      "rows_desktop": "Rows on desktop",
+      "rows_mobile": "Rows on mobile",
+      "rows_info": "Set to 0 to show all rows. Tiles that do not fit in these rows are hidden and open only in the viewer."
     },
     "promo_grid": {
       "name": "Promo grid",

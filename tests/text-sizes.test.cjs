@@ -95,6 +95,7 @@ const inventory = {
     button_1: [15, "[data-slide-index='0'] a[href='#shop']"],
     button_2: [15, "[data-slide-index='0'] a[href='#story']"],
   },
+  "media-grid": { heading: [32, ".valor-media-grid__heading", 25] },
   "promo-grid": { heading: [32, ".valor-promo-grid__heading", 25], text: [16, ".valor-promo-grid__text p"] },
   "promo-grid.promo": {
     eyebrow: [12, "article:first-child .valor-promo-card__eyebrow"],
@@ -425,7 +426,7 @@ test("all theme, section and block text ranges have exactly their expected owner
   }
   for (const key of new Set([...expected.keys(), ...found.keys()])) assert.deepEqual(found.get(key), expected.get(key), key);
   const single = [...found.keys()].filter((id) => !found.has(id.endsWith("_mobile") ? id.slice(0, -7) : id + "_mobile"));
-  assert.deepEqual([found.size, single.length], [930, 16]);
+  assert.deepEqual([found.size, single.length], [932, 16]);
 });
 
 test("percentages and size selects belong to layout, images, icons and option styles", () => {
@@ -518,7 +519,7 @@ test("every stylesheet text size has a producer and every output has a type cons
   }
   assert.deepEqual([...produced].filter((name) => !consumed.has(name)), []);
   assert.deepEqual(exceptions.sort(), require("./type-exceptions.cjs").slice().sort());
-  assert.equal(fonts.length, 605);
+  assert.equal(fonts.length, 607);
 });
 
 // Open the branches under test without changing typography. Use the actual
@@ -619,6 +620,7 @@ for (const name of [...sections, ...themeBlocks, "buttons"]) {
         "marquee",
         "collapsible-content",
         "promo-grid",
+        "media-grid",
         "image-banner",
         "slideshow",
         "video",

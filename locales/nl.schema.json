@@ -275,6 +275,7 @@
     "button_hover_border": "Knoprand bij aanwijzen",
     "button_border_width": "Dikte van knoprand",
     "button_corner_radius": "Hoekafronding van knoppen",
+    "corner_radius": "Hoekafronding",
     "grid_gap": "Afstand in raster",
     "input_corner_radius": "Hoekafronding van invoervelden",
     "menu": "Menu",
@@ -915,7 +916,8 @@
     },
     "columns": {
       "one_column": "1 kolom",
-      "two_columns": "2 kolommen"
+      "two_columns": "2 kolommen",
+      "three_columns": "3 kolommen"
     },
     "button_style": {
       "solid": "Gevuld",
@@ -1008,6 +1010,13 @@
       "slide": "Dia",
       "desktop_image": "Desktopafbeelding",
       "campaign_html": "<p>Licht een actie, een collectie of het verhaal van je merk uit.</p>"
+    },
+    "media_grid": {
+      "name": "Mediaraster",
+      "tile": "Afbeelding of video",
+      "rows_desktop": "Rijen op desktop",
+      "rows_mobile": "Rijen op mobiel",
+      "rows_info": "Kies 0 om alle rijen weer te geven. Tegels die niet in deze rijen passen, worden verborgen en kunnen alleen in de mediaweergave worden geopend."
     },
     "promo_grid": {
       "name": "Actieraster",

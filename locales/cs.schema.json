@@ -275,6 +275,7 @@
     "button_hover_border": "Ohraničení tlačítka při najetí myší",
     "button_border_width": "Tloušťka ohraničení tlačítka",
     "button_corner_radius": "Poloměr zaoblení rohů tlačítka",
+    "corner_radius": "Poloměr zaoblení rohů",
     "grid_gap": "Mezera v mřížce",
     "input_corner_radius": "Poloměr zaoblení rohů pole",
     "menu": "Nabídka",
@@ -915,7 +916,8 @@
     },
     "columns": {
       "one_column": "1 sloupec",
-      "two_columns": "2 sloupce"
+      "two_columns": "2 sloupce",
+      "three_columns": "3 sloupce"
     },
     "button_style": {
       "solid": "Plný",
@@ -1008,6 +1010,13 @@
       "slide": "Snímek",
       "desktop_image": "Obrázek pro počítač",
       "campaign_html": "<p>Představte kampaň, kolekci nebo příběh značky.</p>"
+    },
+    "media_grid": {
+      "name": "Mřížka médií",
+      "tile": "Obrázek nebo video",
+      "rows_desktop": "Řádky na počítači",
+      "rows_mobile": "Řádky na mobilu",
+      "rows_info": "Nastavením na 0 zobrazíte všechny řádky. Dlaždice, které se do těchto řádků nevejdou, se skryjí a lze je otevřít jen v prohlížeči médií."
     },
     "promo_grid": {
       "name": "Mřížka akcí",

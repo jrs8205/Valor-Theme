@@ -3633,5 +3633,34 @@
       {"type":"color","id":"footer_line_color","label":"Color","visible_if":"{{ section.settings.show_footer and section.settings.footer_line_width > 0 }}","info":"Leave empty to use a translucent version of the color scheme's text color."},
       {"type":"select","id":"footer_line_length","label":"Width","visible_if":"{{ section.settings.show_footer and section.settings.footer_line_width > 0 }}","options":[{"value":"content","label":"Content"},{"value":"page","label":"Page"},{"value":"full","label":"Full screen"}],"default":"content"}
     ]
+  },
+  "sections/media-grid.liquid": {
+    "name": "Media grid",
+    "tag": "section",
+    "class": "valor-section-media-grid",
+    "disabled_on": {"templates":["password"]},
+    "settings": [
+      {"type":"header","content":"Colors"},
+      {"type":"color_scheme","id":"color_scheme","label":"Color scheme","default":"scheme-1"},
+      {"type":"header","content":"Heading"},
+      {"type":"inline_richtext","id":"heading","label":"Heading"},
+      {"type":"range","id":"heading_px","label":"Heading size (desktop)","min":8,"max":108,"step":1,"unit":"px","default":32},
+      {"type":"range","id":"heading_px_mobile","label":"Heading size (mobile)","min":8,"max":108,"step":1,"unit":"px","default":25},
+      {"type":"select","id":"heading_alignment","label":"Heading alignment","options":[{"value":"left","label":"Left"},{"value":"center","label":"Center"},{"value":"right","label":"Right"}],"default":"center"},
+      {"type":"header","content":"Layout"},
+      {"type":"checkbox","id":"full_width","label":"Full width","default":true},
+      {"type":"range","id":"columns_desktop","label":"Columns on desktop","min":2,"max":8,"step":1,"default":8},
+      {"type":"select","id":"columns_mobile","label":"Columns on mobile","options":[{"value":"1","label":"1 column"},{"value":"2","label":"2 columns"},{"value":"3","label":"3 columns"}],"default":"2"},
+      {"type":"range","id":"rows_desktop","label":"Rows on desktop","info":"Set to 0 to show all rows. Tiles that do not fit in these rows are hidden and open only in the viewer.","min":0,"max":50,"step":1,"default":2},
+      {"type":"range","id":"rows_mobile","label":"Rows on mobile","info":"Set to 0 to show all rows. Tiles that do not fit in these rows are hidden and open only in the viewer.","min":0,"max":50,"step":1,"default":3},
+      {"type":"range","id":"gap","label":"Grid spacing","min":0,"max":40,"step":1,"unit":"px","default":2},
+      {"type":"select","id":"image_ratio","label":"Image ratio","options":[{"value":"portrait","label":"Portrait (4:5)"},{"value":"square","label":"Square (1:1)"},{"value":"landscape","label":"Landscape (16:10)"}],"default":"square"},
+      {"type":"range","id":"corner_radius","label":"Corner radius","min":0,"max":40,"step":1,"unit":"px","default":0},
+      {"type":"header","content":"Spacing"},
+      {"type":"range","id":"padding_top","label":"Top padding","min":0,"max":120,"step":4,"unit":"px","default":56},
+      {"type":"range","id":"padding_bottom","label":"Bottom padding","min":0,"max":120,"step":4,"unit":"px","default":56}
+    ],
+    "blocks": [{"type":"tile","name":"Image or video","settings":[{"type":"image_picker","id":"image","label":"Image"},{"type":"video","id":"video","label":"Shopify-hosted video"}]}],
+    "presets": [{"name":"Media grid","blocks":[{"type":"tile"},{"type":"tile"},{"type":"tile"},{"type":"tile"},{"type":"tile"},{"type":"tile"},{"type":"tile"},{"type":"tile"},{"type":"tile"},{"type":"tile"},{"type":"tile"},{"type":"tile"},{"type":"tile"},{"type":"tile"},{"type":"tile"},{"type":"tile"}]}]
   }
 }

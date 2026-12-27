@@ -275,6 +275,7 @@
     "button_hover_border": "Painikkeen reunus osoittimen alla",
     "button_border_width": "Painikkeen reunuksen paksuus",
     "button_corner_radius": "Painikkeen kulmien pyöristyssäde",
+    "corner_radius": "Kulmien pyöristyssäde",
     "grid_gap": "Ruudukon välit",
     "input_corner_radius": "Kentän kulmien pyöristyssäde",
     "menu": "Valikko",
@@ -915,7 +916,8 @@
     },
     "columns": {
       "one_column": "1 sarake",
-      "two_columns": "2 saraketta"
+      "two_columns": "2 saraketta",
+      "three_columns": "3 saraketta"
     },
     "button_style": {
       "solid": "Täytetty",
@@ -1008,6 +1010,13 @@
       "slide": "Dia",
       "desktop_image": "Kuva tietokoneella",
       "campaign_html": "<p>Nosta esiin kampanja, kokoelma tai brändisi tarina.</p>"
+    },
+    "media_grid": {
+      "name": "Mediaruudukko",
+      "tile": "Kuva tai video",
+      "rows_desktop": "Rivejä tietokoneella",
+      "rows_mobile": "Rivejä mobiilissa",
+      "rows_info": "Valitse 0, jos haluat näyttää kaikki rivit. Ruudut, jotka eivät mahdu näille riveille, jäävät piiloon ja avautuvat vain median katselussa."
     },
     "promo_grid": {
       "name": "Kampanjaruudukko",

@@ -275,6 +275,7 @@
     "button_hover_border": "Kantlinje når pekeren er over knappen",
     "button_border_width": "Tykkelse på knappens kantlinje",
     "button_corner_radius": "Hjørneradius for knapper",
+    "corner_radius": "Hjørneradius",
     "grid_gap": "Avstand i rutenett",
     "input_corner_radius": "Hjørneradius for inndatafelt",
     "menu": "Meny",
@@ -915,7 +916,8 @@
     },
     "columns": {
       "one_column": "1 kolonne",
-      "two_columns": "2 kolonner"
+      "two_columns": "2 kolonner",
+      "three_columns": "3 kolonner"
     },
     "button_style": {
       "solid": "Fylt",
@@ -1008,6 +1010,13 @@
       "slide": "Lysbilde",
       "desktop_image": "Bilde for datamaskin",
       "campaign_html": "<p>Fremhev en kampanje, en samling eller historien bak merkevaren din.</p>"
+    },
+    "media_grid": {
+      "name": "Medierutenett",
+      "tile": "Bilde eller video",
+      "rows_desktop": "Rader på datamaskin",
+      "rows_mobile": "Rader på mobil",
+      "rows_info": "Velg 0 for å vise alle radene. Ruter som ikke får plass i disse radene, skjules og kan bare åpnes i medieviseren."
     },
     "promo_grid": {
       "name": "Kampanjerutenett",

@@ -86,12 +86,16 @@ function pages() {
     if (name === "featured-collection") s.settings.show_view_all = true;
     if (name === "testimonials") s.settings.show_stars = true;
     if (name === "promo-grid") Object.assign(s.blocks[0].settings, { heading: "", show_button: false });
+    if (name === "media-grid") s.blocks.push({ id: "film", type: "tile", settings: {
+      image: s.blocks[0].settings.image, video: { src: "film.mp4" },
+    } });
     if (name === "shop-the-look") {
       s.settings.show_view_product = true;
       Object.assign(s.blocks[0].settings, { label: "", product: null });
     }
     html[name] = markup(name, s, extra);
   }
+  html.lightbox = render("snippets/lightbox.liquid", extra);
   const product = model("lookbook").blocks[0].settings.product;
   html.collection = markup("collection", { id: "empty", settings: { empty_button_text: "" } }, {
     ...extra, collection: { products: [], filters: [{ active_values: [{ label: "Blue" }] }], url: "/winter" },
@@ -189,6 +193,8 @@ test("all rendered sections and snippets decode each text and attribute exactly 
     "country general.search.results_with_count.one", "country general.search.results_with_count.other",
     "buttons accessibility.back_to_top", "buttons accessibility.back_to_top_short",
     "promo-grid sections.promo_grid.card_link", "testimonials product.rating",
+    "media-grid accessibility.open_image", "media-grid accessibility.open_video",
+    "lightbox accessibility.media_viewer", "lightbox accessibility.previous_item", "lightbox accessibility.next_item",
     "shop-the-look sections.shop_the_look.hotspot", "shop-the-look sections.shop_the_look.placeholder_product",
     "shop-the-look sections.shop_the_look.view_product", "notice general.legal_guarantee.default_label",
     "guarantee general.legal_guarantee.garan_label_title", "guarantee general.legal_guarantee.default_label",

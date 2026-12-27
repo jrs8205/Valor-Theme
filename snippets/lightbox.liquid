@@ -1,7 +1,7 @@
 {%- comment -%}
   Renders a single shared lightbox modal at the end of the page. Listens for
-  custom events to open/show specific images. Used by product galleries and
-  any future component that wants fullscreen image viewing.
+  custom events from product galleries (images) and media grids (items).
+  An item can supply a video template and use its src as the poster.
 
   Usage:
     {% render 'lightbox' %}  (once, e.g. in theme.liquid or via the gallery)
@@ -16,6 +16,7 @@
   <dialog
     class="valor-lightbox"
     aria-label="{{ 'accessibility.lightbox' | t }}"
+    data-media-label="{{ 'accessibility.media_viewer' | t }}"
   >
   <button
     type="button"
@@ -43,6 +44,7 @@
     class="valor-lightbox__nav valor-lightbox__nav--prev"
     data-lightbox-prev
     aria-label="{{ 'accessibility.previous' | t }}"
+    data-media-label="{{ 'accessibility.previous_item' | t }}"
   >
     <svg
       viewBox="0 0 24 24"
@@ -59,7 +61,7 @@
   </button>
 
   <div class="valor-lightbox__viewport" data-lightbox-viewport>
-    {% # Populated by lightbox.js only when an image is opened. %}
+    {% # Populated only when the viewer opens. %}
   </div>
 
   <button
@@ -67,6 +69,7 @@
     class="valor-lightbox__nav valor-lightbox__nav--next"
     data-lightbox-next
     aria-label="{{ 'accessibility.next' | t }}"
+    data-media-label="{{ 'accessibility.next_item' | t }}"
   >
     <svg
       viewBox="0 0 24 24"

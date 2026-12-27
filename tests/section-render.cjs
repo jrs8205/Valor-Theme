@@ -29,6 +29,7 @@ const sections = [
   "image-banner",
   "slideshow",
   "promo-grid",
+  "media-grid",
   "video",
   "countdown-timer",
   "shop-the-look",
@@ -312,7 +313,8 @@ liquid.registerFilter(
   "unit_price_with_measurement",
   (price, unit) => "EUR " + price / 100 + " / " + unit.reference_unit,
 );
-liquid.registerFilter("image_url", (image) => image?.src ?? image);
+liquid.registerFilter("image_url", (image, ...args) =>
+  globals.imageUrl ? globals.imageUrl(image, Object.fromEntries(args)) : image?.src ?? image);
 liquid.registerFilter("image_tag", (src, ...args) => {
   const { class: cls, alt, style } = Object.fromEntries(args);
   return `<img class="${cls}" src="${src}" alt="${escape(alt)}"${style ? ' style="' + style + '"' : ""}>`;
@@ -359,6 +361,7 @@ function model(name) {
   const slide = { eyebrow: "New", button_label: "Shop the collection", button_link: "#shop", ...actions };
   const promo = { eyebrow: "Selected", text: "<p>New for winter.</p>", link: "#shop", button_label: "Shop now" };
   const blockSets = {
+    "media-grid": [["tile", { image: sampleImage(0) }]],
     "shop-the-look": [0, 1, 2].map((i) => [
       "hotspot",
       { product: lookProduct(i), x_position: [55, 5, 92][i], y_position: [32, 95, 20][i] },
@@ -484,11 +487,13 @@ function model(name) {
         ? intro
         : name === "promo-grid"
           ? { text: "<p>Our latest collections.</p>" }
-          : name === "header"
-            ? { menu, show_menu_view_all: true }
-            : name === "footer"
-              ? { social_heading: "Social" }
-              : {};
+          : name === "media-grid"
+            ? { heading: "Our collection" }
+            : name === "header"
+              ? { menu, show_menu_view_all: true }
+              : name === "footer"
+                ? { social_heading: "Social" }
+                : {};
   return {
     id: name,
     settings: { ...defaults(schema.settings), ...options },

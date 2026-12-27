@@ -7,10 +7,10 @@
  * real <dialog> keeps the native focus trap + ESC-to-close while working in
  * every browser.
  *
- * Listens for `valor:lightbox:open` events:
- *   document.dispatchEvent(new CustomEvent('valor:lightbox:open', {
- *     detail: { images: [{ src, alt, srcset, sizes }, ...], index: 0 }
- *   }));
+ * Listens for `valor:lightbox:open` with either form of detail:
+ *   { images: [{ src, alt, srcset, sizes }, ...], index: 0 } for product galleries
+ *   { items: [{ src, alt, srcset, sizes }, { src, alt, video }, ...], index: 0 } for media grids
+ * An item with a video template uses src as its poster.
  *
  * Features:
  *   - Native <dialog> = built-in focus trap + ESC closes
@@ -23,7 +23,7 @@
 class ValorLightbox extends HTMLElement {
   constructor() {
     super();
-    this.images = [];
+    this.items = [];
     this.index = 0;
 
     this._handleOpen = this.openWith.bind(this);
@@ -41,16 +41,17 @@ class ValorLightbox extends HTMLElement {
     this.prevBtn = this.querySelector("[data-lightbox-prev]");
     this.nextBtn = this.querySelector("[data-lightbox-next]");
     this.viewportEl = this.querySelector("[data-lightbox-viewport]");
+    this.imageLabels = Array.from(this.querySelectorAll("[data-media-label]"), (el) => [
+      el, el.getAttribute("aria-label"),
+    ]);
 
     document.addEventListener("valor:lightbox:open", this._handleOpen);
     if (this.dialog) {
       this.dialog.addEventListener("click", this._handleClick);
       this.dialog.addEventListener("keydown", this._handleKey);
       this.dialog.addEventListener("close", this._handleDialogClose);
-    }
-    if (this.viewportEl) {
-      this.viewportEl.addEventListener("touchstart", this._handleTouchStart, { passive: true });
-      this.viewportEl.addEventListener("touchend", this._handleTouchEnd, { passive: true });
+      this.dialog.addEventListener("touchstart", this._handleTouchStart, { passive: true });
+      this.dialog.addEventListener("touchend", this._handleTouchEnd, { passive: true });
     }
 
     // Hook prev/next directly (in addition to general click handler)
@@ -62,6 +63,7 @@ class ValorLightbox extends HTMLElement {
 
   disconnectedCallback() {
     document.removeEventListener("valor:lightbox:open", this._handleOpen);
+    this.stopVideo();
   }
 
   closeDialog() {
@@ -71,10 +73,14 @@ class ValorLightbox extends HTMLElement {
   openWith(event) {
     if (!this.dialog) return;
     var detail = event.detail || {};
-    if (!detail.images || !detail.images.length) return;
-    this.images = detail.images;
-    this.index = Math.max(0, Math.min(detail.index || 0, this.images.length - 1));
-    this.dialog.setAttribute("data-single", this.images.length <= 1 ? "true" : "false");
+    const items = detail.items || detail.images;
+    if (!items || !items.length) return;
+    this.items = items;
+    this.index = Math.max(0, Math.min(detail.index || 0, items.length - 1));
+    this.dialog.setAttribute("data-single", items.length <= 1 ? "true" : "false");
+    for (const [el, label] of this.imageLabels) {
+      el.setAttribute("aria-label", detail.items ? el.dataset.mediaLabel : label);
+    }
     this.render();
     if (typeof this.dialog.showModal === "function") {
       this.dialog.showModal();
@@ -85,17 +91,67 @@ class ValorLightbox extends HTMLElement {
   }
 
   onClose() {
+    // A close event can arrive after another section has already reopened us.
+    if (this.dialog.open) return;
+    this.stopVideo();
+    this.items = [];
     document.body.classList.remove("valor-no-scroll");
   }
 
+  stopVideo() {
+    if (!this.videoEl) return;
+    this.videoEl.pause();
+    this.videoEl.remove();
+    this.videoEl = null;
+    this.dialog.removeAttribute("data-video");
+  }
+
   render() {
-    var img = this.images[this.index];
-    if (!img || !img.src || !this.viewportEl) return;
+    const item = this.items[this.index];
+    if (!item || !this.viewportEl) return;
+    this.stopVideo();
+    if (item.video) {
+      this.imgEl = null;
+      const video = item.video.content.querySelector("video").cloneNode(true);
+      video.poster = item.src;
+      video.muted = true;
+      if (item.alt) video.setAttribute("aria-label", item.alt);
+      this.dialog.setAttribute("data-video", "");
+      this.viewportEl.replaceChildren(video);
+      this.videoEl = video;
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        // Native controls remain available if playback requires a user gesture.
+        video.play().catch(() => {});
+      }
+    } else {
+      this.renderImage(item);
+    }
+    if (this.counterEl) {
+      this.counterEl.textContent = this.index + 1 + " / " + this.items.length;
+    }
+    if (this.prevBtn) this.prevBtn.toggleAttribute("disabled", this.index === 0);
+    if (this.nextBtn) this.nextBtn.toggleAttribute("disabled", this.index === this.items.length - 1);
+  }
+
+  renderImage(img) {
+    if (!img.src) return;
     if (!this.imgEl) {
       this.imgEl = document.createElement("img");
       this.imgEl.className = "valor-lightbox__image";
       this.imgEl.setAttribute("data-lightbox-image", "");
       this.viewportEl.appendChild(this.imgEl);
+    }
+    // Avoid reselecting the old picture when stepping at the same size.
+    // Supply the candidates before the fallback can start a request.
+    if (!img.sizes) {
+      this.imgEl.removeAttribute("sizes");
+    } else if (this.imgEl.sizes !== img.sizes) {
+      this.imgEl.sizes = img.sizes;
+    }
+    if (img.srcset) {
+      this.imgEl.srcset = img.srcset;
+    } else {
+      this.imgEl.removeAttribute("srcset");
     }
     this.imgEl.src = img.src;
     this.imgEl.alt = img.alt || "";
@@ -110,21 +166,6 @@ class ValorLightbox extends HTMLElement {
     };
     if (imgEl.complete) setDims();
     else imgEl.addEventListener("load", setDims, { once: true });
-    if (img.srcset) {
-      this.imgEl.srcset = img.srcset;
-    } else {
-      this.imgEl.removeAttribute("srcset");
-    }
-    if (img.sizes) {
-      this.imgEl.sizes = img.sizes;
-    } else {
-      this.imgEl.removeAttribute("sizes");
-    }
-    if (this.counterEl) {
-      this.counterEl.textContent = this.index + 1 + " / " + this.images.length;
-    }
-    if (this.prevBtn) this.prevBtn.toggleAttribute("disabled", this.index === 0);
-    if (this.nextBtn) this.nextBtn.toggleAttribute("disabled", this.index === this.images.length - 1);
   }
 
   prev() {
@@ -135,7 +176,7 @@ class ValorLightbox extends HTMLElement {
   }
 
   next() {
-    if (this.index < this.images.length - 1) {
+    if (this.index < this.items.length - 1) {
       this.index += 1;
       this.render();
     }
@@ -152,6 +193,7 @@ class ValorLightbox extends HTMLElement {
   }
 
   onKey(e) {
+    if (e.target.closest("video")) return;
     // Arrow keys follow the reading direction (ArrowLeft is "next" in RTL).
     var rtl = this._isRtl();
     if (e.key === (rtl ? "ArrowRight" : "ArrowLeft")) {
@@ -164,6 +206,11 @@ class ValorLightbox extends HTMLElement {
   }
 
   onTouchStart(e) {
+    this._touchStartX = null;
+    // Native controls retarget touch events to their video. Leave the entire
+    // player to them and accept viewer swipes in the space around it.
+    if (e.target.closest("video, button")) return;
+    if (!this.videoEl && !this.viewportEl.contains(e.target)) return;
     if (!e.touches || !e.touches.length) return;
     this._touchStartX = e.touches[0].clientX;
     this._touchStartY = e.touches[0].clientY;

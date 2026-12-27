@@ -27,6 +27,7 @@ const HAND_WRITTEN = {
   "sections/slideshow.liquid": ["image: desktop_image, mobile_image: mobile_image", "image: mobile_image"],
   "sections/image-with-text.liquid": ["image: img"],
   "sections/promo-grid.liquid": ["image: promo_image"],
+  "sections/media-grid.liquid": ["image: still"],
   "sections/shop-the-look.liquid": ["image: section_image, mobile_image: section_mobile_image"],
   "sections/collapsible-content.liquid": ["image: img"],
   "sections/collection.liquid": ["image: desktop_still, mobile_image: mobile_still"],

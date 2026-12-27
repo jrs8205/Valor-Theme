@@ -275,6 +275,7 @@
     "button_hover_border": "Schaltflächenrahmen bei Mauszeigerkontakt",
     "button_border_width": "Rahmenstärke der Schaltflächen",
     "button_corner_radius": "Eckenradius der Schaltflächen",
+    "corner_radius": "Eckenradius",
     "grid_gap": "Rasterabstand",
     "input_corner_radius": "Eckenradius der Eingabefelder",
     "menu": "Menü",
@@ -915,7 +916,8 @@
     },
     "columns": {
       "one_column": "1 Spalte",
-      "two_columns": "2 Spalten"
+      "two_columns": "2 Spalten",
+      "three_columns": "3 Spalten"
     },
     "button_style": {
       "solid": "Gefüllt",
@@ -1008,6 +1010,13 @@
       "slide": "Folie",
       "desktop_image": "Desktopbild",
       "campaign_html": "<p>Hebe eine Aktion, eine Kollektion oder die Geschichte deiner Marke hervor.</p>"
+    },
+    "media_grid": {
+      "name": "Medienraster",
+      "tile": "Bild oder Video",
+      "rows_desktop": "Zeilen auf dem Desktop",
+      "rows_mobile": "Zeilen auf Mobilgeräten",
+      "rows_info": "Bei 0 werden alle Zeilen angezeigt. Kacheln, die nicht in diese Zeilen passen, werden ausgeblendet und lassen sich nur in der Medienansicht öffnen."
     },
     "promo_grid": {
       "name": "Aktionsraster",

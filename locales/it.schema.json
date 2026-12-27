@@ -275,6 +275,7 @@
     "button_hover_border": "Bordo del pulsante al passaggio del mouse",
     "button_border_width": "Spessore del bordo del pulsante",
     "button_corner_radius": "Raggio degli angoli del pulsante",
+    "corner_radius": "Raggio degli angoli",
     "grid_gap": "Spaziatura della griglia",
     "input_corner_radius": "Raggio degli angoli dei campi",
     "menu": "Menu",
@@ -915,7 +916,8 @@
     },
     "columns": {
       "one_column": "1 colonna",
-      "two_columns": "2 colonne"
+      "two_columns": "2 colonne",
+      "three_columns": "3 colonne"
     },
     "button_style": {
       "solid": "Pieno",
@@ -1008,6 +1010,13 @@
       "slide": "Diapositiva",
       "desktop_image": "Immagine per desktop",
       "campaign_html": "<p>Metti in evidenza una campagna, una collezione o la storia del tuo brand.</p>"
+    },
+    "media_grid": {
+      "name": "Griglia multimediale",
+      "tile": "Immagine o video",
+      "rows_desktop": "Righe su desktop",
+      "rows_mobile": "Righe su mobile",
+      "rows_info": "Imposta 0 per mostrare tutte le righe. I riquadri che non entrano in queste righe vengono nascosti e si possono aprire solo nel visualizzatore multimediale."
     },
     "promo_grid": {
       "name": "Griglia promozionale",

@@ -275,6 +275,7 @@
     "button_hover_border": "Obramowanie przycisku po najechaniu",
     "button_border_width": "Grubość obramowania przycisku",
     "button_corner_radius": "Promień narożników przycisku",
+    "corner_radius": "Promień narożników",
     "grid_gap": "Odstęp w siatce",
     "input_corner_radius": "Promień narożników pola",
     "menu": "Menu",
@@ -915,7 +916,8 @@
     },
     "columns": {
       "one_column": "1 kolumna",
-      "two_columns": "2 kolumny"
+      "two_columns": "2 kolumny",
+      "three_columns": "3 kolumny"
     },
     "button_style": {
       "solid": "Wypełniony",
@@ -1008,6 +1010,13 @@
       "slide": "Slajd",
       "desktop_image": "Obraz na komputer",
       "campaign_html": "<p>Wyróżnij kampanię, kolekcję lub historię marki.</p>"
+    },
+    "media_grid": {
+      "name": "Siatka multimediów",
+      "tile": "Obraz lub film",
+      "rows_desktop": "Wiersze na komputerze",
+      "rows_mobile": "Wiersze na telefonie",
+      "rows_info": "Ustaw 0, aby wyświetlić wszystkie wiersze. Kafelki, które nie mieszczą się w tych wierszach, są ukryte i można je otworzyć tylko w przeglądarce multimediów."
     },
     "promo_grid": {
       "name": "Siatka promocji",

@@ -275,6 +275,7 @@
     "button_hover_border": "Borda do botão ao passar o mouse",
     "button_border_width": "Espessura da borda do botão",
     "button_corner_radius": "Raio dos cantos do botão",
+    "corner_radius": "Raio dos cantos",
     "grid_gap": "Espaçamento da grade",
     "input_corner_radius": "Raio dos cantos dos campos",
     "menu": "Menu",
@@ -915,7 +916,8 @@
     },
     "columns": {
       "one_column": "1 coluna",
-      "two_columns": "2 colunas"
+      "two_columns": "2 colunas",
+      "three_columns": "3 colunas"
     },
     "button_style": {
       "solid": "Preenchido",
@@ -1008,6 +1010,13 @@
       "slide": "Slide",
       "desktop_image": "Imagem para computador",
       "campaign_html": "<p>Destaque uma campanha, uma coleção ou a história da sua marca.</p>"
+    },
+    "media_grid": {
+      "name": "Grade de mídia",
+      "tile": "Imagem ou vídeo",
+      "rows_desktop": "Linhas no computador",
+      "rows_mobile": "Linhas no celular",
+      "rows_info": "Defina como 0 para mostrar todas as linhas. As imagens e os vídeos que não couberem nessas linhas ficam ocultos e só podem ser abertos no visualizador de mídia."
     },
     "promo_grid": {
       "name": "Grade de promoções",

@@ -30,6 +30,7 @@ test("every ratio choice describes the drawn box or the base of an overlay", asy
     "collections.image_ratio": ".valor-collection-card__media",
     "featured-product.media_aspect_ratio": ".valor-product-media__main",
     "image-with-text.height": ".valor-iwt__media",
+    "media-grid.image_ratio": ".valor-media-grid__tile",
     "main-product.media_aspect_ratio": ".valor-product-media__main",
     "video.mobile_aspect": ".valor-video__frame--mobile",
   };

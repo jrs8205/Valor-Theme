@@ -13,13 +13,13 @@ test("the same picker, checkbox or width choice shares one key, distinct from ot
   const same = (values, key, count) => assert.deepEqual(values, Array(count).fill("t:" + key), key);
   same(labels("product", "Product"), "labels.product", 3);
   same(labels("image_picker", "Mobile image"), "labels.mobile_image", 4);
-  same(labels("checkbox", "Full width"), "labels.full_width", 8);
+  same(labels("checkbox", "Full width"), "labels.full_width", 9);
   same(labels("page", "Page"), "labels.page", 4);
   same(choices("Page"), "options.line_length.page", 11);
   assert.equal(schemas.page.name, "t:general.page");
   same(labels("richtext", "Content"), "sections.main_cart.trust_badges_content", 1);
   same(choices("Square"), "options.swatch_shape.square", 3);
-  same(choices("Square (1:1)"), "options.ratio.square", 13);
+  same(choices("Square (1:1)"), "options.ratio.square", 14);
   same(labels("range", "Products to show"), "labels.products_to_show", 4);
   same(labels("text", "Button text"), "labels.signup_button_text", 2);
   same(labels("text", "Collapsible heading"), "labels.collapsible_heading", 2);
@@ -328,7 +328,7 @@ test("every direction and Full width choice belongs to the group for its owner a
       "main-product.pickup_availability.sheet_heading_alignment",
       "main-product.pickup_availability.sheet_location_alignment",
       "main-product.pickup_availability.sheet_text_alignment", "main-product.popup.content_alignment",
-      "main-product.popup.heading_alignment", "newsletter.content_alignment",
+      "main-product.popup.heading_alignment", "media-grid.heading_alignment", "newsletter.content_alignment",
       "newsletter.heading.heading_alignment", "page.body_alignment", "page.heading_alignment",
       "password.brand_alignment", "password.footer_alignment", "password.form_alignment",
       "password.heading_alignment", "password.text_alignment", "promo-grid.heading_alignment",

@@ -275,6 +275,7 @@
     "button_hover_border": "Knapkant, når markøren er over knappen",
     "button_border_width": "Knapkantens tykkelse",
     "button_corner_radius": "Hjørneradius for knapper",
+    "corner_radius": "Hjørneradius",
     "grid_gap": "Afstand i gitter",
     "input_corner_radius": "Hjørneradius for tekstfelter",
     "menu": "Menu",
@@ -915,7 +916,8 @@
     },
     "columns": {
       "one_column": "1 kolonne",
-      "two_columns": "2 kolonner"
+      "two_columns": "2 kolonner",
+      "three_columns": "3 kolonner"
     },
     "button_style": {
       "solid": "Udfyldt",
@@ -1008,6 +1010,13 @@
       "slide": "Dias",
       "desktop_image": "Billede til computer",
       "campaign_html": "<p>Fremhæv en kampagne, en kollektion eller historien om dit brand.</p>"
+    },
+    "media_grid": {
+      "name": "Mediegitter",
+      "tile": "Billede eller video",
+      "rows_desktop": "Rækker på computer",
+      "rows_mobile": "Rækker på mobil",
+      "rows_info": "Vælg 0 for at vise alle rækker. Felter, der ikke er plads til i disse rækker, skjules og kan kun åbnes i medieviseren."
     },
     "promo_grid": {
       "name": "Kampagnegitter",

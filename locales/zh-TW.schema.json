@@ -275,6 +275,7 @@
     "button_hover_border": "游標移至按鈕時的框線",
     "button_border_width": "按鈕框線粗細",
     "button_corner_radius": "按鈕圓角半徑",
+    "corner_radius": "圓角半徑",
     "grid_gap": "格線間距",
     "input_corner_radius": "輸入欄位圓角半徑",
     "menu": "選單",
@@ -915,7 +916,8 @@
     },
     "columns": {
       "one_column": "1 欄",
-      "two_columns": "2 欄"
+      "two_columns": "2 欄",
+      "three_columns": "3 欄"
     },
     "button_style": {
       "solid": "實心",
@@ -1008,6 +1010,13 @@
       "slide": "投影片",
       "desktop_image": "電腦版圖片",
       "campaign_html": "<p>介紹行銷活動、商品系列或品牌故事。</p>"
+    },
+    "media_grid": {
+      "name": "媒體格線",
+      "tile": "圖片或影片",
+      "rows_desktop": "電腦版列數",
+      "rows_mobile": "行動版列數",
+      "rows_info": "設為 0 即可顯示所有列。這些列放不下的圖片和影片會隱藏起來，只能在媒體檢視器中開啟。"
     },
     "promo_grid": {
       "name": "優惠活動格線",

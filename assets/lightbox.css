@@ -1,4 +1,4 @@
-/* Lightbox — fullscreen image viewer.
+/* Lightbox — fullscreen media viewer.
    Uses native <dialog> for built-in focus trap and ESC handling.
 
    Sized at 100dvw/100dvh so the image area is genuinely the full viewport,
@@ -154,7 +154,28 @@ valor-lightbox {
   pointer-events: none;
 }
 
-/* Hide counter & nav if only one image */
+/* Keep the counter outside the native player, including its seek bar. */
+.valor-lightbox[data-video] {
+  flex-direction: column;
+}
+.valor-lightbox[data-video] .valor-lightbox__counter {
+  position: static;
+  transform: none;
+  order: -1;
+  margin-block: 1rem;
+}
+.valor-lightbox[data-video] .valor-lightbox__viewport {
+  flex: 1;
+  min-height: 0;
+  padding-block: 1rem;
+}
+.valor-lightbox__viewport video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Hide counter & nav if only one item */
 .valor-lightbox[data-single="true"] .valor-lightbox__nav,
 .valor-lightbox[data-single="true"] .valor-lightbox__counter {
   display: none;

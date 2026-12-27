@@ -275,6 +275,7 @@
     "button_hover_border": "Bordure du bouton au survol",
     "button_border_width": "Épaisseur de la bordure du bouton",
     "button_corner_radius": "Rayon des angles du bouton",
+    "corner_radius": "Rayon des angles",
     "grid_gap": "Espacement de la grille",
     "input_corner_radius": "Rayon des angles des champs",
     "menu": "Menu",
@@ -915,7 +916,8 @@
     },
     "columns": {
       "one_column": "1 colonne",
-      "two_columns": "2 colonnes"
+      "two_columns": "2 colonnes",
+      "three_columns": "3 colonnes"
     },
     "button_style": {
       "solid": "Plein",
@@ -1008,6 +1010,13 @@
       "slide": "Diapositive",
       "desktop_image": "Image pour ordinateur",
       "campaign_html": "<p>Mettez en avant une campagne, une collection ou l’histoire de votre marque.</p>"
+    },
+    "media_grid": {
+      "name": "Grille multimédia",
+      "tile": "Image ou vidéo",
+      "rows_desktop": "Lignes sur ordinateur",
+      "rows_mobile": "Lignes sur mobile",
+      "rows_info": "Choisissez 0 pour afficher toutes les lignes. Les vignettes qui ne tiennent pas dans ces lignes sont masquées et ne peuvent être ouvertes que dans la visionneuse multimédia."
     },
     "promo_grid": {
       "name": "Grille de promotions",

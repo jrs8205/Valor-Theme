@@ -275,6 +275,7 @@
     "button_hover_border": "ホバー時のボタンの枠線",
     "button_border_width": "ボタンの枠線の太さ",
     "button_corner_radius": "ボタンの角の丸み",
+    "corner_radius": "角の丸み",
     "grid_gap": "グリッドの間隔",
     "input_corner_radius": "入力欄の角の丸み",
     "menu": "メニュー",
@@ -915,7 +916,8 @@
     },
     "columns": {
       "one_column": "1列",
-      "two_columns": "2列"
+      "two_columns": "2列",
+      "three_columns": "3列"
     },
     "button_style": {
       "solid": "塗りつぶし",
@@ -1008,6 +1010,13 @@
       "slide": "スライド",
       "desktop_image": "デスクトップ画像",
       "campaign_html": "<p>キャンペーンやコレクション、ブランドのストーリーを紹介しましょう。</p>"
+    },
+    "media_grid": {
+      "name": "メディアグリッド",
+      "tile": "画像または動画",
+      "rows_desktop": "デスクトップの行数",
+      "rows_mobile": "モバイルの行数",
+      "rows_info": "すべての行を表示するには、0 に設定します。指定した行数に収まらない画像や動画は非表示になり、メディアビューアでのみ開けます。"
     },
     "promo_grid": {
       "name": "キャンペーングリッド",

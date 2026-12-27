@@ -1,0 +1,500 @@
+{%- liquid
+  assign tile_count = section.blocks.size
+  unless request.design_mode
+    for block in section.blocks
+      if block.settings.image == blank and block.settings.video == blank
+        assign tile_count = tile_count | minus: 1
+      endif
+    endfor
+  endunless
+  assign gap = section.settings.gap
+  assign mobile_columns = section.settings.columns_mobile | plus: 0
+  assign desktop_columns = section.settings.columns_desktop
+-%}
+
+{%- if tile_count > 0 or request.design_mode -%}
+  {%- comment -%}
+    Walk from wide to narrow. Use the same viewport query for tracks, row
+    limits and image sources, including when a scrollbar takes up space.
+    A boxed grid also accounts for the page cap, margins and inner padding.
+  {%- endcomment -%}
+  {%- unless section.settings.full_width -%}
+    {%- assign page_width = settings.max_page_width | replace: '100%', '100vw' -%}
+    {%- capture inset %} + 100vw - min(100vw, {{ page_width }}) + {{ settings.min_page_margin | times: 2 }}px + 2 * clamp(1rem, 4vw, 3rem){%- endcapture -%}
+    {%- capture mobile_inset %} + {{ settings.min_page_margin_mobile | default: 16 | times: 2 }}px + 2 * clamp(1rem, 4vw, 3rem){%- endcapture -%}
+  {%- endunless -%}
+  {%- assign sizes = 'auto, ' -%}
+  {%- assign limits = '' -%}
+  {%- assign ceiling = '' -%}
+  {% style %}
+    {%- for step in (0..desktop_columns) reversed -%}
+      {%- if step == 0 -%}
+        {%- assign columns = mobile_columns -%}
+        {%- assign rows = section.settings.rows_mobile -%}
+        {%- assign media = '(width < 750px)' -%}
+        {%- assign inset = mobile_inset -%}
+      {%- else -%}
+        {%- liquid
+          assign columns = step
+          assign rows = section.settings.rows_desktop
+          assign gaps = columns | minus: 1 | times: gap
+        -%}
+        {%- capture floor_width -%}{{ columns | times: 13.125 }}rem + {{ gaps }}px{%- endcapture -%}
+        {%- capture media -%}
+          (min-width: 750px)
+          {%- if columns > 1 %} and (min-width: calc({{ floor_width }}{{ inset }})){% endif -%}
+          {%- if columns < desktop_columns %} and (width < calc({{ ceiling }}{{ inset }})){% endif -%}
+        {%- endcapture -%}
+        {%- assign ceiling = floor_width -%}
+      {%- endif -%}
+      @media {{ media }} {
+        #MediaGrid-{{ section.id }} { grid-template-columns: repeat({{ columns }}, minmax(0, 1fr)); }
+        {%- if rows > 0 and tile_count >= columns -%}
+          {%- assign visible = tile_count | divided_by: columns | floor | at_most: rows | times: columns -%}
+          {%- if visible < tile_count -%}
+            #MediaGrid-{{ section.id }} > :nth-child(n + {{ visible | plus: 1 }}) { display: none; }
+            {%- capture limits -%}{{ limits }}{{ visible }}|{{ media }};{%- endcapture -%}
+          {%- endif -%}
+        {%- endif -%}
+      }
+      {%- capture sizes -%}{{ sizes }}{% if step > 0 %}{{ media }} {% endif %}calc((100vw - ({{ columns | minus: 1 | times: gap }}px{{ inset }})) / {{ columns }}){% if step > 0 %}, {% endif %}{%- endcapture -%}
+    {%- endfor -%}
+  {% endstyle %}
+  {%- assign limits = limits | split: ';' -%}
+
+  <valor-media-grid
+    class="color-{{ section.settings.color_scheme }} valor-media-grid{% if section.settings.full_width %} valor-full-width{% endif %}"
+    style="{% render 'text-size', name: 'media-grid-heading', desktop: section.settings.heading_px, mobile: section.settings.heading_px_mobile %}--valor-section-padding-top: {{ section.settings.padding_top }}px; --valor-section-padding-bottom: {{ section.settings.padding_bottom }}px; --media-gap: {{ gap }}px; --media-radius: {{ section.settings.corner_radius }}px;"
+  >
+    {%- if section.settings.heading != blank -%}
+      <h2 class="valor-media-grid__heading valor-heading valor-align-{{ section.settings.heading_alignment }}">
+        {{ section.settings.heading }}
+      </h2>
+    {%- endif -%}
+    <div id="MediaGrid-{{ section.id }}" class="valor-media-grid__items valor-media-grid__items--{{ section.settings.image_ratio }}">
+      {%- assign number = 0 -%}
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign video = block.settings.video
+          assign still = block.settings.image | default: video.preview_image
+        -%}
+        {%- if still != blank or video != blank -%}
+          {%- liquid
+            assign number = number | plus: 1
+            assign position = number
+            if request.design_mode
+              assign position = forloop.index
+            endif
+          -%}
+          <button
+            type="button"
+            class="valor-media-grid__tile"
+            data-media-src="{{ still | image_url: width: 960 | escape }}"
+            {% if video != blank %}
+              data-video-id="MediaVideo-{{ section.id }}-{{ block.id }}"
+              aria-label="{{ 'accessibility.open_video' | t: number: number }}"
+            {% else %}
+              aria-label="{{ 'accessibility.open_image' | t: number: number }}"
+            {% endif %}
+            {{ block.shopify_attributes }}
+          >
+            {%- comment -%}
+              After a resize a previously loaded lazy image can still fetch a
+              larger candidate while hidden. Give those widths an empty source.
+            {%- endcomment -%}
+            {%- capture hidden_widths -%}
+              {%- for limit in limits -%}
+                {%- assign rule = limit | split: '|' -%}
+                {%- assign last_tile = rule.first | plus: 0 -%}
+                {%- if position > last_tile -%}
+                  {{ rule.last }},
+                {%- endif -%}
+              {%- endfor -%}
+            {%- endcapture -%}
+            <picture>
+              {%- if hidden_widths != blank -%}
+                <source
+                  media="{{ hidden_widths | remove_last: ',' | escape }}"
+                  srcset="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'/%3E"
+                >
+              {%- endif -%}
+              <img
+                class="valor-focal"
+                style="{% render 'focal-point', image: still %}"
+                src="{{ still | image_url: width: 600 | escape }}"
+                srcset="{{ still | image_url: width: 240 | escape }} 240w, {{ still | image_url: width: 360 | escape }} 360w, {{ still | image_url: width: 480 | escape }} 480w, {{ still | image_url: width: 720 | escape }} 720w, {{ still | image_url: width: 960 | escape }} 960w, {{ still | image_url: width: 1440 | escape }} 1440w, {{ still | image_url: width: 1920 | escape }} 1920w"
+                sizes="{{ sizes | escape }}"
+                width="{{ still.width }}"
+                height="{{ still.height }}"
+                loading="lazy"
+                alt="{{ video.alt | default: still.alt | escape }}"
+              >
+            </picture>
+            {%- if video != blank -%}
+              {% render 'product-media-icon', icon: 'play' %}
+            {%- endif -%}
+          </button>
+        {%- elsif request.design_mode -%}
+          <div class="valor-media-grid__tile" {{ block.shopify_attributes }}>
+            {{ 'collection-1' | placeholder_svg_tag }}
+          </div>
+        {%- endif -%}
+      {%- else -%}
+        <div class="valor-media-grid__tile">{{ 'collection-1' | placeholder_svg_tag }}</div>
+      {%- endfor -%}
+    </div>
+
+    {%- for block in section.blocks -%}
+      {%- if block.settings.video != blank -%}
+        <template id="MediaVideo-{{ section.id }}-{{ block.id }}">
+          {{ block.settings.video | video_tag: controls: true, playsinline: true, muted: true, preload: 'none' }}
+        </template>
+      {%- endif -%}
+    {%- endfor -%}
+  </valor-media-grid>
+  <script src="{{ 'media-grid.js' | asset_url }}" defer></script>
+{%- endif -%}
+
+{% stylesheet %}
+  .valor-media-grid {
+    display: block;
+    padding: var(--valor-section-padding-top, 56px) clamp(1rem, 4vw, 3rem) var(--valor-section-padding-bottom, 56px);
+    background: var(--color-background);
+    color: var(--color-foreground);
+  }
+  .valor-media-grid.valor-full-width {
+    padding-inline: 0;
+  }
+  .valor-media-grid__heading {
+    margin: 0 0 2rem;
+    overflow-wrap: anywhere;
+    font-size: var(--valor-media-grid-heading-size-mobile, 1.5625rem);
+  }
+  .valor-media-grid.valor-full-width .valor-media-grid__heading {
+    padding-inline: clamp(1rem, 4vw, 3rem);
+  }
+  @media (min-width: 750px) {
+    .valor-media-grid__heading {
+      font-size: var(--valor-media-grid-heading-size, 2rem);
+    }
+  }
+  .valor-media-grid__items {
+    display: grid;
+    gap: var(--media-gap);
+  }
+  .valor-media-grid__items--portrait {
+    --media-ratio: 4 / 5;
+  }
+  .valor-media-grid__items--landscape {
+    --media-ratio: 16 / 10;
+  }
+  .valor-media-grid__tile {
+    position: relative;
+    min-width: 0;
+    width: 100%;
+    aspect-ratio: var(--media-ratio, 1);
+    padding: 0;
+    border: 0;
+    border-radius: var(--media-radius);
+    overflow: hidden;
+    background: color-mix(in srgb, var(--color-foreground) 5%, transparent);
+  }
+  button.valor-media-grid__tile {
+    cursor: pointer;
+  }
+  .valor-media-grid__tile:focus-visible {
+    outline: 2px solid var(--color-foreground);
+    outline-offset: -3px;
+  }
+  .valor-media-grid__tile > *,
+  .valor-media-grid__tile img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  button.valor-media-grid__tile svg {
+    margin: auto;
+    width: min(60%, 3.75rem);
+    height: auto;
+    border-radius: 50%;
+    background: var(--color-background);
+    color: var(--color-foreground);
+  }
+  @media (hover: hover) {
+    button.valor-media-grid__tile:not(:hover, :focus-visible) svg {
+      opacity: 0;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.media_grid.name",
+  "tag": "section",
+  "class": "valor-section-media-grid",
+  "disabled_on": {
+    "templates": [
+      "password"
+    ]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:general.colors"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:labels.color_scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.heading"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "t:labels.heading"
+    },
+    {
+      "type": "range",
+      "id": "heading_px",
+      "label": "t:labels.heading_px",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "heading_px_mobile",
+      "label": "t:labels.heading_px_mobile",
+      "min": 8,
+      "max": 108,
+      "step": 1,
+      "unit": "px",
+      "default": 25
+    },
+    {
+      "type": "select",
+      "id": "heading_alignment",
+      "label": "t:labels.heading_alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        },
+        {
+          "value": "right",
+          "label": "t:options.alignment.right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "header",
+      "content": "t:general.layout"
+    },
+    {
+      "type": "checkbox",
+      "id": "full_width",
+      "label": "t:labels.full_width",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "label": "t:labels.columns_desktop",
+      "min": 2,
+      "max": 8,
+      "step": 1,
+      "default": 8
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "t:labels.columns_on_mobile",
+      "options": [
+        {
+          "value": "1",
+          "label": "t:options.columns.one_column"
+        },
+        {
+          "value": "2",
+          "label": "t:options.columns.two_columns"
+        },
+        {
+          "value": "3",
+          "label": "t:options.columns.three_columns"
+        }
+      ],
+      "default": "2"
+    },
+    {
+      "type": "range",
+      "id": "rows_desktop",
+      "label": "t:sections.media_grid.rows_desktop",
+      "info": "t:sections.media_grid.rows_info",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "default": 2
+    },
+    {
+      "type": "range",
+      "id": "rows_mobile",
+      "label": "t:sections.media_grid.rows_mobile",
+      "info": "t:sections.media_grid.rows_info",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "t:labels.grid_gap",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 2
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "t:labels.image_ratio",
+      "options": [
+        {
+          "value": "portrait",
+          "label": "t:options.ratio.portrait_4_5"
+        },
+        {
+          "value": "square",
+          "label": "t:options.ratio.square"
+        },
+        {
+          "value": "landscape",
+          "label": "t:options.ratio.landscape_16_10"
+        }
+      ],
+      "default": "square"
+    },
+    {
+      "type": "range",
+      "id": "corner_radius",
+      "label": "t:labels.corner_radius",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:labels.spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "t:labels.padding_top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "t:labels.padding_bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 56
+    }
+  ],
+  "blocks": [
+    {
+      "type": "tile",
+      "name": "t:sections.media_grid.tile",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "t:labels.image"
+        },
+        {
+          "type": "video",
+          "id": "video",
+          "label": "t:sections.video.video"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.media_grid.name",
+      "blocks": [
+        {
+          "type": "tile"
+        },
+        {
+          "type": "tile"
+        },
+        {
+          "type": "tile"
+        },
+        {
+          "type": "tile"
+        },
+        {
+          "type": "tile"
+        },
+        {
+          "type": "tile"
+        },
+        {
+          "type": "tile"
+        },
+        {
+          "type": "tile"
+        },
+        {
+          "type": "tile"
+        },
+        {
+          "type": "tile"
+        },
+        {
+          "type": "tile"
+        },
+        {
+          "type": "tile"
+        },
+        {
+          "type": "tile"
+        },
+        {
+          "type": "tile"
+        },
+        {
+          "type": "tile"
+        },
+        {
+          "type": "tile"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -275,6 +275,7 @@
     "button_hover_border": "Borde del botón al pasar el cursor",
     "button_border_width": "Grosor del borde del botón",
     "button_corner_radius": "Radio de las esquinas del botón",
+    "corner_radius": "Radio de las esquinas",
     "grid_gap": "Espaciado de la cuadrícula",
     "input_corner_radius": "Radio de las esquinas del campo",
     "menu": "Menú",
@@ -915,7 +916,8 @@
     },
     "columns": {
       "one_column": "1 columna",
-      "two_columns": "2 columnas"
+      "two_columns": "2 columnas",
+      "three_columns": "3 columnas"
     },
     "button_style": {
       "solid": "Relleno",
@@ -1008,6 +1010,13 @@
       "slide": "Diapositiva",
       "desktop_image": "Imagen de escritorio",
       "campaign_html": "<p>Destaca una campaña, una colección o la historia de tu marca.</p>"
+    },
+    "media_grid": {
+      "name": "Cuadrícula de medios",
+      "tile": "Imagen o video",
+      "rows_desktop": "Filas en escritorio",
+      "rows_mobile": "Filas en móvil",
+      "rows_info": "Elige 0 para mostrar todas las filas. Las imágenes y los videos que no caben en estas filas se ocultan y solo se pueden abrir en el visor multimedia."
     },
     "promo_grid": {
       "name": "Cuadrícula de promociones",

@@ -275,6 +275,7 @@
     "button_hover_border": "悬停时的按钮边框",
     "button_border_width": "按钮边框粗细",
     "button_corner_radius": "按钮圆角半径",
+    "corner_radius": "圆角半径",
     "grid_gap": "网格间距",
     "input_corner_radius": "输入框圆角半径",
     "menu": "菜单",
@@ -915,7 +916,8 @@
     },
     "columns": {
       "one_column": "1 列",
-      "two_columns": "2 列"
+      "two_columns": "2 列",
+      "three_columns": "3 列"
     },
     "button_style": {
       "solid": "实心",
@@ -1008,6 +1010,13 @@
       "slide": "幻灯片",
       "desktop_image": "桌面端图片",
       "campaign_html": "<p>重点介绍营销活动、产品系列或品牌故事。</p>"
+    },
+    "media_grid": {
+      "name": "媒体网格",
+      "tile": "图片或视频",
+      "rows_desktop": "桌面端行数",
+      "rows_mobile": "移动端行数",
+      "rows_info": "设为 0 可显示所有行。这些行中放不下的图片和视频会被隐藏，只能在媒体查看器中打开。"
     },
     "promo_grid": {
       "name": "促销活动网格",
