@@ -16,12 +16,12 @@ product title wraps and set a smaller headline for phones.
 
 ## Current Version
 
-The current release is `3.0.1`. **Upgrading from 2.x?** This is a major
-update. [Check your settings](#upgrading-from-2x) before publishing.
+The current release is `3.1.0`. **Upgrading from 2.x?** Valor 3.0.0 was a
+major update. [Check your settings](#upgrading-from-2x) before publishing.
 
 ### Install Valor
 
-1. Download **`valor-v3.0.1.zip`** from [valortheme.com](https://valortheme.com)
+1. Download **`valor-v3.1.0.zip`** from [valortheme.com](https://valortheme.com)
    or choose that attachment under
    [Releases](https://github.com/jrs8205/Valor-Theme/releases/latest).
    Keep it zipped. The source archives include other files. The
@@ -125,8 +125,9 @@ of 97 to 100 on the home, product and collection pages.
   Select **Use theme default** for each choice you want to control under
   **Theme settings → Products**. See [Product cards and swatches](https://github.com/jrs8205/Valor-Theme/wiki/Product-Cards-and-Swatches).
 - **Product media.** Use photos, video and 3D models in four desktop layouts
-  and on phones. Zoom in on photos or choose **View in your space** for a
-  model on supported devices.
+  and on phones. Zoom in on a photo and move from the last photo to the
+  first or back from the first to the last. Choose **View in your space**
+  for a model on supported devices.
 - **Collection banners.** Choose separate images or videos for desktop and
   phones. A collection with its own banner files replaces the shared set.
   See [the four collection metafields](https://valortheme.com/docs.html#collection-banner-video).
@@ -139,10 +140,18 @@ of 97 to 100 on the home, product and collection pages.
 - Arrange home page sections such as Image banner, Slideshow, Featured
   collection, Video and Shop the look. Pair each Lookbook image with a
   product or variant. Shoppers who need to choose options can open the product.
+- **Media grid.** Arrange pictures and videos in a grid with separate desktop
+  and mobile row limits. Open a tile to see it full screen.
+- **Video slider.** Let shoppers swipe through videos and open a product from
+  the selected video. Only the enlarged video plays, muted and on repeat.
 - Use a desktop menu or drawer, account sign-in, predictive search,
   collection filters and sorting. The country and language selectors also
   work without JavaScript. Arrange footer columns and place **Footer bar**
   blocks in up to three desktop rows.
+- **About page.** Give a page its own template. Start with the page’s title
+  and text, then add sections below them in the theme editor.
+  In Shopify admin, you can assign the **about** template to a page only
+  after you publish the theme.
 - Add a **Custom Liquid** block to a blog post or the cart page. Adjust text
   sizes for policy pages and gift cards.
 - The cart page and optional drawer support discount codes and order notes.

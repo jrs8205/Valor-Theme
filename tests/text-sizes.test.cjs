@@ -458,7 +458,7 @@ test("percentages and size selects belong to layout, images, icons and option st
 
 test("no old scales, checkbox or size reads and release metadata moves together", () => {
   assert.equal(groups[0].theme_version, "3.1.0");
-  assert.match(read("README.md"), /current release is `3\.0\.1`/);
+  assert.match(read("README.md"), /current release is `3\.1\.0`/);
   const lock = JSON.parse(read("package-lock.json"));
   for (const x of [lock, lock.packages[""], JSON.parse(read("package.json"))]) assert.equal(x.version, "3.1.0");
   for (const [file, source] of Object.entries(sources)) {
