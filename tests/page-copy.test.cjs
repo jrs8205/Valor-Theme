@@ -29,13 +29,13 @@ const layouts = [read("assets/page-layout.css"), ...["sections/404", "sections/a
 const policyCss = `.shopify-policy__container {max-width:65ch;margin:0 auto;padding-left:20px;padding-right:20px}
   .shopify-policy__title {text-align:center}`;
 const fields = (name) => schemaOf("sections/" + name + ".liquid").settings;
-const template = (name) => JSON.parse(read("templates/" + name + ".json").replace(/^\/\*[\s\S]*?\*\//, "")).sections.main;
+const template = (name) => JSON.parse(read("templates/" + name + ".json").replace(/^\/\*[\s\S]*?\*\//, ""));
 
 function content(kind, local = {}, body = rich, heading = title, translations = {}, global = {}) {
   if (kind === "policy") return `<div class="shopify-policy__container">
     <div class="shopify-policy__title"><h1>${heading.replaceAll("&", "&amp;").replaceAll("<", "&lt;")}</h1></div>
     <div class="shopify-policy__body"><div class="rte"><div>${body}</div></div></div></div>`;
-  const { type, settings: saved } = template(kind);
+  const { type, settings: saved } = template(kind).sections.main;
   const section = { id: kind, settings: { ...defaults(fields(type), saved), ...local } };
   return markup(type, section, { page: { title: heading, content: body }, translations, settings: { ...settings, ...global },
     routes: { all_products_collection_url: route } });
@@ -49,10 +49,19 @@ async function draw(page, width, html, { policy = false, global = {}, dir = "ltr
     <body><main id="MainContent">${html}</main></body></html>`);
 }
 
-test("Page, contact, hosted policy and 404 geometry at default settings", async (t) => {
+test("About starts with just the default Page section and shows the page's own title and rich text", async (t) => {
+  assert.deepEqual(template("page.about"), { sections: { main: { type: "page", settings: {} } }, order: ["main"] });
+  const page = await open(t);
+  const body = "<p>Our <strong>story</strong> &amp; values.</p>";
+  await draw(page, 390, content("page", {}, body) + content("page.about", {}, body));
+  assert.deepEqual(await page.locator("h1").allTextContents(), [title, title]);
+  assert.deepEqual(await page.locator(".valor-page__content").evaluateAll((els) => els.map((e) => e.innerHTML)), [body, body]);
+});
+
+test("Page, About, contact, hosted policy and 404 geometry at default settings", async (t) => {
   const page = await open(t);
   const snapshots = {}, problems = [];
-  for (const kind of ["page", "page.contact", "policy", "404"]) for (const long of [false, true]) {
+  for (const kind of ["page", "page.about", "page.contact", "policy", "404"]) for (const long of [false, true]) {
     const heading = long ? "Opening times and delivery information ".repeat(5).trim() : "Our shop";
     const words = long ? { "404.title": heading, "404.not_found": heading, "404.back_to_shopping": heading } : {};
     const html = content(kind, {}, long ? rich : "<p>Open today.</p>", heading, words);
