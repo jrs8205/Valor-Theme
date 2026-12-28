@@ -1016,7 +1016,7 @@
       "tile": "Görsel veya video",
       "rows_desktop": "Masaüstünde satır sayısı",
       "rows_mobile": "Mobilde satır sayısı",
-      "rows_info": "Tüm satırları göstermek için 0 olarak ayarlayın. Bu satırlara sığmayan görseller ve videolar gizlenir ve yalnızca medya görüntüleyicide açılabilir."
+      "rows_info": "Tüm satırları göstermek için 0 olarak ayarlayın. Bu satırlara sığmayan görseller ve videolar gizlenir."
     },
     "video_slider": {
       "name": "Video kaydırıcısı",

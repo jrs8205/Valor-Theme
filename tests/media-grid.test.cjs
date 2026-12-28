@@ -323,15 +323,16 @@ test("picture and video taps leave no highlight over the viewer", async (t) => {
 });
 
 function photos() {
-  const items = blocks(3);
+  const items = blocks(4);
   items.forEach((b, i) => { b.settings.image.alt = "Photo " + (i + 1); });
-  return section({}, items, "grid", { imageUrl: viewerUrl });
+  return section({ columns_mobile: "3", rows_mobile: 1 }, items, "grid", { imageUrl: viewerUrl });
 }
 
 for (const dir of ["ltr", "rtl"]) {
   test("Media grid wraps by button, arrow key and swipe in " + dir, async (t) => {
     const { page, show } = await setup(t);
     await show(photos(), dir, true);
+    assert.equal(await page.locator(tile + ":visible").count(), 3);
     await page.locator(tile).first().click();
     await checkLoop(page, dir);
   });
@@ -360,8 +361,62 @@ test("reopening from another tile paints no previous picture while the new one l
   await checkReopen(page, page.locator(tile));
 });
 
-test("mixed media includes hidden items, returns focus and resets the gallery labels", async (t) => {
+for (const [width, fields, count] of [
+  [390, {}, 6], [1200, {}, 10], [1920, {}, 16], [390, { rows_mobile: 0 }, 16], [1200, { rows_desktop: 0 }, 16],
+]) {
+  test("the viewer loops over exactly the " + count + " displayed tiles at " + width + "px", async (t) => {
+    const { page, show, requested } = await setup(t, width);
+    const items = blocks(16);
+    items[6].settings.video = { src: "/seven.mp4", preview_image: image(7) };
+    await show(section(fields, items), "ltr", true);
+    assert.equal(await page.locator(tile + ":visible").count(), count);
+    await page.getByRole("button", { name: "Open image 3" }).click();
+    const dialog = page.locator("dialog[open]");
+    const check = async (n) => {
+      assert.equal(await dialog.locator(counter).textContent(), n + " / " + count);
+      assert.equal(await dialog.locator("video").count(), n === 7 ? 1 : 0);
+      if (n === 7) assert.equal(await dialog.locator("video").getAttribute("poster"), image(n).src);
+      else assert.equal(await dialog.locator("img").getAttribute("src"), image(n).src);
+    };
+    await check(3);
+    await page.keyboard.press("ArrowLeft");
+    await check(2);
+    for (let n = 3; n <= count; n++) {
+      await page.keyboard.press("ArrowRight");
+      await check(n);
+    }
+    await dialog.getByRole("button", { name: "Next item" }).click();
+    await check(1);
+    await dialog.getByRole("button", { name: "Previous item" }).click();
+    await check(count);
+    await frames(page);
+    for (let n = count + 1; n <= items.length; n++) assert.ok(!requested.has("/" + n + ".jpg"));
+  });
+}
+
+test("resizing changes the set of tiles only on the next opening", async (t) => {
   const { page, show } = await setup(t);
+  await show(section(), "ltr", true);
+  const trigger = page.getByRole("button", { name: "Open image 6" });
+  await trigger.click();
+  await page.setViewportSize({ width: 1920, height: 1000 });
+  assert.equal(await page.locator(tile + ":visible").count(), 16);
+  await page.keyboard.press("ArrowRight");
+  assert.equal(await page.locator(counter).textContent(), "1 / 6");
+  await page.keyboard.press("Escape");
+  await trigger.click();
+  assert.equal(await page.locator(counter).textContent(), "6 / 16");
+  await page.setViewportSize({ width: 390, height: 1000 });
+  assert.equal(await page.locator(tile + ":visible").count(), 6);
+  await page.keyboard.press("ArrowRight");
+  assert.equal(await page.locator(counter).textContent(), "7 / 16");
+  await page.keyboard.press("Escape");
+  await trigger.click();
+  assert.equal(await page.locator(counter).textContent(), "6 / 6");
+});
+
+test("mixed media returns focus and resets the gallery labels", async (t) => {
+  const { page, show } = await setup(t, 1024);
   await show(mixed("/"), "rtl", true);
   const trigger = page.getByRole("button", { name: "Open image 6" });
   await trigger.click();
@@ -405,7 +460,7 @@ test("reduced motion waits for a gesture even on a playable video reached by ste
   await player.evaluate((v) => v.play());
   await page.waitForFunction(() => document.querySelector("dialog video").currentTime > 0);
   await swipe(page.locator("[data-lightbox-viewport]"));
-  assert.equal(await page.locator(counter).textContent(), "3 / 8");
+  assert.equal(await page.locator(counter).textContent(), "3 / 6");
   assert.equal(await player.count(), 0);
 });
 
@@ -435,12 +490,13 @@ for (const width of [390, 1200]) {
     assert.ok(b.y + b.height <= a.y || b.y >= a.y + a.height, "counter clears controls");
     await player.focus();
     assert.equal(await player.evaluate((v) => document.activeElement === v), true);
+    const position = width === 390 ? "2 / 6" : "2 / 5";
     await page.keyboard.press("ArrowRight");
-    assert.equal(await label.textContent(), "2 / 8");
+    assert.equal(await label.textContent(), position);
     await page.keyboard.press("ArrowLeft");
-    assert.equal(await label.textContent(), "2 / 8");
+    assert.equal(await label.textContent(), position);
     await swipe(player);
-    assert.equal(await label.textContent(), "2 / 8");
+    assert.equal(await label.textContent(), position);
     const old = await player.elementHandle();
     await page.locator("[data-lightbox-next]").click();
     assert.equal(await old.evaluate((v) => v.paused && !v.isConnected), true);
@@ -476,9 +532,9 @@ for (const [width, candidate] of [[390, 480], [1920, 1920]]) {
     await page.getByRole("button", { name: "Open image 2" }).click();
     await check(2);
     requested.clear();
-    // At 390px the next tile uses the empty source in the grid.
+    // At 390px only the first two pictures fit in the row.
     await page.locator("[data-lightbox-next]").click();
-    await check(3);
+    await check(width === 390 ? 1 : 3);
   });
 }
 

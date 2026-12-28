@@ -1016,7 +1016,7 @@
       "tile": "Bild eller video",
       "rows_desktop": "Rader på dator",
       "rows_mobile": "Rader på mobil",
-      "rows_info": "Välj 0 för att visa alla rader. Rutor som inte får plats på de här raderna döljs och kan bara öppnas i medievisaren."
+      "rows_info": "Välj 0 för att visa alla rader. Rutor som inte får plats på de här raderna döljs."
     },
     "video_slider": {
       "name": "Videokarusell",

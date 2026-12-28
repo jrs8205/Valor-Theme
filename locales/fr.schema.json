@@ -1016,7 +1016,7 @@
       "tile": "Image ou vidéo",
       "rows_desktop": "Lignes sur ordinateur",
       "rows_mobile": "Lignes sur mobile",
-      "rows_info": "Choisissez 0 pour afficher toutes les lignes. Les vignettes qui ne tiennent pas dans ces lignes sont masquées et ne peuvent être ouvertes que dans la visionneuse multimédia."
+      "rows_info": "Choisissez 0 pour afficher toutes les lignes. Les vignettes qui ne tiennent pas dans ces lignes sont masquées."
     },
     "video_slider": {
       "name": "Carrousel de vidéos",

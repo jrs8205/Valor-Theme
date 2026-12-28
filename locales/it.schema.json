@@ -1016,7 +1016,7 @@
       "tile": "Immagine o video",
       "rows_desktop": "Righe su desktop",
       "rows_mobile": "Righe su mobile",
-      "rows_info": "Imposta 0 per mostrare tutte le righe. I riquadri che non entrano in queste righe vengono nascosti e si possono aprire solo nel visualizzatore multimediale."
+      "rows_info": "Imposta 0 per mostrare tutte le righe. I riquadri che non entrano in queste righe vengono nascosti."
     },
     "video_slider": {
       "name": "Carosello di video",

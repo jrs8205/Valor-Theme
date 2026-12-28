@@ -6,8 +6,9 @@ if (!customElements.get("valor-media-grid")) {
         const tile = event.target.closest("button[data-media-src]");
         if (!tile) return;
 
-        // Include tiles beyond the row limit in the original block order.
-        const tiles = Array.from(this.querySelectorAll("button[data-media-src]"));
+        // Keep the grid's displayed tiles in order for this opening, even across a resize.
+        const tiles = Array.from(this.querySelectorAll("button[data-media-src]"))
+          .filter((button) => button.getClientRects().length > 0);
         const items = tiles.map((button) => {
           const src = button.dataset.mediaSrc;
           const videoId = button.dataset.videoId;

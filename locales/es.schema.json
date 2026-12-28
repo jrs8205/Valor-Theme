@@ -1016,7 +1016,7 @@
       "tile": "Imagen o video",
       "rows_desktop": "Filas en escritorio",
       "rows_mobile": "Filas en móvil",
-      "rows_info": "Elige 0 para mostrar todas las filas. Las imágenes y los videos que no caben en estas filas se ocultan y solo se pueden abrir en el visor multimedia."
+      "rows_info": "Elige 0 para mostrar todas las filas. Las imágenes y los videos que no caben en estas filas se ocultan."
     },
     "video_slider": {
       "name": "Carrusel de videos",

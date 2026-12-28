@@ -1016,7 +1016,7 @@
       "tile": "Obrázek nebo video",
       "rows_desktop": "Řádky na počítači",
       "rows_mobile": "Řádky na mobilu",
-      "rows_info": "Nastavením na 0 zobrazíte všechny řádky. Dlaždice, které se do těchto řádků nevejdou, se skryjí a lze je otevřít jen v prohlížeči médií."
+      "rows_info": "Nastavením na 0 zobrazíte všechny řádky. Dlaždice, které se do těchto řádků nevejdou, se skryjí."
     },
     "video_slider": {
       "name": "Karusel videí",

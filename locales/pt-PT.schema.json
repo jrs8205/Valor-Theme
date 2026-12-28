@@ -1016,7 +1016,7 @@
       "tile": "Imagem ou vídeo",
       "rows_desktop": "Linhas no computador",
       "rows_mobile": "Linhas no telemóvel",
-      "rows_info": "Defina como 0 para mostrar todas as linhas. As imagens e os vídeos que não couberem nestas linhas ficam ocultos e só podem ser abertos no visualizador multimédia."
+      "rows_info": "Defina como 0 para mostrar todas as linhas. As imagens e os vídeos que não couberem nestas linhas ficam ocultos."
     },
     "video_slider": {
       "name": "Carrossel de vídeos",

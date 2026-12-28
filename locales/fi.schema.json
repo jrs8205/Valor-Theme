@@ -1016,7 +1016,7 @@
       "tile": "Kuva tai video",
       "rows_desktop": "Rivejä tietokoneella",
       "rows_mobile": "Rivejä mobiilissa",
-      "rows_info": "Valitse 0, jos haluat näyttää kaikki rivit. Ruudut, jotka eivät mahdu näille riveille, jäävät piiloon ja avautuvat vain median katselussa."
+      "rows_info": "Valitse 0, jos haluat näyttää kaikki rivit. Ruudut, jotka eivät mahdu näille riveille, jäävät piiloon."
     },
     "video_slider": {
       "name": "Videokaruselli",

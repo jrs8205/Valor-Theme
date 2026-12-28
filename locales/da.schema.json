@@ -1016,7 +1016,7 @@
       "tile": "Billede eller video",
       "rows_desktop": "Rækker på computer",
       "rows_mobile": "Rækker på mobil",
-      "rows_info": "Vælg 0 for at vise alle rækker. Felter, der ikke er plads til i disse rækker, skjules og kan kun åbnes i medieviseren."
+      "rows_info": "Vælg 0 for at vise alle rækker. Felter, der ikke er plads til i disse rækker, skjules."
     },
     "video_slider": {
       "name": "Videokarrusel",

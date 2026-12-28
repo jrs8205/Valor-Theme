@@ -1016,7 +1016,7 @@
       "tile": "Obraz lub film",
       "rows_desktop": "Wiersze na komputerze",
       "rows_mobile": "Wiersze na telefonie",
-      "rows_info": "Ustaw 0, aby wyświetlić wszystkie wiersze. Kafelki, które nie mieszczą się w tych wierszach, są ukryte i można je otworzyć tylko w przeglądarce multimediów."
+      "rows_info": "Ustaw 0, aby wyświetlić wszystkie wiersze. Kafelki, które nie mieszczą się w tych wierszach, są ukryte."
     },
     "video_slider": {
       "name": "Karuzela filmów",

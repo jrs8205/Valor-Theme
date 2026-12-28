@@ -1016,7 +1016,7 @@
       "tile": "Bild oder Video",
       "rows_desktop": "Zeilen auf dem Desktop",
       "rows_mobile": "Zeilen auf Mobilgeräten",
-      "rows_info": "Bei 0 werden alle Zeilen angezeigt. Kacheln, die nicht in diese Zeilen passen, werden ausgeblendet und lassen sich nur in der Medienansicht öffnen."
+      "rows_info": "Bei 0 werden alle Zeilen angezeigt. Kacheln, die nicht in diese Zeilen passen, werden ausgeblendet."
     },
     "video_slider": {
       "name": "Videokarussell",

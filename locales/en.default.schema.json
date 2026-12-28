@@ -1016,7 +1016,7 @@
       "tile": "Image or video",
       "rows_desktop": "Rows on desktop",
       "rows_mobile": "Rows on mobile",
-      "rows_info": "Set to 0 to show all rows. Tiles that do not fit in these rows are hidden and open only in the viewer."
+      "rows_info": "Set to 0 to show all rows. Tiles that do not fit in these rows are hidden."
     },
     "video_slider": {
       "name": "Video slider",
