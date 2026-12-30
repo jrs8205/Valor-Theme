@@ -2,6 +2,7 @@
 
 [![Latest release](https://img.shields.io/github/v/release/jrs8205/Valor-Theme?label=version)](https://github.com/jrs8205/Valor-Theme/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/jrs8205/Valor-Theme/total?label=downloads)](https://github.com/jrs8205/Valor-Theme/releases)
+[![Instagram @jrs8205_developer](https://img.shields.io/badge/Instagram-%40jrs8205__developer-E4405F)](https://www.instagram.com/jrs8205_developer/)
 
 Valor is a premium Shopify Online Store 2.0 theme for fashion, jewelry and
 accessories. Give a collection its own opening image, choose how a long
@@ -16,12 +17,12 @@ product title wraps and set a smaller headline for phones.
 
 ## Current Version
 
-The current release is `3.1.0`. **Upgrading from 2.x?** Valor 3.0.0 was a
+The current release is `3.2.0`. **Upgrading from 2.x?** Valor 3.0.0 was a
 major update. [Check your settings](#upgrading-from-2x) before publishing.
 
 ### Install Valor
 
-1. Download **`valor-v3.1.0.zip`** from [valortheme.com](https://valortheme.com)
+1. Download **`valor-v3.2.0.zip`** from [valortheme.com](https://valortheme.com)
    or choose that attachment under
    [Releases](https://github.com/jrs8205/Valor-Theme/releases/latest).
    Keep it zipped. The source archives include other files. The
@@ -34,6 +35,16 @@ major update. [Check your settings](#upgrading-from-2x) before publishing.
 4. Preview on a phone and a computer. Try a collection, a product with
    options and both the cart drawer and cart page. Check each language
    you sell in. Publish when ready.
+
+### Upgrading from 3.1.0
+
+If you’re upgrading from 3.1.0 and use **Promo grid**, both gaps start at 20 px,
+the same as the former Medium. If you used Small or Large, set the gaps again.
+
+If **Full width** was already on in **Promo grid**, the cards now reach the
+window edges. Portrait cards can be a little narrower in a narrow window.
+A single card now fills both columns on a phone. Preview your grids on a
+computer and a phone before publishing.
 
 ### Upgrading from 2.x
 
@@ -140,6 +151,9 @@ of 97 to 100 on the home, product and collection pages.
 - Arrange home page sections such as Image banner, Slideshow, Featured
   collection, Video and Shop the look. Pair each Lookbook image with a
   product or variant. Shoppers who need to choose options can open the product.
+- **Promo grid.** Link a picture or a silently looping video to a collection,
+  product or page. Set the gaps separately for desktop and mobile. A video
+  can use your picture as its cover and has its own pause button by default.
 - **Media grid.** Arrange pictures and videos in a grid with separate desktop
   and mobile row limits. Open a tile to see it full screen.
 - **Video slider.** Let shoppers swipe through videos and open a product from
