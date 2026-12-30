@@ -15,7 +15,7 @@ body:
     attributes:
       label: Valor Theme version
       description: Look under Theme settings → Help and feedback.
-      placeholder: "3.1.0"
+      placeholder: "3.2.0"
     validations:
       required: true
 

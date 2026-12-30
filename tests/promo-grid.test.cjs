@@ -1,6 +1,6 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { markup, model, schemas, screen, sectionPages } = require("./section-render.cjs");
+const { markup, model, schemas, screen, sectionPages, renderString, settings } = require("./section-render.cjs");
 
 const open = sectionPages(4500, false);
 const promo = "promo-grid";
@@ -88,19 +88,19 @@ test("saved and missing one-column layouts match the release, mobile choice stop
   }
 });
 
-test("two equal mobile tracks keep both outer edges, all three spacings and ordinary text sizes", async (t) => {
+test("two equal mobile tracks keep both outer edges, independent pixel gaps and ordinary text sizes", async (t) => {
   const page = await open(t);
   for (const width of [320, 390, 749])
     for (const full_width of [false, true])
-      for (const [gap, space] of Object.entries({ small: 12, medium: 20, large: 32 })) {
-        const s = grid({ gap, full_width, columns_mobile: "1" });
+      for (const space of [0, 4, 20, 40]) {
+        const s = grid({ column_gap_mobile: space, full_width, columns_mobile: "1" });
         Object.assign(s.blocks[0].settings, model(promo).blocks[0].settings);
         Object.assign(s.blocks[1].settings, { heading: "Light green wool coat", heading_px_mobile: 20 });
         const [[left, , row]] = check(await measure(page, width, s));
         s.settings.columns_mobile = "2";
         const result = await measure(page, width, s);
         const [[x, y, w], [next, top, second]] = check(result);
-        const why = JSON.stringify({ width, full_width, gap, x, y, w, next, top, second });
+        const why = JSON.stringify({ width, full_width, space, x, y, w, next, top, second });
         assert.equal(top, y, why);
         assert.equal(x, left, why);
         assert.ok(Math.abs(w - (row - space) / 2) < 0.1, why);
@@ -156,7 +156,7 @@ test("long copy grows independently, long words and editor examples stay inside 
 
 test("maximum mobile sizes at the largest margin need one track without clipping or shrinking", async (t) => {
   const page = await open(t);
-  const s = grid({ gap: "large" }, ["standard", "standard", "wide"]);
+  const s = grid({ column_gap_mobile: 32 }, ["standard", "standard", "wide"]);
   Object.assign(s.blocks[1].settings, {
     eyebrow: "WOW",
     heading: "Winter",
@@ -181,7 +181,7 @@ test("maximum mobile sizes at the largest margin need one track without clipping
 
 test("only visible mobile text in single cells can require a wider track", async (t) => {
   const page = await open(t);
-  const s = grid({ gap: "large" }, ["standard", "tall", "large"]);
+  const s = grid({ column_gap_mobile: 32 }, ["standard", "tall", "large"]);
   const card = s.blocks[1].settings;
   Object.assign(card, { heading_px: 108, eyebrow_px_mobile: 108, text_px_mobile: 108, button_px_mobile: 108 });
   s.blocks[2].settings.heading_px_mobile = 108;
@@ -210,7 +210,7 @@ test("rich headings and list markers leave room for a wide letter even in the la
   const page = await open(t);
   for (const dir of ["ltr", "rtl"]) {
     for (const [width, margin] of [[320, 16], [390, 16], [320, 60]]) {
-      const s = grid({ gap: "large" }, ["standard", "tall", "large"]);
+      const s = grid({ column_gap_mobile: 32 }, ["standard", "tall", "large"]);
       Object.assign(s.blocks[0].settings, {
         text: "<h1>WWW</h1><h2>Winter</h2><ol><li>WWW</li></ol>",
         text_px_mobile: 108,
@@ -246,5 +246,408 @@ test("phone heading limits follow the actual room in the row", async (t) => {
     );
     assert.equal(rows.length, 101);
     rows.forEach((row, i) => assert.deepEqual(row, [8 + i, width === 390 || 8 + i <= 86]));
+  }
+});
+
+const cards = (n) => Array(n).fill("standard");
+const near = (a, b, why = "") => assert.ok(Math.abs(a - b) < 0.1, why + " " + a + " vs " + b);
+const items = ".valor-promo-grid__items";
+
+test("the two gap ranges replace the old select and the layout choices have local help", () => {
+  const section = schemas[promo];
+  const fields = Object.fromEntries(section.settings.map((f) => [f.id, f]));
+  assert.equal(fields.gap, undefined);
+  for (const suffix of ["", "_mobile"]) {
+    const id = "column_gap" + suffix;
+    assert.deepEqual(fields[id], { type: "range", id, label: "t:labels.gap_between_cards" + suffix,
+      min: 0, max: 40, step: 1, unit: "px", default: 20 });
+  }
+  for (const [id, value] of Object.entries({ row_alignment: "left", show_full_rows_only: false, show_pause_button: true })) {
+    const field = fields[id];
+    assert.equal(field.type, id === "row_alignment" ? "select" : "checkbox");
+    assert.equal(field.default, value);
+    assert.match(field.info, /^t:sections\.promo_grid\./);
+  }
+  assert.deepEqual(fields.row_alignment.options, fields.heading_alignment.options);
+  const block = section.blocks[0].settings;
+  assert.deepEqual(block[block.findIndex((f) => f.id === "image") + 1],
+    { type: "video", id: "video", label: "t:sections.video.video" });
+});
+
+test("horizontal and vertical gaps stay in pixels with independent desktop and phone choices", async (t) => {
+  const page = await open(t);
+  for (const root of [16, 13.6]) for (const width of [390, 1440]) for (const space of [0, 4, 20, 40]) {
+    const s = grid({ columns_desktop: 2, column_gap: width === 1440 ? space : 7,
+      column_gap_mobile: width === 390 ? space : 8, image_ratio: "portrait" }, cards(4));
+    const [a, b, c] = check(await measure(page, width, s, "ltr", "html{font-size:" + root + "px}"));
+    near(b[0] - a[0] - a[2], space);
+    near(c[1] - a[1] - a[3], space);
+  }
+});
+
+function releasedSection() {
+  const base = process.env.VALOR_PROMO_BASE;
+  if (!base) return null;
+  assert.match(base, /^[0-9a-f]{7,40}$/);
+  return require("node:child_process").execFileSync("git", ["show", base + ":sections/promo-grid.liquid"],
+    { cwd: require("node:path").resolve(__dirname, ".."), encoding: "utf8" });
+}
+
+test("3.1.0 at 320–1920: only the four-column portrait band borrowing the 20px gap gets narrower", async (t) => {
+  const page = await open(t);
+  const { read, stylesheetOf } = require("./footer-fixture.cjs");
+  const file = "sections/promo-grid.liquid";
+  // Compare the full released template and styles when history is available.
+  // Source archives keep the original Medium gap and portrait minimum as the control.
+  const base = releasedSection();
+  const source = base || read(file);
+  const css = stylesheetOf(file);
+  const old = source.match(/{% stylesheet %}([\s\S]*?){% endstylesheet %}/)[1] +
+    (base ? "" : ".valor-promo-grid__items{--promo-gap:1.25rem}@media(min-width:990px){.valor-promo-card--ratio-portrait{min-width:14.4rem}}");
+  const sections = ["portrait", "square", "landscape"].map((image_ratio) =>
+    grid({ image_ratio, columns_desktop: 4 }, cards(5)));
+  const current = sections.map((s) => markup(promo, s)).join("");
+  const before = sections.map((s) => {
+    const section = { ...s, settings: { ...s.settings, gap: "medium" } };
+    return '<div class="shopify-section">' + renderString(source, { section, settings }) + "</div>";
+  }).join("");
+  await screen(page, 1440, current);
+  const result = await page.evaluate(async ({ before, old, css }) => {
+    const doc = document.head.innerHTML;
+    const current = document.body.innerHTML;
+    if (!doc.includes(css)) throw Error("Missing section stylesheet");
+    const make = async (head, body) => {
+      const frame = document.createElement("iframe");
+      frame.style.cssText = "position:absolute;width:320px;border:0;height:30000px;left:0;top:0";
+      const loaded = new Promise((resolve) => frame.onload = resolve);
+      frame.srcdoc = "<!doctype html><head>" + head + "</head><body>" + body + "</body>";
+      document.body.append(frame);
+      await loaded;
+      return frame;
+    };
+    const control = await make(doc.replace(css, () => old), before);
+    const actual = await make(doc, current);
+    const grids = (frame) => [...frame.contentDocument.querySelectorAll(".valor-promo-grid__items")];
+    const a = grids(control), b = grids(actual);
+    const band = [];
+    if (a.length !== 3 || b.length !== 3) return { count: [a.length, b.length] };
+    for (let w = 320; w <= 1920; w++) {
+      control.style.width = actual.style.width = w + "px";
+      for (let i = 0; i < a.length; i++) {
+        const rects = (g) => [...g.children].map((c) => c.getBoundingClientRect());
+        const x = rects(a[i]), y = rects(b[i]);
+        const borrowed = !i && w >= 990 && x[1].left - x[0].right < 20;
+        if (borrowed) {
+          band.push(w);
+          const track = x[1].left - x[0].left - 20;
+          if (y.some((r, k) => Math.abs(r.width - track) > 0.1 || r.left !== x[k].left ||
+              (k && k < 4 && r.left - y[k - 1].right !== 20))) return { w, track, x, y };
+        } else if (x.some((r, k) => r.left !== y[k].left || r.top - x[0].top !== y[k].top - y[0].top ||
+            r.width !== y[k].width || r.height !== y[k].height)) return { w, i, x, y };
+      }
+    }
+    return [band[0], band.at(-1), band.length];
+  }, { before, old, css });
+  // 0.92W - 40 contains four 212.4px tracks at 1033px and four 230.4px tracks at 1111px.
+  assert.deepEqual(result, [1033, 1110, 78]);
+});
+
+test("all ratios stay inside the grid at the portrait threshold with every column count", async (t) => {
+  const page = await open(t);
+  const cases = [];
+  for (const full_width of [false, true]) for (const column_gap of [0, 20, 40])
+    for (const columns_desktop of [2, 3, 4]) for (const image_ratio of ["portrait", "square", "landscape"]) {
+      const s = grid({ full_width, column_gap, columns_desktop, image_ratio }, cards(5));
+      s.id = "bounds-" + cases.length;
+      cases.push(s);
+    }
+  await screen(page, 990, cases.map((s) => markup(promo, s)).join(""));
+  for (const width of [990, 1050, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const failures = await page.locator(items).evaluateAll((grids) => grids.flatMap((grid) => {
+      const { left, right } = grid.getBoundingClientRect();
+      const style = getComputedStyle(grid);
+      const inset = parseFloat(style.paddingLeft);
+      const track = parseFloat(style.gridTemplateColumns);
+      return [...grid.children].flatMap((card) => {
+        const r = card.getBoundingClientRect();
+        return r.left >= left + inset - 0.1 && r.right <= right - inset + 0.1 && Math.abs(r.width - track) < 0.1
+          ? [] : [[grid.closest(".shopify-section").id, r.x, r.right, track]];
+      });
+    }));
+    assert.deepEqual(failures, [], String(width) + JSON.stringify(failures.slice(0, 2)));
+  }
+});
+
+test("full width keeps the header inset and reaches both edges with true 4:5 pictures", async (t) => {
+  const page = await open(t);
+  const s = grid({ full_width: true, image_ratio: "portrait", heading: "Heading", text: "<p>Body</p>",
+    column_gap: 4, column_gap_mobile: 4, columns_desktop: 4 }, cards(4));
+  for (const b of s.blocks) Object.assign(b.settings, { heading_px: 17, heading_px_mobile: 14 });
+  for (const width of [320, 390, 768, 1430, 1440, 1910, 1920]) {
+    const row = check(await measure(page, width, s));
+    const n = width < 750 ? 2 : width === 768 ? 3 : 4;
+    near(row[0][0], 0);
+    near(row[n - 1][0] + row[n - 1][2], width);
+    for (const [,, w, h] of row) {
+      near(w, (width + 4) / n - 4);
+      near(h, w * 1.25);
+    }
+    for (const selector of [".valor-promo-grid__heading", ".valor-promo-grid__text"])
+      assert.ok((await page.locator(selector).boundingBox()).x >= 16);
+  }
+});
+
+test("a single phone card takes both columns, even with no link or media", async (t) => {
+  const page = await open(t);
+  for (const full_width of [false, true]) {
+    const s = grid({ full_width }, cards(1));
+    const [a] = check(await measure(page, 390, s));
+    near(a[2], full_width ? 390 : 326);
+    assert.equal(await page.locator("article svg").count(), 1);
+    assert.equal(await page.locator("article a").count(), 0);
+  }
+  const empty = grid({}, []);
+  assert.doesNotMatch(markup(promo, empty), /valor-promo-grid__items|<article/);
+  assert.match(markup(promo, { ...empty, settings: { ...empty.settings, heading: "Title" } }), /<h2/);
+});
+
+test("only one short desktop row moves, in reading order, by actual tracks and card spans", async (t) => {
+  const page = await open(t);
+  for (const dir of ["ltr", "rtl"]) for (const [width, types, movable, heading_px] of [
+    [1440, cards(3), true], [1440, cards(4), false], [1440, cards(5), false],
+    [768, cards(2), true, 17], [768, cards(3), false, 17], [768, cards(4), false, 17],
+    [1440, ["wide", "standard"], true], [1440, ["tall", "large"], true],
+    [1440, ["large", "wide"], false], [768, ["wide", "standard"], false, 38],
+    [390, cards(3), false],
+  ]) {
+    const s = grid({ columns_desktop: 4, full_width: width === 768, column_gap: 4 }, types);
+    if (heading_px) for (const b of s.blocks) b.settings.heading_px = heading_px;
+    const start = check(await measure(page, width, s, dir));
+    const left = Math.min(...start.map((c) => c[0]));
+    const right = Math.max(...start.map((c) => c[0] + c[2]));
+    const space = dir === "rtl" ? left - (width - right) : width - right - left;
+    if (movable) assert.ok(space > 0);
+    if (types.length === 3 && movable) {
+      const row = check(await measure(page, width, grid(s.settings, cards(4)), dir));
+      assert.deepEqual(start, row.slice(0, 3));
+    }
+    for (const align of ["center", "right"]) {
+      s.settings.row_alignment = align;
+      const after = check(await measure(page, width, s, dir));
+      if (!movable) assert.deepEqual(after, start);
+      for (const [i, card] of after.entries()) {
+        const shift = (dir === "rtl" ? -1 : 1) * (align === "center" ? 0.5 : 1);
+        near(card[0], start[i][0] + (movable ? shift * space : 0), [width, types, align, dir]);
+        assert.deepEqual(card.slice(1), start[i].slice(1));
+      }
+    }
+  }
+});
+
+test("complete rows follow configured columns even when fewer fit, with a short first row retained", async (t) => {
+  const page = await open(t);
+  for (const [n, columns_desktop, desktop, phone] of [[5, 4, 4, 4], [8, 4, 8, 8],
+    [7, 3, 6, 6], [3, 4, 3, 2], [1, 4, 1, 1]]) {
+    const s = grid({ show_full_rows_only: true, columns_desktop }, cards(n));
+    await screen(page, 1440, markup(promo, s));
+    for (const [width, count] of [[1440, desktop], [768, desktop], [390, phone]]) {
+      await page.setViewportSize({ width, height: 900 });
+      assert.equal(await page.locator("article:visible").count(), count, [width, n].join());
+    }
+  }
+  for (const size of sizes) {
+    const s = grid({ show_full_rows_only: size !== "standard", columns_desktop: 4 }, [...cards(4), size]);
+    for (const width of [1440, 390]) {
+      await screen(page, width, markup(promo, s));
+      assert.equal(await page.locator("article:visible").count(), 5);
+    }
+  }
+});
+
+test("hidden editor cards remain editable but their huge headings and lists cannot reduce visible columns", async (t) => {
+  const page = await open(t);
+  const s = grid({ columns_desktop: 4, show_full_rows_only: true, image_ratio: "portrait" }, cards(5));
+  for (const b of s.blocks) b.settings.heading_px = 17;
+  const last = s.blocks.at(-1);
+  last.shopify_attributes = 'data-shopify-editor-block="last"';
+  Object.assign(last.settings, { heading_px: 108, heading_px_mobile: 108, text_px_mobile: 108,
+    text: "<h1>WW</h1><ol><li>WWW</li></ol>" });
+  for (const width of [320, 768, 1050]) {
+    const expected = check(await measure(page, width, { ...s, blocks: s.blocks.slice(0, 4) }));
+    await screen(page, width, markup(promo, s, { request: { design_mode: true } }));
+    const hidden = page.locator("[data-shopify-editor-block]");
+    assert.equal(await hidden.count(), 1);
+    assert.ok(await hidden.isHidden());
+    const actual = await page.locator("article:visible").evaluateAll((nodes) => nodes.map((node) => {
+      const { x, y, width, height } = node.getBoundingClientRect();
+      return [x, y, width, height];
+    }));
+    assert.deepEqual(actual, expected);
+  }
+});
+
+test("edge-to-edge two-column phones contain large rich headings and list markers", async (t) => {
+  const page = await open(t);
+  const s = grid({ full_width: true, column_gap_mobile: 40 }, cards(2));
+  Object.assign(s.blocks[0].settings, { text: "<h1>WWW</h1><ol><li>WWW</li></ol>", text_px_mobile: 108 });
+  for (const dir of ["ltr", "rtl"]) for (const width of [320, 390]) {
+    const [a] = check(await measure(page, width, s, dir));
+    assert.equal(a[2], width);
+    const marker = await page.locator("li").evaluate((li) => {
+      const style = getComputedStyle(li);
+      const box = li.getBoundingClientRect();
+      return (style.direction === "rtl" ? innerWidth - box.right : box.left) / parseFloat(style.fontSize);
+    });
+    assert.ok(marker >= 1);
+  }
+});
+
+function picturedGrid(options, size = "standard", count = 2) {
+  const section = grid({ full_width: true, columns_desktop: 2, ...options }, Array(count).fill(size));
+  Object.assign(section, { location: "template", index: 1 });
+  for (const [i, block] of section.blocks.entries()) {
+    block.settings.image = { src: "https://promo.test/" + i, width: 3600, height: 3600 };
+    block.settings.heading_px = 17;
+  }
+  return section;
+}
+
+test("the grid style is trimmed, picture addresses escape query strings and only lazy cards use auto", () => {
+  const s = picturedGrid({ row_alignment: "center", columns_desktop: 4 });
+  s.blocks[0].settings.heading_px = 38;
+  const html = markup(promo, s, { imageUrl: (image, { width }) => image.src + "?a=1&w=" + width });
+  const style = html.match(/class="valor-promo-grid__items[^"]*"\s+style="([^"]+)"/)[1];
+  assert.equal(style, style.trim());
+  assert.doesNotMatch(style, /[\r\n]|\s{2}/);
+  assert.match(style, /--promo-shift: 0\.5;/);
+  assert.match(style, /--promo-tablet-wide: 1 \/ -1;/);
+  assert.match(html, /src="https:\/\/promo\.test\/0\?a=1&amp;w=900"/);
+  assert.doesNotMatch(html, /\?a=1&w=/);
+  const sizes = [...html.matchAll(/ sizes="([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(sizes.length, 2);
+  assert.ok(!sizes[0].startsWith("auto"));
+  assert.equal(sizes[1], "auto, " + sizes[0]);
+});
+
+// Remove auto before parsing so the lazy card must use the same fallback as the eager one.
+// Distinct URLs keep a cached larger candidate from masking the next choice.
+async function imageChoices(t, ratio, theme = settings) {
+  const page = await open(t, { deviceScaleFactor: ratio });
+  let id = 0;
+  const requests = new Set();
+  await page.route("https://promo.test/**", (route) => {
+    requests.add(route.request().url());
+    const width = new URL(route.request().url()).searchParams.get("w");
+    return route.fulfill({ contentType: "image/svg+xml",
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="' + width + '" height="' + width + '"/>' });
+  });
+  return async (width, section, source) => {
+    id++;
+    const imageUrl = (image, options) => image.src + "/" + id + "?w=" + options.width;
+    let html = markup(promo, section, { imageUrl, settings: theme });
+    if (source) html = '<div class="shopify-section">' + renderString(source, { section, settings }) + "</div>";
+    const style = theme === settings ? "" : ":root{--page-margin:" + theme.min_page_margin_mobile + "px}";
+    await screen(page, width, html.replaceAll('sizes="auto, ', 'sizes="'), style);
+    const images = page.locator("article img");
+    const result = [];
+    for (const image of await images.all()) {
+      await image.scrollIntoViewIfNeeded();
+      const card = await image.evaluate(async (img) => {
+        await img.decode();
+        return { url: img.currentSrc, width: img.closest("article").getBoundingClientRect().width,
+          loading: img.loading, offered: img.srcset.split(",").map((c) => parseInt(c.split(" ").at(-1))) };
+      });
+      assert.ok(requests.has(card.url), card.url);
+      result.push({ ...card, chosen: Number(new URL(card.url).searchParams.get("w")) });
+    }
+    assert.deepEqual(result.map((r) => r.loading), section.blocks.map((_, i) => i ? "lazy" : "eager"));
+    return result;
+  };
+}
+
+for (const ratio of [1, 2]) {
+  test("eager and lazy full-width pictures follow columns, spans and reduced tracks at " + ratio + "x", async (t) => {
+    const choices = await imageChoices(t, ratio);
+    const errors = [];
+    for (const [width, columns_desktop, size, gap] of [
+      [1920, 2, "standard"], [1920, 4, "wide"], [1440, 2, "tall"], [1920, 2, "large"],
+      [1440, 3, "wide"], [768, 4, "standard"], [990, 4, "large", 40], [1920, 4, "standard", 0],
+    ]) {
+      const section = picturedGrid({ columns_desktop, column_gap: gap ?? 20 }, size);
+      for (const card of await choices(width, section)) {
+        const needed = Math.min(3000, card.width * ratio);
+        assert.equal(card.offered.at(-1), 3000);
+        if (width === 1920 && ((size === "standard" && columns_desktop === 2) || size === "wide")) {
+          assert.equal(card.width, 950);
+          assert.equal(card.chosen, 1000 * ratio);
+        }
+        if (card.chosen !== card.offered.find((w) => w >= needed))
+          errors.push([width, columns_desktop, size, card.loading, needed, card.chosen]);
+      }
+    }
+    assert.deepEqual(errors, []);
+  });
+
+  test("a two-column phone takes the smallest covering picture at " + ratio + "x", async (t) => {
+    const choices = await imageChoices(t, ratio);
+    for (const [options, size, count] of [[{}, "standard", 2], [{ columns_mobile: "1" }, "standard", 2],
+      [{}, "wide", 2], [{}, "standard", 1]]) {
+      const s = picturedGrid({ column_gap_mobile: 4, ...options }, size, count);
+      for (const card of await choices(390, s)) {
+        assert.equal(card.chosen, card.offered.find((w) => w >= card.width * ratio), card.loading);
+        if (card.width === 193) assert.equal(card.chosen, ratio === 1 ? 240 : 400);
+      }
+    }
+  });
+
+  test("page-width half rows at 1440 and 1920 retain the release requests at " + ratio + "x", async (t) => {
+    const choices = await imageChoices(t, ratio);
+    const source = releasedSection();
+    for (const width of [1440, 1920]) for (const [columns_desktop, size] of [[2, "standard"], [4, "wide"]]) {
+      const s = picturedGrid({ full_width: false, gap: "medium", columns_desktop }, size);
+      const actual = await choices(width, s);
+      const old = source ? await choices(width, s, source) : null;
+      assert.deepEqual(actual.map((card) => card.chosen), [650 * ratio, 650 * ratio]);
+      if (old) assert.deepEqual(actual.map((card) => card.chosen), old.map((card) => card.chosen));
+    }
+  });
+}
+
+test("a single-track preview and a wide picture use their own lists as headings change the track count", async (t) => {
+  const choices = await imageChoices(t, 1);
+  const s = picturedGrid({ columns_desktop: 4, image_ratio: "portrait" });
+  const first = s.blocks[0].settings;
+  first.video = { preview_image: first.image };
+  first.image = null;
+  s.blocks[1].settings.card_size = "wide";
+  for (const [width, heading, text, expected] of [
+    [1920, 17, "", [650, 1000]],
+    [1030, 17, "<h2>Title</h2>", [400, 900]],
+    [768, 38, "", [400, 900]],
+    [390, 17, "", [240, 400]],
+  ]) {
+    Object.assign(first, { heading_px: heading, text });
+    const actual = await choices(width, s);
+    assert.deepEqual(actual.map((card) => card.chosen), expected, width + "px");
+  }
+});
+
+test("a page cap reduces small cards and a full-row fallback stays within the released download", async (t) => {
+  const choices = await imageChoices(t, 1);
+  for (const [columns_desktop, size, expected] of [[4, "standard", 400], [2, "wide", 650]]) {
+    const s = picturedGrid({ full_width: false, columns_desktop }, size);
+    const actual = await choices(1920, s);
+    assert.deepEqual(actual.map((card) => card.chosen), [expected, expected]);
+  }
+});
+
+test("the phone fallback follows the smaller inset needed by a large rich heading", async (t) => {
+  const choices = await imageChoices(t, 2.25, { ...settings, min_page_margin_mobile: 60 });
+  const s = picturedGrid({ full_width: false });
+  Object.assign(s.blocks[0].settings, { text: "<h1>W</h1>", text_px_mobile: 108 });
+  for (const card of await choices(320, s)) {
+    assert.equal(card.width, 195);
+    assert.equal(card.chosen, 650);
   }
 });

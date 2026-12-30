@@ -128,6 +128,7 @@
       </div>
     {%- endif -%}
   </valor-video-slider>
+  <script src="{{ 'video-playback.js' | asset_url }}" defer></script>
   <script src="{{ 'video-slider.js' | asset_url }}" defer></script>
 {%- elsif request.design_mode -%}
   <div class="valor-video-slider__empty color-{{ section.settings.color_scheme }}" {{ section.blocks.first.shopify_attributes }}>

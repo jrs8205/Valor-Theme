@@ -85,7 +85,7 @@ function pages() {
     if (name === "collection-list") s.settings.show_shop_now = true;
     if (name === "featured-collection") s.settings.show_view_all = true;
     if (name === "testimonials") s.settings.show_stars = true;
-    if (name === "promo-grid") Object.assign(s.blocks[0].settings, { heading: "", show_button: false });
+    if (name === "promo-grid") Object.assign(s.blocks[0].settings, { heading: "", show_button: false, video: { src: "promo.mp4" } });
     if (name === "media-grid") s.blocks.push({ id: "film", type: "tile", settings: {
       image: s.blocks[0].settings.image, video: { src: "film.mp4" },
     } });
@@ -193,7 +193,7 @@ test("all rendered sections and snippets decode each text and attribute exactly 
     "quantity cart.quantity_decrease", "quantity cart.quantity_increase", "quantity cart.quantity_label",
     "country general.search.results_with_count.one", "country general.search.results_with_count.other",
     "buttons accessibility.back_to_top", "buttons accessibility.back_to_top_short",
-    "promo-grid sections.promo_grid.card_link", "testimonials product.rating",
+    "promo-grid sections.promo_grid.card_link", "promo-grid video.play", "promo-grid video.pause", "testimonials product.rating",
     "media-grid accessibility.open_image", "media-grid accessibility.open_video",
     "video-slider accessibility.show_video", "video-slider accessibility.previous_item",
     "video-slider accessibility.next_item", "video-slider video.play", "video-slider video.pause",

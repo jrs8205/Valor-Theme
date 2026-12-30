@@ -1812,7 +1812,11 @@
       {"type":"range","id":"columns_desktop","label":"Columns on desktop","min":2,"max":4,"step":1,"default":3},
       {"type":"select","id":"columns_mobile","label":"Columns on mobile","options":[{"value":"1","label":"1 column"},{"value":"2","label":"2 columns"}],"default":"1"},
       {"type":"select","id":"image_ratio","label":"Image ratio","options":[{"value":"portrait","label":"Portrait (4:5)"},{"value":"square","label":"Square (1:1)"},{"value":"landscape","label":"Landscape (16:10)"}],"default":"portrait"},
-      {"type":"select","id":"gap","label":"Grid spacing","options":[{"value":"small","label":"Small"},{"value":"medium","label":"Medium"},{"value":"large","label":"Large"}],"default":"medium"},
+      {"type":"select","id":"row_alignment","label":"Row alignment","info":"Applies on desktop when all cards fit in a single row with room to spare.","options":[{"value":"left","label":"Left"},{"value":"center","label":"Center"},{"value":"right","label":"Right"}],"default":"left"},
+      {"type":"checkbox","id":"show_full_rows_only","label":"Show only full rows","info":"Hides cards in an incomplete last row. A short first row stays visible. All cards must be standard size.","default":false},
+      {"type":"checkbox","id":"show_pause_button","label":"Show pause button","info":"Lets shoppers pause and play each video separately.","default":true},
+      {"type":"range","id":"column_gap","label":"Gap between cards (desktop)","min":0,"max":40,"step":1,"unit":"px","default":20},
+      {"type":"range","id":"column_gap_mobile","label":"Gap between cards (mobile)","min":0,"max":40,"step":1,"unit":"px","default":20},
       {"type":"header","content":"Spacing"},
       {"type":"range","id":"padding_top","label":"Top padding","min":0,"max":120,"step":4,"unit":"px","default":56},
       {"type":"range","id":"padding_bottom","label":"Bottom padding","min":0,"max":120,"step":4,"unit":"px","default":56}
@@ -1829,6 +1833,7 @@
           {"type":"color","id":"button_border_color","label":"Button border"},
           {"type":"header","content":"Image"},
           {"type":"image_picker","id":"image","label":"Image"},
+          {"type":"video","id":"video","label":"Shopify-hosted video"},
           {"type":"range","id":"overlay_opacity","label":"Overlay opacity","min":0,"max":80,"step":5,"unit":"%","default":25},
           {"type":"header","content":"Eyebrow"},
           {"type":"text","id":"eyebrow","label":"Eyebrow"},
@@ -2246,14 +2251,14 @@
     "presets": [{"name":"Video"},{"name":"Video hero","settings":{"heading":"","width":"full","full_width_mobile":true,"show_play_button":false,"overlay_opacity":30},"blocks":[{"type":"heading"},{"type":"subheading"},{"type":"buttons","settings":{"button_label_1":"Shop now","button_link_1":"shopify://collections/all"}}]}]
   },
   "config/settings_schema.json": [
-    {"name":"theme_info","theme_name":"Valor","theme_version":"3.1.0","theme_author":"Valor","theme_documentation_url":"https://valortheme.com/docs","theme_support_url":"https://valortheme.com/feedback"},
+    {"name":"theme_info","theme_name":"Valor","theme_version":"3.2.0","theme_author":"Valor","theme_documentation_url":"https://valortheme.com/docs","theme_support_url":"https://valortheme.com/feedback"},
     {
       "name": "Help and feedback",
       "settings": [
-        {"type":"header","content":"Valor 3.1.0"},
+        {"type":"header","content":"Valor 3.2.0"},
         {"type":"paragraph","content":"See what's new in each version on the [changelog](https://valortheme.com/changelog)."},
         {"type":"header","content":"Bug reports and ideas"},
-        {"type":"paragraph","content":"[Tell us on the feedback board](https://valortheme.com/feedback/new?v=3.1.0). No account needed, and others can add to it and vote."},
+        {"type":"paragraph","content":"[Tell us on the feedback board](https://valortheme.com/feedback/new?v=3.2.0). No account needed, and others can add to it and vote."},
         {"type":"header","content":"Documentation"},
         {"type":"paragraph","content":"Setup guides and common questions: [valortheme.com/docs](https://valortheme.com/docs)"},
         {"type":"header","content":"Private questions"},

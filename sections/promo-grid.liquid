@@ -7,26 +7,70 @@
   if section.location == 'template' and section.index == 1
     assign section_priority = true
   endif
+  assign desktop_columns = section.settings.columns_desktop
+  assign mobile_columns = section.settings.columns_mobile | plus: 0
+  assign desktop_gap = section.settings.column_gap | default: 20
+  assign mobile_gap = section.settings.column_gap_mobile | default: 20
+  assign desktop_count = section.blocks.size
+  assign mobile_count = section.blocks.size
+  assign slots = section.blocks.size
+  assign full_rows = section.settings.show_full_rows_only
+  assign has_video = false
+  assign picture_spans = 0
+  assign two_track_sizes = 'wide,large' | split: ','
+  for card in section.blocks
+    if card.settings.video != blank
+      assign has_video = true
+    endif
+    if card.settings.card_size != 'standard'
+      assign full_rows = false
+    endif
+    assign span = 1
+    if two_track_sizes contains card.settings.card_size
+      assign slots = slots | plus: 1
+      assign span = 2
+    endif
+    if card.settings.image != blank or card.settings.video != blank
+      assign picture_spans = picture_spans | at_least: span
+    endif
+  endfor
+
+  # Count by the chosen columns even when the available width reduces the grid.
+  if full_rows
+    if desktop_count > desktop_columns
+      assign desktop_count = desktop_count | divided_by: desktop_columns | floor | times: desktop_columns
+    endif
+    if mobile_count > mobile_columns and mobile_columns > 1
+      assign mobile_count = mobile_count | divided_by: mobile_columns | floor | times: mobile_columns
+    endif
+  endif
+
   assign largest_heading = 0
+  assign desktop_rich = false
   assign mobile_letter = 0
   assign mobile_rich = 0
   assign row_rich = 0
   for card in section.blocks
     assign fields = card.settings
-    if fields.heading != blank
-      assign size = fields.heading_px | default: 38
-      assign largest_heading = largest_heading | at_least: size
-    endif
-    if section.settings.columns_mobile != '2'
-      continue
-    endif
-    # Even a full row needs room for a rich heading or a hanging marker.
     assign rich_size = 0
     if fields.text contains '<h1' or fields.text contains '<ol' or fields.text contains '<ul'
       assign rich_size = fields.text_px_mobile | default: 16
-      assign row_rich = row_rich | at_least: rich_size
     endif
-    if fields.card_size == 'wide' or fields.card_size == 'large'
+    if forloop.index <= desktop_count
+      if fields.heading != blank
+        assign size = fields.heading_px | default: 38
+        assign largest_heading = largest_heading | at_least: size
+      endif
+      if rich_size > 0 or fields.text contains '<h2'
+        assign desktop_rich = true
+      endif
+    endif
+    if mobile_columns != 2 or forloop.index > mobile_count
+      continue
+    endif
+    # Even a full row needs room for a rich heading or a hanging marker.
+    assign row_rich = row_rich | at_least: rich_size
+    if two_track_sizes contains fields.card_size
       continue
     endif
 
@@ -67,8 +111,109 @@
   or section.settings.heading != blank
   or section.settings.text != blank
 -%}
+  {%- comment -%}
+    Build one fallback per span. Walk the same track minima as auto-fill,
+    largest count first. A card spanning S of N tracks takes (width + gap)
+    * S / N - gap. Keep the released download ceilings on boxed grids.
+  {%- endcomment -%}
+  {%- if picture_spans > 0 -%}
+    {%- assign desktop_inset = '' -%}
+    {%- assign mobile_inset = '' -%}
+    {%- if section.settings.full_width -%}
+      {%- assign widths = '240,400,650,900,1000,1300,1500,2000,3000' -%}
+    {%- else -%}
+      {%- assign widths = '400,650,900,1300' -%}
+      {%- assign page_width = settings.max_page_width | replace: '100%', '100vw' -%}
+      {%- capture desktop_inset -%}100vw - min(100vw, {{ page_width }}) + {{ settings.min_page_margin | times: 2 }}px + 2 * clamp(1rem, 4vw, 3rem){%- endcapture -%}
+      {%- assign margins = settings.min_page_margin_mobile | default: 16 | times: 2 -%}
+      {%- assign padding = '2 * clamp(1rem, 4vw, 3rem)' -%}
+      {%- if row_rich > 0 -%}
+        {%- assign required = row_rich | times: 1.75 | divided_by: 16.0 | plus: 0.375 -%}
+        {%- capture padding -%}clamp(0px, 100vw - {{ margins }}px - {{ required }}rem, {{ padding }}){%- endcapture -%}
+      {%- endif -%}
+      {%- capture mobile_inset -%}{{ margins }}px + {{ padding }}{%- endcapture -%}
+    {%- endif -%}
+    {%- liquid
+      assign widths = widths | split: ','
+      assign desktop_min = '14.4rem'
+      assign tablet_min = 12
+      if desktop_rich
+        assign desktop_min = '15.5rem'
+        assign tablet_min = 16.5
+      elsif section.settings.image_ratio == 'portrait'
+        assign adjustment = desktop_gap | minus: 2
+        assign desktop_min = 'calc(14.4rem - min(1.125rem, ' | append: adjustment | append: 'px))'
+      endif
+      assign tablet_min = largest_heading | divided_by: 2.0 | at_least: tablet_min | append: 'rem'
+      assign letter_min = mobile_letter | divided_by: 16.0 | plus: 2
+      assign phone_min = mobile_rich | divided_by: 8.0 | plus: 0.375 | at_least: letter_min | append: 'rem'
+    -%}
+    {%- for span in (1..picture_spans) -%}
+      {%- capture picture_sizes -%}
+        {%- for band in (1..3) -%}
+          {%- liquid
+            assign columns = desktop_columns
+            assign gap = desktop_gap
+            assign inset = desktop_inset
+            case band
+              when 1
+                assign breakpoint = 990
+                assign minimum = desktop_min
+                assign ceiling = '33vw'
+              when 2
+                assign breakpoint = 750
+                assign minimum = tablet_min
+                assign ceiling = '50vw'
+                if span == 2 and largest_heading >= 38
+                  assign columns = 1
+                endif
+              when 3
+                assign columns = mobile_columns
+                if mobile_count == 1
+                  assign columns = 1
+                endif
+                assign gap = mobile_gap
+                assign inset = mobile_inset
+                assign minimum = phone_min
+            endcase
+          -%}
+          {%- for tracks in (1..columns) reversed -%}
+            {%- assign gaps = tracks | minus: 1 | times: gap -%}
+            {%- if band < 3 -%}
+              (min-width: {{ breakpoint }}px){{ ' ' }}
+            {%- endif -%}
+            {%- if tracks > span -%}
+              {% if band < 3 %}and {% endif %}(min-width: calc({{ tracks }} * {{ minimum }} + {{ gaps }}px{% if inset != blank %} + {{ inset }}{% endif %})){{ ' ' }}
+            {%- endif -%}
+            {%- capture slot -%}
+              {%- if tracks > span -%}
+                calc((100vw + {{ gap }}px{% if inset != blank %} - ({{ inset }}){% endif %}) * {{ span }} / {{ tracks }} - {{ gap }}px)
+              {%- elsif inset != blank -%}
+                calc(100vw - ({{ inset }}))
+              {%- else -%}
+                100vw
+              {%- endif -%}
+            {%- endcapture -%}
+            {%- if band < 3 and inset != blank -%}
+              min({{ ceiling }}, {{ slot }})
+            {%- else -%}
+              {{ slot }}
+            {%- endif -%}
+            {%- if band < 3 or tracks > span %}, {% endif -%}
+            {%- if tracks <= span %}{% break %}{% endif -%}
+          {%- endfor -%}
+        {%- endfor -%}
+      {%- endcapture -%}
+      {%- if span == 1 -%}
+        {%- assign single_sizes = picture_sizes -%}
+      {%- else -%}
+        {%- assign double_sizes = picture_sizes -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endif -%}
+
   <section
-    class="color-{{ section.settings.color_scheme }} valor-promo-grid valor-promo-grid--columns-{{ section.settings.columns_desktop }}{% if section.settings.full_width %} valor-promo-grid--full{% endif %} valor-promo-grid--gap-{{ section.settings.gap }}"
+    class="color-{{ section.settings.color_scheme }} valor-promo-grid valor-promo-grid--columns-{{ desktop_columns }}{% if section.settings.full_width %} valor-full-width{% endif %}"
     style="{% render 'text-size', name: 'promo-grid-heading', desktop: section.settings.heading_px, mobile: section.settings.heading_px_mobile %}{% render 'text-size', name: 'promo-grid-text', desktop: section.settings.text_px, mobile: section.settings.text_px_mobile %}--valor-section-padding-top: {{ section.settings.padding_top }}px; --valor-section-padding-bottom: {{ section.settings.padding_bottom }}px;"
   >
     {%- if section.settings.heading != blank or section.settings.text != blank -%}
@@ -90,21 +235,33 @@
 
     {%- if section.blocks.size > 0 or request.design_mode -%}
       <div
-        class="valor-promo-grid__items{% if section.settings.columns_mobile == '2' %} valor-promo-grid__items--mobile-2{% endif %}"
-        style="
-          --promo-largest-heading: {{ largest_heading | divided_by: 16.0 }}rem;
-          {% if largest_heading >= 38 %}--promo-tablet-wide: 1 / -1;{% endif %}
-          {% if section.settings.columns_mobile == '2' %}
-            --promo-mobile-letter: {{ mobile_letter | divided_by: 16.0 }}rem;
-            --promo-mobile-rich: {{ mobile_rich | divided_by: 16.0 }}rem;
-            --promo-row-rich: {{ row_rich | divided_by: 16.0 }}rem;
-          {% endif %}
-        "
+        class="valor-promo-grid__items{% if mobile_columns == 2 %} valor-promo-grid__items--mobile-2{% endif %}"
+        style="--promo-desktop-gap: {{ desktop_gap }}px; --promo-mobile-gap: {{ mobile_gap }}px; --promo-largest-heading: {{ largest_heading | divided_by: 16.0 }}rem;
+          {%- if slots > 0 and slots < desktop_columns and section.settings.row_alignment != blank and section.settings.row_alignment != 'left' %} --promo-slots: {{ slots }}; --promo-shift: {% if section.settings.row_alignment == 'right' %}1{% else %}0.5{% endif %};
+          {%- endif -%}
+          {%- if largest_heading >= 38 %} --promo-tablet-wide: 1 / -1;
+            {%- if slots > section.blocks.size %} --promo-tablet-shift: 0;{% endif -%}
+          {%- endif -%}
+          {%- if mobile_columns == 2 %} --promo-mobile-letter: {{ mobile_letter | divided_by: 16.0 }}rem; --promo-mobile-rich: {{ mobile_rich | divided_by: 16.0 }}rem; --promo-row-rich: {{ row_rich | divided_by: 16.0 }}rem;
+          {%- endif -%}"
       >
         {%- if section.blocks.size > 0 -%}
           {%- for block in section.blocks -%}
             {%- liquid
-              assign promo_image = block.settings.image
+              assign film = block.settings.video
+              assign promo_image = block.settings.image | default: film.preview_image
+              assign card_sizes = single_sizes
+              if two_track_sizes contains block.settings.card_size
+                assign card_sizes = double_sizes
+              endif
+              assign hidden_widths = ''
+              if forloop.index > desktop_count and forloop.index > mobile_count
+                assign hidden_widths = 'all'
+              elsif forloop.index > desktop_count
+                assign hidden_widths = '(min-width: 750px)'
+              elsif forloop.index > mobile_count
+                assign hidden_widths = '(width < 750px)'
+              endif
               assign promo_loading = 'lazy'
               assign promo_fetchpriority = 'auto'
               if forloop.first and section_priority
@@ -128,26 +285,43 @@
             <article
               class="valor-promo-card valor-promo-card--size-{{ block.settings.card_size }} valor-promo-card--ratio-{{ section.settings.image_ratio }} valor-promo-card--content-{{ block.settings.content_position }} valor-promo-card--text-{{ block.settings.text_color }} valor-buttons-on-media"
               style="{% render 'text-size', name: 'promo-card-eyebrow', desktop: block.settings.eyebrow_px, mobile: block.settings.eyebrow_px_mobile %}{% render 'text-size', name: 'promo-card-heading', desktop: block.settings.heading_px, mobile: block.settings.heading_px_mobile %}{% render 'text-size', name: 'promo-card-text', desktop: block.settings.text_px, mobile: block.settings.text_px_mobile %}{% render 'text-size', name: 'promo-card-button', desktop: block.settings.button_px, mobile: block.settings.button_px_mobile %}--valor-promo-overlay: {{ block.settings.overlay_opacity | times: 0.01 }};{% render 'button-colors', background: block.settings.button_background_color, text: block.settings.button_text_color, border: block.settings.button_border_color %}"
+              {% if forloop.index > desktop_count %}data-hidden-desktop{% endif %}
+              {% if forloop.index > mobile_count %}data-hidden-mobile{% endif %}
               {{ block.shopify_attributes }}
             >
               <div class="valor-promo-card__media">
                 {%- if promo_image != blank -%}
-                  <img
-                    class="valor-promo-card__image valor-focal"
-                    style="{% render 'focal-point', image: promo_image %}"
-                    srcset="{{ promo_image | image_url: width: 400 }} 400w, {{ promo_image | image_url: width: 650 }} 650w, {{ promo_image | image_url: width: 900 }} 900w, {{ promo_image | image_url: width: 1300 }} 1300w"
-                    src="{{ promo_image | image_url: width: 900 }}"
-                    sizes="(min-width: 990px) 33vw, (min-width: 750px) 50vw, 100vw"
-                    alt="{{ promo_image.alt | escape }}"
-                    width="{{ promo_image.width }}"
-                    height="{{ promo_image.height }}"
-                    loading="{{ promo_loading }}"
-                    {%- if promo_fetchpriority == 'high' %}
-                      fetchpriority="high"
-                    {% endif -%}
-                  >
+                  <picture>
+                    {%- if hidden_widths != blank -%}
+                      <source
+                        media="{{ hidden_widths | escape }}"
+                        srcset="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'/%3E"
+                      >
+                    {%- endif -%}
+                    <img
+                      class="valor-promo-card__image valor-focal"
+                      style="{% render 'focal-point', image: promo_image %}"
+                      srcset="{%- for width in widths -%}{{ promo_image | image_url: width: width | escape }} {{ width }}w{% unless forloop.last %}, {% endunless %}{%- endfor -%}"
+                      src="{{ promo_image | image_url: width: 900 | escape }}"
+                      sizes="{% if promo_loading == 'lazy' %}auto, {% endif %}{{ card_sizes | escape }}"
+                      alt="{{ promo_image.alt | escape }}"
+                      width="{{ promo_image.width }}"
+                      height="{{ promo_image.height }}"
+                      loading="{{ promo_loading }}"
+                      {%- if promo_fetchpriority == 'high' %}
+                        fetchpriority="high"
+                      {% endif -%}
+                    >
+                  </picture>
                 {%- else -%}
                   {{ 'collection-1' | placeholder_svg_tag: 'valor-promo-card__placeholder' }}
+                {%- endif -%}
+                {%- if film != blank -%}
+                  <valor-promo-video data-play="{{ 'video.play' | t }}" data-pause="{{ 'video.pause' | t }}">
+                    <template>
+                      {{ film | video_tag: autoplay: false, muted: true, loop: true, playsinline: true, controls: false, preload: 'none' }}
+                    </template>
+                  </valor-promo-video>
                 {%- endif -%}
                 {%- if block.settings.overlay_opacity > 0 -%}
                   <span class="valor-promo-card__overlay" aria-hidden="true"></span>
@@ -159,6 +333,16 @@
                   href="{{ block.settings.link | escape }}"
                   aria-label="{{ promo_aria_label | escape_once }}"
                 ></a>
+              {%- endif -%}
+              {%- if film != blank and section.settings.show_pause_button -%}
+                <button type="button" class="valor-promo-card__toggle" aria-label="{{ 'video.play' | t }}" hidden>
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+                    <path d="M8 5v14l11-7z"/>
+                  </svg>
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+                    <path d="M6 5h4v14H6zM14 5h4v14h-4z"/>
+                  </svg>
+                </button>
               {%- endif -%}
               <div class="valor-promo-card__content valor-align-{{ block.settings.content_alignment }}">
                 <div class="valor-promo-card__group">
@@ -202,6 +386,10 @@
       </div>
     {%- endif -%}
   </section>
+  {%- if has_video -%}
+    <script src="{{ 'video-playback.js' | asset_url }}" defer></script>
+    <script src="{{ 'promo-video.js' | asset_url }}" defer></script>
+  {%- endif -%}
 {%- endif -%}
 
 {% stylesheet %}
@@ -210,9 +398,6 @@
     padding-bottom: var(--valor-section-padding-bottom, 56px);
     background: var(--color-background);
     color: var(--color-foreground);
-  }
-  .shopify-section > .valor-promo-grid--full {
-    grid-column: 1 / -1;
   }
   .valor-promo-grid__header {
     width: 100%;
@@ -237,21 +422,16 @@
     --grid-inset: clamp(1rem, 4vw, 3rem);
     padding: 0 var(--grid-inset);
     display: grid;
-    --promo-gap: 1rem;
+    --promo-gap: var(--promo-mobile-gap);
     --columns: 1;
     --minimum: 0px;
     --track: calc((100% + var(--promo-gap)) / var(--columns) - var(--promo-gap));
     grid-template-columns: repeat(auto-fill, minmax(min(100%, max(var(--minimum), var(--track))), 1fr));
     gap: var(--promo-gap);
   }
-  .valor-promo-grid--gap-small .valor-promo-grid__items {
-    --promo-gap: 0.75rem;
-  }
-  .valor-promo-grid--gap-medium .valor-promo-grid__items {
-    --promo-gap: 1.25rem;
-  }
-  .valor-promo-grid--gap-large .valor-promo-grid__items {
-    --promo-gap: 2rem;
+  .valor-promo-grid.valor-full-width .valor-promo-grid__items {
+    --grid-inset: 0px;
+    max-width: none;
   }
   .valor-promo-card {
     position: relative;
@@ -280,12 +460,50 @@
     inset: 0;
     z-index: 0;
   }
+  .valor-promo-card__media picture,
+  .valor-promo-card__media video,
   .valor-promo-card__image,
   .valor-promo-card__placeholder {
     width: 100%;
     height: 100%;
     display: block;
     object-fit: cover;
+  }
+  valor-promo-video {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  valor-promo-video video:not(.is-ready) {
+    opacity: 0;
+  }
+  .valor-promo-card__toggle {
+    position: absolute;
+    top: 0.375rem;
+    inset-inline-end: 0.375rem;
+    z-index: 2;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 0;
+    padding: 0;
+    color: var(--color-background);
+    background: var(--color-foreground);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .valor-promo-card__toggle svg {
+    width: 60%;
+    margin: auto;
+  }
+  .valor-promo-card__toggle.is-playing svg:first-child,
+  .valor-promo-card__toggle:not(.is-playing) svg:last-child {
+    display: none;
+  }
+  .valor-promo-card__toggle:focus-visible {
+    outline: 2px solid var(--color-foreground);
+    outline-offset: -3px;
+    box-shadow: inset 0 0 0 5px var(--color-background);
   }
   .valor-promo-card__overlay {
     position: absolute;
@@ -315,6 +533,12 @@
     --inset: clamp(1.25rem, 4vw, 2rem);
     padding: var(--inset) 1rem;
     pointer-events: none;
+  }
+
+  /* Match this space below centred copy. Bottom-aligned copy keeps its inset. */
+  .valor-promo-card__toggle + .valor-promo-card__content {
+    --top-inset: max(var(--inset), 32px + 0.75rem);
+    padding-top: var(--top-inset);
   }
 
   /* At extreme sizes a list marker and one wide glyph still need to fit. */
@@ -374,6 +598,7 @@
     )
     .valor-promo-card__content {
     align-items: center;
+    padding-bottom: var(--top-inset, var(--inset));
   }
   .valor-promo-card:is(
       .valor-promo-card--content-bottom-left,
@@ -442,6 +667,8 @@
       font-size: var(--valor-promo-card-button-size, 0.9375rem);
     }
     .valor-promo-grid__items {
+      container-type: inline-size;
+      --promo-gap: var(--promo-desktop-gap);
       --columns: 3;
       --minimum: 14.4rem;
     }
@@ -451,15 +678,24 @@
     .valor-promo-grid--columns-4 .valor-promo-grid__items {
       --columns: 4;
     }
-    .valor-promo-card--size-wide {
-      grid-column: span 2;
+    .valor-promo-card[data-hidden-desktop] {
+      display: none;
     }
-    .valor-promo-card--size-tall {
-      grid-row: span 2;
-      min-height: 36rem;
+    /* 100cqi is the grid content width. Each card's containing block spans
+       one or two tracks. Subtract the occupied tracks, including their gaps.
+       Round to whole tracks so subpixel leftovers never move a full row. */
+    .valor-promo-card {
+      --pitch: calc((100% + var(--promo-gap)) / var(--span, 1));
+      --free: max(0px, 100cqi + var(--promo-gap) - var(--promo-slots) * var(--pitch));
+      inset-inline-start: calc(round(nearest, var(--free), var(--pitch)) * var(--row-shift, var(--promo-shift)));
     }
+    .valor-promo-card--size-wide,
     .valor-promo-card--size-large {
+      --span: 2;
       grid-column: span 2;
+    }
+    .valor-promo-card--size-tall,
+    .valor-promo-card--size-large {
       grid-row: span 2;
       min-height: 36rem;
     }
@@ -469,9 +705,10 @@
     /* Leave room for an ordinary title and its side insets. A wide card must not create an
        implicit second track in a one-column grid. */
     .valor-promo-grid__items {
+      --row-shift: var(--promo-tablet-shift, var(--promo-shift));
       --minimum: max(12rem, 8 * var(--promo-largest-heading));
     }
-    .valor-promo-grid__items:has(.valor-promo-card__text :is(h1, h2, ol, ul)) {
+    .valor-promo-grid__items:has(> :not([data-hidden-desktop]) .valor-promo-card__text :is(h1, h2, ol, ul)) {
       --minimum: max(16.5rem, 8 * var(--promo-largest-heading));
     }
     .valor-promo-card--size-wide,
@@ -481,14 +718,11 @@
   }
 
   @media (min-width: 990px) {
-    /* Portrait cards may use part of the gap to fit their minimum width. */
+    /* Retain the portrait column threshold while fitting each card to its track. */
     .valor-promo-grid__items:has(.valor-promo-card--ratio-portrait) {
       --minimum: calc(14.4rem - min(1.125rem, var(--promo-gap) - 2px));
     }
-    .valor-promo-card--ratio-portrait {
-      min-width: 14.4rem;
-    }
-    .valor-promo-grid__items:has(.valor-promo-card__text :is(h1, h2, ol, ul)) {
+    .valor-promo-grid__items:has(> :not([data-hidden-desktop]) .valor-promo-card__text :is(h1, h2, ol, ul)) {
       --minimum: 15.5rem;
     }
   }
@@ -496,6 +730,9 @@
   @media not all and (min-width: 750px) {
     .valor-promo-grid__header {
       margin-bottom: 1.5rem;
+    }
+    .valor-promo-card[data-hidden-mobile] {
+      display: none;
     }
     .valor-promo-grid__items--mobile-2 {
       --columns: 2;
@@ -510,6 +747,7 @@
     .valor-promo-grid__items--mobile-2 .valor-promo-card {
       min-height: 0;
     }
+    .valor-promo-grid__items--mobile-2 > :only-child,
     .valor-promo-grid__items--mobile-2 :is(.valor-promo-card--size-wide, .valor-promo-card--size-large) {
       grid-column: 1 / -1;
     }
@@ -700,23 +938,58 @@
     },
     {
       "type": "select",
-      "id": "gap",
-      "label": "t:labels.grid_gap",
+      "id": "row_alignment",
+      "label": "t:sections.promo_grid.row_alignment",
+      "info": "t:sections.promo_grid.row_alignment_info",
       "options": [
         {
-          "value": "small",
-          "label": "t:sections.promo_grid.gap_small"
+          "value": "left",
+          "label": "t:options.alignment.left"
         },
         {
-          "value": "medium",
-          "label": "t:sections.promo_grid.gap_medium"
+          "value": "center",
+          "label": "t:options.alignment.center"
         },
         {
-          "value": "large",
-          "label": "t:sections.promo_grid.gap_large"
+          "value": "right",
+          "label": "t:options.alignment.right"
         }
       ],
-      "default": "medium"
+      "default": "left"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_full_rows_only",
+      "label": "t:sections.promo_grid.show_full_rows_only",
+      "info": "t:sections.promo_grid.show_full_rows_only_info",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_pause_button",
+      "label": "t:sections.promo_grid.show_pause_button",
+      "info": "t:sections.promo_grid.show_pause_button_info",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "column_gap",
+      "label": "t:labels.gap_between_cards",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "column_gap_mobile",
+      "label": "t:labels.gap_between_cards_mobile",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 20
     },
     {
       "type": "header",
@@ -792,6 +1065,11 @@
           "type": "image_picker",
           "id": "image",
           "label": "t:labels.image"
+        },
+        {
+          "type": "video",
+          "id": "video",
+          "label": "t:sections.video.video"
         },
         {
           "type": "range",

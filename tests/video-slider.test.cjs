@@ -100,6 +100,7 @@ async function setup(t, { width = 1280, count = 6, dir = "ltr", reduce = false, 
   await page.setContent('<!doctype html><html dir="' + dir + '"><head>' + render("snippets/css-variables.liquid", { settings }) +
     "<style>" + css + '</style></head><body><button id="before">Before</button>' + body + other +
     '<button id="after">After</button><div style="height:200vh"></div></body></html>');
+  await page.addScriptTag({ content: read("assets/video-playback.js") });
   await page.addScriptTag({ content: read("assets/video-slider.js") });
   const root = page.locator(host).first();
   const select = editor && await trackEditor(t, page, data);

@@ -53,7 +53,7 @@ test("every editor text has a key except the reserved name, version and literal 
   assert.deepEqual(literals, {
     // Shopify's metadata discriminator and the release identifier.
     [config + ".0.name"]: "theme_info",
-    [config + ".1.settings.0.content"]: "Valor 3.1.0",
+    [config + ".1.settings.0.content"]: "Valor 3.2.0",
     // The swatch parser's input syntax and the ten example addresses.
     [config + ".9.settings.54.placeholder"]: "Navy/White: #1f2a44, #ffffff",
     [config + ".13.settings.1.info"]: "https://instagram.com/yourstore",
@@ -162,12 +162,11 @@ test("repeated English belongs only to the listed distinct uses", () => {
     "Button text": ["labels.button_text", "labels.signup_button_text"],
     // Reading column and Shop the look picture width.
     "Narrow": ["options.content_width.narrow", "sections.shop_the_look.image_width_narrow"],
-    // Reading width, image height, icon size, card gap and video width.
+    // Reading width, image height, icon size and video width.
     "Medium": [
       "options.content_width.medium",
       "options.height.medium",
       "options.icon_size.medium",
-      "sections.promo_grid.gap_medium",
       "sections.video.width_medium",
     ],
     // Reading width, promo card span, image column and overall page width.
@@ -185,19 +184,17 @@ test("repeated English belongs only to the listed distinct uses", () => {
     "Right": ["options.alignment.right", "options.position.right"],
     // Button wording, country selector prefix and official guarantee artwork.
     "Label": ["labels.button_label", "sections.footer_bar.country_label", "sections.main_product.garan_label"],
-    // Image height, icon size, card gap and video width.
+    // Image height, icon size and video width.
     "Small": [
       "options.height.small",
       "options.icon_size.small",
-      "sections.promo_grid.gap_small",
       "sections.video.width_small",
     ],
-    // Image height, icon size, card gap, promo card span and video width.
+    // Image height, icon size, promo card span and video width.
     "Large": [
       "options.height.large",
       "options.icon_size.large",
       "sections.promo_grid.card_size_large",
-      "sections.promo_grid.gap_large",
       "sections.video.width_large",
     ],
     // Article body, line length option and trust badge copy.
@@ -332,7 +329,7 @@ test("every direction and Full width choice belongs to the group for its owner a
       "newsletter.heading.heading_alignment", "page.body_alignment", "page.heading_alignment",
       "password.brand_alignment", "password.footer_alignment", "password.form_alignment",
       "password.heading_alignment", "password.text_alignment", "promo-grid.heading_alignment",
-      "promo-grid.promo.content_alignment", "promo-grid.promo.heading_alignment", "promo-grid.text_alignment",
+      "promo-grid.promo.content_alignment", "promo-grid.promo.heading_alignment", "promo-grid.row_alignment", "promo-grid.text_alignment",
       "recently-viewed-products.heading_alignment", "related-products.heading_alignment",
       "rich-text.content_alignment", "rich-text.heading.heading_alignment", "search.empty_alignment",
       "search.heading_alignment", "search.list_heading_alignment", "search.resource_text_alignment",
@@ -406,7 +403,6 @@ test("size choices use the keys for the object being sized", () => {
     "image-with-text.height": "options.ratio.",
     "main-product.media_width": "sections.main_product.media_width_",
     "page.container_width": "options.content_width.",
-    "promo-grid.gap": "sections.promo_grid.gap_",
     "promo-grid.promo.card_size": "sections.promo_grid.card_size_",
     "slideshow.height_desktop": "options.height.",
     "slideshow.height_mobile": "options.height.",

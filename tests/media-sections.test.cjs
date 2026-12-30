@@ -554,7 +554,7 @@ test("sweep 300 to 2600 by half pixels for picture bounds, snapped widths and ca
   a.settings.show_text_box = true;
   b.blocks[0].settings.show_text_box = true;
   c.settings.columns_desktop = 4;
-  c.settings.gap = "large";
+  c.settings.column_gap = c.settings.column_gap_mobile = 40;
   const long = "<h1>W</h1><ol><li>W</li></ol>";
   a.blocks[1].settings.subheading = long;
   for (const x of [b, c])

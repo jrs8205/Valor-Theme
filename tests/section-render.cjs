@@ -325,6 +325,11 @@ liquid.registerFilter("default_errors", (errors) =>
 liquid.registerFilter("video_tag", (video, ...args) => {
   const options = Object.fromEntries(args);
   const flags = ["muted", "autoplay", "controls", "playsinline", "loop"].filter((key) => options[key]);
+  if (video.sources) {
+    const preview = video.preview_image.src;
+    const sources = video.sources.map((v) => `<source src="${v.url}" type="${v.mime_type}">`).join("");
+    return `<video ${flags.join(" ")} preload="${options.preload}" poster="${preview}">${sources}<img src="${preview}"></video>`;
+  }
   return `<video class="${options.class}" ${flags.join(" ")}${video.src ? ' src="' + video.src + '"' : ""}></video>`;
 });
 // The platform supplies a viewBox but no intrinsic width or height.

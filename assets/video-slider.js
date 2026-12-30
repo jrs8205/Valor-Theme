@@ -2,7 +2,7 @@ if (!customElements.get("valor-video-slider")) {
   const slideSelector = ".valor-video-slider__slide";
   const toggleSelector = ".valor-video-slider__toggle";
 
-  class ValorVideoSlider extends HTMLElement {
+  class ValorVideoSlider extends window.ValorVideoPlayback {
     connectedCallback() {
       this.track = this.querySelector(".valor-video-slider__track");
       if (!this.track) return;
@@ -10,17 +10,12 @@ if (!customElements.get("valor-video-slider")) {
       this.slides = Array.from(this.track.children);
       // Reordering a section reconnects its existing slides.
       this.index = this.position = this.target = this.slides.findIndex((slide) => slide.hasAttribute("aria-current"));
-      this.motion = matchMedia("(prefers-reduced-motion: reduce)");
-      this.wantsPlay ??= !this.motion.matches;
-      this.visible = false;
+      this.watchPlayback(this.viewport);
       this.suppressClick = false;
-      this.abort = new AbortController();
       const options = { signal: this.abort.signal };
       const listen = (node, type, fn) => node.addEventListener(type, fn.bind(this), options);
       listen(this, "click", this.clickSlide);
       listen(this.track, "focusin", this.focusSlide);
-      listen(document, "visibilitychange", this.sync);
-      listen(this.motion, "change", this.changeMotion);
       if (this.slides.length > 1) {
         listen(this.viewport, "pointerdown", this.startDrag);
         listen(this.viewport, "pointermove", this.drag);
@@ -31,20 +26,13 @@ if (!customElements.get("valor-video-slider")) {
 
       this.resize = new ResizeObserver(() => this.layout());
       this.resize.observe(this.viewport);
-      this.intersection = new IntersectionObserver(([entry]) => {
-        this.visible = entry.isIntersecting;
-        this.sync();
-      });
-      this.intersection.observe(this.viewport);
       this.layout();
     }
 
     disconnectedCallback() {
-      this.abort?.abort();
+      super.disconnectedCallback();
       this.resize?.disconnect();
-      this.intersection?.disconnect();
       this.cancel();
-      this.release();
       this.copies?.forEach((copy) => copy.remove());
       this.copies = null;
       this.pointer = null;
@@ -175,8 +163,7 @@ if (!customElements.get("valor-video-slider")) {
       const slide = target.closest(slideSelector);
       if (!slide) return;
       if (target.closest(toggleSelector)) {
-        this.wantsPlay = !this.wantsPlay;
-        this.sync();
+        this.togglePlayback();
       } else if (slide !== this.slides[this.index]) {
         const slot = Array.prototype.indexOf.call(this.track.children, slide) - this.side;
         // A backward glide can be one turn below zero. Keep the clicked
@@ -226,71 +213,20 @@ if (!customElements.get("valor-video-slider")) {
       this.settle = setTimeout(() => this.move(Math.round(this.position)), 100);
     }
 
-    changeMotion() {
-      if (this.motion.matches) {
-        this.wantsPlay = false;
-        this.move(this.target, true);
-      }
+    reduceMotion() {
+      this.move(this.target, true);
     }
 
-    setPlaying(playing) {
-      const button = this.slides[this.index].querySelector(toggleSelector);
-      button.classList.toggle("is-playing", playing);
-      button.setAttribute("aria-label", playing ? this.dataset.pause : this.dataset.play);
+    get videoHost() {
+      return this.slides[this.index];
     }
 
-    release() {
-      if (!this.video) return;
-      this.pauseVideo();
-      this.video.remove();
-      this.video = null;
-    }
-
-    pauseVideo() {
-      this.video?.pause();
-      this.setPlaying(false);
+    get playbackButton() {
+      return this.videoHost.querySelector(toggleSelector);
     }
 
     canPlay() {
-      return this.isConnected && this.visible && !document.hidden && this.wantsPlay && !this.frame && !this.settle && this.pointer?.start == null;
-    }
-
-    sync() {
-      if (!this.canPlay()) {
-        this.pauseVideo();
-        return;
-      }
-      if (!this.video) {
-        const slide = this.slides[this.index];
-        const video = slide.querySelector("template").content.querySelector("video").cloneNode(true);
-        video.removeAttribute("poster");
-        video.muted = true;
-        video.disablePictureInPicture = true;
-        video.setAttribute("aria-hidden", "true");
-        video.addEventListener("volumechange", () => { if (!video.muted) video.muted = true; });
-        // Wait just once per player. Once a frame has been presented it
-        // stays on screen, even while the shopper or the viewport pauses it.
-        if (video.requestVideoFrameCallback) {
-          video.requestVideoFrameCallback(() => video.classList.add("is-ready"));
-        }
-        video.addEventListener("playing", () => {
-          if (video !== this.video || !this.canPlay()) return video.pause();
-          if (video.paused || video.readyState < video.HAVE_CURRENT_DATA) return;
-          if (!video.requestVideoFrameCallback) video.classList.add("is-ready");
-          this.setPlaying(true);
-        });
-        this.video = video;
-        slide.append(video);
-      }
-      const video = this.video;
-      if (!video.paused) return;
-      // Buffered playback can resume without a new playing event.
-      if (video.classList.contains("is-ready")) this.setPlaying(true);
-      video.play().catch(() => {
-        if (this.video !== video || !this.canPlay() || !video.paused) return;
-        this.wantsPlay = false;
-        this.pauseVideo();
-      });
+      return super.canPlay() && !this.frame && !this.settle && this.pointer?.start == null;
     }
   }
 
